@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -10,17 +11,19 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.1
+    output << R"(NeuroFS 0.2
 
 Usage:
   neurofs [--db PATH] node create <type> <name>
+  neurofs [--db PATH] node get-or-create <type> <name>
   neurofs [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
-  neurofs [--db PATH] recall <node-id>
+  neurofs [--db PATH] recall <node-id> [--depth N]
 
 Defaults:
   PATH         neurofs.db
   --weight     1.0
   --confidence 1.0
+  --depth      1
 )";
 }
 
@@ -89,6 +92,12 @@ int main(int argc, char* argv[]) {
             return EXIT_SUCCESS;
         }
 
+        if (args.size() == 4 && args[0] == "node" && args[1] == "get-or-create") {
+            const auto node = database.get_or_create_node(args[2], args[3]);
+            std::cout << "node " << node.id << " [" << node.type << "] " << node.name << '\n';
+            return EXIT_SUCCESS;
+        }
+
         if (args.size() >= 5 && args[0] == "link" && args[1] == "create") {
             const auto source = parse_id(args[2], "source-id");
             const auto target = parse_id(args[3], "target-id");
@@ -117,17 +126,30 @@ int main(int argc, char* argv[]) {
             return EXIT_SUCCESS;
         }
 
-        if (args.size() == 2 && args[0] == "recall") {
+        if ((args.size() == 2 || args.size() == 4) && args[0] == "recall") {
             const auto node_id = parse_id(args[1], "node-id");
-            const auto results = database.recall(node_id);
+            int depth = 1;
+            if (args.size() == 4) {
+                if (args[2] != "--depth") {
+                    throw std::invalid_argument("unknown option: " + args[2]);
+                }
+                const auto parsed_depth = parse_id(args[3], "depth");
+                if (parsed_depth > static_cast<std::int64_t>(std::numeric_limits<int>::max())) {
+                    throw std::invalid_argument("depth is too large");
+                }
+                depth = static_cast<int>(parsed_depth);
+            }
+            const auto results = database.recall(node_id, depth);
             std::cout << std::setprecision(6);
             for (const auto& result : results) {
-                const bool outgoing = result.edge.source_node_id == node_id;
+                const bool outgoing = result.edge.target_node_id == result.node.id;
                 std::cout << result.node.id << '\t' << result.node.type << '\t' << result.node.name
                           << '\t' << (outgoing ? "->" : "<-") << result.edge.relation
                           << '\t' << "weight=" << result.edge.weight
                           << '\t' << "confidence=" << result.edge.confidence
-                          << '\t' << "access_count=" << result.edge.access_count << '\n';
+                          << '\t' << "access_count=" << result.edge.access_count
+                          << '\t' << "score=" << result.association_score
+                          << '\t' << "depth=" << result.depth << '\n';
             }
             return EXIT_SUCCESS;
         }

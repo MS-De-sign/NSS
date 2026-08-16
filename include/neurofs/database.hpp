@@ -15,6 +15,7 @@ struct Node {
     NodeId id;
     std::string type;
     std::string name;
+    std::string normalized_name;
 };
 
 struct Edge {
@@ -32,6 +33,9 @@ struct Edge {
 struct RecallResult {
     Node node;
     Edge edge;
+    double association_score;
+    int depth;
+    std::vector<Edge> path;
 };
 
 class Database {
@@ -45,12 +49,13 @@ public:
     Database& operator=(Database&&) = delete;
 
     Node create_node(const std::string& type, const std::string& name);
+    Node get_or_create_node(const std::string& type, const std::string& name);
     Edge create_link(NodeId source_node_id,
                      NodeId target_node_id,
                      const std::string& relation,
                      double weight = 1.0,
                      double confidence = 1.0);
-    std::vector<RecallResult> recall(NodeId node_id);
+    std::vector<RecallResult> recall(NodeId node_id, int depth = 1);
 
 private:
     sqlite3* db_ = nullptr;

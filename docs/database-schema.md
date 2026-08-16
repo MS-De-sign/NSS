@@ -11,6 +11,15 @@ angelegt. Die ausführbare SQL-Fassung steht in [`schema.sql`](schema.sql).
 | `id` | `INTEGER` | Primärschlüssel, automatisch vergeben | Eindeutige Node-ID |
 | `type` | `TEXT` | Nicht leer, `NOT NULL` | Fachlicher Typ, z. B. `person` |
 | `name` | `TEXT` | Nicht leer, `NOT NULL` | Anzeigename |
+| `normalized_name` | `TEXT` | Nicht leer, zusammen mit `type` eindeutig | Getrimmter und kleingeschriebener Identitätsschlüssel |
+
+Der zuerst gespeicherte Anzeigename bleibt unverändert erhalten. `Feuer`, ` feuer ` und `FEUER`
+haben innerhalb desselben Typs denselben normalisierten Schlüssel und werden durch
+`get-or-create` auf denselben Node aufgelöst. Die Kleinschreibung in 0.2 ist
+ASCII-basiert; eine sprachabhängige Unicode-Normalisierung ist noch nicht enthalten.
+Beim Öffnen einer 0.1-Datenbank wird `normalized_name` ergänzt und befüllt. Enthält
+die alte Datenbank bereits dadurch kollidierende Nodes, wird die Migration mit einer
+klaren Fehlermeldung abgebrochen, statt Nodes und Edges still zusammenzuführen.
 
 ## `edges`
 
@@ -28,12 +37,25 @@ angelegt. Die ausführbare SQL-Fassung steht in [`schema.sql`](schema.sql).
 
 Selbstbezüge sind ausgeschlossen. Die Kombination aus Ausgangsknoten, Zielknoten und
 Relation ist eindeutig; verschiedene Relationstypen zwischen demselben geordneten
-Knotenpaar sind erlaubt. Die Relation wird gerichtet gespeichert. `recall` behandelt
-sie für die Nachbarschaftssuche in beiden Richtungen und kennzeichnet die Richtung in
-der Ausgabe.
+Knotenpaar sind erlaubt. Die Relation wird gerichtet gespeichert. `recall` traversiert
+sie wie in 0.1 in beiden Richtungen und kennzeichnet die jeweilige
+Traversierungsrichtung in der Ausgabe.
 
 Indizes auf `(source_node_id, weight DESC)` und `(target_node_id, weight DESC)`
-beschleunigen die direkte Nachbarschaftssuche. Ein Recall aktualisiert alle betroffenen
-Edges und liest sie innerhalb derselben Transaktion. Die Ausgabe wird absteigend nach
-`weight`, danach nach `confidence` und Node-ID sortiert.
+beschleunigen die Nachbarschaftssuche. `recall <node-id> --depth N` besucht einfache
+Pfade bis einschließlich Tiefe `N`; ein Node darf innerhalb eines Pfades nicht
+wiederholt werden. Pro Ziel-Node wird nur der Pfad mit dem höchsten Association Score
+zurückgegeben:
 
+```text
+score = Produkt(weight * confidence) * 0.85^(Tiefe - 1)
+```
+
+Die Ausgabe wird absteigend nach Score, bei Gleichstand nach geringerer Tiefe und
+danach nach Node-ID sortiert.
+
+Ein Recall aktualisiert `last_access` und `access_count` genau einmal für jede
+eindeutige Edge, die zu mindestens einem schließlich ausgewählten Bestpfad gehört.
+Edges, die während der Suche nur untersucht wurden oder ausschließlich in
+unterlegenen Alternativpfaden liegen, werden nicht aktualisiert. Traversierung,
+Metadaten-Update und Ergebnisaufbau laufen innerhalb derselben Transaktion.

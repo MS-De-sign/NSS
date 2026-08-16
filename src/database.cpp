@@ -2,12 +2,21 @@
 
 #include <sqlite3.h>
 
+#include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <functional>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace neurofs {
 namespace {
+
+constexpr double kDepthDecay = 0.85;
 
 class Statement {
 public:
@@ -78,6 +87,11 @@ std::string text_column(sqlite3_stmt* statement, int index) {
     return text ? reinterpret_cast<const char*>(text) : std::string{};
 }
 
+Node read_node(sqlite3_stmt* statement, int offset) {
+    return Node{sqlite3_column_int64(statement, offset), text_column(statement, offset + 1),
+                text_column(statement, offset + 2), text_column(statement, offset + 3)};
+}
+
 Edge read_edge(sqlite3_stmt* statement, int offset) {
     return Edge{
         sqlite3_column_int64(statement, offset),
@@ -92,10 +106,55 @@ Edge read_edge(sqlite3_stmt* statement, int offset) {
     };
 }
 
-void require_non_empty(const std::string& value, const char* field) {
-    if (value.empty()) {
+std::string trim_copy(const std::string& value) {
+    auto first = value.begin();
+    while (first != value.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    auto last = value.end();
+    while (last != first && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
+}
+
+std::string normalize_name(const std::string& value) {
+    std::string normalized = trim_copy(value);
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(), [](unsigned char ch) {
+        return static_cast<char>(std::tolower(ch));
+    });
+    return normalized;
+}
+
+std::string require_trimmed(const std::string& value, const char* field) {
+    const std::string trimmed = trim_copy(value);
+    if (trimmed.empty()) {
         throw std::invalid_argument(std::string(field) + " must not be empty");
     }
+    return trimmed;
+}
+
+bool table_has_column(sqlite3* db, const std::string& table, const std::string& column) {
+    Statement statement(db, ("PRAGMA table_info(" + table + ");").c_str());
+    while (statement.step_row()) {
+        if (text_column(statement.get(), 1) == column) {
+            return true;
+        }
+    }
+    return false;
+}
+
+Edge select_edge(sqlite3* db, EdgeId id) {
+    Statement select(db, R"sql(
+        SELECT id, source_node_id, target_node_id, relation, weight, confidence,
+               created_at, last_access, access_count
+        FROM edges WHERE id = ?;
+    )sql");
+    select.bind(1, id);
+    if (!select.step_row()) {
+        throw std::runtime_error("edge could not be read");
+    }
+    return read_edge(select.get(), 0);
 }
 
 }  // namespace
@@ -128,7 +187,8 @@ void Database::initialize_schema() {
         CREATE TABLE IF NOT EXISTS nodes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             type TEXT NOT NULL CHECK(length(trim(type)) > 0),
-            name TEXT NOT NULL CHECK(length(trim(name)) > 0)
+            name TEXT NOT NULL CHECK(length(trim(name)) > 0),
+            normalized_name TEXT NOT NULL CHECK(length(normalized_name) > 0)
         );
 
         CREATE TABLE IF NOT EXISTS edges (
@@ -150,17 +210,99 @@ void Database::initialize_schema() {
         CREATE INDEX IF NOT EXISTS idx_edges_target_weight
             ON edges(target_node_id, weight DESC);
     )sql");
+
+    if (!table_has_column(db_, "nodes", "normalized_name")) {
+        execute(db_, "ALTER TABLE nodes ADD COLUMN normalized_name TEXT;");
+    }
+
+    std::vector<std::pair<NodeId, std::string>> names;
+    {
+        Statement select(db_, "SELECT id, name FROM nodes;");
+        while (select.step_row()) {
+            names.emplace_back(sqlite3_column_int64(select.get(), 0),
+                               normalize_name(text_column(select.get(), 1)));
+        }
+    }
+    for (const auto& entry : names) {
+        Statement update(db_, "UPDATE nodes SET normalized_name = ? WHERE id = ?;");
+        update.bind(1, entry.second);
+        update.bind(2, entry.first);
+        update.step_done();
+    }
+
+    try {
+        execute(db_, R"sql(
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_nodes_type_normalized_name
+                ON nodes(type, normalized_name);
+        )sql");
+    } catch (const std::runtime_error&) {
+        throw std::runtime_error(
+            "existing nodes contain duplicate type/name concepts after normalization");
+    }
 }
 
 Node Database::create_node(const std::string& type, const std::string& name) {
-    require_non_empty(type, "type");
-    require_non_empty(name, "name");
+    const std::string stored_type = require_trimmed(type, "type");
+    require_trimmed(name, "name");
+    const std::string& display_name = name;
+    const std::string normalized_name = normalize_name(display_name);
 
-    Statement statement(db_, "INSERT INTO nodes(type, name) VALUES (?, ?);");
-    statement.bind(1, type);
-    statement.bind(2, name);
-    statement.step_done();
-    return Node{sqlite3_last_insert_rowid(db_), type, name};
+    Statement existing(db_, R"sql(
+        SELECT id, type, name, normalized_name
+        FROM nodes WHERE type = ? AND normalized_name = ?;
+    )sql");
+    existing.bind(1, stored_type);
+    existing.bind(2, normalized_name);
+    if (existing.step_row()) {
+        throw std::invalid_argument("node already exists; use node get-or-create");
+    }
+
+    Statement insert(db_,
+                     "INSERT INTO nodes(type, name, normalized_name) VALUES (?, ?, ?);");
+    insert.bind(1, stored_type);
+    insert.bind(2, display_name);
+    insert.bind(3, normalized_name);
+    insert.step_done();
+    return Node{sqlite3_last_insert_rowid(db_), stored_type, display_name, normalized_name};
+}
+
+Node Database::get_or_create_node(const std::string& type, const std::string& name) {
+    const std::string stored_type = require_trimmed(type, "type");
+    require_trimmed(name, "name");
+    const std::string& display_name = name;
+    const std::string normalized_name = normalize_name(display_name);
+
+    {
+        Statement existing(db_, R"sql(
+            SELECT id, type, name, normalized_name
+            FROM nodes WHERE type = ? AND normalized_name = ?;
+        )sql");
+        existing.bind(1, stored_type);
+        existing.bind(2, normalized_name);
+        if (existing.step_row()) {
+            return read_node(existing.get(), 0);
+        }
+    }
+
+    Statement insert(db_, R"sql(
+        INSERT INTO nodes(type, name, normalized_name) VALUES (?, ?, ?)
+        ON CONFLICT(type, normalized_name) DO NOTHING;
+    )sql");
+    insert.bind(1, stored_type);
+    insert.bind(2, display_name);
+    insert.bind(3, normalized_name);
+    insert.step_done();
+
+    Statement select(db_, R"sql(
+        SELECT id, type, name, normalized_name
+        FROM nodes WHERE type = ? AND normalized_name = ?;
+    )sql");
+    select.bind(1, stored_type);
+    select.bind(2, normalized_name);
+    if (!select.step_row()) {
+        throw std::runtime_error("node could not be read after get-or-create");
+    }
+    return read_node(select.get(), 0);
 }
 
 bool Database::node_exists(NodeId node_id) const {
@@ -174,7 +316,7 @@ Edge Database::create_link(NodeId source_node_id,
                            const std::string& relation,
                            double weight,
                            double confidence) {
-    require_non_empty(relation, "relation");
+    const std::string stored_relation = require_trimmed(relation, "relation");
     if (source_node_id == target_node_id) {
         throw std::invalid_argument("a node cannot be linked to itself");
     }
@@ -194,65 +336,130 @@ Edge Database::create_link(NodeId source_node_id,
     )sql");
     insert.bind(1, source_node_id);
     insert.bind(2, target_node_id);
-    insert.bind(3, relation);
+    insert.bind(3, stored_relation);
     insert.bind(4, weight);
     insert.bind(5, confidence);
     insert.step_done();
-
-    const EdgeId id = sqlite3_last_insert_rowid(db_);
-    Statement select(db_, R"sql(
-        SELECT id, source_node_id, target_node_id, relation, weight, confidence,
-               created_at, last_access, access_count
-        FROM edges WHERE id = ?;
-    )sql");
-    select.bind(1, id);
-    if (!select.step_row()) {
-        throw std::runtime_error("created edge could not be read");
-    }
-    return read_edge(select.get(), 0);
+    return select_edge(db_, sqlite3_last_insert_rowid(db_));
 }
 
-std::vector<RecallResult> Database::recall(NodeId node_id) {
+std::vector<RecallResult> Database::recall(NodeId node_id, int max_depth) {
+    if (max_depth < 1) {
+        throw std::invalid_argument("depth must be at least 1");
+    }
     if (!node_exists(node_id)) {
         throw std::invalid_argument("node does not exist");
     }
 
+    struct Candidate {
+        Node node;
+        double score;
+        std::vector<Edge> path;
+    };
+
     execute(db_, "BEGIN IMMEDIATE;");
     try {
-        Statement update(db_, R"sql(
-            UPDATE edges
-            SET last_access = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
-                access_count = access_count + 1
-            WHERE source_node_id = ? OR target_node_id = ?;
-        )sql");
-        update.bind(1, node_id);
-        update.bind(2, node_id);
-        update.step_done();
+        std::unordered_map<NodeId, Candidate> best;
+        std::unordered_set<NodeId> path_nodes{node_id};
+        std::vector<Edge> path_edges;
 
-        Statement select(db_, R"sql(
-            SELECT n.id, n.type, n.name,
-                   e.id, e.source_node_id, e.target_node_id, e.relation,
-                   e.weight, e.confidence, e.created_at, e.last_access, e.access_count
-            FROM edges e
-            JOIN nodes n ON n.id = CASE
-                WHEN e.source_node_id = ? THEN e.target_node_id
-                ELSE e.source_node_id
-            END
-            WHERE e.source_node_id = ? OR e.target_node_id = ?
-            ORDER BY e.weight DESC, e.confidence DESC, n.id ASC;
-        )sql");
-        select.bind(1, node_id);
-        select.bind(2, node_id);
-        select.bind(3, node_id);
+        std::function<void(NodeId, int, double)> visit =
+            [&](NodeId current, int current_depth, double current_score) {
+                if (current_depth == max_depth) {
+                    return;
+                }
+
+                Statement adjacent(db_, R"sql(
+                    SELECT n.id, n.type, n.name, n.normalized_name,
+                           e.id, e.source_node_id, e.target_node_id, e.relation,
+                           e.weight, e.confidence, e.created_at, e.last_access, e.access_count
+                    FROM edges e
+                    JOIN nodes n ON n.id = CASE
+                        WHEN e.source_node_id = ? THEN e.target_node_id
+                        ELSE e.source_node_id
+                    END
+                    WHERE e.source_node_id = ? OR e.target_node_id = ?;
+                )sql");
+                adjacent.bind(1, current);
+                adjacent.bind(2, current);
+                adjacent.bind(3, current);
+
+                struct Neighbor {
+                    Node node;
+                    Edge edge;
+                };
+                std::vector<Neighbor> neighbors;
+                while (adjacent.step_row()) {
+                    neighbors.push_back(
+                        Neighbor{read_node(adjacent.get(), 0), read_edge(adjacent.get(), 4)});
+                }
+
+                for (const auto& neighbor : neighbors) {
+                    if (path_nodes.count(neighbor.node.id) != 0) {
+                        continue;
+                    }
+                    const int next_depth = current_depth + 1;
+                    const double decay = next_depth == 1 ? 1.0 : kDepthDecay;
+                    const double score = current_score * neighbor.edge.weight *
+                                         neighbor.edge.confidence * decay;
+
+                    path_nodes.insert(neighbor.node.id);
+                    path_edges.push_back(neighbor.edge);
+
+                    const auto found = best.find(neighbor.node.id);
+                    if (found == best.end() || score > found->second.score) {
+                        best.insert_or_assign(
+                            neighbor.node.id, Candidate{neighbor.node, score, path_edges});
+                    }
+
+                    visit(neighbor.node.id, next_depth, score);
+                    path_edges.pop_back();
+                    path_nodes.erase(neighbor.node.id);
+                }
+            };
+
+        visit(node_id, 0, 1.0);
+
+        std::unordered_set<EdgeId> accessed_edges;
+        for (const auto& entry : best) {
+            for (const auto& edge : entry.second.path) {
+                accessed_edges.insert(edge.id);
+            }
+        }
+        for (const EdgeId edge_id : accessed_edges) {
+            Statement update(db_, R"sql(
+                UPDATE edges
+                SET last_access = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                    access_count = access_count + 1
+                WHERE id = ?;
+            )sql");
+            update.bind(1, edge_id);
+            update.step_done();
+        }
 
         std::vector<RecallResult> results;
-        while (select.step_row()) {
-            results.push_back(RecallResult{
-                Node{sqlite3_column_int64(select.get(), 0),
-                     text_column(select.get(), 1), text_column(select.get(), 2)},
-                read_edge(select.get(), 3),
-            });
+        results.reserve(best.size());
+        for (auto& entry : best) {
+            Candidate& candidate = entry.second;
+            for (Edge& edge : candidate.path) {
+                edge = select_edge(db_, edge.id);
+            }
+            results.push_back(RecallResult{candidate.node, candidate.path.back(),
+                                           candidate.score,
+                                           static_cast<int>(candidate.path.size()),
+                                           std::move(candidate.path)});
         }
+        std::sort(results.begin(), results.end(), [](const RecallResult& left,
+                                                     const RecallResult& right) {
+            if (left.association_score != right.association_score) {
+                return left.association_score > right.association_score;
+            }
+            if (left.depth != right.depth) {
+                return left.depth < right.depth;
+            }
+            return left.node.id < right.node.id;
+        });
+
         execute(db_, "COMMIT;");
         return results;
     } catch (...) {
@@ -262,4 +469,3 @@ std::vector<RecallResult> Database::recall(NodeId node_id) {
 }
 
 }  // namespace neurofs
-

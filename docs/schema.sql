@@ -3,8 +3,12 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS nodes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     type TEXT NOT NULL CHECK(length(trim(type)) > 0),
-    name TEXT NOT NULL CHECK(length(trim(name)) > 0)
+    name TEXT NOT NULL CHECK(length(trim(name)) > 0),
+    normalized_name TEXT NOT NULL CHECK(length(normalized_name) > 0)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_nodes_type_normalized_name
+    ON nodes(type, normalized_name);
 
 CREATE TABLE IF NOT EXISTS edges (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
