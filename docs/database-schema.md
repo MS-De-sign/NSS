@@ -34,6 +34,45 @@ klaren Fehlermeldung abgebrochen, statt Nodes und Edges still zusammenzuführen.
 | `created_at` | `TEXT` | UTC, automatisch | Erstellungszeit im ISO-8601-Format |
 | `last_access` | `TEXT` | UTC, automatisch/bei Recall aktualisiert | Letzter Zugriff im ISO-8601-Format |
 | `access_count` | `INTEGER` | Nicht negativ, Standard `0` | Zahl der Recall-Zugriffe |
+| `base_weight` | `REAL` | Standard `1.0` | Manuell gesetzter Prior für das Assoziationsgewicht |
+| `base_confidence` | `REAL` | Bereich 0 bis 1 | Manuell gesetzter Prior für die Überzeugung |
+
+`weight` und `confidence` sind die aktuell wirksamen Werte. Sobald Evidenz vorliegt,
+werden sie deterministisch aus den unveränderten `base_*`-Werten und allen
+Evidenzdatensätzen neu berechnet. Dadurch bleibt die manuelle Ausgangsaussage
+erhalten und Änderungen der Quellen-Reliability können rückwirkend berechnet werden.
+
+## `information_sources`
+
+Diese Tabelle beschreibt die allgemeine Herkunft von Informationen. Der Core legt
+keine Quellentypen fest; `kind` kann beispielsweise `document`, `conversation`,
+`sensor`, `database`, `api`, `file` oder `website` sein.
+
+| Spalte | Bedeutung |
+|---|---|
+| `kind`, `locator` | Eindeutige fachliche Identität der Quelle |
+| `display_name` | Optionaler Anzeigename |
+| `independence_key` | Gruppe potenziell voneinander abhängiger oder kopierter Quellen |
+| `reliability` | Gewicht der Quelle zwischen 0 und 1 |
+
+## `information_items`
+
+Ein Informationsobjekt ist eine konkrete, versionierte Eingabe einer Quelle. Die
+Kombination aus Quelle, externer Referenz und Inhaltshash ist eindeutig. Derselbe
+Inhalt wird damit idempotent verarbeitet; eine geänderte Revision erhält eine neue ID.
+
+## `edge_evidence`
+
+| Spalte | Bedeutung |
+|---|---|
+| `edge_id` | Gerichtete Behauptung, auf die sich die Evidenz bezieht |
+| `information_item_id` | Konkretes Informationsobjekt als Herkunft |
+| `stance` | `1` unterstützt, `-1` widerspricht |
+| `extraction_confidence` | Sicherheit der vorgeschalteten Analyse zwischen 0 und 1 |
+
+Pro Informationsobjekt und Edge ist nur eine Evidenz zulässig. Ein erneuter
+identischer Import ist idempotent; ein widersprüchlicher Reimport desselben Objekts
+wird abgelehnt.
 
 Selbstbezüge sind ausgeschlossen. Die Kombination aus Ausgangsknoten, Zielknoten und
 Relation ist eindeutig; verschiedene Relationstypen zwischen demselben geordneten
@@ -59,3 +98,22 @@ eindeutige Edge, die zu mindestens einem schließlich ausgewählten Bestpfad geh
 Edges, die während der Suche nur untersucht wurden oder ausschließlich in
 unterlegenen Alternativpfaden liegen, werden nicht aktualisiert. Traversierung,
 Metadaten-Update und Ergebnisaufbau laufen innerhalb derselben Transaktion.
+
+## Evidenzaggregation
+
+Evidenzbeiträge werden zunächst anhand von `independence_key` gruppiert. Innerhalb
+einer Gruppe wächst der Beitrag sättigend. Dadurch wirken viele Kopien derselben
+Ausgangsquelle schwächer als dieselbe Anzahl unabhängiger Quellen.
+
+```text
+effective = source.reliability * evidence.extraction_confidence
+group_strength = 1 - exp(-sum(effective))
+learned_association = 1 - exp(-(support_strength + contradiction_strength))
+weight = base_weight + learned_association
+confidence = sigmoid(logit(base_confidence) + support_strength - contradiction_strength)
+```
+
+Support erhöht die Confidence, Widerspruch senkt sie. Beide erhöhen die reine
+Assoziationsstärke, da auch eine explizite Verneinung zwei Konzepte inhaltlich
+miteinander verbindet. Die vollständigen Regeln und Identitätsinvarianten stehen in
+[`architecture-0.3.md`](architecture-0.3.md).

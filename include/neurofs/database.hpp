@@ -10,6 +10,9 @@ namespace neurofs {
 
 using NodeId = std::int64_t;
 using EdgeId = std::int64_t;
+using SourceId = std::int64_t;
+using InformationItemId = std::int64_t;
+using EvidenceId = std::int64_t;
 
 struct Node {
     NodeId id;
@@ -28,6 +31,55 @@ struct Edge {
     std::string created_at;
     std::string last_access;
     std::int64_t access_count;
+    double base_weight;
+    double base_confidence;
+};
+
+struct InformationSource {
+    SourceId id;
+    std::string kind;
+    std::string locator;
+    std::string display_name;
+    std::string independence_key;
+    double reliability;
+    std::string created_at;
+};
+
+struct InformationItem {
+    InformationItemId id;
+    SourceId source_id;
+    std::string external_ref;
+    std::string content_hash;
+    std::string observed_at;
+};
+
+enum class EvidenceStance : int {
+    Contradict = -1,
+    Support = 1,
+};
+
+struct Evidence {
+    EvidenceId id;
+    EdgeId edge_id;
+    InformationItemId information_item_id;
+    EvidenceStance stance;
+    double extraction_confidence;
+    std::string created_at;
+};
+
+struct EvidenceSummary {
+    std::int64_t support_count;
+    std::int64_t contradiction_count;
+    std::int64_t independence_groups;
+    double learned_association;
+    double support_strength;
+    double contradiction_strength;
+};
+
+struct ObservationResult {
+    Edge edge;
+    Evidence evidence;
+    EvidenceSummary summary;
 };
 
 struct RecallResult {
@@ -55,6 +107,23 @@ public:
                      const std::string& relation,
                      double weight = 1.0,
                      double confidence = 1.0);
+    InformationSource get_or_create_source(const std::string& kind,
+                                            const std::string& locator,
+                                            const std::string& display_name = {},
+                                            const std::string& independence_key = {},
+                                            double reliability = 1.0);
+    InformationSource set_source_reliability(SourceId source_id, double reliability);
+    InformationItem get_or_create_information_item(SourceId source_id,
+                                                     const std::string& external_ref,
+                                                     const std::string& content_hash);
+    ObservationResult observe(InformationItemId information_item_id,
+                              NodeId source_node_id,
+                              NodeId target_node_id,
+                              const std::string& relation,
+                              EvidenceStance stance,
+                              double extraction_confidence = 1.0);
+    EvidenceSummary evidence_summary(EdgeId edge_id) const;
+    std::vector<Evidence> list_evidence(EdgeId edge_id) const;
     std::vector<RecallResult> recall(NodeId node_id, int depth = 1);
 
 private:
@@ -62,7 +131,7 @@ private:
 
     void initialize_schema();
     bool node_exists(NodeId node_id) const;
+    Edge recompute_edge(EdgeId edge_id);
 };
 
 }  // namespace neurofs
-

@@ -23,11 +23,55 @@ CREATE TABLE IF NOT EXISTS edges (
     last_access TEXT NOT NULL
         DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     access_count INTEGER NOT NULL DEFAULT 0 CHECK(access_count >= 0),
+    base_weight REAL NOT NULL DEFAULT 1.0,
+    base_confidence REAL NOT NULL DEFAULT 1.0
+        CHECK(base_confidence >= 0.0 AND base_confidence <= 1.0),
     CHECK(source_node_id <> target_node_id),
     UNIQUE(source_node_id, target_node_id, relation)
+);
+
+CREATE TABLE IF NOT EXISTS information_sources (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL CHECK(length(trim(kind)) > 0),
+    locator TEXT NOT NULL CHECK(length(trim(locator)) > 0),
+    display_name TEXT NOT NULL DEFAULT '',
+    independence_key TEXT NOT NULL CHECK(length(trim(independence_key)) > 0),
+    reliability REAL NOT NULL DEFAULT 1.0
+        CHECK(reliability >= 0.0 AND reliability <= 1.0),
+    created_at TEXT NOT NULL
+        DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE(kind, locator)
+);
+
+CREATE TABLE IF NOT EXISTS information_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id INTEGER NOT NULL
+        REFERENCES information_sources(id) ON DELETE CASCADE,
+    external_ref TEXT NOT NULL CHECK(length(trim(external_ref)) > 0),
+    content_hash TEXT NOT NULL CHECK(length(trim(content_hash)) > 0),
+    observed_at TEXT NOT NULL
+        DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE(source_id, external_ref, content_hash)
+);
+
+CREATE TABLE IF NOT EXISTS edge_evidence (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    edge_id INTEGER NOT NULL REFERENCES edges(id) ON DELETE CASCADE,
+    information_item_id INTEGER NOT NULL
+        REFERENCES information_items(id) ON DELETE CASCADE,
+    stance INTEGER NOT NULL CHECK(stance IN (-1, 1)),
+    extraction_confidence REAL NOT NULL
+        CHECK(extraction_confidence >= 0.0 AND extraction_confidence <= 1.0),
+    created_at TEXT NOT NULL
+        DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE(edge_id, information_item_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_edges_source_weight
     ON edges(source_node_id, weight DESC);
 CREATE INDEX IF NOT EXISTS idx_edges_target_weight
     ON edges(target_node_id, weight DESC);
+CREATE INDEX IF NOT EXISTS idx_information_items_source
+    ON information_items(source_id);
+CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge
+    ON edge_evidence(edge_id);

@@ -171,6 +171,125 @@ void test_cycle_avoidance_and_best_path() {
           "traversed edges outside selected best paths do not receive access metadata");
 }
 
+void test_generic_sources_and_information_items() {
+    neurofs::Database db(":memory:");
+    const auto source = db.get_or_create_source(
+        " Website ", "https://example.test/data", "Example", "publisher:example", 0.8);
+    const auto same = db.get_or_create_source(
+        "website", "https://example.test/data", "Ignored", "other-key", 0.2);
+    check(source.id == same.id, "source get-or-create is stable");
+    check(source.kind == "website" && same.display_name == "Example",
+          "source kind is normalized and first metadata is retained");
+    check_close(source.reliability, 0.8, "source reliability is retained");
+
+    const auto item =
+        db.get_or_create_information_item(source.id, "article-1", "sha256:abc");
+    const auto duplicate =
+        db.get_or_create_information_item(source.id, "article-1", "sha256:abc");
+    const auto revision =
+        db.get_or_create_information_item(source.id, "article-1", "sha256:def");
+    check(item.id == duplicate.id, "identical information items are deduplicated");
+    check(revision.id != item.id, "a changed content hash creates a new revision");
+    check_throws<std::invalid_argument>(
+        [&] { db.get_or_create_information_item(9999, "missing", "hash"); },
+        "information item requires an existing source");
+}
+
+void test_evidence_learning_and_identity_invariant() {
+    neurofs::Database db(":memory:");
+    const auto fire = db.create_node("concept", "Feuer");
+    const auto warmth = db.create_node("concept", "Wärme");
+    const auto heater = db.create_node("concept", "Heizung");
+
+    const auto source_a = db.get_or_create_source(
+        "document", "doc-a", "Document A", "publisher:a", 1.0);
+    const auto source_b = db.get_or_create_source(
+        "conversation", "conversation-b", "Conversation B", "speaker:b", 1.0);
+    const auto item_a1 =
+        db.get_or_create_information_item(source_a.id, "page-1", "hash-a1");
+    const auto item_a2 =
+        db.get_or_create_information_item(source_a.id, "page-2", "hash-a2");
+    const auto item_b1 =
+        db.get_or_create_information_item(source_b.id, "message-1", "hash-b1");
+
+    const auto first = db.observe(item_a1.id, fire.id, warmth.id, "ERZEUGT",
+                                  neurofs::EvidenceStance::Support, 1.0);
+    const auto duplicate = db.observe(item_a1.id, fire.id, warmth.id, "ERZEUGT",
+                                      neurofs::EvidenceStance::Support, 1.0);
+    check(first.evidence.id == duplicate.evidence.id,
+          "replaying one information item is idempotent");
+    check(duplicate.summary.support_count == 1,
+          "duplicate evidence does not increase support count");
+
+    const auto repeated = db.observe(item_a2.id, fire.id, warmth.id, "ERZEUGT",
+                                     neurofs::EvidenceStance::Support, 1.0);
+    check(repeated.edge.weight > first.edge.weight &&
+              repeated.edge.confidence > first.edge.confidence,
+          "repeated supporting information strengthens association and belief");
+
+    const auto contradicted = db.observe(item_b1.id, fire.id, warmth.id, "ERZEUGT",
+                                         neurofs::EvidenceStance::Contradict, 1.0);
+    check(contradicted.edge.weight > repeated.edge.weight,
+          "contradiction still strengthens conceptual association");
+    check(contradicted.edge.confidence < repeated.edge.confidence,
+          "contradiction lowers belief confidence");
+    check(contradicted.summary.support_count == 2 &&
+              contradicted.summary.contradiction_count == 1,
+          "support and contradiction remain separately auditable");
+    check(db.list_evidence(contradicted.edge.id).size() == 3,
+          "all independent evidence records remain available");
+
+    const auto identity_claim = db.observe(
+        item_a1.id, heater.id, fire.id, "IST", neurofs::EvidenceStance::Support, 0.9);
+    check(identity_claim.edge.source_node_id == heater.id &&
+              identity_claim.edge.target_node_id == fire.id,
+          "an identity-like claim remains a relation between distinct nodes");
+    check(db.get_or_create_node("concept", "Heizung").id == heater.id &&
+              db.get_or_create_node("concept", "Feuer").id == fire.id &&
+              heater.id != fire.id,
+          "learning never merges associated concept identities");
+}
+
+void test_independence_groups_and_source_reliability() {
+    neurofs::Database db(":memory:");
+    const auto subject = db.create_node("concept", "Subject");
+    const auto object = db.create_node("concept", "Object");
+    const auto original =
+        db.get_or_create_source("document", "original", "", "shared-origin", 1.0);
+    const auto copy =
+        db.get_or_create_source("website", "copy", "", "shared-origin", 1.0);
+    const auto independent =
+        db.get_or_create_source("sensor", "sensor-1", "", "sensor-1", 1.0);
+    const auto original_item =
+        db.get_or_create_information_item(original.id, "1", "hash-1");
+    const auto copy_item = db.get_or_create_information_item(copy.id, "1", "hash-2");
+    const auto independent_item =
+        db.get_or_create_information_item(independent.id, "1", "hash-3");
+
+    const auto first = db.observe(original_item.id, subject.id, object.id, "RELATED",
+                                  neurofs::EvidenceStance::Support, 1.0);
+    const auto copied = db.observe(copy_item.id, subject.id, object.id, "RELATED",
+                                   neurofs::EvidenceStance::Support, 1.0);
+    const auto independent_result = db.observe(
+        independent_item.id, subject.id, object.id, "RELATED",
+        neurofs::EvidenceStance::Support, 1.0);
+
+    const double copied_gain = copied.edge.confidence - first.edge.confidence;
+    const double independent_gain =
+        independent_result.edge.confidence - copied.edge.confidence;
+    check(independent_gain > copied_gain,
+          "an independent source contributes more than another copy group member");
+    check(copied.summary.independence_groups == 1 &&
+              independent_result.summary.independence_groups == 2,
+          "independence groups are counted explicitly");
+
+    const auto disabled = db.set_source_reliability(independent.id, 0.0);
+    check_close(disabled.reliability, 0.0, "source reliability can be revised");
+    const auto revised = db.evidence_summary(independent_result.edge.id);
+    check(revised.support_strength < independent_result.summary.support_strength,
+          "reliability changes recompute existing evidence strength");
+}
+
 void test_recall_validation() {
     neurofs::Database db(":memory:");
     const auto isolated = db.create_node("topic", "Isolated");
@@ -188,6 +307,9 @@ int main() {
     test_create_link();
     test_multi_hop_scores_and_sorting();
     test_cycle_avoidance_and_best_path();
+    test_generic_sources_and_information_items();
+    test_evidence_learning_and_identity_invariant();
+    test_independence_groups_and_source_reliability();
     test_recall_validation();
 
     if (failures == 0) {

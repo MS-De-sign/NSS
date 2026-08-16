@@ -103,6 +103,41 @@ Edge read_edge(sqlite3_stmt* statement, int offset) {
         text_column(statement, offset + 6),
         text_column(statement, offset + 7),
         sqlite3_column_int64(statement, offset + 8),
+        sqlite3_column_double(statement, offset + 9),
+        sqlite3_column_double(statement, offset + 10),
+    };
+}
+
+InformationSource read_information_source(sqlite3_stmt* statement, int offset) {
+    return InformationSource{
+        sqlite3_column_int64(statement, offset),
+        text_column(statement, offset + 1),
+        text_column(statement, offset + 2),
+        text_column(statement, offset + 3),
+        text_column(statement, offset + 4),
+        sqlite3_column_double(statement, offset + 5),
+        text_column(statement, offset + 6),
+    };
+}
+
+InformationItem read_information_item(sqlite3_stmt* statement, int offset) {
+    return InformationItem{
+        sqlite3_column_int64(statement, offset),
+        sqlite3_column_int64(statement, offset + 1),
+        text_column(statement, offset + 2),
+        text_column(statement, offset + 3),
+        text_column(statement, offset + 4),
+    };
+}
+
+Evidence read_evidence(sqlite3_stmt* statement, int offset) {
+    return Evidence{
+        sqlite3_column_int64(statement, offset),
+        sqlite3_column_int64(statement, offset + 1),
+        sqlite3_column_int64(statement, offset + 2),
+        static_cast<EvidenceStance>(sqlite3_column_int(statement, offset + 3)),
+        sqlite3_column_double(statement, offset + 4),
+        text_column(statement, offset + 5),
     };
 }
 
@@ -147,7 +182,7 @@ bool table_has_column(sqlite3* db, const std::string& table, const std::string& 
 Edge select_edge(sqlite3* db, EdgeId id) {
     Statement select(db, R"sql(
         SELECT id, source_node_id, target_node_id, relation, weight, confidence,
-               created_at, last_access, access_count
+               created_at, last_access, access_count, base_weight, base_confidence
         FROM edges WHERE id = ?;
     )sql");
     select.bind(1, id);
@@ -155,6 +190,21 @@ Edge select_edge(sqlite3* db, EdgeId id) {
         throw std::runtime_error("edge could not be read");
     }
     return read_edge(select.get(), 0);
+}
+
+double bounded_logit(double probability) {
+    constexpr double epsilon = 1e-6;
+    const double bounded = std::max(epsilon, std::min(1.0 - epsilon, probability));
+    return std::log(bounded / (1.0 - bounded));
+}
+
+double sigmoid(double value) {
+    if (value >= 0.0) {
+        const double inverse = std::exp(-value);
+        return 1.0 / (1.0 + inverse);
+    }
+    const double exponential = std::exp(value);
+    return exponential / (1.0 + exponential);
 }
 
 }  // namespace
@@ -201,18 +251,68 @@ void Database::initialize_schema() {
             created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
             last_access TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
             access_count INTEGER NOT NULL DEFAULT 0 CHECK(access_count >= 0),
+            base_weight REAL NOT NULL DEFAULT 1.0,
+            base_confidence REAL NOT NULL DEFAULT 1.0
+                CHECK(base_confidence >= 0.0 AND base_confidence <= 1.0),
             CHECK(source_node_id <> target_node_id),
             UNIQUE(source_node_id, target_node_id, relation)
+        );
+
+        CREATE TABLE IF NOT EXISTS information_sources (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL CHECK(length(trim(kind)) > 0),
+            locator TEXT NOT NULL CHECK(length(trim(locator)) > 0),
+            display_name TEXT NOT NULL DEFAULT '',
+            independence_key TEXT NOT NULL CHECK(length(trim(independence_key)) > 0),
+            reliability REAL NOT NULL DEFAULT 1.0
+                CHECK(reliability >= 0.0 AND reliability <= 1.0),
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            UNIQUE(kind, locator)
+        );
+
+        CREATE TABLE IF NOT EXISTS information_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source_id INTEGER NOT NULL REFERENCES information_sources(id) ON DELETE CASCADE,
+            external_ref TEXT NOT NULL CHECK(length(trim(external_ref)) > 0),
+            content_hash TEXT NOT NULL CHECK(length(trim(content_hash)) > 0),
+            observed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            UNIQUE(source_id, external_ref, content_hash)
+        );
+
+        CREATE TABLE IF NOT EXISTS edge_evidence (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            edge_id INTEGER NOT NULL REFERENCES edges(id) ON DELETE CASCADE,
+            information_item_id INTEGER NOT NULL
+                REFERENCES information_items(id) ON DELETE CASCADE,
+            stance INTEGER NOT NULL CHECK(stance IN (-1, 1)),
+            extraction_confidence REAL NOT NULL
+                CHECK(extraction_confidence >= 0.0 AND extraction_confidence <= 1.0),
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            UNIQUE(edge_id, information_item_id)
         );
 
         CREATE INDEX IF NOT EXISTS idx_edges_source_weight
             ON edges(source_node_id, weight DESC);
         CREATE INDEX IF NOT EXISTS idx_edges_target_weight
             ON edges(target_node_id, weight DESC);
+        CREATE INDEX IF NOT EXISTS idx_information_items_source
+            ON information_items(source_id);
+        CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge
+            ON edge_evidence(edge_id);
     )sql");
 
     if (!table_has_column(db_, "nodes", "normalized_name")) {
         execute(db_, "ALTER TABLE nodes ADD COLUMN normalized_name TEXT;");
+    }
+    if (!table_has_column(db_, "edges", "base_weight")) {
+        execute(db_, "ALTER TABLE edges ADD COLUMN base_weight REAL;");
+        execute(db_, "UPDATE edges SET base_weight = weight WHERE base_weight IS NULL;");
+    }
+    if (!table_has_column(db_, "edges", "base_confidence")) {
+        execute(db_, "ALTER TABLE edges ADD COLUMN base_confidence REAL;");
+        execute(db_,
+                "UPDATE edges SET base_confidence = confidence "
+                "WHERE base_confidence IS NULL;");
     }
 
     std::vector<std::pair<NodeId, std::string>> names;
@@ -331,16 +431,348 @@ Edge Database::create_link(NodeId source_node_id,
     }
 
     Statement insert(db_, R"sql(
-        INSERT INTO edges(source_node_id, target_node_id, relation, weight, confidence)
-        VALUES (?, ?, ?, ?, ?);
+        INSERT INTO edges(source_node_id, target_node_id, relation, weight, confidence,
+                          base_weight, base_confidence)
+        VALUES (?, ?, ?, ?, ?, ?, ?);
     )sql");
     insert.bind(1, source_node_id);
     insert.bind(2, target_node_id);
     insert.bind(3, stored_relation);
     insert.bind(4, weight);
     insert.bind(5, confidence);
+    insert.bind(6, weight);
+    insert.bind(7, confidence);
     insert.step_done();
     return select_edge(db_, sqlite3_last_insert_rowid(db_));
+}
+
+InformationSource Database::get_or_create_source(const std::string& kind,
+                                                  const std::string& locator,
+                                                  const std::string& display_name,
+                                                  const std::string& independence_key,
+                                                  double reliability) {
+    if (!std::isfinite(reliability) || reliability < 0.0 || reliability > 1.0) {
+        throw std::invalid_argument("reliability must be between 0 and 1");
+    }
+    const std::string stored_kind = normalize_name(require_trimmed(kind, "kind"));
+    const std::string stored_locator = require_trimmed(locator, "locator");
+    const std::string stored_key = independence_key.empty()
+                                       ? stored_kind + ":" + stored_locator
+                                       : require_trimmed(independence_key, "independence-key");
+
+    {
+        Statement existing(db_, R"sql(
+            SELECT id, kind, locator, display_name, independence_key, reliability, created_at
+            FROM information_sources WHERE kind = ? AND locator = ?;
+        )sql");
+        existing.bind(1, stored_kind);
+        existing.bind(2, stored_locator);
+        if (existing.step_row()) {
+            return read_information_source(existing.get(), 0);
+        }
+    }
+
+    Statement insert(db_, R"sql(
+        INSERT INTO information_sources(
+            kind, locator, display_name, independence_key, reliability
+        ) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(kind, locator) DO NOTHING;
+    )sql");
+    insert.bind(1, stored_kind);
+    insert.bind(2, stored_locator);
+    insert.bind(3, display_name);
+    insert.bind(4, stored_key);
+    insert.bind(5, reliability);
+    insert.step_done();
+
+    Statement select(db_, R"sql(
+        SELECT id, kind, locator, display_name, independence_key, reliability, created_at
+        FROM information_sources WHERE kind = ? AND locator = ?;
+    )sql");
+    select.bind(1, stored_kind);
+    select.bind(2, stored_locator);
+    if (!select.step_row()) {
+        throw std::runtime_error("information source could not be read after get-or-create");
+    }
+    return read_information_source(select.get(), 0);
+}
+
+InformationSource Database::set_source_reliability(SourceId source_id, double reliability) {
+    if (!std::isfinite(reliability) || reliability < 0.0 || reliability > 1.0) {
+        throw std::invalid_argument("reliability must be between 0 and 1");
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        Statement update(db_, "UPDATE information_sources SET reliability = ? WHERE id = ?;");
+        update.bind(1, reliability);
+        update.bind(2, source_id);
+        update.step_done();
+        if (sqlite3_changes(db_) == 0) {
+            throw std::invalid_argument("information source does not exist");
+        }
+
+        std::vector<EdgeId> affected_edges;
+        {
+            Statement select_edges(db_, R"sql(
+                SELECT DISTINCT ev.edge_id
+                FROM edge_evidence ev
+                JOIN information_items item ON item.id = ev.information_item_id
+                WHERE item.source_id = ?;
+            )sql");
+            select_edges.bind(1, source_id);
+            while (select_edges.step_row()) {
+                affected_edges.push_back(sqlite3_column_int64(select_edges.get(), 0));
+            }
+        }
+        for (const EdgeId edge_id : affected_edges) {
+            recompute_edge(edge_id);
+        }
+
+        Statement select(db_, R"sql(
+            SELECT id, kind, locator, display_name, independence_key, reliability, created_at
+            FROM information_sources WHERE id = ?;
+        )sql");
+        select.bind(1, source_id);
+        if (!select.step_row()) {
+            throw std::runtime_error("updated information source could not be read");
+        }
+        const InformationSource source = read_information_source(select.get(), 0);
+        execute(db_, "COMMIT;");
+        return source;
+    } catch (...) {
+        sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
+}
+
+InformationItem Database::get_or_create_information_item(
+    SourceId source_id,
+    const std::string& external_ref,
+    const std::string& content_hash) {
+    const std::string stored_ref = require_trimmed(external_ref, "external-ref");
+    const std::string stored_hash = require_trimmed(content_hash, "content-hash");
+
+    {
+        Statement source(db_, "SELECT 1 FROM information_sources WHERE id = ?;");
+        source.bind(1, source_id);
+        if (!source.step_row()) {
+            throw std::invalid_argument("information source does not exist");
+        }
+    }
+    {
+        Statement existing(db_, R"sql(
+            SELECT id, source_id, external_ref, content_hash, observed_at
+            FROM information_items
+            WHERE source_id = ? AND external_ref = ? AND content_hash = ?;
+        )sql");
+        existing.bind(1, source_id);
+        existing.bind(2, stored_ref);
+        existing.bind(3, stored_hash);
+        if (existing.step_row()) {
+            return read_information_item(existing.get(), 0);
+        }
+    }
+
+    Statement insert(db_, R"sql(
+        INSERT INTO information_items(source_id, external_ref, content_hash)
+        VALUES (?, ?, ?)
+        ON CONFLICT(source_id, external_ref, content_hash) DO NOTHING;
+    )sql");
+    insert.bind(1, source_id);
+    insert.bind(2, stored_ref);
+    insert.bind(3, stored_hash);
+    insert.step_done();
+
+    Statement select(db_, R"sql(
+        SELECT id, source_id, external_ref, content_hash, observed_at
+        FROM information_items
+        WHERE source_id = ? AND external_ref = ? AND content_hash = ?;
+    )sql");
+    select.bind(1, source_id);
+    select.bind(2, stored_ref);
+    select.bind(3, stored_hash);
+    if (!select.step_row()) {
+        throw std::runtime_error("information item could not be read after get-or-create");
+    }
+    return read_information_item(select.get(), 0);
+}
+
+EvidenceSummary Database::evidence_summary(EdgeId edge_id) const {
+    select_edge(db_, edge_id);
+
+    EvidenceSummary summary{0, 0, 0, 0.0, 0.0, 0.0};
+    std::unordered_set<std::string> independence_groups;
+    Statement grouped(db_, R"sql(
+        SELECT ev.stance, source.independence_key,
+               SUM(source.reliability * ev.extraction_confidence), COUNT(*)
+        FROM edge_evidence ev
+        JOIN information_items item ON item.id = ev.information_item_id
+        JOIN information_sources source ON source.id = item.source_id
+        WHERE ev.edge_id = ?
+        GROUP BY source.independence_key, ev.stance;
+    )sql");
+    grouped.bind(1, edge_id);
+    while (grouped.step_row()) {
+        const int stance = sqlite3_column_int(grouped.get(), 0);
+        independence_groups.insert(text_column(grouped.get(), 1));
+        const double contribution =
+            1.0 - std::exp(-sqlite3_column_double(grouped.get(), 2));
+        const std::int64_t count = sqlite3_column_int64(grouped.get(), 3);
+        if (stance == static_cast<int>(EvidenceStance::Support)) {
+            summary.support_strength += contribution;
+            summary.support_count += count;
+        } else {
+            summary.contradiction_strength += contribution;
+            summary.contradiction_count += count;
+        }
+    }
+    summary.independence_groups = static_cast<std::int64_t>(independence_groups.size());
+    summary.learned_association =
+        1.0 - std::exp(-(summary.support_strength + summary.contradiction_strength));
+    return summary;
+}
+
+std::vector<Evidence> Database::list_evidence(EdgeId edge_id) const {
+    select_edge(db_, edge_id);
+    Statement select(db_, R"sql(
+        SELECT id, edge_id, information_item_id, stance, extraction_confidence, created_at
+        FROM edge_evidence WHERE edge_id = ? ORDER BY id ASC;
+    )sql");
+    select.bind(1, edge_id);
+    std::vector<Evidence> evidence;
+    while (select.step_row()) {
+        evidence.push_back(read_evidence(select.get(), 0));
+    }
+    return evidence;
+}
+
+Edge Database::recompute_edge(EdgeId edge_id) {
+    const Edge edge = select_edge(db_, edge_id);
+    const EvidenceSummary summary = evidence_summary(edge_id);
+    const double weight = edge.base_weight + summary.learned_association;
+    const double confidence = sigmoid(bounded_logit(edge.base_confidence) +
+                                      summary.support_strength -
+                                      summary.contradiction_strength);
+
+    Statement update(db_, "UPDATE edges SET weight = ?, confidence = ? WHERE id = ?;");
+    update.bind(1, weight);
+    update.bind(2, confidence);
+    update.bind(3, edge_id);
+    update.step_done();
+    return select_edge(db_, edge_id);
+}
+
+ObservationResult Database::observe(InformationItemId information_item_id,
+                                    NodeId source_node_id,
+                                    NodeId target_node_id,
+                                    const std::string& relation,
+                                    EvidenceStance stance,
+                                    double extraction_confidence) {
+    const std::string stored_relation = require_trimmed(relation, "relation");
+    if (stance != EvidenceStance::Support && stance != EvidenceStance::Contradict) {
+        throw std::invalid_argument("stance must be support or contradict");
+    }
+    if (!std::isfinite(extraction_confidence) || extraction_confidence < 0.0 ||
+        extraction_confidence > 1.0) {
+        throw std::invalid_argument("extraction confidence must be between 0 and 1");
+    }
+    if (source_node_id == target_node_id) {
+        throw std::invalid_argument("evidence cannot turn a node into itself");
+    }
+    if (!node_exists(source_node_id) || !node_exists(target_node_id)) {
+        throw std::invalid_argument("source and target nodes must exist");
+    }
+    {
+        Statement item(db_, "SELECT 1 FROM information_items WHERE id = ?;");
+        item.bind(1, information_item_id);
+        if (!item.step_row()) {
+            throw std::invalid_argument("information item does not exist");
+        }
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        EdgeId edge_id = 0;
+        {
+            Statement existing_edge(db_, R"sql(
+                SELECT id FROM edges
+                WHERE source_node_id = ? AND target_node_id = ? AND relation = ?;
+            )sql");
+            existing_edge.bind(1, source_node_id);
+            existing_edge.bind(2, target_node_id);
+            existing_edge.bind(3, stored_relation);
+            if (existing_edge.step_row()) {
+                edge_id = sqlite3_column_int64(existing_edge.get(), 0);
+            }
+        }
+        if (edge_id == 0) {
+            Statement insert_edge(db_, R"sql(
+                INSERT INTO edges(
+                    source_node_id, target_node_id, relation, weight, confidence,
+                    base_weight, base_confidence
+                ) VALUES (?, ?, ?, 0.0, 0.5, 0.0, 0.5);
+            )sql");
+            insert_edge.bind(1, source_node_id);
+            insert_edge.bind(2, target_node_id);
+            insert_edge.bind(3, stored_relation);
+            insert_edge.step_done();
+            edge_id = sqlite3_last_insert_rowid(db_);
+        }
+
+        Evidence evidence{};
+        bool already_observed = false;
+        {
+            Statement existing(db_, R"sql(
+                SELECT id, edge_id, information_item_id, stance,
+                       extraction_confidence, created_at
+                FROM edge_evidence
+                WHERE edge_id = ? AND information_item_id = ?;
+            )sql");
+            existing.bind(1, edge_id);
+            existing.bind(2, information_item_id);
+            if (existing.step_row()) {
+                evidence = read_evidence(existing.get(), 0);
+                already_observed = true;
+            }
+        }
+        if (already_observed) {
+            if (evidence.stance != stance ||
+                std::abs(evidence.extraction_confidence - extraction_confidence) > 1e-12) {
+                throw std::invalid_argument(
+                    "information item already supplied different evidence for this relation");
+            }
+        } else {
+            Statement insert(db_, R"sql(
+                INSERT INTO edge_evidence(
+                    edge_id, information_item_id, stance, extraction_confidence
+                ) VALUES (?, ?, ?, ?);
+            )sql");
+            insert.bind(1, edge_id);
+            insert.bind(2, information_item_id);
+            insert.bind(3, static_cast<std::int64_t>(stance));
+            insert.bind(4, extraction_confidence);
+            insert.step_done();
+            Statement select(db_, R"sql(
+                SELECT id, edge_id, information_item_id, stance,
+                       extraction_confidence, created_at
+                FROM edge_evidence WHERE id = ?;
+            )sql");
+            select.bind(1, sqlite3_last_insert_rowid(db_));
+            if (!select.step_row()) {
+                throw std::runtime_error("created evidence could not be read");
+            }
+            evidence = read_evidence(select.get(), 0);
+        }
+
+        const Edge edge = recompute_edge(edge_id);
+        const EvidenceSummary summary = evidence_summary(edge_id);
+        execute(db_, "COMMIT;");
+        return ObservationResult{edge, evidence, summary};
+    } catch (...) {
+        sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
 }
 
 std::vector<RecallResult> Database::recall(NodeId node_id, int max_depth) {
@@ -372,7 +804,8 @@ std::vector<RecallResult> Database::recall(NodeId node_id, int max_depth) {
                 Statement adjacent(db_, R"sql(
                     SELECT n.id, n.type, n.name, n.normalized_name,
                            e.id, e.source_node_id, e.target_node_id, e.relation,
-                           e.weight, e.confidence, e.created_at, e.last_access, e.access_count
+                           e.weight, e.confidence, e.created_at, e.last_access, e.access_count,
+                           e.base_weight, e.base_confidence
                     FROM edges e
                     JOIN nodes n ON n.id = CASE
                         WHEN e.source_node_id = ? THEN e.target_node_id

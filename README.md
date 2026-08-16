@@ -1,8 +1,10 @@
-# NeuroFS 0.2 Core
+# NeuroFS 0.3 Core
 
 Kleiner C++17-Graphspeicher mit SQLite-Backend. Nodes besitzen ID, Typ und Namen;
 gerichtete Edges speichern Relation, Gewicht, Confidence und Zugriffsmetadaten.
-Version 0.2 ergänzt normalisierte Concept Resolution und assoziatives Multi-Hop-Recall.
+Version 0.3 ergänzt den 0.2-Recall um quellenunabhängige, nachvollziehbare Evidenz.
+Unterstützende und widersprechende Informationen verändern Assoziationsgewicht und
+Confidence, ohne jemals Node-Identitäten zu verschmelzen.
 
 ## Bauen und testen
 
@@ -33,6 +35,15 @@ neurofs --db knowledge.db recall 1
 neurofs --db knowledge.db recall 1 --depth 3
 ```
 
+Strukturierte Evidenz kann aus beliebigen vorgeschalteten Analyzern stammen:
+
+```sh
+neurofs --db knowledge.db source get-or-create document report.pdf --independence-key publisher-a --reliability 0.9
+neurofs --db knowledge.db item get-or-create 1 page-4 sha256:abc123
+neurofs --db knowledge.db evidence observe 1 1 2 ERZEUGT support --confidence 0.95
+neurofs --db knowledge.db evidence list 1
+```
+
 Beispielausgabe von `recall`:
 
 ```text
@@ -58,6 +69,29 @@ Die Ergebnisse sind absteigend nach Score sortiert. `last_access` und
 mindestens einem zurückgegebenen Bestpfad liegen. Nur untersuchte Edges und Edges in
 unterlegenen Pfaden bleiben unverändert. Namen mit Leerzeichen müssen der Shell
 entsprechend in Anführungszeichen stehen.
+
+## Evidenzbasiertes Lernen
+
+Eine Quelle ist nicht auf Websites beschränkt. `kind` kann unter anderem ein
+Dokument, Gespräch, Sensor, Dateisystemobjekt, eine Datenbank, API oder Website
+bezeichnen. Ein Informationsobjekt identifiziert eine konkrete Version über
+externe Referenz und Inhaltshash.
+
+Jede Evidenz unterstützt eine gerichtete Relation oder widerspricht ihr. Wiederholte
+Information verstärkt die Werte mit abnehmendem Zusatznutzen. Quellen mit gleichem
+`independence_key` werden als potenziell abhängig behandelt; Kopien einer
+Ausgangsquelle zählen daher nicht wie unabhängige Bestätigungen. Eine veränderte
+Quellen-Reliability berechnet alle betroffenen Edges neu.
+
+`weight` beschreibt die Assoziationsstärke, `confidence` die Unterstützung der
+konkreten Behauptung und der Recall-Score die momentane Pfadaktivierung. Ein
+Widerspruch senkt die Confidence, bleibt aber vollständig mit Herkunft erhalten.
+
+NeuroFS analysiert in 0.3 noch keine Rohdaten selbst. Ein Analyzer oder Agent
+extrahiert Konzepte und Aussagen und übergibt sie an diese generische Evidenz-API.
+Recall und Lernen verschmelzen niemals Nodes und persistieren keine indirekten Pfade
+als neue Fakten. Die verbindlichen Regeln stehen in
+[docs/architecture-0.3.md](docs/architecture-0.3.md).
 
 Details und Constraints sind in [docs/database-schema.md](docs/database-schema.md)
 dokumentiert; [docs/schema.sql](docs/schema.sql) enthält das vollständige SQL-Schema.

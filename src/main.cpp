@@ -11,12 +11,17 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.2
+    output << R"(NeuroFS 0.3
 
 Usage:
   neurofs [--db PATH] node create <type> <name>
   neurofs [--db PATH] node get-or-create <type> <name>
   neurofs [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
+  neurofs [--db PATH] source get-or-create <kind> <locator> [--name NAME] [--independence-key KEY] [--reliability N]
+  neurofs [--db PATH] source reliability <source-id> <value>
+  neurofs [--db PATH] item get-or-create <source-id> <external-ref> <content-hash>
+  neurofs [--db PATH] evidence observe <item-id> <source-node-id> <target-node-id> <relation> <support|contradict> [--confidence N]
+  neurofs [--db PATH] evidence list <edge-id>
   neurofs [--db PATH] recall <node-id> [--depth N]
 
 Defaults:
@@ -62,6 +67,20 @@ std::vector<std::string> arguments(int argc, char* argv[]) {
         result.emplace_back(argv[index]);
     }
     return result;
+}
+
+neurofs::EvidenceStance parse_stance(const std::string& value) {
+    if (value == "support") {
+        return neurofs::EvidenceStance::Support;
+    }
+    if (value == "contradict") {
+        return neurofs::EvidenceStance::Contradict;
+    }
+    throw std::invalid_argument("stance must be support or contradict");
+}
+
+const char* stance_name(neurofs::EvidenceStance stance) {
+    return stance == neurofs::EvidenceStance::Support ? "support" : "contradict";
 }
 
 }  // namespace
@@ -126,6 +145,88 @@ int main(int argc, char* argv[]) {
             return EXIT_SUCCESS;
         }
 
+        if (args.size() >= 4 && args[0] == "source" && args[1] == "get-or-create") {
+            std::string display_name;
+            std::string independence_key;
+            double reliability = 1.0;
+            for (std::size_t index = 4; index < args.size();) {
+                if (index + 1 >= args.size()) {
+                    throw std::invalid_argument("missing value for " + args[index]);
+                }
+                if (args[index] == "--name") {
+                    display_name = args[index + 1];
+                } else if (args[index] == "--independence-key") {
+                    independence_key = args[index + 1];
+                } else if (args[index] == "--reliability") {
+                    reliability = parse_number(args[index + 1], "reliability");
+                } else {
+                    throw std::invalid_argument("unknown option: " + args[index]);
+                }
+                index += 2;
+            }
+            const auto source = database.get_or_create_source(
+                args[2], args[3], display_name, independence_key, reliability);
+            std::cout << "source " << source.id << ' ' << source.kind << ' ' << source.locator
+                      << " reliability=" << source.reliability
+                      << " independence_key=" << source.independence_key << '\n';
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 4 && args[0] == "source" && args[1] == "reliability") {
+            const auto source_id = parse_id(args[2], "source-id");
+            const double reliability = parse_number(args[3], "reliability");
+            const auto source = database.set_source_reliability(source_id, reliability);
+            std::cout << "source " << source.id << " reliability=" << source.reliability
+                      << '\n';
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 5 && args[0] == "item" && args[1] == "get-or-create") {
+            const auto source_id = parse_id(args[2], "source-id");
+            const auto item =
+                database.get_or_create_information_item(source_id, args[3], args[4]);
+            std::cout << "item " << item.id << " source=" << item.source_id
+                      << " ref=" << item.external_ref << " hash=" << item.content_hash
+                      << '\n';
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 7 || args.size() == 9) && args[0] == "evidence" &&
+            args[1] == "observe") {
+            const auto item_id = parse_id(args[2], "item-id");
+            const auto source_node_id = parse_id(args[3], "source-node-id");
+            const auto target_node_id = parse_id(args[4], "target-node-id");
+            const auto stance = parse_stance(args[6]);
+            double confidence = 1.0;
+            if (args.size() == 9) {
+                if (args[7] != "--confidence") {
+                    throw std::invalid_argument("unknown option: " + args[7]);
+                }
+                confidence = parse_number(args[8], "confidence");
+            }
+            const auto observation = database.observe(
+                item_id, source_node_id, target_node_id, args[5], stance, confidence);
+            std::cout << "evidence " << observation.evidence.id
+                      << " edge=" << observation.edge.id
+                      << " stance=" << stance_name(observation.evidence.stance)
+                      << " weight=" << observation.edge.weight
+                      << " confidence=" << observation.edge.confidence
+                      << " support=" << observation.summary.support_count
+                      << " contradict=" << observation.summary.contradiction_count << '\n';
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 3 && args[0] == "evidence" && args[1] == "list") {
+            const auto edge_id = parse_id(args[2], "edge-id");
+            const auto evidence = database.list_evidence(edge_id);
+            for (const auto& item : evidence) {
+                std::cout << item.id << '\t' << "item=" << item.information_item_id
+                          << '\t' << "stance=" << stance_name(item.stance)
+                          << '\t' << "confidence=" << item.extraction_confidence << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
         if ((args.size() == 2 || args.size() == 4) && args[0] == "recall") {
             const auto node_id = parse_id(args[1], "node-id");
             int depth = 1;
@@ -160,4 +261,3 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 }
-
