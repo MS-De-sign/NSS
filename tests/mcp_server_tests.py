@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--neurofs", required=True)
+    arguments = parser.parse_args()
+
+    repo = Path(__file__).resolve().parents[1]
+    server = repo / "tools" / "neurofs_mcp.py"
+    with tempfile.TemporaryDirectory(prefix="neurofs-mcp-") as temporary:
+        environment = os.environ.copy()
+        environment["NEUROFS_BIN"] = str(Path(arguments.neurofs).resolve())
+        environment["NEUROFS_DB"] = str(Path(temporary) / "knowledge.db")
+        process = subprocess.Popen(
+            [sys.executable, str(server)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=environment,
+        )
+        assert process.stdin is not None
+        assert process.stdout is not None
+
+        next_id = 0
+
+        def request(method: str, params: dict | None = None) -> dict:
+            nonlocal next_id
+            next_id += 1
+            message = {"jsonrpc": "2.0", "id": next_id, "method": method}
+            if params is not None:
+                message["params"] = params
+            process.stdin.write(
+                json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                + b"\n"
+            )
+            process.stdin.flush()
+            line = process.stdout.readline()
+            if not line:
+                stderr = process.stderr.read().decode("utf-8", errors="replace")
+                raise AssertionError(f"MCP server exited without response: {stderr}")
+            response = json.loads(line)
+            assert response["id"] == next_id, response
+            assert "error" not in response, response
+            return response["result"]
+
+        def call(name: str, tool_arguments: dict) -> dict:
+            result = request("tools/call", {"name": name, "arguments": tool_arguments})
+            assert not result.get("isError"), result
+            return result["structuredContent"]
+
+        initialized = request(
+            "initialize",
+            {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "neurofs-test", "version": "1"},
+            },
+        )
+        assert initialized["serverInfo"]["version"] == "0.4.0"
+        assert "never implicit identity" in initialized["instructions"]
+
+        tools = request("tools/list")["tools"]
+        names = {tool["name"] for tool in tools}
+        assert names == {
+            "neurofs_status",
+            "neurofs_remember",
+            "neurofs_remember_batch",
+            "neurofs_recall",
+            "neurofs_explain",
+            "neurofs_optimize",
+        }
+
+        fire = call(
+            "neurofs_remember",
+            {
+                "source_kind": "document",
+                "source_locator": "example-a",
+                "external_ref": "sentence-1",
+                "content": "Feuer erzeugt Wärme.",
+                "subject_name": "Feuer",
+                "relation": "ERZEUGT",
+                "object_name": "Wärme",
+                "stance": "support",
+                "extraction_confidence": 0.9,
+            },
+        )
+        heater = call(
+            "neurofs_remember_batch",
+            {
+                "source_kind": "document",
+                "source_locator": "example-b",
+                "external_ref": "sentence-1",
+                "content": "Eine Heizung erzeugt Wärme. Eine Kerze ist mit Feuer verbunden.",
+                "claims": [
+                    {
+                        "subject_name": "Heizung",
+                        "relation": "ERZEUGT",
+                        "object_name": "Wärme",
+                    },
+                    {
+                        "subject_name": "Kerze",
+                        "relation": "VERBUNDEN_MIT",
+                        "object_name": "Feuer",
+                    },
+                ],
+            },
+        )
+        assert fire["identity_merged"] is False
+        assert heater["claim_count"] == 2
+        assert fire["subject"]["id"] != heater["claims"][0]["subject"]["id"]
+
+        recalled = call(
+            "neurofs_recall",
+            {"node_name": "Feuer", "depth": 2, "limit": 20, "min_score": 0},
+        )
+        recalled_names = {entry["name"] for entry in recalled["results"]}
+        assert {"Wärme", "Heizung"}.issubset(recalled_names), recalled
+
+        explained = call(
+            "neurofs_explain", {"edge_id": fire["observation"]["edge_id"]}
+        )
+        assert explained["evidence"][0]["source_locator"] == "example-a"
+
+        status = call("neurofs_status", {})
+        assert status["nodes"] == 4
+        assert status["edges"] == 3
+        assert status["evidence"] == 3
+        optimized = call("neurofs_optimize", {"vacuum": False})
+        assert optimized["nodes"] == status["nodes"]
+
+        process.stdin.close()
+        return_code = process.wait(timeout=10)
+        assert return_code == 0
+
+    print("All NeuroFS MCP tests passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -60,6 +60,9 @@ void test_node_normalization_and_deduplication() {
     check_throws<std::invalid_argument>(
         [&] { db.get_or_create_node("concept", "   "); },
         "whitespace-only names are rejected");
+    const auto found = db.find_node("concept", " FEUER ");
+    check(found && found->id == first.id, "find resolves normalized names without creating");
+    check(!db.find_node("concept", "missing"), "find reports an unknown node");
 }
 
 void test_create_link() {
@@ -298,6 +301,52 @@ void test_recall_validation() {
                                         "recall rejects a missing node");
     check_throws<std::invalid_argument>([&] { db.recall(isolated.id, 0); },
                                         "recall rejects depth below one");
+    check_throws<std::invalid_argument>([&] { db.recall(isolated.id, 1, 0, -0.1); },
+                                        "recall rejects a negative minimum score");
+}
+
+void test_bounded_recall_and_database_operations() {
+    neurofs::Database db(":memory:");
+    const auto root = db.create_node("concept", "Root");
+    const auto strong = db.create_node("concept", "Strong");
+    const auto weak = db.create_node("concept", "Weak");
+    db.create_link(root.id, strong.id, "RELATED", 0.9, 1.0);
+    db.create_link(root.id, weak.id, "RELATED", 0.1, 1.0);
+
+    const auto limited = db.recall(root.id, 1, 1);
+    check(limited.size() == 1 && limited[0].node.id == strong.id,
+          "recall limit keeps only the strongest result");
+    const auto filtered = db.recall(root.id, 1, 0, 0.5);
+    check(filtered.size() == 1 && filtered[0].node.id == strong.id,
+          "minimum score filters weak results");
+
+    const auto stats = db.database_stats();
+    check(stats.node_count == 3 && stats.edge_count == 2,
+          "database statistics count graph records");
+    check(stats.page_size > 0 && stats.page_count > 0 && stats.allocated_bytes > 0,
+          "database statistics expose storage allocation");
+    const auto optimized = db.optimize(false);
+    check(optimized.node_count == stats.node_count && optimized.edge_count == stats.edge_count,
+          "non-destructive optimization retains knowledge");
+}
+
+void test_evidence_details_include_provenance() {
+    neurofs::Database db(":memory:");
+    const auto subject = db.create_node("concept", "Feuer");
+    const auto object = db.create_node("concept", "Wärme");
+    const auto source = db.get_or_create_source(
+        "document", "report.pdf", "Report", "publisher", 0.75);
+    const auto item = db.get_or_create_information_item(source.id, "page-2", "sha256:x");
+    const auto observation = db.observe(item.id, subject.id, object.id, "ERZEUGT",
+                                        neurofs::EvidenceStance::Support, 0.8);
+
+    const auto details = db.list_evidence_details(observation.edge.id);
+    check(details.size() == 1, "evidence explanation returns one detailed record");
+    if (!details.empty()) {
+        check(details[0].source.locator == "report.pdf" &&
+                  details[0].item.external_ref == "page-2",
+              "evidence explanation retains source and item provenance");
+    }
 }
 
 }  // namespace
@@ -311,6 +360,8 @@ int main() {
     test_evidence_learning_and_identity_invariant();
     test_independence_groups_and_source_reliability();
     test_recall_validation();
+    test_bounded_recall_and_database_operations();
+    test_evidence_details_include_provenance();
 
     if (failures == 0) {
         std::cout << "All NeuroFS tests passed.\n";

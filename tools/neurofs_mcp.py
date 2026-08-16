@@ -1,0 +1,456 @@
+#!/usr/bin/env python3
+"""Dependency-free local MCP bridge for the NeuroFS CLI."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import locale
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
+
+
+class CoreError(RuntimeError):
+    pass
+
+
+def _decode(raw: bytes) -> str:
+    encodings = ("utf-8", locale.getpreferredencoding(False), "cp1252")
+    for encoding in dict.fromkeys(encodings):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            pass
+    return raw.decode("utf-8", errors="replace")
+
+
+def _core_path() -> Path:
+    configured = os.environ.get("NEUROFS_BIN")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    executable = "neurofs.exe" if os.name == "nt" else "neurofs"
+    candidates = (
+        ROOT / "build" / "Release" / executable,
+        ROOT / "build" / executable,
+        ROOT / "build" / "Debug" / executable,
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    from_path = shutil.which("neurofs")
+    if from_path:
+        return Path(from_path)
+    raise CoreError(
+        "NeuroFS core is not built. Run scripts/build.ps1 first or set NEUROFS_BIN."
+    )
+
+
+def _database_path() -> Path:
+    configured = os.environ.get("NEUROFS_DB")
+    if configured:
+        path = Path(configured).expanduser()
+    elif os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        path = Path(os.environ["LOCALAPPDATA"]) / "NeuroFS" / "knowledge.db"
+    elif sys.platform == "darwin":
+        path = Path.home() / "Library" / "Application Support" / "NeuroFS" / "knowledge.db"
+    else:
+        data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+        path = data_home / "neurofs" / "knowledge.db"
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _run_core(*arguments: str) -> Any:
+    command = [str(_core_path()), "--db", str(_database_path()), "--json", *arguments]
+    completed = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    stdout = _decode(completed.stdout).strip()
+    stderr = _decode(completed.stderr).strip()
+    if completed.returncode != 0:
+        try:
+            message = json.loads(stderr).get("error", stderr)
+        except json.JSONDecodeError:
+            message = stderr or stdout or f"core exited with {completed.returncode}"
+        raise CoreError(str(message))
+    try:
+        return json.loads(stdout)
+    except json.JSONDecodeError as error:
+        raise CoreError(f"core returned invalid JSON: {stdout}") from error
+
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "neurofs_status",
+        "description": "Show local NeuroFS record counts and database storage usage.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_remember",
+        "description": (
+            "Store one source-backed directed claim. This creates an association only; "
+            "it never merges the subject and object identities."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source_kind": {"type": "string", "description": "document, website, conversation, sensor, file, API, or another source kind"},
+                "source_locator": {"type": "string", "description": "Stable source location or identifier"},
+                "source_name": {"type": "string"},
+                "independence_key": {"type": "string", "description": "Shared origin key for copied or dependent sources"},
+                "source_reliability": {"type": "number", "minimum": 0, "maximum": 1},
+                "external_ref": {"type": "string", "description": "Page, message, record, section, or revision identifier"},
+                "content_hash": {"type": "string", "description": "Stable content hash; optional when content is supplied"},
+                "content": {"type": "string", "description": "Optional content used only to compute a hash; it is not persisted"},
+                "subject_type": {"type": "string", "default": "concept"},
+                "subject_name": {"type": "string"},
+                "relation": {"type": "string"},
+                "object_type": {"type": "string", "default": "concept"},
+                "object_name": {"type": "string"},
+                "stance": {"type": "string", "enum": ["support", "contradict"], "default": "support"},
+                "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
+            },
+            "required": [
+                "source_kind",
+                "source_locator",
+                "external_ref",
+                "subject_name",
+                "relation",
+                "object_name",
+            ],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
+    },
+    {
+        "name": "neurofs_remember_batch",
+        "description": (
+            "Store multiple directed claims from one source item efficiently. Claims create "
+            "associations only and never merge concept identities."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source_kind": {"type": "string"},
+                "source_locator": {"type": "string"},
+                "source_name": {"type": "string"},
+                "independence_key": {"type": "string"},
+                "source_reliability": {"type": "number", "minimum": 0, "maximum": 1},
+                "external_ref": {"type": "string"},
+                "content_hash": {"type": "string"},
+                "content": {"type": "string", "description": "Used only for hashing; not persisted"},
+                "claims": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "subject_type": {"type": "string", "default": "concept"},
+                            "subject_name": {"type": "string"},
+                            "relation": {"type": "string"},
+                            "object_type": {"type": "string", "default": "concept"},
+                            "object_name": {"type": "string"},
+                            "stance": {"type": "string", "enum": ["support", "contradict"], "default": "support"},
+                            "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
+                        },
+                        "required": ["subject_name", "relation", "object_name"],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": [
+                "source_kind",
+                "source_locator",
+                "external_ref",
+                "claims",
+            ],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
+    },
+    {
+        "name": "neurofs_recall",
+        "description": "Recall the strongest direct and indirect associations for an existing concept.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "node_id": {"type": "integer", "minimum": 1},
+                "node_type": {"type": "string", "default": "concept"},
+                "node_name": {"type": "string"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 8, "default": 2},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+                "min_score": {"type": "number", "minimum": 0, "default": 0},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_explain",
+        "description": "List supporting and contradicting evidence with provenance for one edge.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"edge_id": {"type": "integer", "minimum": 1}},
+            "required": ["edge_id"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_optimize",
+        "description": "Refresh SQLite planner statistics; optionally compact free pages with VACUUM.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"vacuum": {"type": "boolean", "default": False}},
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
+    },
+]
+
+
+def _required(arguments: dict[str, Any], name: str) -> Any:
+    value = arguments.get(name)
+    if value is None or (isinstance(value, str) and not value.strip()):
+        raise CoreError(f"missing required argument: {name}")
+    return value
+
+
+def _source_and_item(arguments: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    content_hash = arguments.get("content_hash")
+    if not content_hash:
+        content = arguments.get("content")
+        if content is None:
+            raise CoreError("content_hash or content is required")
+        content_hash = "sha256:" + hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+    source_args = [
+        "source",
+        "get-or-create",
+        str(_required(arguments, "source_kind")),
+        str(_required(arguments, "source_locator")),
+    ]
+    if arguments.get("source_name"):
+        source_args.extend(("--name", str(arguments["source_name"])))
+    if arguments.get("independence_key"):
+        source_args.extend(("--independence-key", str(arguments["independence_key"])))
+    source_args.extend(
+        ("--reliability", str(arguments.get("source_reliability", 1.0)))
+    )
+    source = _run_core(*source_args)
+    item = _run_core(
+        "item",
+        "get-or-create",
+        str(source["id"]),
+        str(_required(arguments, "external_ref")),
+        str(content_hash),
+    )
+    return source, item
+
+
+def _store_claim(
+    item: dict[str, Any],
+    claim: dict[str, Any],
+    node_cache: dict[tuple[str, str], dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    cache = node_cache if node_cache is not None else {}
+    subject_type = str(claim.get("subject_type", "concept"))
+    subject_name = str(_required(claim, "subject_name"))
+    object_type = str(claim.get("object_type", "concept"))
+    object_name = str(_required(claim, "object_name"))
+    subject_key = (subject_type, subject_name)
+    object_key = (object_type, object_name)
+    subject = cache.get(subject_key)
+    if subject is None:
+        subject = _run_core("node", "get-or-create", subject_type, subject_name)
+        cache[subject_key] = subject
+    object_node = cache.get(object_key)
+    if object_node is None:
+        object_node = _run_core("node", "get-or-create", object_type, object_name)
+        cache[object_key] = object_node
+    observation = _run_core(
+        "evidence",
+        "observe",
+        str(item["id"]),
+        str(subject["id"]),
+        str(object_node["id"]),
+        str(_required(claim, "relation")),
+        str(claim.get("stance", "support")),
+        "--confidence",
+        str(claim.get("extraction_confidence", 1.0)),
+    )
+    return {
+        "subject": subject,
+        "object": object_node,
+        "observation": observation,
+        "identity_merged": False,
+    }
+
+
+def _remember(arguments: dict[str, Any]) -> dict[str, Any]:
+    source, item = _source_and_item(arguments)
+    stored = _store_claim(item, arguments)
+    return {"source": source, "item": item, **stored}
+
+
+def _remember_batch(arguments: dict[str, Any]) -> dict[str, Any]:
+    claims = _required(arguments, "claims")
+    if not isinstance(claims, list) or not claims:
+        raise CoreError("claims must be a non-empty array")
+    if len(claims) > 500:
+        raise CoreError("claims must contain at most 500 entries")
+    source, item = _source_and_item(arguments)
+    node_cache: dict[tuple[str, str], dict[str, Any]] = {}
+    stored = [_store_claim(item, claim, node_cache) for claim in claims]
+    return {
+        "source": source,
+        "item": item,
+        "claim_count": len(stored),
+        "claims": stored,
+        "identity_merged": False,
+    }
+
+
+def _recall(arguments: dict[str, Any]) -> dict[str, Any]:
+    node_id = arguments.get("node_id")
+    node: dict[str, Any] | None = None
+    if node_id is None:
+        node_name = _required(arguments, "node_name")
+        node = _run_core(
+            "node", "find", str(arguments.get("node_type", "concept")), str(node_name)
+        )
+        node_id = node["id"]
+    recall = _run_core(
+        "recall",
+        str(node_id),
+        "--depth",
+        str(arguments.get("depth", 2)),
+        "--limit",
+        str(arguments.get("limit", 20)),
+        "--min-score",
+        str(arguments.get("min_score", 0.0)),
+    )
+    return {"node": node or {"id": node_id}, "results": recall}
+
+
+def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    if name == "neurofs_status":
+        stats = _run_core("database", "stats")
+        stats["database_path"] = str(_database_path())
+        stats["core_path"] = str(_core_path())
+        return stats
+    if name == "neurofs_remember":
+        return _remember(arguments)
+    if name == "neurofs_remember_batch":
+        return _remember_batch(arguments)
+    if name == "neurofs_recall":
+        return _recall(arguments)
+    if name == "neurofs_explain":
+        return {
+            "edge_id": _required(arguments, "edge_id"),
+            "evidence": _run_core(
+                "evidence", "explain", str(_required(arguments, "edge_id"))
+            ),
+        }
+    if name == "neurofs_optimize":
+        command = ["database", "optimize"]
+        if arguments.get("vacuum", False):
+            command.append("--vacuum")
+        return _run_core(*command)
+    raise CoreError(f"unknown tool: {name}")
+
+
+def _result(request_id: Any, result: Any) -> dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+
+def _error(request_id: Any, code: int, message: str) -> dict[str, Any]:
+    return {
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "error": {"code": code, "message": message},
+    }
+
+
+def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
+    method = message.get("method")
+    request_id = message.get("id")
+    if method == "initialize":
+        requested = message.get("params", {}).get("protocolVersion")
+        protocol = requested if requested in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0]
+        return _result(
+            request_id,
+            {
+                "protocolVersion": protocol,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": "neurofs", "version": "0.4.0"},
+                "instructions": (
+                    "NeuroFS stores source-backed associations, never implicit identity. "
+                    "Do not infer or write IST/same_as from similarity, shared neighbors, or "
+                    "multi-hop recall. Store only when the user asks to learn or remember. "
+                    "Use remember_batch for multiple claims from one item, explain for "
+                    "provenance, and preserve contradictions as evidence."
+                ),
+            },
+        )
+    if method in ("notifications/initialized", "notifications/cancelled"):
+        return None
+    if method == "ping":
+        return _result(request_id, {})
+    if method == "tools/list":
+        return _result(request_id, {"tools": TOOLS})
+    if method == "tools/call":
+        params = message.get("params", {})
+        try:
+            data = _call_tool(str(params.get("name", "")), params.get("arguments", {}))
+            text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+            return _result(
+                request_id,
+                {
+                    "content": [{"type": "text", "text": text}],
+                    "structuredContent": data,
+                    "isError": False,
+                },
+            )
+        except (CoreError, OSError, ValueError) as error:
+            return _result(
+                request_id,
+                {
+                    "content": [{"type": "text", "text": str(error)}],
+                    "isError": True,
+                },
+            )
+    if request_id is None:
+        return None
+    return _error(request_id, -32601, f"method not found: {method}")
+
+
+def main() -> int:
+    for raw_line in sys.stdin.buffer:
+        if not raw_line.strip():
+            continue
+        try:
+            message = json.loads(raw_line)
+            response = _handle(message)
+        except json.JSONDecodeError as error:
+            response = _error(None, -32700, f"parse error: {error.msg}")
+        except Exception as error:  # keep the server alive for unexpected request failures
+            response = _error(None, -32603, f"internal error: {error}")
+        if response is not None:
+            encoded = json.dumps(response, ensure_ascii=False, separators=(",", ":"))
+            sys.stdout.buffer.write(encoded.encode("utf-8") + b"\n")
+            sys.stdout.buffer.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

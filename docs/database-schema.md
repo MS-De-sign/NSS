@@ -1,8 +1,10 @@
 # Datenbankschema
 
 NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfung mit
-`PRAGMA foreign_keys = ON`. Das Schema wird beim Öffnen einer Datenbank idempotent
-angelegt. Die ausführbare SQL-Fassung steht in [`schema.sql`](schema.sql).
+`PRAGMA foreign_keys = ON`. Dateibasierte Datenbanken verwenden zusätzlich WAL,
+`synchronous=NORMAL` und einen Busy-Timeout von fünf Sekunden. Das Schema wird beim
+Öffnen einer Datenbank idempotent angelegt. Die ausführbare SQL-Fassung steht in
+[`schema.sql`](schema.sql).
 
 ## `nodes`
 
@@ -117,3 +119,21 @@ Support erhöht die Confidence, Widerspruch senkt sie. Beide erhöhen die reine
 Assoziationsstärke, da auch eine explizite Verneinung zwei Konzepte inhaltlich
 miteinander verbindet. Die vollständigen Regeln und Identitätsinvarianten stehen in
 [`architecture-0.3.md`](architecture-0.3.md).
+
+## Betriebs- und Größeninformationen
+
+Version 0.4 ergänzt einen Rückwärtsindex auf
+`edge_evidence(information_item_id, edge_id)`. Er beschleunigt die Ermittlung aller
+von einer Quelle betroffenen Edges, insbesondere wenn deren Reliability geändert
+wird.
+
+`database stats` liest die Tabellenanzahlen sowie `page_size`, `page_count` und
+`freelist_count`. `allocated_bytes` bezeichnet reservierte SQLite-Seiten;
+`reclaimable_bytes` den darin aktuell freien Anteil. `file_bytes` und `wal_bytes`
+zeigen die tatsächlich vorhandenen Dateien zum Zeitpunkt der Abfrage.
+
+`database optimize` führt `PRAGMA optimize` aus. Die optionale Variante mit
+`--vacuum` checkpointet das WAL, führt `VACUUM` aus und verkleinert damit die
+Hauptdatei. Es werden dabei keine Nodes, Edges, Quellen oder Evidenzen fachlich
+gelöscht. Das vollständige Wachstumskonzept steht in
+[`architecture-0.4.md`](architecture-0.4.md).

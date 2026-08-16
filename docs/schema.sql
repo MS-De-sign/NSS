@@ -75,3 +75,5 @@ CREATE INDEX IF NOT EXISTS idx_information_items_source
     ON information_items(source_id);
 CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge
     ON edge_evidence(edge_id);
+CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
+    ON edge_evidence(information_item_id, edge_id);

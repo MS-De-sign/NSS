@@ -1,38 +1,72 @@
-# NeuroFS 0.3 Core
+# NeuroFS 0.4 Core
 
-Kleiner C++17-Graphspeicher mit SQLite-Backend. Nodes besitzen ID, Typ und Namen;
-gerichtete Edges speichern Relation, Gewicht, Confidence und Zugriffsmetadaten.
-Version 0.3 ergänzt den 0.2-Recall um quellenunabhängige, nachvollziehbare Evidenz.
-Unterstützende und widersprechende Informationen verändern Assoziationsgewicht und
-Confidence, ohne jemals Node-Identitäten zu verschmelzen.
+NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
+Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
+Relationen, Gewicht, Confidence und Zugriffsmetadaten. Quellenbelegte Unterstützung
+und Widerspruch verändern die Werte, ohne jemals Node-Identitäten zu verschmelzen.
 
-## Bauen und testen
+Version 0.4 ergänzt Größenmessung und Datenbankwartung, begrenzbare Recall-Ausgaben,
+eine maschinenlesbare JSON-CLI und einen lokalen MCP-Server für Codex und andere
+MCP-Clients.
+
+## Schnellstart unter Windows
+
+PowerShell im Repository öffnen und einmal bauen:
+
+```powershell
+.\scripts\build.ps1 -Tests
+```
+
+Der Core ist kein dauerhaft laufender Server. Jeder Aufruf öffnet die Datenbank,
+führt genau eine Operation aus und beendet sich wieder. Der einfachste Aufruf ist:
+
+```powershell
+.\scripts\neurofs.ps1 database stats
+```
+
+Dabei wird standardmäßig `%LOCALAPPDATA%\NeuroFS\knowledge.db` verwendet und bei
+Bedarf angelegt. Die Wissensdatei liegt damit außerhalb des Git-Checkouts und bleibt
+bei einem neuen Clone erhalten.
+Erste Konzepte und eine Beziehung lassen sich so speichern:
+
+```powershell
+.\scripts\neurofs.ps1 node get-or-create concept Feuer
+.\scripts\neurofs.ps1 node get-or-create concept "Wärme"
+.\scripts\neurofs.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
+.\scripts\neurofs.ps1 recall 1 --depth 2 --limit 20 --min-score 0.05
+```
+
+Ein anderer Datenbankpfad kann für alle Starter gesetzt werden:
+
+```powershell
+$env:NEUROFS_DB = 'D:\NeuroFS\wissen.db'
+```
+
+## Standard-Build
 
 Voraussetzungen sind CMake 3.20+ und ein C++17-Compiler. Das Repository enthält die
-offizielle SQLite-Amalgamation 3.53.4 unter `third_party/sqlite/sqlite3.c` und
-`sqlite3.h`; CMake verwendet automatisch diese lokale Fassung. Werden die beiden
-Dateien entfernt, sucht CMake stattdessen ein installiertes
-SQLite3-Development-Paket.
+offizielle SQLite-Amalgamation 3.53.4 und benötigt dafür keinen Paketdownload.
 
 ```sh
 cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-Unter Visual Studio kann für den Build zusätzlich `--config Release` und für CTest
-`-C Release` angegeben werden.
+Der Windows-Starter unterstützt als Fallback auch Zig, wenn `NEUROFS_ZIG` auf
+`zig.exe` zeigt.
 
 ## CLI
 
-Ohne `--db` wird die Datei `neurofs.db` im aktuellen Verzeichnis verwendet.
+Ohne `--db` wird weiterhin kompatibel `neurofs.db` im aktuellen Verzeichnis genutzt.
+`--json` liefert maschinenlesbare Ausgaben.
 
 ```sh
 neurofs --db knowledge.db node create person Ada
 neurofs --db knowledge.db node get-or-create concept Computing
+neurofs --db knowledge.db node find concept Computing
 neurofs --db knowledge.db link create 1 2 pioneered --weight 2.5 --confidence 0.95
-neurofs --db knowledge.db recall 1
-neurofs --db knowledge.db recall 1 --depth 3
+neurofs --db knowledge.db recall 1 --depth 3 --limit 20 --min-score 0.05
 ```
 
 Strukturierte Evidenz kann aus beliebigen vorgeschalteten Analyzern stammen:
@@ -41,60 +75,103 @@ Strukturierte Evidenz kann aus beliebigen vorgeschalteten Analyzern stammen:
 neurofs --db knowledge.db source get-or-create document report.pdf --independence-key publisher-a --reliability 0.9
 neurofs --db knowledge.db item get-or-create 1 page-4 sha256:abc123
 neurofs --db knowledge.db evidence observe 1 1 2 ERZEUGT support --confidence 0.95
-neurofs --db knowledge.db evidence list 1
+neurofs --db knowledge.db evidence explain 1
 ```
 
-Beispielausgabe von `recall`:
+`node get-or-create` trimmt den Identitätsschlüssel und vergleicht ihn ohne Beachtung
+der ASCII-Groß-/Kleinschreibung. Der Anzeigename des zuerst angelegten Nodes bleibt
+erhalten. `node create` weist normalisierte Duplikate zurück; `node find` sucht, ohne
+einen fehlenden Node anzulegen.
 
-```text
-2    concept    Computing    ->pioneered    weight=2.5    confidence=0.95    access_count=1    score=2.375    depth=1
-```
-
-`node get-or-create <type> <name>` trimmt den Identitätsschlüssel und vergleicht ihn
-ohne Beachtung der ASCII-Groß-/Kleinschreibung. Der Anzeigename des zuerst angelegten
-Nodes bleibt unverändert erhalten. `node create` bleibt verfügbar, weist normalisierte
-Duplikate aber zurück.
-
-`recall <node-id>` bleibt als kompatibler Depth-1-Aufruf erhalten.
-`recall <node-id> --depth N` traversiert direkte und indirekte Verbindungen in
-beiden Richtungen, vermeidet Zyklen und liefert jeden Zielknoten nur über seinen
-besten Pfad. Für einen Pfad gilt:
+`recall <node-id>` bleibt als Depth-1-Aufruf kompatibel. Multi-Hop-Recall traversiert
+beide Richtungen, vermeidet Zyklen und liefert jeden Zielknoten nur über seinen besten
+Pfad:
 
 ```text
 score = Produkt(weight * confidence) * 0.85^(Tiefe - 1)
 ```
 
-Die Ergebnisse sind absteigend nach Score sortiert. `last_access` und
-`access_count` werden pro Recall genau einmal auf allen Edges aktualisiert, die in
-mindestens einem zurückgegebenen Bestpfad liegen. Nur untersuchte Edges und Edges in
-unterlegenen Pfaden bleiben unverändert. Namen mit Leerzeichen müssen der Shell
-entsprechend in Anführungszeichen stehen.
+`--limit` und `--min-score` begrenzen die zurückgegebenen Ergebnisse. Nur Edges in
+den tatsächlich zurückgegebenen Bestpfaden erhalten einmal pro Recall `last_access`
+und `access_count`.
+
+## Datenbankgröße und Wartung
+
+NeuroFS speichert keine vollständigen PDFs, Webseiten, Bilder oder Gespräche in
+SQLite. Persistiert werden nur Konzepte, Aussagen, kleine Quellenmetadaten,
+Inhaltshashes und Evidenz. Damit wächst die Datei mit den erkannten Belegen, nicht mit
+der Größe der Rohdateien.
+
+```powershell
+.\scripts\neurofs.ps1 database stats
+.\scripts\neurofs.ps1 database optimize
+.\scripts\neurofs.ps1 database optimize --vacuum
+```
+
+`stats` zeigt Mengen, Hauptdatei, WAL und potenziell rückgewinnbaren Platz.
+`optimize` pflegt SQLite-Planerstatistiken. `--vacuum` schreibt die Datenbank kompakt
+neu; fachliche Daten werden dabei nicht gelöscht, während der Operation ist aber
+exklusiver Zugriff und vorübergehend zusätzlicher Speicher erforderlich.
+
+Evidenz wird nicht automatisch gelöscht oder unbemerkt zusammengefasst. Für deutlich
+größere Installationen ist später ein explizites Archiv vorgesehen, damit die
+Herkunft weiterhin prüfbar bleibt. Details stehen in
+[docs/architecture-0.4.md](docs/architecture-0.4.md).
+
+## Mit Codex über MCP verwenden
+
+Der lokale STDIO-Server liegt in `tools/neurofs_mcp.py` und benötigt nur Python 3.
+Er bietet `neurofs_status`, `neurofs_remember`, `neurofs_remember_batch`,
+`neurofs_recall`, `neurofs_explain` und `neurofs_optimize` an. Der Batch-Pfad nimmt
+bis zu 500 Aussagen eines Informationsobjekts in einem MCP-Aufruf entgegen und
+verwendet bereits aufgelöste Nodes erneut. Codex startet den Server bei Bedarf;
+`start-mcp.ps1` muss nicht separat in einem sichtbaren Fenster laufen.
+
+In der ChatGPT-Desktop-App unter **Settings → MCP servers → Add server** eintragen:
+
+```text
+Name:     neurofs
+Typ:      STDIO
+Command:  powershell
+Args:     -NoProfile -ExecutionPolicy Bypass -File C:\ABSOLUTER\PFAD\NeuroFS\scripts\start-mcp.ps1
+```
+
+Alternativ als Codex-Konfiguration:
+
+```toml
+[mcp_servers.neurofs]
+command = "powershell"
+args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\ABSOLUTER\\PFAD\\NeuroFS\\scripts\\start-mcp.ps1"]
+default_tools_approval_mode = "writes"
+```
+
+Danach den lokalen Client neu starten. Die offizielle Codex-Dokumentation beschreibt
+lokale STDIO-Server und die gemeinsame MCP-Konfiguration:
+[developers.openai.com/codex/mcp](https://developers.openai.com/codex/mcp).
+
+Der MCP-Server speichert den optional übergebenen Rohtext nicht. Er verwendet ihn nur,
+um lokal einen SHA-256-Hash zu berechnen. Der Analyzer formuliert daraus einzelne
+gerichtete Aussagen. Die Server-Instruktion verbietet ausdrücklich, Ähnlichkeit,
+gemeinsame Nachbarn oder Recall-Pfade als Identität zu behandeln.
 
 ## Evidenzbasiertes Lernen
 
-Eine Quelle ist nicht auf Websites beschränkt. `kind` kann unter anderem ein
-Dokument, Gespräch, Sensor, Dateisystemobjekt, eine Datenbank, API oder Website
-bezeichnen. Ein Informationsobjekt identifiziert eine konkrete Version über
-externe Referenz und Inhaltshash.
+Eine Quelle ist nicht auf Websites beschränkt. Sie kann ein Dokument, Gespräch,
+Sensor, Dateisystemobjekt, eine Datenbank, API oder Website sein. Wiederholte
+Information verstärkt Werte mit abnehmendem Zusatznutzen. Quellen mit demselben
+`independence_key` gelten als möglicherweise abhängig, sodass Kopien weniger zählen
+als unabhängige Bestätigungen.
 
-Jede Evidenz unterstützt eine gerichtete Relation oder widerspricht ihr. Wiederholte
-Information verstärkt die Werte mit abnehmendem Zusatznutzen. Quellen mit gleichem
-`independence_key` werden als potenziell abhängig behandelt; Kopien einer
-Ausgangsquelle zählen daher nicht wie unabhängige Bestätigungen. Eine veränderte
-Quellen-Reliability berechnet alle betroffenen Edges neu.
+`weight` beschreibt Assoziationsstärke, `confidence` die Unterstützung der konkreten
+Behauptung und der Recall-Score die aktuelle Pfadaktivierung. Widerspruch senkt die
+Confidence, bleibt aber vollständig mit Herkunft erhalten. Recall persistiert keine
+indirekten Pfade als neue Fakten.
 
-`weight` beschreibt die Assoziationsstärke, `confidence` die Unterstützung der
-konkreten Behauptung und der Recall-Score die momentane Pfadaktivierung. Ein
-Widerspruch senkt die Confidence, bleibt aber vollständig mit Herkunft erhalten.
-
-NeuroFS analysiert in 0.3 noch keine Rohdaten selbst. Ein Analyzer oder Agent
-extrahiert Konzepte und Aussagen und übergibt sie an diese generische Evidenz-API.
-Recall und Lernen verschmelzen niemals Nodes und persistieren keine indirekten Pfade
-als neue Fakten. Die verbindlichen Regeln stehen in
-[docs/architecture-0.3.md](docs/architecture-0.3.md).
-
-Details und Constraints sind in [docs/database-schema.md](docs/database-schema.md)
-dokumentiert; [docs/schema.sql](docs/schema.sql) enthält das vollständige SQL-Schema.
+Die Identitätsinvarianten stehen in
+[docs/architecture-0.3.md](docs/architecture-0.3.md), das Betriebskonzept in
+[docs/architecture-0.4.md](docs/architecture-0.4.md), das Schema in
+[docs/database-schema.md](docs/database-schema.md) und die ausführbare SQL-Fassung in
+[docs/schema.sql](docs/schema.sql).
 
 SQLite ist gemeinfrei (Public Domain). Quelle der eingebundenen Amalgamation:
 [sqlite.org/download.html](https://sqlite.org/download.html).

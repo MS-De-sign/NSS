@@ -1,5 +1,6 @@
 #include "neurofs/database.hpp"
 
+#include <cmath>
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
@@ -11,24 +12,30 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.3
+    output << R"(NeuroFS 0.4
 
 Usage:
-  neurofs [--db PATH] node create <type> <name>
-  neurofs [--db PATH] node get-or-create <type> <name>
+  neurofs [--db PATH] [--json] node create <type> <name>
+  neurofs [--db PATH] [--json] node get-or-create <type> <name>
+  neurofs [--db PATH] [--json] node find <type> <name>
   neurofs [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
   neurofs [--db PATH] source get-or-create <kind> <locator> [--name NAME] [--independence-key KEY] [--reliability N]
   neurofs [--db PATH] source reliability <source-id> <value>
   neurofs [--db PATH] item get-or-create <source-id> <external-ref> <content-hash>
   neurofs [--db PATH] evidence observe <item-id> <source-node-id> <target-node-id> <relation> <support|contradict> [--confidence N]
   neurofs [--db PATH] evidence list <edge-id>
-  neurofs [--db PATH] recall <node-id> [--depth N]
+  neurofs [--db PATH] evidence explain <edge-id>
+  neurofs [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N]
+  neurofs [--db PATH] database stats
+  neurofs [--db PATH] database optimize [--vacuum]
 
 Defaults:
   PATH         neurofs.db
   --weight     1.0
   --confidence 1.0
   --depth      1
+  --limit      unlimited
+  --min-score  0.0
 )";
 }
 
@@ -83,37 +90,132 @@ const char* stance_name(neurofs::EvidenceStance stance) {
     return stance == neurofs::EvidenceStance::Support ? "support" : "contradict";
 }
 
+std::string json_string(const std::string& value) {
+    std::string escaped;
+    escaped.reserve(value.size() + 2);
+    escaped.push_back('"');
+    for (const unsigned char ch : value) {
+        switch (ch) {
+            case '"': escaped += "\\\""; break;
+            case '\\': escaped += "\\\\"; break;
+            case '\b': escaped += "\\b"; break;
+            case '\f': escaped += "\\f"; break;
+            case '\n': escaped += "\\n"; break;
+            case '\r': escaped += "\\r"; break;
+            case '\t': escaped += "\\t"; break;
+            default:
+                if (ch < 0x20) {
+                    const char hex[] = "0123456789abcdef";
+                    escaped += "\\u00";
+                    escaped.push_back(hex[(ch >> 4) & 0x0f]);
+                    escaped.push_back(hex[ch & 0x0f]);
+                } else {
+                    escaped.push_back(static_cast<char>(ch));
+                }
+        }
+    }
+    escaped.push_back('"');
+    return escaped;
+}
+
+void print_node_json(const neurofs::Node& node) {
+    std::cout << "{\"id\":" << node.id << ",\"type\":" << json_string(node.type)
+              << ",\"name\":" << json_string(node.name)
+              << ",\"normalized_name\":" << json_string(node.normalized_name) << "}\n";
+}
+
+void print_source_json(const neurofs::InformationSource& source) {
+    std::cout << "{\"id\":" << source.id << ",\"kind\":" << json_string(source.kind)
+              << ",\"locator\":" << json_string(source.locator)
+              << ",\"display_name\":" << json_string(source.display_name)
+              << ",\"independence_key\":" << json_string(source.independence_key)
+              << ",\"reliability\":" << source.reliability
+              << ",\"created_at\":" << json_string(source.created_at) << "}\n";
+}
+
+void print_item_json(const neurofs::InformationItem& item) {
+    std::cout << "{\"id\":" << item.id << ",\"source_id\":" << item.source_id
+              << ",\"external_ref\":" << json_string(item.external_ref)
+              << ",\"content_hash\":" << json_string(item.content_hash)
+              << ",\"observed_at\":" << json_string(item.observed_at) << "}\n";
+}
+
+void print_stats_json(const neurofs::DatabaseStats& stats) {
+    std::cout << "{\"nodes\":" << stats.node_count << ",\"edges\":" << stats.edge_count
+              << ",\"sources\":" << stats.source_count
+              << ",\"information_items\":" << stats.information_item_count
+              << ",\"evidence\":" << stats.evidence_count
+              << ",\"page_size\":" << stats.page_size
+              << ",\"page_count\":" << stats.page_count
+              << ",\"free_pages\":" << stats.free_page_count
+              << ",\"allocated_bytes\":" << stats.allocated_bytes
+              << ",\"reclaimable_bytes\":" << stats.reclaimable_bytes
+              << ",\"file_bytes\":" << stats.file_bytes
+              << ",\"wal_bytes\":" << stats.wal_bytes
+              << ",\"total_bytes\":" << (stats.file_bytes + stats.wal_bytes) << "}\n";
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    bool json_output = false;
     try {
         auto args = arguments(argc, argv);
+        std::string database_path = "neurofs.db";
+        while (!args.empty()) {
+            if (args[0] == "--json") {
+                json_output = true;
+                args.erase(args.begin());
+            } else if (args[0] == "--db") {
+                if (args.size() < 2) {
+                    throw std::invalid_argument("missing value for --db");
+                }
+                database_path = args[1];
+                args.erase(args.begin(), args.begin() + 2);
+            } else {
+                break;
+            }
+        }
         if (args.empty() || args[0] == "--help" || args[0] == "-h") {
             usage(std::cout);
             return args.empty() ? EXIT_FAILURE : EXIT_SUCCESS;
-        }
-
-        std::string database_path = "neurofs.db";
-        if (args.size() >= 2 && args[0] == "--db") {
-            database_path = args[1];
-            args.erase(args.begin(), args.begin() + 2);
-        }
-        if (args.empty()) {
-            throw std::invalid_argument("missing command");
         }
 
         neurofs::Database database(database_path);
 
         if (args.size() == 4 && args[0] == "node" && args[1] == "create") {
             const auto node = database.create_node(args[2], args[3]);
-            std::cout << "created node " << node.id << " [" << node.type << "] " << node.name
-                      << '\n';
+            if (json_output) {
+                print_node_json(node);
+            } else {
+                std::cout << "created node " << node.id << " [" << node.type << "] "
+                          << node.name << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
         if (args.size() == 4 && args[0] == "node" && args[1] == "get-or-create") {
             const auto node = database.get_or_create_node(args[2], args[3]);
-            std::cout << "node " << node.id << " [" << node.type << "] " << node.name << '\n';
+            if (json_output) {
+                print_node_json(node);
+            } else {
+                std::cout << "node " << node.id << " [" << node.type << "] " << node.name
+                          << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 4 && args[0] == "node" && args[1] == "find") {
+            const auto node = database.find_node(args[2], args[3]);
+            if (!node) {
+                throw std::invalid_argument("node does not exist");
+            }
+            if (json_output) {
+                print_node_json(*node);
+            } else {
+                std::cout << "node " << node->id << " [" << node->type << "] " << node->name
+                          << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
@@ -139,9 +241,18 @@ int main(int argc, char* argv[]) {
             }
 
             const auto edge = database.create_link(source, target, relation, weight, confidence);
-            std::cout << "created edge " << edge.id << ": " << edge.source_node_id << " -["
-                      << edge.relation << "]-> " << edge.target_node_id << " weight="
-                      << edge.weight << " confidence=" << edge.confidence << '\n';
+            if (json_output) {
+                std::cout << "{\"id\":" << edge.id
+                          << ",\"source_node_id\":" << edge.source_node_id
+                          << ",\"target_node_id\":" << edge.target_node_id
+                          << ",\"relation\":" << json_string(edge.relation)
+                          << ",\"weight\":" << edge.weight
+                          << ",\"confidence\":" << edge.confidence << "}\n";
+            } else {
+                std::cout << "created edge " << edge.id << ": " << edge.source_node_id << " -["
+                          << edge.relation << "]-> " << edge.target_node_id << " weight="
+                          << edge.weight << " confidence=" << edge.confidence << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
@@ -166,9 +277,13 @@ int main(int argc, char* argv[]) {
             }
             const auto source = database.get_or_create_source(
                 args[2], args[3], display_name, independence_key, reliability);
-            std::cout << "source " << source.id << ' ' << source.kind << ' ' << source.locator
-                      << " reliability=" << source.reliability
-                      << " independence_key=" << source.independence_key << '\n';
+            if (json_output) {
+                print_source_json(source);
+            } else {
+                std::cout << "source " << source.id << ' ' << source.kind << ' '
+                          << source.locator << " reliability=" << source.reliability
+                          << " independence_key=" << source.independence_key << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
@@ -176,8 +291,12 @@ int main(int argc, char* argv[]) {
             const auto source_id = parse_id(args[2], "source-id");
             const double reliability = parse_number(args[3], "reliability");
             const auto source = database.set_source_reliability(source_id, reliability);
-            std::cout << "source " << source.id << " reliability=" << source.reliability
-                      << '\n';
+            if (json_output) {
+                print_source_json(source);
+            } else {
+                std::cout << "source " << source.id << " reliability=" << source.reliability
+                          << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
@@ -185,9 +304,13 @@ int main(int argc, char* argv[]) {
             const auto source_id = parse_id(args[2], "source-id");
             const auto item =
                 database.get_or_create_information_item(source_id, args[3], args[4]);
-            std::cout << "item " << item.id << " source=" << item.source_id
-                      << " ref=" << item.external_ref << " hash=" << item.content_hash
-                      << '\n';
+            if (json_output) {
+                print_item_json(item);
+            } else {
+                std::cout << "item " << item.id << " source=" << item.source_id
+                          << " ref=" << item.external_ref << " hash=" << item.content_hash
+                          << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
@@ -206,58 +329,215 @@ int main(int argc, char* argv[]) {
             }
             const auto observation = database.observe(
                 item_id, source_node_id, target_node_id, args[5], stance, confidence);
-            std::cout << "evidence " << observation.evidence.id
-                      << " edge=" << observation.edge.id
-                      << " stance=" << stance_name(observation.evidence.stance)
-                      << " weight=" << observation.edge.weight
-                      << " confidence=" << observation.edge.confidence
-                      << " support=" << observation.summary.support_count
-                      << " contradict=" << observation.summary.contradiction_count << '\n';
+            if (json_output) {
+                std::cout << "{\"evidence_id\":" << observation.evidence.id
+                          << ",\"edge_id\":" << observation.edge.id
+                          << ",\"stance\":"
+                          << json_string(stance_name(observation.evidence.stance))
+                          << ",\"weight\":" << observation.edge.weight
+                          << ",\"confidence\":" << observation.edge.confidence
+                          << ",\"support_count\":" << observation.summary.support_count
+                          << ",\"contradiction_count\":"
+                          << observation.summary.contradiction_count
+                          << ",\"independence_groups\":"
+                          << observation.summary.independence_groups << "}\n";
+            } else {
+                std::cout << "evidence " << observation.evidence.id
+                          << " edge=" << observation.edge.id
+                          << " stance=" << stance_name(observation.evidence.stance)
+                          << " weight=" << observation.edge.weight
+                          << " confidence=" << observation.edge.confidence
+                          << " support=" << observation.summary.support_count
+                          << " contradict=" << observation.summary.contradiction_count << '\n';
+            }
             return EXIT_SUCCESS;
         }
 
         if (args.size() == 3 && args[0] == "evidence" && args[1] == "list") {
             const auto edge_id = parse_id(args[2], "edge-id");
             const auto evidence = database.list_evidence(edge_id);
-            for (const auto& item : evidence) {
-                std::cout << item.id << '\t' << "item=" << item.information_item_id
-                          << '\t' << "stance=" << stance_name(item.stance)
-                          << '\t' << "confidence=" << item.extraction_confidence << '\n';
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < evidence.size(); ++index) {
+                    const auto& item = evidence[index];
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    std::cout << "{\"id\":" << item.id << ",\"edge_id\":" << item.edge_id
+                              << ",\"information_item_id\":" << item.information_item_id
+                              << ",\"stance\":" << json_string(stance_name(item.stance))
+                              << ",\"extraction_confidence\":"
+                              << item.extraction_confidence << ",\"created_at\":"
+                              << json_string(item.created_at) << '}';
+                }
+                std::cout << "]\n";
+            } else {
+                for (const auto& item : evidence) {
+                    std::cout << item.id << '\t' << "item=" << item.information_item_id
+                              << '\t' << "stance=" << stance_name(item.stance)
+                              << '\t' << "confidence=" << item.extraction_confidence << '\n';
+                }
             }
             return EXIT_SUCCESS;
         }
 
-        if ((args.size() == 2 || args.size() == 4) && args[0] == "recall") {
+        if (args.size() == 3 && args[0] == "evidence" && args[1] == "explain") {
+            const auto edge_id = parse_id(args[2], "edge-id");
+            const auto details = database.list_evidence_details(edge_id);
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < details.size(); ++index) {
+                    const auto& detail = details[index];
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    std::cout << "{\"evidence_id\":" << detail.evidence.id
+                              << ",\"edge_id\":" << detail.evidence.edge_id
+                              << ",\"stance\":"
+                              << json_string(stance_name(detail.evidence.stance))
+                              << ",\"extraction_confidence\":"
+                              << detail.evidence.extraction_confidence
+                              << ",\"information_item_id\":" << detail.item.id
+                              << ",\"external_ref\":" << json_string(detail.item.external_ref)
+                              << ",\"content_hash\":" << json_string(detail.item.content_hash)
+                              << ",\"source_id\":" << detail.source.id
+                              << ",\"source_kind\":" << json_string(detail.source.kind)
+                              << ",\"source_locator\":" << json_string(detail.source.locator)
+                              << ",\"source_name\":"
+                              << json_string(detail.source.display_name)
+                              << ",\"independence_key\":"
+                              << json_string(detail.source.independence_key)
+                              << ",\"source_reliability\":" << detail.source.reliability
+                              << '}';
+                }
+                std::cout << "]\n";
+            } else {
+                for (const auto& detail : details) {
+                    std::cout << detail.evidence.id << '\t'
+                              << "stance=" << stance_name(detail.evidence.stance) << '\t'
+                              << "confidence=" << detail.evidence.extraction_confidence << '\t'
+                              << "source=" << detail.source.kind << ':' << detail.source.locator
+                              << '\t' << "ref=" << detail.item.external_ref << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() >= 2 && args[0] == "recall") {
             const auto node_id = parse_id(args[1], "node-id");
             int depth = 1;
-            if (args.size() == 4) {
-                if (args[2] != "--depth") {
-                    throw std::invalid_argument("unknown option: " + args[2]);
+            std::size_t limit = 0;
+            double min_score = 0.0;
+            for (std::size_t index = 2; index < args.size();) {
+                if (index + 1 >= args.size()) {
+                    throw std::invalid_argument("missing value for " + args[index]);
                 }
-                const auto parsed_depth = parse_id(args[3], "depth");
-                if (parsed_depth > static_cast<std::int64_t>(std::numeric_limits<int>::max())) {
-                    throw std::invalid_argument("depth is too large");
+                if (args[index] == "--depth") {
+                    const auto parsed_depth = parse_id(args[index + 1], "depth");
+                    if (parsed_depth >
+                        static_cast<std::int64_t>(std::numeric_limits<int>::max())) {
+                        throw std::invalid_argument("depth is too large");
+                    }
+                    depth = static_cast<int>(parsed_depth);
+                } else if (args[index] == "--limit") {
+                    limit = static_cast<std::size_t>(parse_id(args[index + 1], "limit"));
+                } else if (args[index] == "--min-score") {
+                    min_score = parse_number(args[index + 1], "min-score");
+                    if (!std::isfinite(min_score) || min_score < 0.0) {
+                        throw std::invalid_argument(
+                            "min-score must be a finite non-negative number");
+                    }
+                } else {
+                    throw std::invalid_argument("unknown option: " + args[index]);
                 }
-                depth = static_cast<int>(parsed_depth);
+                index += 2;
             }
-            const auto results = database.recall(node_id, depth);
+            const auto results = database.recall(node_id, depth, limit, min_score);
             std::cout << std::setprecision(6);
-            for (const auto& result : results) {
-                const bool outgoing = result.edge.target_node_id == result.node.id;
-                std::cout << result.node.id << '\t' << result.node.type << '\t' << result.node.name
-                          << '\t' << (outgoing ? "->" : "<-") << result.edge.relation
-                          << '\t' << "weight=" << result.edge.weight
-                          << '\t' << "confidence=" << result.edge.confidence
-                          << '\t' << "access_count=" << result.edge.access_count
-                          << '\t' << "score=" << result.association_score
-                          << '\t' << "depth=" << result.depth << '\n';
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < results.size(); ++index) {
+                    const auto& result = results[index];
+                    const bool outgoing = result.edge.target_node_id == result.node.id;
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    std::cout << "{\"node_id\":" << result.node.id
+                              << ",\"type\":" << json_string(result.node.type)
+                              << ",\"name\":" << json_string(result.node.name)
+                              << ",\"edge_id\":" << result.edge.id
+                              << ",\"relation\":" << json_string(result.edge.relation)
+                              << ",\"direction\":" << json_string(outgoing ? "out" : "in")
+                              << ",\"weight\":" << result.edge.weight
+                              << ",\"confidence\":" << result.edge.confidence
+                              << ",\"access_count\":" << result.edge.access_count
+                              << ",\"score\":" << result.association_score
+                              << ",\"depth\":" << result.depth << ",\"path_edge_ids\":[";
+                    for (std::size_t path_index = 0; path_index < result.path.size();
+                         ++path_index) {
+                        if (path_index != 0) {
+                            std::cout << ',';
+                        }
+                        std::cout << result.path[path_index].id;
+                    }
+                    std::cout << "]}";
+                }
+                std::cout << "]\n";
+            } else {
+                for (const auto& result : results) {
+                    const bool outgoing = result.edge.target_node_id == result.node.id;
+                    std::cout << result.node.id << '\t' << result.node.type << '\t'
+                              << result.node.name << '\t' << (outgoing ? "->" : "<-")
+                              << result.edge.relation << '\t' << "weight=" << result.edge.weight
+                              << '\t' << "confidence=" << result.edge.confidence << '\t'
+                              << "access_count=" << result.edge.access_count << '\t'
+                              << "score=" << result.association_score << '\t'
+                              << "depth=" << result.depth << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 2 && args[0] == "database" && args[1] == "stats") {
+            const auto stats = database.database_stats();
+            if (json_output) {
+                print_stats_json(stats);
+            } else {
+                std::cout << "nodes=" << stats.node_count << " edges=" << stats.edge_count
+                          << " sources=" << stats.source_count
+                          << " items=" << stats.information_item_count
+                          << " evidence=" << stats.evidence_count << '\n'
+                          << "database_bytes=" << stats.file_bytes
+                          << " wal_bytes=" << stats.wal_bytes
+                          << " reclaimable_bytes=" << stats.reclaimable_bytes << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 2 || args.size() == 3) && args[0] == "database" &&
+            args[1] == "optimize") {
+            const bool vacuum = args.size() == 3 && args[2] == "--vacuum";
+            if (args.size() == 3 && !vacuum) {
+                throw std::invalid_argument("unknown option: " + args[2]);
+            }
+            const auto stats = database.optimize(vacuum);
+            if (json_output) {
+                print_stats_json(stats);
+            } else {
+                std::cout << "database optimized" << (vacuum ? " and compacted" : "")
+                          << ": database_bytes=" << stats.file_bytes
+                          << " reclaimable_bytes=" << stats.reclaimable_bytes << '\n';
             }
             return EXIT_SUCCESS;
         }
 
         throw std::invalid_argument("invalid command; use --help for usage");
     } catch (const std::exception& error) {
-        std::cerr << "error: " << error.what() << '\n';
+        if (json_output) {
+            std::cerr << "{\"error\":" << json_string(error.what()) << "}\n";
+        } else {
+            std::cerr << "error: " << error.what() << '\n';
+        }
         return EXIT_FAILURE;
     }
 }

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -82,6 +84,27 @@ struct ObservationResult {
     EvidenceSummary summary;
 };
 
+struct EvidenceDetail {
+    Evidence evidence;
+    InformationItem item;
+    InformationSource source;
+};
+
+struct DatabaseStats {
+    std::int64_t node_count;
+    std::int64_t edge_count;
+    std::int64_t source_count;
+    std::int64_t information_item_count;
+    std::int64_t evidence_count;
+    std::int64_t page_size;
+    std::int64_t page_count;
+    std::int64_t free_page_count;
+    std::int64_t allocated_bytes;
+    std::int64_t reclaimable_bytes;
+    std::int64_t file_bytes;
+    std::int64_t wal_bytes;
+};
+
 struct RecallResult {
     Node node;
     Edge edge;
@@ -102,6 +125,7 @@ public:
 
     Node create_node(const std::string& type, const std::string& name);
     Node get_or_create_node(const std::string& type, const std::string& name);
+    std::optional<Node> find_node(const std::string& type, const std::string& name) const;
     Edge create_link(NodeId source_node_id,
                      NodeId target_node_id,
                      const std::string& relation,
@@ -124,10 +148,17 @@ public:
                               double extraction_confidence = 1.0);
     EvidenceSummary evidence_summary(EdgeId edge_id) const;
     std::vector<Evidence> list_evidence(EdgeId edge_id) const;
-    std::vector<RecallResult> recall(NodeId node_id, int depth = 1);
+    std::vector<EvidenceDetail> list_evidence_details(EdgeId edge_id) const;
+    std::vector<RecallResult> recall(NodeId node_id,
+                                     int depth = 1,
+                                     std::size_t limit = 0,
+                                     double min_score = 0.0);
+    DatabaseStats database_stats() const;
+    DatabaseStats optimize(bool vacuum = false);
 
 private:
     sqlite3* db_ = nullptr;
+    std::string path_;
 
     void initialize_schema();
     bool node_exists(NodeId node_id) const;
