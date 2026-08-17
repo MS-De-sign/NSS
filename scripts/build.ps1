@@ -80,6 +80,8 @@ if ($Tests) {
         if ($LASTEXITCODE -ne 0) { throw 'Ingestion tests failed.' }
         & $python (Join-Path $repo 'tests\answer_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Answer tests failed.' }
+        & $python (Join-Path $repo 'tests\activation_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw '0.9 activation tests failed.' }
         & $python (Join-Path $repo 'tests\migration_08_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
         if ($LASTEXITCODE -ne 0) { throw '0.8 migration tests failed.' }
         & $python (Join-Path $repo 'tests\visualizer_tests.py')

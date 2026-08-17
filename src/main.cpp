@@ -17,7 +17,7 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.8.1
+    output << R"(NeuroFS 0.9
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>
@@ -39,6 +39,9 @@ Usage:
   neurofs [--db PATH] evidence list <edge-id>
   neurofs [--db PATH] evidence explain <edge-id>
   neurofs [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N]
+  neurofs [--db PATH] activate <node-id> [--depth N] [--limit N]
+          [--min-score N] [--budget N] [--family FAMILY]
+          [--direction both|out|in] [--recency-half-life-days N]
   neurofs [--db PATH] database stats
   neurofs [--db PATH] database optimize [--vacuum]
 
@@ -46,9 +49,8 @@ Defaults:
   PATH         neurofs.db
   --weight     1.0
   --confidence 1.0
-  --depth      1
-  --limit      unlimited
-  --min-score  0.0
+  recall:      depth=1, limit=unlimited, min-score=0.0
+  activate:    depth=2, limit=20, min-score=0.05, budget=256
 )";
 }
 
@@ -130,6 +132,27 @@ neurofs::EvidenceStance parse_stance(const std::string& value) {
 
 const char* stance_name(neurofs::EvidenceStance stance) {
     return stance == neurofs::EvidenceStance::Support ? "support" : "contradict";
+}
+
+neurofs::ActivationDirection parse_activation_direction(const std::string& value) {
+    if (value == "both") {
+        return neurofs::ActivationDirection::Both;
+    }
+    if (value == "out") {
+        return neurofs::ActivationDirection::Outgoing;
+    }
+    if (value == "in") {
+        return neurofs::ActivationDirection::Incoming;
+    }
+    throw std::invalid_argument("direction must be both, out, or in");
+}
+
+const char* activation_direction_name(neurofs::ActivationDirection direction) {
+    switch (direction) {
+        case neurofs::ActivationDirection::Outgoing: return "out";
+        case neurofs::ActivationDirection::Incoming: return "in";
+        default: return "both";
+    }
 }
 
 std::string json_string(const std::string& value) {
@@ -794,6 +817,133 @@ int main(int argc, char* argv[]) {
                               << '\t' << "confidence=" << result.edge.confidence << '\t'
                               << "access_count=" << result.edge.access_count << '\t'
                               << "score=" << result.association_score << '\t'
+                              << "depth=" << result.depth << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() >= 2 && args[0] == "activate") {
+            const auto node_id = parse_id(args[1], "node-id");
+            neurofs::ActivationOptions options;
+            for (std::size_t index = 2; index < args.size();) {
+                if (index + 1 >= args.size()) {
+                    throw std::invalid_argument("missing value for " + args[index]);
+                }
+                const std::string& option = args[index];
+                const std::string& value = args[index + 1];
+                if (option == "--depth") {
+                    const auto parsed_depth = parse_id(value, "depth");
+                    if (parsed_depth >
+                        static_cast<std::int64_t>(std::numeric_limits<int>::max())) {
+                        throw std::invalid_argument("depth is too large");
+                    }
+                    options.max_depth = static_cast<int>(parsed_depth);
+                } else if (option == "--limit") {
+                    options.limit = static_cast<std::size_t>(parse_id(value, "limit"));
+                } else if (option == "--min-score") {
+                    options.min_score = parse_number(value, "min-score");
+                } else if (option == "--budget") {
+                    options.activation_budget =
+                        static_cast<std::size_t>(parse_id(value, "budget"));
+                } else if (option == "--family") {
+                    options.relation_family = value;
+                } else if (option == "--direction") {
+                    options.direction = parse_activation_direction(value);
+                } else if (option == "--recency-half-life-days") {
+                    options.recency_half_life_days =
+                        parse_number(value, "recency-half-life-days");
+                } else {
+                    throw std::invalid_argument("unknown option: " + option);
+                }
+                index += 2;
+            }
+
+            const auto report = database.activate(node_id, options);
+            std::cout << std::setprecision(6);
+            if (json_output) {
+                std::cout << "{\"root_node_id\":" << report.root_node_id
+                          << ",\"activation_budget\":" << report.activation_budget
+                          << ",\"evaluated_edges\":" << report.evaluated_edges
+                          << ",\"budget_exhausted\":"
+                          << (report.budget_exhausted ? "true" : "false")
+                          << ",\"relation_family\":"
+                          << json_string(options.relation_family)
+                          << ",\"direction\":"
+                          << json_string(activation_direction_name(options.direction))
+                          << ",\"recency_half_life_days\":"
+                          << options.recency_half_life_days << ",\"results\":[";
+                for (std::size_t index = 0; index < report.results.size(); ++index) {
+                    const auto& result = report.results[index];
+                    const auto& terminal = result.path.back();
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    std::cout << "{\"node_id\":" << result.node.id
+                              << ",\"type\":" << json_string(result.node.type)
+                              << ",\"name\":" << json_string(result.node.name)
+                              << ",\"edge_id\":" << terminal.edge.id
+                              << ",\"relation\":" << json_string(terminal.edge.relation)
+                              << ",\"direction\":"
+                              << json_string(terminal.outgoing ? "out" : "in")
+                              << ",\"weight\":" << terminal.edge.weight
+                              << ",\"confidence\":" << terminal.edge.confidence
+                              << ",\"relation_family\":"
+                              << json_string(terminal.relation_family)
+                              << ",\"modality\":" << json_string(terminal.modality)
+                              << ",\"score\":" << result.activation_score
+                              << ",\"depth\":" << result.depth
+                              << ",\"path_edge_ids\":[";
+                    for (std::size_t path_index = 0; path_index < result.path.size();
+                         ++path_index) {
+                        if (path_index != 0) {
+                            std::cout << ',';
+                        }
+                        std::cout << result.path[path_index].edge.id;
+                    }
+                    std::cout << "],\"path\":[";
+                    for (std::size_t path_index = 0; path_index < result.path.size();
+                         ++path_index) {
+                        const auto& step = result.path[path_index];
+                        if (path_index != 0) {
+                            std::cout << ',';
+                        }
+                        std::cout << "{\"edge_id\":" << step.edge.id
+                                  << ",\"source_node_id\":" << step.edge.source_node_id
+                                  << ",\"target_node_id\":" << step.edge.target_node_id
+                                  << ",\"relation\":" << json_string(step.edge.relation)
+                                  << ",\"direction\":"
+                                  << json_string(step.outgoing ? "out" : "in")
+                                  << ",\"weight\":" << step.edge.weight
+                                  << ",\"confidence\":" << step.edge.confidence
+                                  << ",\"relation_family\":"
+                                  << json_string(step.relation_family)
+                                  << ",\"modality\":" << json_string(step.modality)
+                                  << ",\"modality_factor\":" << step.modality_factor
+                                  << ",\"age_days\":" << step.age_days
+                                  << ",\"recency_factor\":" << step.recency_factor
+                                  << ",\"edge_factor\":" << step.edge_factor
+                                  << ",\"access_count\":" << step.edge.access_count
+                                  << '}';
+                    }
+                    std::cout << "]}";
+                }
+                std::cout << "]}\n";
+            } else {
+                std::cout << "activation root=" << report.root_node_id
+                          << " evaluated=" << report.evaluated_edges << '/'
+                          << report.activation_budget
+                          << " budget_exhausted="
+                          << (report.budget_exhausted ? "yes" : "no") << '\n';
+                for (const auto& result : report.results) {
+                    const auto& terminal = result.path.back();
+                    std::cout << result.node.id << '\t' << result.node.type << '\t'
+                              << result.node.name << '\t'
+                              << (terminal.outgoing ? "->" : "<-")
+                              << terminal.edge.relation << '\t'
+                              << "family=" << terminal.relation_family << '\t'
+                              << "modality=" << terminal.modality << '\t'
+                              << "score=" << result.activation_score << '\t'
                               << "depth=" << result.depth << '\n';
                 }
             }

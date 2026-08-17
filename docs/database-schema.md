@@ -1,14 +1,17 @@
 # Datenbankschema
 
-NeuroFS 0.8.1 ergänzt die Erkennung alter Windows-1252-Bytes, die Aktualisierung
+NeuroFS 0.9 ändert das persistente Schema nicht. Die neue Aktivierung berechnet
+Budget-, Relations-, Modalitäts- und Aktualitätsfaktoren während des Abrufs und
+speichert daraus keine neuen Fakten. NeuroFS 0.8.1 ergänzt die Erkennung alter Windows-1252-Bytes, die Aktualisierung
 bestehender Auflösungsschlüssel und eine garantiert gültige UTF-8-JSON-Ausgabe.
 NeuroFS 0.8 ergänzte aliasfähige Konzeptauflösung und kontrollierte Datenhygiene.
 NeuroFS 0.7 ergänzte den Relationskatalog `relation_definitions`. Bestehende Kanten
 werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
 `%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die
 analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
-Quellen-, Informationsobjekt- und Evidenztabellen. Die 0.6-Antwortschicht liest diese
-Tabellen und behält lediglich die dokumentierten Recall-Zugriffsmetadaten bei.
+Quellen-, Informationsobjekt- und Evidenztabellen. Die Antwort- und
+Aktivierungsschichten lesen diese Tabellen und verändern lediglich die dokumentierten
+Recall-/Activation-Zugriffsmetadaten.
 
 NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfung mit
 `PRAGMA foreign_keys = ON`. Dateibasierte Datenbanken verwenden zusätzlich WAL,
@@ -70,8 +73,8 @@ und unvereinbare Evidenz desselben Informationsobjekts blockieren den Vorgang.
 | `weight` | `REAL` | Endliche Zahl, Standard `1.0` | Sortier-/Relevanzgewicht |
 | `confidence` | `REAL` | Bereich 0 bis 1, Standard `1.0` | Vertrauen in die Relation |
 | `created_at` | `TEXT` | UTC, automatisch | Erstellungszeit im ISO-8601-Format |
-| `last_access` | `TEXT` | UTC, automatisch/bei Recall aktualisiert | Letzter Zugriff im ISO-8601-Format |
-| `access_count` | `INTEGER` | Nicht negativ, Standard `0` | Zahl der Recall-Zugriffe |
+| `last_access` | `TEXT` | UTC, automatisch/bei Recall oder Activation aktualisiert | Letzter Zugriff im ISO-8601-Format |
+| `access_count` | `INTEGER` | Nicht negativ, Standard `0` | Zahl der ausgegebenen Recall-/Activation-Zugriffe |
 | `base_weight` | `REAL` | Standard `1.0` | Manuell gesetzter Prior für das Assoziationsgewicht |
 | `base_confidence` | `REAL` | Bereich 0 bis 1 | Manuell gesetzter Prior für die Überzeugung |
 
@@ -159,6 +162,36 @@ eindeutige Edge, die zu mindestens einem schließlich ausgewählten Bestpfad geh
 Edges, die während der Suche nur untersucht wurden oder ausschließlich in
 unterlegenen Alternativpfaden liegen, werden nicht aktualisiert. Traversierung,
 Metadaten-Update und Ergebnisaufbau laufen innerhalb derselben Transaktion.
+
+## Temporäre Aktivierung in 0.9
+
+`activate` verwendet dieselben `nodes`, `edges`, `relation_definitions` und
+Evidenztabellen, legt aber keine zusätzliche Tabelle an. Pro geprüftem Pfadschritt
+wird temporär berechnet:
+
+```text
+edge_factor = max(0, weight) * confidence * modality_factor * recency_factor
+activation_score = Produkt(edge_factor) * 0.85^(Tiefe - 1)
+```
+
+`confidence` enthält bereits Unterstützung, Widerspruch, Quellen-Reliability und
+Extraktionssicherheit. Der Modalitätsfaktor unterscheidet beispielsweise eine
+behauptete Relation (`1.0`) von einer nur möglichen Relation (`0.65`). Der
+Aktualitätsfaktor bleibt standardmäßig `1.0`; nur mit einer ausdrücklich gesetzten
+Halbwertszeit wird der jüngste Beleg beziehungsweise der Erstellungszeitpunkt der
+Kante berücksichtigt.
+
+Eine Prioritätswarteschlange setzt stets den aktuell stärksten Pfad zuerst fort.
+`activation_budget` begrenzt die Zahl semantisch zulässiger, zyklusfreier
+Kantenprüfungen. `relation_family` und Traversierungsrichtung werden vor dem
+Budgetverbrauch gefiltert. Pro Ziel-Node bleibt nur der beste innerhalb des Budgets
+gefundene Pfad erhalten.
+
+Genau wie bei `recall` werden nur eindeutige Kanten der schließlich ausgegebenen
+Pfade einmal aktualisiert. Untersuchte, verworfene und wegen des Budgets nicht mehr
+geprüfte Kanten bleiben unverändert. Alle Scorefaktoren, Budgetzahlen und Pfade sind
+Bestandteil der Ausgabe, nicht des persistenten Schemas. Weitere Details stehen in
+[`architecture-0.9.md`](architecture-0.9.md).
 
 ## Evidenzaggregation
 

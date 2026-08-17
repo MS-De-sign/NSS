@@ -254,6 +254,35 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": False, "destructiveHint": False},
     },
     {
+        "name": "neurofs_activate",
+        "description": (
+            "Run budgeted strongest-first associative activation. Relation family, direction, "
+            "modality, evidence-aware confidence, optional recency, and path decay influence "
+            "the score. The traversal never stores an indirect path as a fact."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "node_id": {"type": "integer", "minimum": 1},
+                "node_type": {"type": "string", "default": "concept"},
+                "node_name": {"type": "string"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 8, "default": 2},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+                "min_score": {"type": "number", "minimum": 0, "default": 0.05},
+                "activation_budget": {
+                    "type": "integer", "minimum": 1, "maximum": 100000, "default": 256
+                },
+                "relation_family": {"type": "string"},
+                "direction": {
+                    "type": "string", "enum": ["both", "out", "in"], "default": "both"
+                },
+                "recency_half_life_days": {"type": "number", "minimum": 0, "default": 0},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False},
+    },
+    {
         "name": "neurofs_explain",
         "description": "List supporting and contradicting evidence with provenance for one edge.",
         "inputSchema": {
@@ -279,6 +308,39 @@ TOOLS: list[dict[str, Any]] = [
                 "depth": {"type": "integer", "minimum": 1, "maximum": 8, "default": 2},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 12},
                 "min_score": {"type": "number", "minimum": 0, "default": 0.05},
+                "activation_budget": {
+                    "type": "integer", "minimum": 1, "maximum": 100000, "default": 256
+                },
+                "relation_family": {"type": "string"},
+                "direction": {"type": "string", "enum": ["both", "out", "in"]},
+                "recency_half_life_days": {"type": "number", "minimum": 0, "default": 0},
+            },
+            "required": ["question"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_context",
+        "description": (
+            "Build a compact, source-backed context package for an AI. It contains direct "
+            "facts, clearly marked indirect paths, source references, the inferred query "
+            "profile, and activation-budget diagnostics."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string"},
+                "node_type": {"type": "string"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 8, "default": 2},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 12},
+                "min_score": {"type": "number", "minimum": 0, "default": 0.05},
+                "activation_budget": {
+                    "type": "integer", "minimum": 1, "maximum": 100000, "default": 256
+                },
+                "relation_family": {"type": "string"},
+                "direction": {"type": "string", "enum": ["both", "out", "in"]},
+                "recency_half_life_days": {"type": "number", "minimum": 0, "default": 0},
             },
             "required": ["question"],
             "additionalProperties": False,
@@ -400,7 +462,7 @@ def _remember_batch(arguments: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _recall(arguments: dict[str, Any]) -> dict[str, Any]:
+def _resolve_tool_node(arguments: dict[str, Any]) -> tuple[int, dict[str, Any] | None]:
     node_id = arguments.get("node_id")
     node: dict[str, Any] | None = None
     if node_id is None:
@@ -419,6 +481,13 @@ def _recall(arguments: dict[str, Any]) -> dict[str, Any]:
             raise CoreError(f"node name is ambiguous: {summary}")
         node = candidates[0]["node"]
         node_id = node["id"]
+    if node_id is None:
+        raise CoreError("node_id or node_name is required")
+    return int(node_id), node
+
+
+def _recall(arguments: dict[str, Any]) -> dict[str, Any]:
+    node_id, node = _resolve_tool_node(arguments)
     recall = _run_core(
         "recall",
         str(node_id),
@@ -430,6 +499,48 @@ def _recall(arguments: dict[str, Any]) -> dict[str, Any]:
         str(arguments.get("min_score", 0.0)),
     )
     return {"node": node or {"id": node_id}, "results": recall}
+
+
+def _activate(arguments: dict[str, Any]) -> dict[str, Any]:
+    node_id, node = _resolve_tool_node(arguments)
+    command = [
+        "activate",
+        str(node_id),
+        "--depth",
+        str(arguments.get("depth", 2)),
+        "--limit",
+        str(arguments.get("limit", 20)),
+        "--min-score",
+        str(arguments.get("min_score", 0.05)),
+        "--budget",
+        str(arguments.get("activation_budget", 256)),
+        "--direction",
+        str(arguments.get("direction", "both")),
+        "--recency-half-life-days",
+        str(arguments.get("recency_half_life_days", 0)),
+    ]
+    if arguments.get("relation_family"):
+        command.extend(("--family", str(arguments["relation_family"])))
+    activation = _run_core(*command)
+    return {"node": node or {"id": node_id}, **activation}
+
+
+def _answer_arguments(arguments: dict[str, Any]) -> dict[str, Any]:
+    import neurofs_answer
+
+    return neurofs_answer.answer_question(
+        str(_required(arguments, "question")),
+        run_core=_run_core,
+        database_path=_database_path(),
+        node_type=arguments.get("node_type"),
+        depth=int(arguments.get("depth", 2)),
+        limit=int(arguments.get("limit", 12)),
+        min_score=float(arguments.get("min_score", 0.05)),
+        activation_budget=int(arguments.get("activation_budget", 256)),
+        relation_family=arguments.get("relation_family"),
+        direction=arguments.get("direction"),
+        recency_half_life_days=float(arguments.get("recency_half_life_days", 0)),
+    )
 
 
 def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
@@ -479,6 +590,8 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return _remember_batch(arguments)
     if name == "neurofs_recall":
         return _recall(arguments)
+    if name == "neurofs_activate":
+        return _activate(arguments)
     if name == "neurofs_explain":
         return {
             "edge_id": _required(arguments, "edge_id"),
@@ -487,17 +600,17 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             ),
         }
     if name == "neurofs_answer":
-        import neurofs_answer
-
-        return neurofs_answer.answer_question(
-            str(_required(arguments, "question")),
-            run_core=_run_core,
-            database_path=_database_path(),
-            node_type=arguments.get("node_type"),
-            depth=int(arguments.get("depth", 2)),
-            limit=int(arguments.get("limit", 12)),
-            min_score=float(arguments.get("min_score", 0.05)),
-        )
+        return _answer_arguments(arguments)
+    if name == "neurofs_context":
+        answer = _answer_arguments(arguments)
+        if answer.get("status") != "ok":
+            return answer
+        return {
+            "status": "ok",
+            "question": answer["question"],
+            "subject": answer["subject"],
+            "context_package": answer["context_package"],
+        }
     if name == "neurofs_optimize":
         command = ["database", "optimize"]
         if arguments.get("vacuum", False):
@@ -529,13 +642,14 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.8.1"},
+                "serverInfo": {"name": "neurofs", "version": "0.9.0"},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "
                     "multi-hop recall. Store only when the user asks to learn or remember. "
-                    "Use remember_batch for multiple claims from one item, answer for "
-                    "source-backed questions, consult relation_catalog for canonical "
+                    "Use remember_batch for multiple claims from one item, activate for "
+                    "budgeted associative traversal, context for compact AI input, answer "
+                    "for source-backed questions, and relation_catalog for canonical "
                     "relation semantics, use resolve for canonical names and curated aliases, "
                     "explain for provenance, and preserve contradictions as evidence. "
                     "Aliases require an explicit user or source-backed identity decision; "

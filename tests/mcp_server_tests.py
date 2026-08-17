@@ -67,7 +67,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "0.8.1"
+        assert initialized["serverInfo"]["version"] == "0.9.0"
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
@@ -81,8 +81,10 @@ def main() -> int:
             "neurofs_remember",
             "neurofs_remember_batch",
             "neurofs_recall",
+            "neurofs_activate",
             "neurofs_explain",
             "neurofs_answer",
+            "neurofs_context",
             "neurofs_optimize",
         }
 
@@ -164,6 +166,24 @@ def main() -> int:
         recalled_names = {entry["name"] for entry in recalled["results"]}
         assert {"Wärme", "Heizung"}.issubset(recalled_names), recalled
 
+        activated = call(
+            "neurofs_activate",
+            {
+                "node_name": "Feuer",
+                "depth": 2,
+                "limit": 20,
+                "min_score": 0,
+                "activation_budget": 20,
+                "relation_family": "causal",
+                "direction": "out",
+            },
+        )
+        assert activated["node"]["name"] == "Feuer"
+        assert activated["evaluated_edges"] >= 1
+        assert activated["results"][0]["name"] == "Wärme"
+        assert activated["results"][0]["relation_family"] == "causal"
+        assert activated["results"][0]["path"][0]["modality_factor"] == 1
+
         answered = call(
             "neurofs_answer",
             {"question": "Was ist Feuer?", "depth": 2, "limit": 20, "min_score": 0},
@@ -173,6 +193,28 @@ def main() -> int:
         assert any(entry["node"]["name"] == "Wärme" for entry in answered["direct"])
         assert any(entry["node"]["name"] == "Heizung" for entry in answered["indirect"])
         assert answered["identity_inferred"] is False
+        assert answered["activation"]["activation_budget"] == 256
+        assert answered["context_package"]["constraints"]["indirect_paths_are_facts"] is False
+
+        context = call(
+            "neurofs_context",
+            {
+                "question": "Was verursacht Wärme?",
+                "depth": 1,
+                "limit": 20,
+                "min_score": 0,
+            },
+        )
+        package = context["context_package"]
+        assert package["query_profile"] == {
+            "relation_family": "causal",
+            "direction": "in",
+            "inferred_from_question": True,
+        }
+        statements = {entry["statement"] for entry in package["direct_facts"]}
+        assert "Feuer erzeugt Wärme." in statements
+        assert "Heizung erzeugt Wärme." in statements
+        assert package["sources"]
 
         explained = call(
             "neurofs_explain", {"edge_id": fire["observation"]["edge_id"]}

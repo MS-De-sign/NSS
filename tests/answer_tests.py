@@ -24,6 +24,12 @@ def main() -> int:
     assert answer.question_subject("Was ist Feuer?") == "Feuer"
     assert answer.question_subject("Erkläre mir, was Wärme ist!") == "Wärme"
     assert answer.question_subject("Welche Beziehungen hat Heizung?") == "Heizung"
+    assert answer.question_subject("Was verursacht Wärme?") == "Wärme"
+    assert answer.question_profile("Was verursacht Wärme?") == {
+        "relation_family": "causal",
+        "direction": "in",
+        "inferred_from_question": True,
+    }
 
     with tempfile.TemporaryDirectory(prefix="neurofs-answer-") as temporary:
         temporary_path = Path(temporary)
@@ -80,6 +86,29 @@ def main() -> int:
         assert "keine Identitätsaussagen" in answered["answer_text"]
         assert answered["identity_inferred"] is False
         assert answered["recall_persisted_as_fact"] is False
+        assert answered["context_package"]["focus"]["name"] == "Feuer"
+        assert answered["context_package"]["activation"]["evaluated_edges"] >= 1
+        assert answered["context_package"]["constraints"]["indirect_paths_are_facts"] is False
+
+        causal_process = run(
+            [
+                sys.executable,
+                str(tools / "neurofs_answer.py"),
+                "Was verursacht Wärme?",
+                "--depth",
+                "1",
+                "--min-score",
+                "0",
+                "--json",
+            ]
+        )
+        causal_answer = json.loads(causal_process.stdout.decode("utf-8"))
+        assert causal_answer["query_profile"]["relation_family"] == "causal"
+        assert causal_answer["query_profile"]["direction"] == "in"
+        assert {entry["node"]["name"] for entry in causal_answer["direct"]} == {
+            "Feuer",
+            "Heizung",
+        }
 
         unknown_process = run(
             [sys.executable, str(tools / "neurofs_answer.py"), "Was ist Unbekannt?", "--json"],

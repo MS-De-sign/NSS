@@ -164,6 +164,49 @@ struct RecallResult {
     std::vector<Edge> path;
 };
 
+enum class ActivationDirection {
+    Both,
+    Outgoing,
+    Incoming,
+};
+
+struct ActivationOptions {
+    int max_depth = 2;
+    std::size_t limit = 20;
+    double min_score = 0.05;
+    std::size_t activation_budget = 256;
+    std::string relation_family;
+    ActivationDirection direction = ActivationDirection::Both;
+    double recency_half_life_days = 0.0;
+    bool update_access_metadata = true;
+};
+
+struct ActivationStep {
+    Edge edge;
+    bool outgoing;
+    std::string relation_family;
+    std::string modality;
+    double modality_factor;
+    double age_days;
+    double recency_factor;
+    double edge_factor;
+};
+
+struct ActivationResult {
+    Node node;
+    double activation_score;
+    int depth;
+    std::vector<ActivationStep> path;
+};
+
+struct ActivationReport {
+    NodeId root_node_id;
+    std::size_t activation_budget;
+    std::size_t evaluated_edges;
+    bool budget_exhausted;
+    std::vector<ActivationResult> results;
+};
+
 class Database {
 public:
     explicit Database(const std::string& path);
@@ -219,6 +262,8 @@ public:
                                      int depth = 1,
                                      std::size_t limit = 0,
                                      double min_score = 0.0);
+    ActivationReport activate(NodeId node_id,
+                              const ActivationOptions& options = ActivationOptions{});
     DatabaseStats database_stats() const;
     DatabaseStats optimize(bool vacuum = false);
 

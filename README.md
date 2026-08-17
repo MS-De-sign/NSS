@@ -1,9 +1,16 @@
-# NeuroFS 0.8.1 Core
+# NeuroFS 0.9 Core
 
 NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
 Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
 Relationen, Gewicht, Confidence und Zugriffsmetadaten. Quellenbelegte Unterstützung
 und Widerspruch verändern die Werte, ohne jemals Node-Identitäten zu verschmelzen.
+
+Version 0.9 ergänzt eine budgetierte assoziative Aktivierung. Sie bevorzugt starke
+Pfade, kann nach Beziehungstyp und Richtung suchen und berücksichtigt Modalität,
+Evidenzqualität sowie optional die Aktualität. Das neue MCP-Werkzeug
+`neurofs_context` erzeugt daraus ein kleines, quellenbelegtes Kontextpaket für eine
+KI. Ein indirekter Pfad bleibt dabei immer eine Assoziation und wird nie automatisch
+als neuer Fakt gespeichert.
 
 Version 0.8.1 ergänzt die sichere Erkennung alter Windows-1252-Textbytes. Bestehende
 Auflösungsschlüssel werden beim Öffnen aktualisiert, JSON-Ausgaben bleiben gültiges
@@ -24,6 +31,31 @@ Version 0.6 ergänzte eine nachvollziehbare Frage-Antwort-Schicht. Fragen wie
 Aussagen sowie klar getrennten indirekten Assoziationspfaden beantwortet. Die
 KI-unabhängige Text-Ingestion aus 0.5, Größenmessung, Wartung, JSON-CLI und der lokale
 MCP-Server bleiben erhalten.
+
+## Die wichtigsten Begriffe
+
+| Begriff | Einfache Erklärung |
+|---|---|
+| Node | Ein eindeutig gespeicherter Begriff, beispielsweise `Feuer` oder `Wärme` |
+| Edge | Eine gerichtete Beziehung zwischen zwei Nodes, beispielsweise `Feuer ERZEUGT Wärme` |
+| Evidence | Ein Quellenbeleg, der eine Edge unterstützt oder ihr widerspricht |
+| Recall | Der kompatible Abruf direkter und indirekter Nachbarn |
+| Activation | Der 0.9-Abruf mit Budget, Relationsfokus und erklärbaren Scorefaktoren |
+| Alias | Eine ausdrücklich zugeordnete Schreibweise für denselben Node |
+| Merge | Eine bestätigte Zusammenführung zweier zuvor getrennter Node-Identitäten |
+
+## Neu in 0.9
+
+- Stärkste-Pfade-zuerst-Aktivierung mit festem `--budget`.
+- Filter nach Relationsfamilie und Traversierungsrichtung.
+- Schwächere Aktivierung möglicher Aussagen wie `KANN_VERURSACHEN`.
+- Evidenzbewusste Scores: Quellenqualität und Widerspruch wirken über `confidence`.
+- Optionale Aktualitätsgewichtung mit einer frei wählbaren Halbwertszeit.
+- Vollständige Scorezerlegung pro Pfadschritt in der JSON-Ausgabe.
+- Konservative Frageprofile, etwa kausal und eingehend für
+  `Was verursacht Wärme?`.
+- Kompakte, belegte KI-Kontextpakete über `neurofs_context`.
+- Keine Persistierung indirekter Pfade und keine Identitätsableitung aus Nähe.
 
 ## Neu in 0.8.1
 
@@ -66,12 +98,34 @@ PowerShell im Repository öffnen und einmal bauen:
 .\scripts\build.ps1 -Tests
 ```
 
+Am Ende sollte eine Ausgabe dieser Art erscheinen:
+
+```text
+All NeuroFS tests passed.
+All NeuroFS MCP tests passed.
+All NeuroFS answer tests passed.
+NeuroFS core built: ...\build\Release\neurofs.exe
+```
+
+Der Befehl kompiliert NeuroFS und führt die automatischen Prüfungen aus. Er verändert
+keine fachlichen Inhalte in der Wissensdatenbank.
+
 Der Core ist kein dauerhaft laufender Server. Jeder Aufruf öffnet die Datenbank,
 führt genau eine Operation aus und beendet sich wieder. Der einfachste Aufruf ist:
 
 ```powershell
 .\scripts\neurofs.ps1 database stats
 ```
+
+Beispielausgabe:
+
+```text
+nodes=708 edges=545 sources=7 items=29 evidence=557
+database_bytes=417792 wal_bytes=0 reclaimable_bytes=0
+```
+
+`stats` liest nur. Die Zahlen zeigen gespeicherte Begriffe, Beziehungen, Quellen,
+Informationsstände und Belege; auf einem neuen System sind sie entsprechend kleiner.
 
 Dabei wird standardmäßig `%LOCALAPPDATA%\NeuroFS\knowledge.db` verwendet und bei
 Bedarf angelegt. Die Wissensdatei liegt damit außerhalb des Git-Checkouts und bleibt
@@ -85,6 +139,51 @@ Erste Konzepte und eine Beziehung lassen sich so speichern:
 .\scripts\neurofs.ps1 recall 1 --depth 2 --limit 20 --min-score 0.05
 ```
 
+Beispielausgabe der ersten drei Befehle:
+
+```text
+node 1 [concept] Feuer
+node 2 [concept] Wärme
+created edge 1: 1 -[ERZEUGT]-> 2 weight=1 confidence=0.9
+```
+
+`get-or-create` gibt einen vorhandenen Node zurück oder legt ihn einmalig an.
+`link create` schreibt eine Beziehung; die IDs in der Ausgabe werden für weitere
+Befehle verwendet. `recall` liest das Netz und aktualisiert nur die
+Zugriffsmetadaten seiner ausgegebenen Pfade.
+
+## Assoziationen mit 0.9 aktivieren
+
+Der neue Befehl begrenzt die Suche auch in einem großen Netz:
+
+```powershell
+.\scripts\neurofs.ps1 activate 1 --depth 2 --budget 100 --limit 10
+```
+
+Beispielausgabe:
+
+```text
+activation root=1 evaluated=18/100 budget_exhausted=no
+2  concept  Wärme  ->ERZEUGT  family=causal  modality=asserted  score=1.520  depth=1
+```
+
+`evaluated=18/100` bedeutet, dass 18 von höchstens 100 erlaubten
+Kantenprüfungen benötigt wurden. Der Befehl erzeugt keine neuen Nodes, Edges oder
+Fakten. Er aktualisiert nur `access_count` und `last_access` der ausgegebenen
+Bestpfade.
+
+Eine gezielte Ursachensuche sieht so aus:
+
+```powershell
+.\scripts\neurofs.ps1 activate 2 --family causal --direction in --depth 1
+```
+
+Damit werden nur kausale Kanten betrachtet, die zum Startknoten führen. Eine
+Relation mit der Modalität `possible`, etwa `KANN_VERURSACHEN`, erhält den Faktor
+`0.65` und wird nicht so behandelt, als wäre die Ursache sicher behauptet. Alle
+Faktoren sind mit `--json` sichtbar. Die vollständige Erklärung steht in
+[docs/architecture-0.9.md](docs/architecture-0.9.md).
+
 ## Konzepte sicher auflösen und bereinigen
 
 Die 0.8-Auflösung findet kanonische Namen und explizit hinterlegte Varianten, ohne
@@ -97,6 +196,17 @@ aus Ähnlichkeit eine Identität abzuleiten:
 .\scripts\neurofs.ps1 node alias list 3
 ```
 
+Beispielausgabe:
+
+```text
+node 3 [concept] Wärme via=normalized
+alias 1 node=3 kind=inflection name=Wärmen
+alias 2 node=3 kind=synonym name=Hitzeenergie
+```
+
+`resolve` liest nur. `alias add` schreibt dagegen eine ausdrücklich bestätigte
+weitere Bezeichnung für denselben Node; es erzeugt keine Wissensbeziehung.
+
 Mehrere Treffer bleiben mehrdeutig. In diesem Fall legt `get-or-create` keinen
 neuen Node an und wählt auch keinen vorhandenen Kandidaten willkürlich aus.
 
@@ -108,6 +218,17 @@ Häufige Kodierungsfehler werden zunächst nur angezeigt:
 .\scripts\neurofs.ps1 node repair 424 --commit
 ```
 
+Beispielausgabe einer Vorschau:
+
+```text
+repair preview node=424 WÃ¤rme -> Wärme action=merge can_commit=yes
+```
+
+Wichtig: Die ersten beiden Befehle sind Vorschauen. Erst `--commit` verändert
+Namen oder führt einen vorhandenen korrigierten Node zusammen. Vor größeren
+Reparaturläufen sollte die Datei `%LOCALAPPDATA%\NeuroFS\knowledge.db` gesichert
+werden.
+
 Existiert der korrigierte Node schon, wird eine kontrollierte Zusammenführung
 vorgeschlagen. Auch ein manueller Merge ist ohne `--commit` reine Vorschau:
 
@@ -115,6 +236,16 @@ vorgeschlagen. Auch ein manueller Merge ist ohne `--commit` reine Vorschau:
 .\scripts\neurofs.ps1 node merge 424 3
 .\scripts\neurofs.ps1 node merge 424 3 --commit
 ```
+
+Beispielausgabe der Vorschau:
+
+```text
+merge preview source=424 target=3 edges=6 duplicates=1 can_commit=yes
+```
+
+Der zweite Befehl ist absichtlich weitreichend: Der Source-Node wird nach einer
+erfolgreichen Zusammenführung gelöscht. Blockierte Vorschauen dürfen nicht durch
+Automatisierung umgangen werden.
 
 Details und Blockierregeln stehen in
 [docs/architecture-0.8.md](docs/architecture-0.8.md).
@@ -128,6 +259,18 @@ zeigt nur die erkannten Aussagen:
 .\scripts\analyze.ps1 text "Feuer erzeugt Wärme. Eine Heizung führt zu Wärme."
 ```
 
+Beispielausgabe:
+
+```text
+NeuroFS-Ingestion preview: 2 Aussagen Vorschau
+  0001: preview (2 Aussagen)
+    Feuer --ERZEUGT--> Wärme
+    Heizung --FUEHRT_ZU--> Wärme
+```
+
+Hier wurde noch nichts gelernt. Die Vorschau zeigt, welche gerichteten Aussagen
+der einfache Analyzer tatsächlich erkannt hat.
+
 Erst `--commit` übernimmt die geprüften Aussagen als quellenbelegte Evidenz:
 
 ```powershell
@@ -136,6 +279,17 @@ Erst `--commit` übernimmt die geprüften Aussagen als quellenbelegte Evidenz:
 
 .\scripts\analyze.ps1 file .\wissen.txt --commit
 ```
+
+Beispielausgabe eines erfolgreichen Schreibvorgangs:
+
+```text
+NeuroFS-Ingestion completed: 1 Aussagen gespeichert
+  0001: committed (1 Aussagen)
+```
+
+`--commit` legt Nodes, Edges, Quelle, Informationsobjekt und Evidenz an oder
+verwendet identische vorhandene Datensätze erneut. Der Rohtext selbst wird nicht in
+der Wissensdatenbank gespeichert.
 
 0.5 enthält einen absichtlich konservativen, regelbasierten deutschen Analyzer für
 einfache explizite Sätze wie `erzeugt`, `benötigt`, `enthält`, `führt zu` oder
@@ -167,6 +321,15 @@ beschreibt Modalität, Polarität, Richtung, Gegenrelation und Transitivität:
 .\scripts\neurofs.ps1 relation describe KÖNNEN_VERURSACHEN
 ```
 
+Beispielausgabe des zweiten Befehls:
+
+```text
+KANN_VERURSACHEN family=causal base=VERURSACHT modality=possible polarity=positive direction=directed inverse=KANN_VERURSACHT_WERDEN_DURCH transitive=no
+```
+
+`relation describe` liest nur. Die Ausgabe zeigt, dass die grammatische Form
+normalisiert wurde und die Aussage ausdrücklich nur eine Möglichkeit beschreibt.
+
 Beispielsweise gehören `VERURSACHT` und `KANN_VERURSACHEN` beide zur kausalen
 Basisrelation `VERURSACHT`, bleiben aber getrennte Kanten. `KÖNNEN_VERURSACHEN`,
 `koennen verursachen` und `KANN_VERURSACHEN` werden dagegen auf denselben
@@ -190,6 +353,29 @@ Beziehungen ab:
 .\scripts\ask.ps1 "Was ist Feuer?"
 .\scripts\ask.ps1 "Erkläre mir, was Heizung ist" --depth 3 --limit 20
 ```
+
+Gekürzte Beispielausgabe:
+
+```text
+NeuroFS kennt zu „Feuer“ 4 direkte gespeicherte Beziehungen und 6 indirekte Assoziationen.
+Direkte Aussagen:
+- Feuer erzeugt Wärme. (Score 1.520)
+Indirekte Assoziationen; sie sind keine Identitätsaussagen:
+- Heizung: Feuer --ERZEUGT→ Wärme ←ERZEUGT-- Heizung (Score 0.804)
+```
+
+Die Zahlen hängen von den gespeicherten Quellen und Widersprüchen ab. Eine
+indirekte Assoziation erklärt nur einen gefundenen Pfad; sie behauptet insbesondere
+nicht, dass `Heizung` und `Feuer` dasselbe sind.
+
+0.9 kann eindeutige Fragerichtungen automatisch fokussieren:
+
+```powershell
+.\scripts\ask.ps1 "Was verursacht Wärme?" --depth 1
+```
+
+Die Frage wählt die kausale Relationsfamilie und eingehende Kanten. Mit `--family`
+und `--direction` lässt sich dieses Profil ausdrücklich überschreiben.
 
 Direkte Kanten werden als gespeicherte Aussagen und, soweit vorhanden, mit ihren
 Quellenbelegen formuliert. Mehrstufige Treffer erscheinen
@@ -238,6 +424,7 @@ neurofs --db knowledge.db node get-or-create concept Computing
 neurofs --db knowledge.db node find concept Computing
 neurofs --db knowledge.db link create 1 2 pioneered --weight 2.5 --confidence 0.95
 neurofs --db knowledge.db recall 1 --depth 3 --limit 20 --min-score 0.05
+neurofs --db knowledge.db activate 1 --depth 3 --budget 256 --limit 20
 ```
 
 Strukturierte Evidenz kann aus beliebigen vorgeschalteten Analyzern stammen:
@@ -279,6 +466,16 @@ der Größe der Rohdateien.
 .\scripts\neurofs.ps1 database optimize --vacuum
 ```
 
+Beispielausgabe von `optimize`:
+
+```text
+database optimized: database_bytes=417792 reclaimable_bytes=0
+```
+
+Die erste Optimize-Variante aktualisiert interne SQLite-Statistiken. `--vacuum`
+schreibt die Datenbankdatei neu und benötigt exklusiven Zugriff; deshalb sollte vor
+diesem Befehl eine Sicherung vorhanden sein.
+
 `stats` zeigt Mengen, Hauptdatei, WAL und potenziell rückgewinnbaren Platz.
 `optimize` pflegt SQLite-Planerstatistiken. `--vacuum` schreibt die Datenbank kompakt
 neu; fachliche Daten werden dabei nicht gelöscht, während der Operation ist aber
@@ -294,8 +491,11 @@ Herkunft weiterhin prüfbar bleibt. Details stehen in
 Der lokale STDIO-Server liegt in `tools/neurofs_mcp.py` und benötigt nur Python 3.
 Er bietet `neurofs_status`, `neurofs_relation_catalog`, `neurofs_resolve`,
 `neurofs_alias_add`, `neurofs_hygiene_audit`, `neurofs_remember`,
-`neurofs_remember_batch`, `neurofs_recall`, `neurofs_answer`, `neurofs_explain`
-und `neurofs_optimize` an. Der Batch-Pfad nimmt
+`neurofs_remember_batch`, `neurofs_recall`, `neurofs_activate`,
+`neurofs_answer`, `neurofs_context`, `neurofs_explain` und `neurofs_optimize` an.
+`neurofs_activate` liefert die vollständige Scorezerlegung;
+`neurofs_context` reduziert sie auf ein kompaktes, quellenbelegtes Paket für eine
+KI. Der Batch-Pfad nimmt
 bis zu 500 Aussagen eines Informationsobjekts in einem MCP-Aufruf entgegen und
 verwendet bereits aufgelöste Nodes erneut. Codex startet den Server bei Bedarf;
 `start-mcp.ps1` muss nicht separat in einem sichtbaren Fenster laufen.
@@ -364,8 +564,9 @@ Behauptung und der Recall-Score die aktuelle Pfadaktivierung. Widerspruch senkt 
 Confidence, bleibt aber vollständig mit Herkunft erhalten. Recall persistiert keine
 indirekten Pfade als neue Fakten.
 
-Die Konzeptauflösung und Datenhygiene stehen in
-[docs/architecture-0.8.md](docs/architecture-0.8.md), der semantische Relationskatalog in
+Die assoziative Aktivierung steht in
+[docs/architecture-0.9.md](docs/architecture-0.9.md), die Konzeptauflösung und
+Datenhygiene in [docs/architecture-0.8.md](docs/architecture-0.8.md), der semantische Relationskatalog in
 [docs/architecture-0.7.md](docs/architecture-0.7.md), die Antwortarchitektur in
 [docs/architecture-0.6.md](docs/architecture-0.6.md), die Ingestion-Architektur in
 [docs/architecture-0.5.md](docs/architecture-0.5.md) und die Identitätsinvarianten in

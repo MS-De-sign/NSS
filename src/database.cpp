@@ -9,6 +9,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <queue>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -20,6 +21,22 @@ namespace neurofs {
 namespace {
 
 constexpr double kDepthDecay = 0.85;
+
+double modality_factor(const std::string& modality) {
+    if (modality == "possible") {
+        return 0.65;
+    }
+    if (modality == "probable") {
+        return 0.9;
+    }
+    if (modality == "recommended") {
+        return 0.85;
+    }
+    if (modality == "permitted") {
+        return 0.8;
+    }
+    return 1.0;
+}
 
 class Statement {
 public:
@@ -1886,6 +1903,248 @@ std::vector<RecallResult> Database::recall(NodeId node_id,
 
         execute(db_, "COMMIT;");
         return results;
+    } catch (...) {
+        sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
+}
+
+ActivationReport Database::activate(NodeId node_id, const ActivationOptions& options) {
+    if (options.max_depth < 1) {
+        throw std::invalid_argument("depth must be at least 1");
+    }
+    if (options.activation_budget < 1) {
+        throw std::invalid_argument("activation budget must be at least 1");
+    }
+    if (!std::isfinite(options.min_score) || options.min_score < 0.0) {
+        throw std::invalid_argument("minimum score must be a finite non-negative number");
+    }
+    if (!std::isfinite(options.recency_half_life_days) ||
+        options.recency_half_life_days < 0.0) {
+        throw std::invalid_argument(
+            "recency half-life must be a finite non-negative number");
+    }
+    if (!node_exists(node_id)) {
+        throw std::invalid_argument("node does not exist");
+    }
+
+    struct RelationProfile {
+        std::string family = "custom";
+        std::string modality = "asserted";
+        std::string directionality = "directed";
+    };
+    std::unordered_map<std::string, RelationProfile> relation_profiles;
+    for (const RelationDefinition& definition : list_relation_definitions()) {
+        relation_profiles.emplace(
+            definition.name,
+            RelationProfile{definition.family, definition.modality,
+                            definition.directionality});
+    }
+    const std::string requested_family = options.relation_family.empty()
+                                             ? std::string{}
+                                             : normalize_name(options.relation_family);
+
+    struct State {
+        Node node;
+        double score;
+        int depth;
+        std::vector<NodeId> path_nodes;
+        std::vector<ActivationStep> path;
+    };
+    struct StrongestFirst {
+        bool operator()(const State& left, const State& right) const {
+            if (left.score != right.score) {
+                return left.score < right.score;
+            }
+            if (left.depth != right.depth) {
+                return left.depth > right.depth;
+            }
+            return left.node.id > right.node.id;
+        }
+    };
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        const Node root = select_node(db_, node_id);
+        std::priority_queue<State, std::vector<State>, StrongestFirst> frontier;
+        frontier.push(State{root, 1.0, 0, {node_id}, {}});
+        std::unordered_map<NodeId, ActivationResult> best;
+        std::size_t evaluated_edges = 0;
+        bool stopped_for_budget = false;
+
+        while (!frontier.empty() && evaluated_edges < options.activation_budget) {
+            State state = frontier.top();
+            frontier.pop();
+            if (state.depth >= options.max_depth) {
+                continue;
+            }
+
+            Statement adjacent(db_, R"sql(
+                SELECT n.id, n.type, n.name, n.normalized_name,
+                       e.id, e.source_node_id, e.target_node_id, e.relation,
+                       e.weight, e.confidence, e.created_at, e.last_access,
+                       e.access_count, e.base_weight, e.base_confidence,
+                       max(0.0, julianday('now') - COALESCE(
+                           (SELECT MAX(julianday(item.observed_at))
+                              FROM edge_evidence ev
+                              JOIN information_items item
+                                ON item.id = ev.information_item_id
+                             WHERE ev.edge_id = e.id),
+                           julianday(e.created_at))) AS age_days
+                  FROM edges e
+                  JOIN nodes n ON n.id = CASE
+                      WHEN e.source_node_id = ? THEN e.target_node_id
+                      ELSE e.source_node_id
+                  END
+                 WHERE e.source_node_id = ? OR e.target_node_id = ?
+                 ORDER BY (max(0.0, e.weight) * e.confidence) DESC, e.id ASC;
+            )sql");
+            adjacent.bind(1, state.node.id);
+            adjacent.bind(2, state.node.id);
+            adjacent.bind(3, state.node.id);
+
+            struct NeighborCandidate {
+                Node node;
+                Edge edge;
+                bool outgoing;
+                RelationProfile profile;
+                double modality;
+                double age_days;
+                double freshness;
+                double edge_factor;
+            };
+            std::vector<NeighborCandidate> neighbors;
+            while (adjacent.step_row()) {
+                Node neighbor = read_node(adjacent.get(), 0);
+                Edge edge = read_edge(adjacent.get(), 4);
+                const bool outgoing = edge.source_node_id == state.node.id;
+                const auto profile_found = relation_profiles.find(edge.relation);
+                const RelationProfile profile =
+                    profile_found == relation_profiles.end()
+                        ? RelationProfile{}
+                        : profile_found->second;
+                const bool symmetric = profile.directionality == "symmetric";
+                if (!symmetric &&
+                    ((options.direction == ActivationDirection::Outgoing && !outgoing) ||
+                     (options.direction == ActivationDirection::Incoming && outgoing))) {
+                    continue;
+                }
+                if (!requested_family.empty() && profile.family != requested_family) {
+                    continue;
+                }
+                if (std::find(state.path_nodes.begin(), state.path_nodes.end(), neighbor.id) !=
+                    state.path_nodes.end()) {
+                    continue;
+                }
+                const double age_days = sqlite3_column_double(adjacent.get(), 15);
+                const double freshness = options.recency_half_life_days == 0.0
+                                             ? 1.0
+                                             : std::exp(-std::log(2.0) * age_days /
+                                                        options.recency_half_life_days);
+                const double modal = modality_factor(profile.modality);
+                const double edge_factor =
+                    std::max(0.0, edge.weight) * edge.confidence * modal * freshness;
+                neighbors.push_back(NeighborCandidate{
+                    std::move(neighbor), std::move(edge), outgoing, profile, modal,
+                    age_days, freshness, edge_factor});
+            }
+            std::sort(neighbors.begin(), neighbors.end(),
+                      [](const NeighborCandidate& left, const NeighborCandidate& right) {
+                          if (left.edge_factor != right.edge_factor) {
+                              return left.edge_factor > right.edge_factor;
+                          }
+                          return left.edge.id < right.edge.id;
+                      });
+
+            for (const NeighborCandidate& neighbor : neighbors) {
+                if (evaluated_edges >= options.activation_budget) {
+                    stopped_for_budget = true;
+                    break;
+                }
+                ++evaluated_edges;
+
+                const int next_depth = state.depth + 1;
+                const double decay = next_depth == 1 ? 1.0 : kDepthDecay;
+                const double score = state.score * neighbor.edge_factor * decay;
+                if (score < options.min_score) {
+                    continue;
+                }
+
+                ActivationStep step{neighbor.edge, neighbor.outgoing,
+                                    neighbor.profile.family, neighbor.profile.modality,
+                                    neighbor.modality, neighbor.age_days,
+                                    neighbor.freshness, neighbor.edge_factor};
+                std::vector<ActivationStep> path = state.path;
+                path.push_back(step);
+                const auto found = best.find(neighbor.node.id);
+                if (found == best.end() || score > found->second.activation_score) {
+                    best.insert_or_assign(
+                        neighbor.node.id,
+                        ActivationResult{neighbor.node, score, next_depth, path});
+                }
+                if (next_depth < options.max_depth) {
+                    std::vector<NodeId> path_nodes = state.path_nodes;
+                    path_nodes.push_back(neighbor.node.id);
+                    frontier.push(
+                        State{neighbor.node, score, next_depth, std::move(path_nodes),
+                              std::move(path)});
+                }
+            }
+            if (stopped_for_budget) {
+                break;
+            }
+        }
+
+        std::vector<ActivationResult> results;
+        results.reserve(best.size());
+        for (auto& entry : best) {
+            results.push_back(std::move(entry.second));
+        }
+        std::sort(results.begin(), results.end(), [](const ActivationResult& left,
+                                                     const ActivationResult& right) {
+            if (left.activation_score != right.activation_score) {
+                return left.activation_score > right.activation_score;
+            }
+            if (left.depth != right.depth) {
+                return left.depth < right.depth;
+            }
+            return left.node.id < right.node.id;
+        });
+        if (options.limit != 0 && results.size() > options.limit) {
+            results.resize(options.limit);
+        }
+
+        if (options.update_access_metadata) {
+            std::unordered_set<EdgeId> accessed_edges;
+            for (const ActivationResult& result : results) {
+                for (const ActivationStep& step : result.path) {
+                    accessed_edges.insert(step.edge.id);
+                }
+            }
+            for (const EdgeId edge_id : accessed_edges) {
+                Statement update(db_, R"sql(
+                    UPDATE edges
+                       SET last_access = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                           access_count = access_count + 1
+                     WHERE id = ?;
+                )sql");
+                update.bind(1, edge_id);
+                update.step_done();
+            }
+            for (ActivationResult& result : results) {
+                for (ActivationStep& step : result.path) {
+                    step.edge = select_edge(db_, step.edge.id);
+                }
+            }
+        }
+
+        const bool budget_exhausted =
+            evaluated_edges >= options.activation_budget &&
+            (stopped_for_budget || !frontier.empty());
+        ActivationReport report{node_id, options.activation_budget, evaluated_edges,
+                                budget_exhausted, std::move(results)};
+        execute(db_, "COMMIT;");
+        return report;
     } catch (...) {
         sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
         throw;

@@ -304,6 +304,14 @@ void test_recall_validation() {
                                         "recall rejects depth below one");
     check_throws<std::invalid_argument>([&] { db.recall(isolated.id, 1, 0, -0.1); },
                                         "recall rejects a negative minimum score");
+    neurofs::ActivationOptions options;
+    options.activation_budget = 0;
+    check_throws<std::invalid_argument>([&] { db.activate(isolated.id, options); },
+                                        "activation rejects an empty budget");
+    options.activation_budget = 1;
+    options.recency_half_life_days = -1.0;
+    check_throws<std::invalid_argument>([&] { db.activate(isolated.id, options); },
+                                        "activation rejects a negative recency half-life");
 }
 
 void test_alias_resolution_and_unicode_casefolding() {
@@ -462,6 +470,132 @@ void test_bounded_recall_and_database_operations() {
           "non-destructive optimization retains knowledge");
 }
 
+void test_budgeted_semantic_activation() {
+    neurofs::Database db(":memory:");
+    const auto root = db.create_node("concept", "Root");
+    const auto asserted = db.create_node("concept", "Asserted");
+    const auto possible = db.create_node("concept", "Possible");
+    const auto structural = db.create_node("concept", "Structural");
+    db.create_link(root.id, asserted.id, "VERURSACHT", 0.8, 1.0);
+    db.create_link(root.id, possible.id, "KANN_VERURSACHEN", 1.0, 1.0);
+    db.create_link(root.id, structural.id, "ENTHAELT", 1.0, 1.0);
+
+    neurofs::ActivationOptions options;
+    options.max_depth = 1;
+    options.limit = 10;
+    options.min_score = 0.0;
+    options.activation_budget = 10;
+    options.relation_family = "causal";
+    options.direction = neurofs::ActivationDirection::Outgoing;
+    const auto report = db.activate(root.id, options);
+
+    check(report.results.size() == 2,
+          "family-focused activation excludes unrelated relation families");
+    check(report.results[0].node.id == asserted.id,
+          "asserted causal relation ranks first");
+    check_close(report.results[0].activation_score, 0.8,
+                "asserted causal relation keeps its full modality activation");
+    check(report.results[1].node.id == possible.id,
+          "possible causal relation ranks after the asserted relation");
+    check_close(report.results[1].activation_score, 0.65,
+                "possible causal relation receives the documented modality factor");
+    check(report.results[1].path[0].modality == "possible",
+          "activation exposes the relation modality");
+    check_close(report.results[1].path[0].modality_factor, 0.65,
+                "activation exposes the modality score component");
+
+    options.activation_budget = 1;
+    const auto one_edge = db.activate(root.id, options);
+    check(one_edge.results.size() == 1 && one_edge.results[0].node.id == asserted.id,
+          "budget ordering uses the complete modality-adjusted edge factor");
+
+    options.activation_budget = 10;
+    options.direction = neurofs::ActivationDirection::Incoming;
+    const auto incoming = db.activate(asserted.id, options);
+    check(incoming.results.size() == 1 && incoming.results[0].node.id == root.id,
+          "incoming activation follows a directed relation toward its cause");
+}
+
+void test_activation_budget_and_non_persistence() {
+    neurofs::Database db(":memory:");
+    const auto root = db.create_node("concept", "Root");
+    const auto strongest = db.create_node("concept", "Strongest");
+    const auto medium = db.create_node("concept", "Medium");
+    const auto weakest = db.create_node("concept", "Weakest");
+    db.create_link(root.id, strongest.id, "VERBUNDEN_MIT", 0.9, 1.0);
+    db.create_link(root.id, medium.id, "VERBUNDEN_MIT", 0.8, 1.0);
+    db.create_link(root.id, weakest.id, "VERBUNDEN_MIT", 0.7, 1.0);
+    const auto before = db.database_stats();
+
+    neurofs::ActivationOptions options;
+    options.max_depth = 2;
+    options.limit = 10;
+    options.min_score = 0.0;
+    options.activation_budget = 2;
+    const auto report = db.activate(root.id, options);
+    const auto after = db.database_stats();
+
+    check(report.evaluated_edges == 2 && report.budget_exhausted,
+          "activation stops after the configured edge-evaluation budget");
+    check(report.results.size() == 2 && report.results[0].node.id == strongest.id &&
+              report.results[1].node.id == medium.id,
+          "budgeted activation evaluates strongest candidate edges first");
+    check(after.node_count == before.node_count && after.edge_count == before.edge_count &&
+              after.evidence_count == before.evidence_count,
+          "activation never persists an indirect association as knowledge");
+}
+
+void test_activation_uses_evidence_confidence_and_best_path() {
+    neurofs::Database db(":memory:");
+    const auto root = db.create_node("concept", "Root");
+    const auto supported = db.create_node("concept", "Supported");
+    const auto contradicted = db.create_node("concept", "Contradicted");
+    const auto target = db.create_node("concept", "Target");
+    const auto source = db.get_or_create_source(
+        "document", "source-a", "Source A", "independent-a", 1.0);
+    const auto support_item =
+        db.get_or_create_information_item(source.id, "support", "sha256:support");
+    const auto contradict_item =
+        db.get_or_create_information_item(source.id, "contradict", "sha256:contradict");
+    const auto supported_observation = db.observe(
+        support_item.id, root.id, supported.id, "ERZEUGT",
+        neurofs::EvidenceStance::Support, 1.0);
+    const auto contradicted_observation = db.observe(
+        contradict_item.id, root.id, contradicted.id, "ERZEUGT",
+        neurofs::EvidenceStance::Contradict, 1.0);
+    db.create_link(supported.id, target.id, "VERBUNDEN_MIT", 0.9, 1.0);
+    db.create_link(contradicted.id, target.id, "VERBUNDEN_MIT", 0.9, 1.0);
+
+    neurofs::ActivationOptions options;
+    options.max_depth = 2;
+    options.limit = 10;
+    options.min_score = 0.0;
+    options.activation_budget = 20;
+    const auto report = db.activate(root.id, options);
+    const auto supported_result = std::find_if(
+        report.results.begin(), report.results.end(),
+        [&](const neurofs::ActivationResult& result) {
+            return result.node.id == supported.id;
+        });
+    const auto contradicted_result = std::find_if(
+        report.results.begin(), report.results.end(),
+        [&](const neurofs::ActivationResult& result) {
+            return result.node.id == contradicted.id;
+        });
+    const auto target_result = std::find_if(
+        report.results.begin(), report.results.end(),
+        [&](const neurofs::ActivationResult& result) { return result.node.id == target.id; });
+
+    check(supported_observation.edge.confidence > contradicted_observation.edge.confidence &&
+              supported_result != report.results.end() &&
+              contradicted_result != report.results.end() &&
+              supported_result->activation_score > contradicted_result->activation_score,
+          "support, contradiction, source reliability, and extraction confidence affect activation");
+    check(target_result != report.results.end() && target_result->path.size() == 2 &&
+              target_result->path[0].edge.target_node_id == supported.id,
+          "the same target is returned once through its strongest evidence-aware path");
+}
+
 void test_evidence_details_include_provenance() {
     neurofs::Database db(":memory:");
     const auto subject = db.create_node("concept", "Feuer");
@@ -530,6 +664,9 @@ int main() {
     test_independence_groups_and_source_reliability();
     test_recall_validation();
     test_bounded_recall_and_database_operations();
+    test_budgeted_semantic_activation();
+    test_activation_budget_and_non_persistence();
+    test_activation_uses_evidence_confidence_and_best_path();
     test_evidence_details_include_provenance();
     test_relation_semantics_and_alias_normalization();
 

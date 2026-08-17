@@ -45,6 +45,9 @@ def question_subject(question: str) -> str:
         r"^(?:erkl(?:ä|ae)re|beschreibe)\s+(?:mir\s+)?(.+?)\s*[?!.]*$",
         r"^welche\s+beziehungen\s+hat\s+(.+?)\s*[?!.]*$",
         r"^womit\s+ist\s+(.+?)\s+verbunden\s*[?!.]*$",
+        r"^was\s+verursacht\s+(.+?)\s*[?!.]*$",
+        r"^was\s+(?:erzeugt|bewirkt)\s+(.+?)\s*[?!.]*$",
+        r"^wo\s+befindet\s+sich\s+(.+?)\s*[?!.]*$",
     )
     for pattern in patterns:
         match = re.match(pattern, value, flags=re.IGNORECASE)
@@ -52,6 +55,31 @@ def question_subject(question: str) -> str:
             value = match.group(1)
             break
     return value.strip(" \t\r\n?!.:\"'„“")
+
+
+def question_profile(question: str) -> dict[str, Any]:
+    """Infer a conservative graph focus without claiming new knowledge."""
+    value = _normalized(question)
+    rules = (
+        (r"^(?:was verursacht|wodurch|warum)", "causal", "in"),
+        (r"^(?:was erzeugt|was bewirkt|wozu führt)", "causal", "out"),
+        (r"^(?:woraus|welche bestandteile)", "structural", "both"),
+        (r"^(?:wo befindet|wo liegt)", "spatial", "out"),
+        (r"^(?:wofür|welchen zweck)", "function", "out"),
+        (r"^(?:wann|was folgt|was geht voraus)", "temporal", "both"),
+    )
+    for pattern, family, direction in rules:
+        if re.match(pattern, value):
+            return {
+                "relation_family": family,
+                "direction": direction,
+                "inferred_from_question": True,
+            }
+    return {
+        "relation_family": "",
+        "direction": "both",
+        "inferred_from_question": False,
+    }
 
 
 class GraphSnapshot:
@@ -240,6 +268,10 @@ def answer_question(
     depth: int = 2,
     limit: int = 12,
     min_score: float = 0.05,
+    activation_budget: int = 256,
+    relation_family: str | None = None,
+    direction: str | None = None,
+    recency_half_life_days: float = 0.0,
 ) -> dict[str, Any]:
     if not 1 <= depth <= 8:
         raise AnswerError("depth must be between 1 and 8")
@@ -247,6 +279,12 @@ def answer_question(
         raise AnswerError("limit must be between 1 and 100")
     if min_score < 0:
         raise AnswerError("min_score must be non-negative")
+    if not 1 <= activation_budget <= 100000:
+        raise AnswerError("activation_budget must be between 1 and 100000")
+    if direction is not None and direction not in {"both", "out", "in"}:
+        raise AnswerError("direction must be both, out, or in")
+    if recency_half_life_days < 0:
+        raise AnswerError("recency_half_life_days must be non-negative")
 
     subject = question_subject(question)
     graph = GraphSnapshot(database_path)
@@ -271,8 +309,19 @@ def answer_question(
         }
 
     focus = matches[0]
-    recall = run_core(
-        "recall",
+    inferred_profile = question_profile(question)
+    selected_family = (
+        inferred_profile["relation_family"] if relation_family is None else relation_family
+    )
+    selected_direction = inferred_profile["direction"] if direction is None else direction
+    profile = {
+        "relation_family": selected_family,
+        "direction": selected_direction,
+        "inferred_from_question": inferred_profile["inferred_from_question"]
+        and (relation_family is None or direction is None),
+    }
+    activation_arguments = [
+        "activate",
         str(focus["id"]),
         "--depth",
         str(depth),
@@ -280,9 +329,19 @@ def answer_question(
         str(limit),
         "--min-score",
         str(min_score),
-    )
-    if not isinstance(recall, list):
-        raise AnswerError("core returned invalid recall data")
+        "--budget",
+        str(activation_budget),
+        "--direction",
+        selected_direction,
+        "--recency-half-life-days",
+        str(recency_half_life_days),
+    ]
+    if selected_family:
+        activation_arguments.extend(("--family", selected_family))
+    activation = run_core(*activation_arguments)
+    if not isinstance(activation, dict) or not isinstance(activation.get("results"), list):
+        raise AnswerError("core returned invalid activation data")
+    recall = activation["results"]
     edge_ids = {
         int(edge_id)
         for item in recall
@@ -304,6 +363,7 @@ def answer_question(
             "path_edge_ids": path_edge_ids,
             "path": path,
             "path_evidence": {str(edge_id): evidence.get(edge_id, []) for edge_id in path_edge_ids},
+            "activation_path": item.get("path", []),
         }
         if entry["depth"] == 1:
             edge = edges.get(int(item["edge_id"]))
@@ -314,6 +374,8 @@ def answer_question(
                     "direction": item["direction"],
                     "weight": float(item["weight"]),
                     "confidence": float(item["confidence"]),
+                    "relation_family": item.get("relation_family", "custom"),
+                    "modality": item.get("modality", "asserted"),
                     "statement": _statement(edge, graph.nodes) if edge else path,
                     "evidence": evidence.get(int(item["edge_id"]), []),
                 }
@@ -338,14 +400,71 @@ def answer_question(
     if not direct and not indirect:
         lines.append("Für diesen Begriff sind noch keine abrufbaren Beziehungen gespeichert.")
 
+    sources: list[dict[str, Any]] = []
+    seen_sources: set[tuple[int, str]] = set()
+    for details in evidence.values():
+        for detail in details:
+            key = (int(detail["source_id"]), str(detail["external_ref"]))
+            if key in seen_sources:
+                continue
+            seen_sources.add(key)
+            sources.append(
+                {
+                    "source_id": key[0],
+                    "source_kind": detail["source_kind"],
+                    "source_locator": detail["source_locator"],
+                    "external_ref": key[1],
+                    "source_reliability": float(detail["source_reliability"]),
+                }
+            )
+    context_package = {
+        "focus": focus,
+        "query_profile": profile,
+        "activation": {
+            "evaluated_edges": int(activation["evaluated_edges"]),
+            "activation_budget": int(activation["activation_budget"]),
+            "budget_exhausted": bool(activation["budget_exhausted"]),
+            "recency_half_life_days": float(activation["recency_half_life_days"]),
+        },
+        "direct_facts": [
+            {
+                "edge_id": entry["edge_id"],
+                "statement": entry["statement"],
+                "score": entry["score"],
+                "relation": entry["relation"],
+                "modality": entry["modality"],
+            }
+            for entry in direct
+        ],
+        "indirect_paths": [
+            {
+                "target": entry["node"],
+                "score": entry["score"],
+                "path": entry["path"],
+                "path_edge_ids": entry["path_edge_ids"],
+            }
+            for entry in indirect
+        ],
+        "sources": sources,
+        "constraints": {
+            "identity_inferred": False,
+            "indirect_paths_are_facts": False,
+            "knowledge_graph_changed": False,
+            "access_metadata_updated": True,
+        },
+    }
+
     return {
         "status": "ok",
         "question": question,
         "subject": subject,
         "focus": focus,
         "answer_text": "\n".join(lines),
+        "query_profile": profile,
+        "activation": context_package["activation"],
         "direct": direct,
         "indirect": indirect,
+        "context_package": context_package,
         "identity_inferred": False,
         "recall_persisted_as_fact": False,
     }
@@ -364,6 +483,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--depth", type=int, default=2)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--min-score", type=float, default=0.05)
+    parser.add_argument("--budget", type=int, default=256)
+    parser.add_argument("--family")
+    parser.add_argument("--direction", choices=("both", "out", "in"))
+    parser.add_argument("--recency-half-life-days", type=float, default=0.0)
     parser.add_argument("--json", action="store_true")
     arguments = parser.parse_args(argv)
     try:
@@ -377,6 +500,10 @@ def main(argv: list[str] | None = None) -> int:
             depth=arguments.depth,
             limit=arguments.limit,
             min_score=arguments.min_score,
+            activation_budget=arguments.budget,
+            relation_family=arguments.family,
+            direction=arguments.direction,
+            recency_half_life_days=arguments.recency_half_life_days,
         )
         if arguments.json:
             _write_utf8(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
