@@ -67,7 +67,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "0.4.0"
+        assert initialized["serverInfo"]["version"] == "0.6.0"
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
@@ -78,6 +78,7 @@ def main() -> int:
             "neurofs_remember_batch",
             "neurofs_recall",
             "neurofs_explain",
+            "neurofs_answer",
             "neurofs_optimize",
         }
 
@@ -126,6 +127,16 @@ def main() -> int:
         )
         recalled_names = {entry["name"] for entry in recalled["results"]}
         assert {"Wärme", "Heizung"}.issubset(recalled_names), recalled
+
+        answered = call(
+            "neurofs_answer",
+            {"question": "Was ist Feuer?", "depth": 2, "limit": 20, "min_score": 0},
+        )
+        assert answered["status"] == "ok"
+        assert answered["focus"]["name"] == "Feuer"
+        assert any(entry["node"]["name"] == "Wärme" for entry in answered["direct"])
+        assert any(entry["node"]["name"] == "Heizung" for entry in answered["indirect"])
+        assert answered["identity_inferred"] is False
 
         explained = call(
             "neurofs_explain", {"edge_id": fire["observation"]["edge_id"]}

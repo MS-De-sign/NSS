@@ -74,6 +74,10 @@ if ($Tests) {
         if ($LASTEXITCODE -ne 0) { throw 'MCP server tests failed.' }
         & $python (Join-Path $repo 'tests\mcp_launcher_tests.py') --neurofs (Join-Path $build 'neurofs.exe') --launcher (Join-Path $repo 'scripts\start-mcp.ps1')
         if ($LASTEXITCODE -ne 0) { throw 'MCP launcher tests failed.' }
+        & $python (Join-Path $repo 'tests\ingest_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Ingestion tests failed.' }
+        & $python (Join-Path $repo 'tests\answer_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Answer tests failed.' }
     } else {
         Write-Warning 'Python 3 not found; MCP tests were skipped.'
     }

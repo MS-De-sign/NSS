@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(NeuroFS VERSION 0.4.0 LANGUAGES C CXX)
+project(NeuroFS VERSION 0.6.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -46,6 +46,16 @@ if(NEUROFS_BUILD_TESTS)
         add_test(
             NAME neurofs_mcp_tests
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/mcp_server_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_ingest_tests
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/ingest_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_answer_tests
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/answer_tests.py
                     --neurofs $<TARGET_FILE:neurofs>
         )
         if(WIN32)

@@ -206,6 +206,27 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
     },
     {
+        "name": "neurofs_answer",
+        "description": (
+            "Answer a question such as 'Was ist Feuer?' from the strongest direct claims "
+            "and indirect associations, including paths and provenance. Indirect paths "
+            "are never persisted as facts and never imply identity."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string"},
+                "node_type": {"type": "string", "description": "Optional disambiguating node type"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 8, "default": 2},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 12},
+                "min_score": {"type": "number", "minimum": 0, "default": 0.05},
+            },
+            "required": ["question"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False},
+    },
+    {
         "name": "neurofs_optimize",
         "description": "Refresh SQLite planner statistics; optionally compact free pages with VACUUM.",
         "inputSchema": {
@@ -361,6 +382,18 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
                 "evidence", "explain", str(_required(arguments, "edge_id"))
             ),
         }
+    if name == "neurofs_answer":
+        import neurofs_answer
+
+        return neurofs_answer.answer_question(
+            str(_required(arguments, "question")),
+            run_core=_run_core,
+            database_path=_database_path(),
+            node_type=arguments.get("node_type"),
+            depth=int(arguments.get("depth", 2)),
+            limit=int(arguments.get("limit", 12)),
+            min_score=float(arguments.get("min_score", 0.05)),
+        )
     if name == "neurofs_optimize":
         command = ["database", "optimize"]
         if arguments.get("vacuum", False):
@@ -392,13 +425,14 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.4.0"},
+                "serverInfo": {"name": "neurofs", "version": "0.6.0"},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "
                     "multi-hop recall. Store only when the user asks to learn or remember. "
-                    "Use remember_batch for multiple claims from one item, explain for "
-                    "provenance, and preserve contradictions as evidence."
+                    "Use remember_batch for multiple claims from one item, answer for "
+                    "source-backed questions, explain for provenance, and preserve "
+                    "contradictions as evidence."
                 ),
             },
         )

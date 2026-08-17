@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""NeuroFS 0.6 question resolution and source-backed answer composition."""
+
+from __future__ import annotations
+
+import argparse
+from contextlib import closing
+import json
+from pathlib import Path
+import re
+import sqlite3
+import sys
+from typing import Any, Callable
+
+
+class AnswerError(RuntimeError):
+    pass
+
+
+RunCore = Callable[..., Any]
+
+
+def _decode(value: Any) -> Any:
+    if not isinstance(value, bytes):
+        return value
+    for encoding in ("utf-8", "cp1252"):
+        try:
+            return value.decode(encoding)
+        except UnicodeDecodeError:
+            pass
+    return value.decode("utf-8", errors="replace")
+
+
+def _normalized(value: str) -> str:
+    return " ".join(value.strip().casefold().split())
+
+
+def question_subject(question: str) -> str:
+    value = question.strip()
+    if not value:
+        raise AnswerError("question is empty")
+    patterns = (
+        r"^was\s+ist\s+(.+?)\s*[?!.]*$",
+        r"^erkl(?:ä|ae)re\s+mir\s*,?\s*was\s+(.+?)\s+ist\s*[?!.]*$",
+        r"^(?:erkl(?:ä|ae)re|beschreibe)\s+(?:mir\s+)?(.+?)\s*[?!.]*$",
+        r"^welche\s+beziehungen\s+hat\s+(.+?)\s*[?!.]*$",
+        r"^womit\s+ist\s+(.+?)\s+verbunden\s*[?!.]*$",
+    )
+    for pattern in patterns:
+        match = re.match(pattern, value, flags=re.IGNORECASE)
+        if match:
+            value = match.group(1)
+            break
+    return value.strip(" \t\r\n?!.:\"'„“")
+
+
+class GraphSnapshot:
+    def __init__(self, database: Path):
+        self.database = database.expanduser().resolve()
+        self.nodes: dict[int, dict[str, Any]] = {}
+        self._load_nodes()
+
+    def _connect(self) -> sqlite3.Connection:
+        if not self.database.is_file():
+            raise AnswerError(f"NeuroFS database not found: {self.database}")
+        uri = self.database.as_uri() + "?mode=ro"
+        connection = sqlite3.connect(uri, uri=True, timeout=2.0, cached_statements=0)
+        connection.text_factory = bytes
+        return connection
+
+    def _load_nodes(self) -> None:
+        try:
+            with closing(self._connect()) as connection:
+                rows = connection.execute("SELECT id, type, name FROM nodes ORDER BY id").fetchall()
+        except sqlite3.Error as error:
+            raise AnswerError(f"cannot read NeuroFS nodes: {error}") from error
+        self.nodes = {
+            int(row[0]): {"id": int(row[0]), "type": str(_decode(row[1])), "name": str(_decode(row[2]))}
+            for row in rows
+        }
+
+    def resolve(self, name: str, node_type: str | None = None) -> list[dict[str, Any]]:
+        wanted_name = _normalized(name)
+        wanted_type = _normalized(node_type) if node_type else None
+        return [
+            node
+            for node in self.nodes.values()
+            if _normalized(node["name"]) == wanted_name
+            and (wanted_type is None or _normalized(node["type"]) == wanted_type)
+        ]
+
+    def edges(self, edge_ids: set[int]) -> dict[int, dict[str, Any]]:
+        if not edge_ids:
+            return {}
+        placeholders = ",".join("?" for _ in edge_ids)
+        try:
+            with closing(self._connect()) as connection:
+                rows = connection.execute(
+                    f"""
+                    SELECT id, source_node_id, target_node_id, relation, weight, confidence
+                      FROM edges
+                     WHERE id IN ({placeholders})
+                    """,
+                    tuple(sorted(edge_ids)),
+                ).fetchall()
+        except sqlite3.Error as error:
+            raise AnswerError(f"cannot read NeuroFS paths: {error}") from error
+        return {
+            int(row[0]): {
+                "id": int(row[0]),
+                "source": int(row[1]),
+                "target": int(row[2]),
+                "relation": str(_decode(row[3])),
+                "weight": float(row[4]),
+                "confidence": float(row[5]),
+            }
+            for row in rows
+        }
+
+
+RELATION_TEMPLATES = {
+    "ERZEUGT": "{subject} erzeugt {object}.",
+    "GIBT_AB": "{subject} gibt {object} ab.",
+    "SETZT_FREI": "{subject} setzt {object} frei.",
+    "BENOETIGT": "{subject} benötigt {object}.",
+    "BENÖTIGT": "{subject} benötigt {object}.",
+    "ENTHAELT": "{subject} enthält {object}.",
+    "ENTHÄLT": "{subject} enthält {object}.",
+    "FUEHRT_ZU": "{subject} führt zu {object}.",
+    "FÜHRT_ZU": "{subject} führt zu {object}.",
+    "DIENT_DER_ZUFUHR_VON": "{subject} dient der Zufuhr von {object}.",
+    "IST_SICHTBARER_AUSDRUCK_VON": "{subject} ist sichtbarer Ausdruck von {object}.",
+    "WIRD_CHEMISCH_BESCHRIEBEN_ALS": "{subject} wird chemisch beschrieben als {object}.",
+    "VERBUNDEN_MIT": "{subject} ist mit {object} verbunden.",
+    "BESTEHT_AUS": "{subject} besteht aus {object}.",
+    "VERURSACHT": "{subject} verursacht {object}.",
+    "HAENGT_AB_VON": "{subject} hängt von {object} ab.",
+    "HÄNGT_AB_VON": "{subject} hängt von {object} ab.",
+    "HAT_UNTERART": "{object} ist eine Unterart von {subject}.",
+    "KANN_SEIN": "{subject} kann {object} sein.",
+}
+
+
+def _statement(edge: dict[str, Any], nodes: dict[int, dict[str, Any]]) -> str:
+    subject = nodes.get(edge["source"], {"name": str(edge["source"])})["name"]
+    object_name = nodes.get(edge["target"], {"name": str(edge["target"])})["name"]
+    relation = edge["relation"]
+    template = RELATION_TEMPLATES.get(relation.upper())
+    if template:
+        return template.format(subject=subject, object=object_name)
+    phrase = relation.replace("_", " ").strip().lower()
+    return f"{subject} — {phrase} → {object_name}."
+
+
+def _path_text(
+    root_id: int,
+    path_edge_ids: list[int],
+    edges: dict[int, dict[str, Any]],
+    nodes: dict[int, dict[str, Any]],
+) -> str:
+    current = root_id
+    text = nodes[current]["name"]
+    for edge_id in path_edge_ids:
+        edge = edges.get(edge_id)
+        if edge is None:
+            text += f" --Kante {edge_id}→ ?"
+            break
+        relation = edge["relation"]
+        if edge["source"] == current:
+            current = edge["target"]
+            text += f" --{relation}→ {nodes.get(current, {'name': str(current)})['name']}"
+        elif edge["target"] == current:
+            current = edge["source"]
+            text += f" ←{relation}-- {nodes.get(current, {'name': str(current)})['name']}"
+        else:
+            text += f" --{relation}→ ?"
+            break
+    return text
+
+
+def _provenance(run_core: RunCore, edge_ids: set[int], maximum_edges: int = 24) -> dict[int, list[dict[str, Any]]]:
+    result: dict[int, list[dict[str, Any]]] = {}
+    for edge_id in sorted(edge_ids)[:maximum_edges]:
+        try:
+            details = run_core("evidence", "explain", str(edge_id))
+        except (OSError, RuntimeError, ValueError):
+            details = []
+        result[edge_id] = details if isinstance(details, list) else []
+    return result
+
+
+def answer_question(
+    question: str,
+    *,
+    run_core: RunCore,
+    database_path: Path,
+    node_type: str | None = None,
+    depth: int = 2,
+    limit: int = 12,
+    min_score: float = 0.05,
+) -> dict[str, Any]:
+    if not 1 <= depth <= 8:
+        raise AnswerError("depth must be between 1 and 8")
+    if not 1 <= limit <= 100:
+        raise AnswerError("limit must be between 1 and 100")
+    if min_score < 0:
+        raise AnswerError("min_score must be non-negative")
+
+    subject = question_subject(question)
+    graph = GraphSnapshot(database_path)
+    matches = graph.resolve(subject, node_type)
+    if not matches:
+        return {
+            "status": "unknown",
+            "question": question,
+            "subject": subject,
+            "answer_text": f"NeuroFS kennt keinen Begriff mit dem Namen „{subject}“.",
+            "candidates": [],
+        }
+    if len(matches) > 1:
+        candidates = [{"id": node["id"], "type": node["type"], "name": node["name"]} for node in matches]
+        types = ", ".join(sorted({node["type"] for node in matches}))
+        return {
+            "status": "ambiguous",
+            "question": question,
+            "subject": subject,
+            "answer_text": f"„{subject}“ ist mehrdeutig. Verfügbare Typen: {types}.",
+            "candidates": candidates,
+        }
+
+    focus = matches[0]
+    recall = run_core(
+        "recall",
+        str(focus["id"]),
+        "--depth",
+        str(depth),
+        "--limit",
+        str(limit),
+        "--min-score",
+        str(min_score),
+    )
+    if not isinstance(recall, list):
+        raise AnswerError("core returned invalid recall data")
+    edge_ids = {
+        int(edge_id)
+        for item in recall
+        for edge_id in item.get("path_edge_ids", [item.get("edge_id")])
+        if edge_id is not None
+    }
+    edges = graph.edges(edge_ids)
+    evidence = _provenance(run_core, edge_ids)
+    direct: list[dict[str, Any]] = []
+    indirect: list[dict[str, Any]] = []
+
+    for item in recall:
+        path_edge_ids = [int(edge_id) for edge_id in item.get("path_edge_ids", [])]
+        path = _path_text(focus["id"], path_edge_ids, edges, graph.nodes)
+        entry = {
+            "node": {"id": int(item["node_id"]), "type": item["type"], "name": item["name"]},
+            "score": float(item["score"]),
+            "depth": int(item["depth"]),
+            "path_edge_ids": path_edge_ids,
+            "path": path,
+            "path_evidence": {str(edge_id): evidence.get(edge_id, []) for edge_id in path_edge_ids},
+        }
+        if entry["depth"] == 1:
+            edge = edges.get(int(item["edge_id"]))
+            entry.update(
+                {
+                    "edge_id": int(item["edge_id"]),
+                    "relation": item["relation"],
+                    "direction": item["direction"],
+                    "weight": float(item["weight"]),
+                    "confidence": float(item["confidence"]),
+                    "statement": _statement(edge, graph.nodes) if edge else path,
+                    "evidence": evidence.get(int(item["edge_id"]), []),
+                }
+            )
+            direct.append(entry)
+        else:
+            indirect.append(entry)
+
+    lines = [
+        f"NeuroFS kennt zu „{focus['name']}“ {len(direct)} direkte gespeicherte Beziehungen und "
+        f"{len(indirect)} indirekte Assoziationen."
+    ]
+    if direct:
+        lines.append("Direkte Aussagen:")
+        lines.extend(f"- {entry['statement']} (Score {entry['score']:.3f})" for entry in direct)
+    if indirect:
+        lines.append("Indirekte Assoziationen; sie sind keine Identitätsaussagen:")
+        lines.extend(
+            f"- {entry['node']['name']}: {entry['path']} (Score {entry['score']:.3f})"
+            for entry in indirect
+        )
+    if not direct and not indirect:
+        lines.append("Für diesen Begriff sind noch keine abrufbaren Beziehungen gespeichert.")
+
+    return {
+        "status": "ok",
+        "question": question,
+        "subject": subject,
+        "focus": focus,
+        "answer_text": "\n".join(lines),
+        "direct": direct,
+        "indirect": indirect,
+        "identity_inferred": False,
+        "recall_persisted_as_fact": False,
+    }
+
+
+def _write_utf8(value: str, *, error: bool = False) -> None:
+    stream = sys.stderr if error else sys.stdout
+    stream.buffer.write(value.encode("utf-8") + b"\n")
+    stream.buffer.flush()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Answer a question from the local NeuroFS graph.")
+    parser.add_argument("question")
+    parser.add_argument("--node-type")
+    parser.add_argument("--depth", type=int, default=2)
+    parser.add_argument("--limit", type=int, default=12)
+    parser.add_argument("--min-score", type=float, default=0.05)
+    parser.add_argument("--json", action="store_true")
+    arguments = parser.parse_args(argv)
+    try:
+        import neurofs_mcp as bridge
+
+        result = answer_question(
+            arguments.question,
+            run_core=bridge._run_core,
+            database_path=bridge._database_path(),
+            node_type=arguments.node_type,
+            depth=arguments.depth,
+            limit=arguments.limit,
+            min_score=arguments.min_score,
+        )
+        if arguments.json:
+            _write_utf8(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        else:
+            _write_utf8(result["answer_text"])
+        return 0 if result["status"] == "ok" else 2
+    except (AnswerError, OSError, RuntimeError, ValueError) as error:
+        if arguments.json:
+            _write_utf8(json.dumps({"error": str(error)}, ensure_ascii=False, separators=(",", ":")), error=True)
+        else:
+            _write_utf8(f"error: {error}", error=True)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

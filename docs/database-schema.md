@@ -1,5 +1,11 @@
 # Datenbankschema
 
+NeuroFS 0.5 und 0.6 ändern das fachliche SQLite-Schema nicht. Ingestion-Auftragsstatus liegt
+getrennt unter `%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die
+analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
+Quellen-, Informationsobjekt- und Evidenztabellen. Die 0.6-Antwortschicht liest diese
+Tabellen und behält lediglich die dokumentierten Recall-Zugriffsmetadaten bei.
+
 NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfung mit
 `PRAGMA foreign_keys = ON`. Dateibasierte Datenbanken verwenden zusätzlich WAL,
 `synchronous=NORMAL` und einen Busy-Timeout von fünf Sekunden. Das Schema wird beim
