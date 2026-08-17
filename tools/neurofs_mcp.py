@@ -529,7 +529,7 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.8.0"},
+                "serverInfo": {"name": "neurofs", "version": "0.8.1"},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "

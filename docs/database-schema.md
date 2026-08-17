@@ -1,6 +1,8 @@
 # Datenbankschema
 
-NeuroFS 0.8 ergänzt aliasfähige Konzeptauflösung und kontrollierte Datenhygiene.
+NeuroFS 0.8.1 ergänzt die Erkennung alter Windows-1252-Bytes, die Aktualisierung
+bestehender Auflösungsschlüssel und eine garantiert gültige UTF-8-JSON-Ausgabe.
+NeuroFS 0.8 ergänzte aliasfähige Konzeptauflösung und kontrollierte Datenhygiene.
 NeuroFS 0.7 ergänzte den Relationskatalog `relation_definitions`. Bestehende Kanten
 werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
 `%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die

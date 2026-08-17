@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(NeuroFS VERSION 0.8.0 LANGUAGES C CXX)
+project(NeuroFS VERSION 0.8.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,7 +64,7 @@ if(NEUROFS_BUILD_TESTS)
                     --neurofs $<TARGET_FILE:neurofs>
         )
         add_test(
-            NAME neurofs_migration_08_tests
+            NAME neurofs_migration_081_tests
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/migration_08_tests.py
                     --neurofs $<TARGET_FILE:neurofs>

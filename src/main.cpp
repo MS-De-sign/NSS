@@ -17,7 +17,7 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.8
+    output << R"(NeuroFS 0.8.1
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>
@@ -133,10 +133,11 @@ const char* stance_name(neurofs::EvidenceStance stance) {
 }
 
 std::string json_string(const std::string& value) {
+    const std::string utf8_value = neurofs::ensure_utf8(value);
     std::string escaped;
-    escaped.reserve(value.size() + 2);
+    escaped.reserve(utf8_value.size() + 2);
     escaped.push_back('"');
-    for (const unsigned char ch : value) {
+    for (const unsigned char ch : utf8_value) {
         switch (ch) {
             case '"': escaped += "\\\""; break;
             case '\\': escaped += "\\\\"; break;
@@ -199,9 +200,12 @@ void print_merge_json(const neurofs::NodeMergePlan& plan) {
 }
 
 void print_repair_json(const neurofs::NodeRepairPlan& plan) {
+    const bool legacy_bytes = neurofs::ensure_utf8(plan.node.name) != plan.node.name;
     std::cout << "{\"node_id\":" << plan.node.id
               << ",\"current_name\":" << json_string(plan.node.name)
               << ",\"proposed_name\":" << json_string(plan.proposed_name)
+              << ",\"encoding_issue\":"
+              << json_string(legacy_bytes ? "legacy-windows-1252" : "utf8-mojibake")
               << ",\"action\":" << json_string(plan.action)
               << ",\"merge_target_id\":";
     if (plan.merge_target) {

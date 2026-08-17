@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NeuroFS 0.8 text ingestion orchestrator.
+"""NeuroFS 0.8.1 text ingestion orchestrator.
 
 The C++ core remains unaware of analyzers. This module chunks transient input,
 asks a replaceable analyzer for typed claims, validates them, and stores only

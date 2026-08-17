@@ -232,5 +232,6 @@ private:
 };
 
 std::string canonicalize_relation(const std::string& relation);
+std::string ensure_utf8(const std::string& value);
 
 }  // namespace neurofs

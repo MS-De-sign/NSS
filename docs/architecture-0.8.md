@@ -10,6 +10,26 @@ Version 0.8 trennt drei Vorgänge, die nicht verwechselt werden dürfen:
 Gemeinsame Nachbarn, ähnliche Namen oder ein Recall-Pfad lösen niemals automatisch
 eine Alias- oder Merge-Operation aus.
 
+## Korrektur in 0.8.1
+
+Frühe Windows-Importe konnten einzelne Namen als Windows-1252-Bytes in SQLite
+ablegen, obwohl die Spalte als `TEXT` verwendet wird. Dadurch sahen beispielsweise
+zwei Nodes beide wie `Wärme` aus, besaßen intern aber unterschiedliche Bytefolgen:
+
+```text
+57 E4 72 6D 65       Windows-1252
+57 C3 A4 72 6D 65    UTF-8
+```
+
+0.8.1 validiert UTF-8-Sequenzen und konvertiert nur ungültige Einzelbytes anhand der
+Windows-1252-Tabelle. Bereits korrektes UTF-8 bleibt bytegenau erhalten. Beim Öffnen
+werden alle Auflösungsschlüssel deterministisch neu berechnet, sodass solche
+Dubletten im Audit sichtbar werden. JSON-Ausgaben konvertieren Altnamen für die
+Anzeige, verändern aber den gespeicherten Node erst nach einem ausdrücklichen
+`node repair ... --commit`. Das Feld `encoding_issue` unterscheidet dabei
+`legacy-windows-1252` von bereits gültigem, aber doppelt dekodiertem
+`utf8-mojibake`.
+
 ## Auflösung
 
 `resolution_key` ergänzt den historischen Identitätsschlüssel. Er trimmt den Namen,
@@ -46,8 +66,9 @@ Zusammenführungen bleiben absichtlich CLI-Operationen mit sichtbarer Vorschau.
 
 ## Kodierungsreparatur
 
-0.8 erkennt eine kleine, deterministische Liste häufiger UTF-8/Windows-1252-
-Fehlinterpretationen, beispielsweise `WÃ¤rme` → `Wärme`. Die globale Prüfung ist
+0.8.1 erkennt sowohl ungültige einzelne Windows-1252-Bytes als auch eine kleine,
+deterministische Liste häufiger UTF-8/Windows-1252-Fehlinterpretationen,
+beispielsweise `WÃ¤rme` → `Wärme`. Die globale Prüfung ist
 schreibgeschützt:
 
 ```powershell
@@ -96,4 +117,3 @@ danach wird der Quell-Node innerhalb derselben Transaktion gelöscht.
 - Semantische Ähnlichkeit und automatische Synonymerkennung sind nicht Bestandteil
   von 0.8.
 - Zeitabhängige Identitäten und kontextabhängige Aliasräume folgen erst nach 1.0.
-

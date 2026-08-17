@@ -1,5 +1,6 @@
 #include "neurofs/database.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <iostream>
@@ -358,6 +359,36 @@ void test_encoding_repair_preview_and_commit() {
           "the broken spelling remains resolvable as an encoding alias");
 }
 
+void test_legacy_windows_1252_resolution_and_repair() {
+    neurofs::Database db(":memory:");
+    std::string legacy_name = "W";
+    legacy_name.push_back(static_cast<char>(0xe4));
+    legacy_name += "rme";
+    const auto legacy = db.create_node("concept", legacy_name);
+
+    check(neurofs::ensure_utf8(legacy_name) == "Wärme",
+          "raw Windows-1252 bytes are converted to valid UTF-8 for output");
+    const auto initial = db.resolve_nodes("WÄRME", std::string("concept"));
+    check(initial.size() == 1 && initial[0].node.id == legacy.id,
+          "Unicode lookup resolves a node created from legacy CP1252 bytes");
+
+    const auto audit = db.audit_node_repairs();
+    const auto found = std::find_if(
+        audit.begin(), audit.end(),
+        [&](const neurofs::NodeRepairPlan& plan) { return plan.node.id == legacy.id; });
+    check(found != audit.end() && found->proposed_name == "Wärme" &&
+              found->action == "rename" && !found->merge_target,
+          "hygiene audit proposes converting a raw CP1252 name to UTF-8");
+
+    const auto repaired = db.repair_node(legacy.id, true);
+    check(repaired.committed, "explicit commit repairs the legacy encoding duplicate");
+    const auto resolved = db.resolve_nodes("WÄRME", std::string("concept"));
+    check(resolved.size() == 1 && resolved[0].node.id == legacy.id,
+          "repair leaves one canonical UTF-8 concept");
+    check(db.list_node_aliases(legacy.id).empty(),
+          "invalid legacy bytes are not retained as a broken alias");
+}
+
 void test_controlled_merge_preserves_edges_and_evidence() {
     neurofs::Database db(":memory:");
     const auto fire = db.create_node("concept", "Feuer");
@@ -489,6 +520,7 @@ int main() {
     test_node_normalization_and_deduplication();
     test_alias_resolution_and_unicode_casefolding();
     test_encoding_repair_preview_and_commit();
+    test_legacy_windows_1252_resolution_and_repair();
     test_controlled_merge_preserves_edges_and_evidence();
     test_create_link();
     test_multi_hop_scores_and_sorting();

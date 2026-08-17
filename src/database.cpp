@@ -225,8 +225,101 @@ void replace_all(std::string& value, const std::string& from, const std::string&
     }
 }
 
+std::size_t valid_utf8_sequence_length(const std::string& value, std::size_t offset) {
+    const auto byte = [&](std::size_t index) {
+        return static_cast<unsigned char>(value[index]);
+    };
+    const auto continuation = [&](std::size_t index) {
+        return index < value.size() && (byte(index) & 0xc0) == 0x80;
+    };
+    const unsigned char first = byte(offset);
+    if (first < 0x80) {
+        return 1;
+    }
+    if (first >= 0xc2 && first <= 0xdf && continuation(offset + 1)) {
+        return 2;
+    }
+    if (first == 0xe0 && offset + 2 < value.size() &&
+        byte(offset + 1) >= 0xa0 && byte(offset + 1) <= 0xbf &&
+        continuation(offset + 2)) {
+        return 3;
+    }
+    if (((first >= 0xe1 && first <= 0xec) || (first >= 0xee && first <= 0xef)) &&
+        continuation(offset + 1) && continuation(offset + 2)) {
+        return 3;
+    }
+    if (first == 0xed && offset + 2 < value.size() &&
+        byte(offset + 1) >= 0x80 && byte(offset + 1) <= 0x9f &&
+        continuation(offset + 2)) {
+        return 3;
+    }
+    if (first == 0xf0 && offset + 3 < value.size() &&
+        byte(offset + 1) >= 0x90 && byte(offset + 1) <= 0xbf &&
+        continuation(offset + 2) && continuation(offset + 3)) {
+        return 4;
+    }
+    if (first >= 0xf1 && first <= 0xf3 && continuation(offset + 1) &&
+        continuation(offset + 2) && continuation(offset + 3)) {
+        return 4;
+    }
+    if (first == 0xf4 && offset + 3 < value.size() &&
+        byte(offset + 1) >= 0x80 && byte(offset + 1) <= 0x8f &&
+        continuation(offset + 2) && continuation(offset + 3)) {
+        return 4;
+    }
+    return 0;
+}
+
+void append_utf8(std::string& output, std::uint32_t codepoint) {
+    if (codepoint <= 0x7f) {
+        output.push_back(static_cast<char>(codepoint));
+    } else if (codepoint <= 0x7ff) {
+        output.push_back(static_cast<char>(0xc0 | (codepoint >> 6)));
+        output.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
+    } else if (codepoint <= 0xffff) {
+        output.push_back(static_cast<char>(0xe0 | (codepoint >> 12)));
+        output.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3f)));
+        output.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
+    } else {
+        output.push_back(static_cast<char>(0xf0 | (codepoint >> 18)));
+        output.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3f)));
+        output.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3f)));
+        output.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
+    }
+}
+
+std::uint32_t windows_1252_codepoint(unsigned char byte) {
+    static constexpr std::uint32_t special[] = {
+        0x20ac, 0x0081, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021,
+        0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008d, 0x017d, 0x008f,
+        0x0090, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
+        0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x009d, 0x017e, 0x0178,
+    };
+    if (byte >= 0x80 && byte <= 0x9f) {
+        return special[byte - 0x80];
+    }
+    return byte;
+}
+
+std::string ensure_utf8_impl(const std::string& value) {
+    std::string output;
+    output.reserve(value.size() + 4);
+    for (std::size_t offset = 0; offset < value.size();) {
+        const std::size_t length = valid_utf8_sequence_length(value, offset);
+        if (length != 0) {
+            output.append(value, offset, length);
+            offset += length;
+            continue;
+        }
+        append_utf8(output, windows_1252_codepoint(
+                                static_cast<unsigned char>(value[offset])));
+        ++offset;
+    }
+    return output;
+}
+
 std::string normalize_resolution_key(const std::string& value) {
-    std::string key = trim_copy(value);
+    std::string key = trim_copy(ensure_utf8_impl(value));
     replace_all(key, "Ä", "ä");
     replace_all(key, "Ö", "ö");
     replace_all(key, "Ü", "ü");
@@ -255,7 +348,7 @@ std::string normalize_resolution_key(const std::string& value) {
 }
 
 std::string repair_common_mojibake(const std::string& value) {
-    std::string repaired = value;
+    std::string repaired = ensure_utf8_impl(value);
     replace_all(repaired, "Ã¤", "ä");
     replace_all(repaired, "Ã¶", "ö");
     replace_all(repaired, "Ã¼", "ü");
@@ -403,6 +496,10 @@ double sigmoid(double value) {
 }
 
 }  // namespace
+
+std::string ensure_utf8(const std::string& value) {
+    return ensure_utf8_impl(value);
+}
 
 std::string canonicalize_relation(const std::string& relation) {
     const std::string stored = require_trimmed(relation, "relation");
@@ -676,13 +773,15 @@ void Database::initialize_schema() {
     std::vector<std::pair<NodeId, std::string>> resolution_keys;
     {
         Statement select(db_, R"sql(
-            SELECT id, name FROM nodes
-            WHERE resolution_key IS NULL OR length(resolution_key) = 0;
+            SELECT id, name, resolution_key FROM nodes;
         )sql");
         while (select.step_row()) {
-            resolution_keys.emplace_back(
-                sqlite3_column_int64(select.get(), 0),
-                normalize_resolution_key(text_column(select.get(), 1)));
+            const std::string refreshed =
+                normalize_resolution_key(text_column(select.get(), 1));
+            if (refreshed != text_column(select.get(), 2)) {
+                resolution_keys.emplace_back(
+                    sqlite3_column_int64(select.get(), 0), refreshed);
+            }
         }
     }
     for (const auto& entry : resolution_keys) {
@@ -1190,14 +1289,18 @@ NodeRepairPlan Database::repair_node(NodeId node_id, bool commit) {
 
     execute(db_, "BEGIN IMMEDIATE;");
     try {
-        Statement alias(db_, R"sql(
-            INSERT OR IGNORE INTO node_aliases(node_id, alias, normalized_alias, kind)
-            VALUES (?, ?, ?, 'encoding');
-        )sql");
-        alias.bind(1, node.id);
-        alias.bind(2, node.name);
-        alias.bind(3, normalize_resolution_key(node.name));
-        alias.step_done();
+        const std::string original_key = normalize_resolution_key(node.name);
+        const std::string proposed_key = normalize_resolution_key(proposed_name);
+        if (ensure_utf8_impl(node.name) == node.name && original_key != proposed_key) {
+            Statement alias(db_, R"sql(
+                INSERT OR IGNORE INTO node_aliases(node_id, alias, normalized_alias, kind)
+                VALUES (?, ?, ?, 'encoding');
+            )sql");
+            alias.bind(1, node.id);
+            alias.bind(2, node.name);
+            alias.bind(3, original_key);
+            alias.step_done();
+        }
 
         Statement update(db_, R"sql(
             UPDATE nodes
@@ -1206,7 +1309,7 @@ NodeRepairPlan Database::repair_node(NodeId node_id, bool commit) {
         )sql");
         update.bind(1, proposed_name);
         update.bind(2, normalize_name(proposed_name));
-        update.bind(3, normalize_resolution_key(proposed_name));
+        update.bind(3, proposed_key);
         update.bind(4, node.id);
         update.step_done();
         execute(db_, "COMMIT;");

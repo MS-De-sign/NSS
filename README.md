@@ -1,11 +1,16 @@
-# NeuroFS 0.8 Core
+# NeuroFS 0.8.1 Core
 
 NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
 Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
 Relationen, Gewicht, Confidence und Zugriffsmetadaten. Quellenbelegte Unterstützung
 und Widerspruch verändern die Werte, ohne jemals Node-Identitäten zu verschmelzen.
 
-Version 0.8 ergänzt sichere Konzeptauflösung, ausdrücklich kuratierte Aliasse und
+Version 0.8.1 ergänzt die sichere Erkennung alter Windows-1252-Textbytes. Bestehende
+Auflösungsschlüssel werden beim Öffnen aktualisiert, JSON-Ausgaben bleiben gültiges
+UTF-8 und das Hygiene-Audit kann Altdaten wie den früheren Wärme-Node als
+Reparatur- oder Merge-Kandidaten anzeigen. Es schreibt weiterhin nicht automatisch.
+
+Version 0.8 ergänzte sichere Konzeptauflösung, ausdrücklich kuratierte Aliasse und
 kontrollierte Datenreparatur. Unicode-Schreibvarianten lassen sich auflösen;
 Synonyme und Flexionsformen werden nicht geraten, sondern einem Node nachvollziehbar
 zugeordnet. Reparaturen und Identitätszusammenführungen zeigen standardmäßig nur
@@ -20,7 +25,15 @@ Aussagen sowie klar getrennten indirekten Assoziationspfaden beantwortet. Die
 KI-unabhängige Text-Ingestion aus 0.5, Größenmessung, Wartung, JSON-CLI und der lokale
 MCP-Server bleiben erhalten.
 
-## Neu in 0.8
+## Neu in 0.8.1
+
+- Prüfung jeder gespeicherten Zeichenfolge auf gültige UTF-8-Sequenzen.
+- Gezielte Konvertierung einzelner alter Windows-1252-Bytes nach UTF-8.
+- Aktualisierung bereits vorhandener `resolution_key`-Werte beim Datenbankstart.
+- Gültige UTF-8-JSON-Ausgabe auch vor einer bestätigten Datenreparatur.
+- Ungültige Altbytes werden bei einer Reparatur nicht als defekter Alias erhalten.
+
+Die Funktionen aus 0.8 bleiben erhalten:
 
 - Unicode-fähiger Auflösungsschlüssel zusätzlich zum kompatiblen Identitätsschlüssel.
 - Explizite Node-Aliasse für Synonyme, Flexionen, Abkürzungen und Schreibvarianten.
