@@ -1,11 +1,17 @@
-# NeuroFS 0.7 Core
+# NeuroFS 0.8 Core
 
 NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
 Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
 Relationen, Gewicht, Confidence und Zugriffsmetadaten. Quellenbelegte Unterstützung
 und Widerspruch verändern die Werte, ohne jemals Node-Identitäten zu verschmelzen.
 
-Version 0.7 ergänzt einen semantischen Relationskatalog. Grammatische Varianten wie
+Version 0.8 ergänzt sichere Konzeptauflösung, ausdrücklich kuratierte Aliasse und
+kontrollierte Datenreparatur. Unicode-Schreibvarianten lassen sich auflösen;
+Synonyme und Flexionsformen werden nicht geraten, sondern einem Node nachvollziehbar
+zugeordnet. Reparaturen und Identitätszusammenführungen zeigen standardmäßig nur
+einen Plan und schreiben erst mit `--commit`.
+
+Version 0.7 ergänzte einen semantischen Relationskatalog. Grammatische Varianten wie
 `KÖNNEN_VERURSACHEN` und `KANN_VERURSACHEN` werden vereinheitlicht, während der
 Bedeutungsunterschied zwischen `VERURSACHT` und `KANN_VERURSACHEN` erhalten bleibt.
 Version 0.6 ergänzte eine nachvollziehbare Frage-Antwort-Schicht. Fragen wie
@@ -14,7 +20,18 @@ Aussagen sowie klar getrennten indirekten Assoziationspfaden beantwortet. Die
 KI-unabhängige Text-Ingestion aus 0.5, Größenmessung, Wartung, JSON-CLI und der lokale
 MCP-Server bleiben erhalten.
 
-## Neu in 0.7
+## Neu in 0.8
+
+- Unicode-fähiger Auflösungsschlüssel zusätzlich zum kompatiblen Identitätsschlüssel.
+- Explizite Node-Aliasse für Synonyme, Flexionen, Abkürzungen und Schreibvarianten.
+- Mehrdeutige Aliasse bleiben als mehrere Kandidaten sichtbar.
+- Aliasauflösung in `get-or-create`, Recall, Antwortschicht und MCP.
+- Schreibgeschütztes Hygiene-Audit für häufige UTF-8/Windows-1252-Fehler.
+- Reparatur und Node-Zusammenführung mit Vorschau und ausdrücklichem `--commit`.
+- Merge-Schutz bei Typkonflikten, entstehenden Selbstkanten und unvereinbarer
+  Evidenz; Kanten, Zugriffsmetadaten und Provenienz werden konsolidiert.
+
+Die Funktionen aus 0.7 bleiben erhalten:
 
 - Semantischer Katalog mit 41 kanonischen Relationstypen aus 16 Familien.
 - Grammatische Aliasse werden vereinheitlicht, echte Bedeutungsunterschiede wie
@@ -54,6 +71,40 @@ Erste Konzepte und eine Beziehung lassen sich so speichern:
 .\scripts\neurofs.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
 .\scripts\neurofs.ps1 recall 1 --depth 2 --limit 20 --min-score 0.05
 ```
+
+## Konzepte sicher auflösen und bereinigen
+
+Die 0.8-Auflösung findet kanonische Namen und explizit hinterlegte Varianten, ohne
+aus Ähnlichkeit eine Identität abzuleiten:
+
+```powershell
+.\scripts\neurofs.ps1 node resolve "WÄRME" --type concept
+.\scripts\neurofs.ps1 node alias add 3 "Wärmen" --kind inflection
+.\scripts\neurofs.ps1 node alias add 3 "Hitzeenergie" --kind synonym
+.\scripts\neurofs.ps1 node alias list 3
+```
+
+Mehrere Treffer bleiben mehrdeutig. In diesem Fall legt `get-or-create` keinen
+neuen Node an und wählt auch keinen vorhandenen Kandidaten willkürlich aus.
+
+Häufige Kodierungsfehler werden zunächst nur angezeigt:
+
+```powershell
+.\scripts\neurofs.ps1 node repair list
+.\scripts\neurofs.ps1 node repair 424
+.\scripts\neurofs.ps1 node repair 424 --commit
+```
+
+Existiert der korrigierte Node schon, wird eine kontrollierte Zusammenführung
+vorgeschlagen. Auch ein manueller Merge ist ohne `--commit` reine Vorschau:
+
+```powershell
+.\scripts\neurofs.ps1 node merge 424 3
+.\scripts\neurofs.ps1 node merge 424 3 --commit
+```
+
+Details und Blockierregeln stehen in
+[docs/architecture-0.8.md](docs/architecture-0.8.md).
 
 ## Text analysieren und übernehmen
 
@@ -228,8 +279,10 @@ Herkunft weiterhin prüfbar bleibt. Details stehen in
 ## Mit Codex über MCP verwenden
 
 Der lokale STDIO-Server liegt in `tools/neurofs_mcp.py` und benötigt nur Python 3.
-Er bietet `neurofs_status`, `neurofs_relation_catalog`, `neurofs_remember`, `neurofs_remember_batch`,
-`neurofs_recall`, `neurofs_answer`, `neurofs_explain` und `neurofs_optimize` an. Der Batch-Pfad nimmt
+Er bietet `neurofs_status`, `neurofs_relation_catalog`, `neurofs_resolve`,
+`neurofs_alias_add`, `neurofs_hygiene_audit`, `neurofs_remember`,
+`neurofs_remember_batch`, `neurofs_recall`, `neurofs_answer`, `neurofs_explain`
+und `neurofs_optimize` an. Der Batch-Pfad nimmt
 bis zu 500 Aussagen eines Informationsobjekts in einem MCP-Aufruf entgegen und
 verwendet bereits aufgelöste Nodes erneut. Codex startet den Server bei Bedarf;
 `start-mcp.ps1` muss nicht separat in einem sichtbaren Fenster laufen.
@@ -298,7 +351,8 @@ Behauptung und der Recall-Score die aktuelle Pfadaktivierung. Widerspruch senkt 
 Confidence, bleibt aber vollständig mit Herkunft erhalten. Recall persistiert keine
 indirekten Pfade als neue Fakten.
 
-Der semantische Relationskatalog steht in
+Die Konzeptauflösung und Datenhygiene stehen in
+[docs/architecture-0.8.md](docs/architecture-0.8.md), der semantische Relationskatalog in
 [docs/architecture-0.7.md](docs/architecture-0.7.md), die Antwortarchitektur in
 [docs/architecture-0.6.md](docs/architecture-0.6.md), die Ingestion-Architektur in
 [docs/architecture-0.5.md](docs/architecture-0.5.md) und die Identitätsinvarianten in

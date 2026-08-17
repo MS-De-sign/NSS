@@ -305,6 +305,107 @@ void test_recall_validation() {
                                         "recall rejects a negative minimum score");
 }
 
+void test_alias_resolution_and_unicode_casefolding() {
+    neurofs::Database db(":memory:");
+    const auto warmth = db.create_node("concept", "Wärme");
+    const auto unicode_match = db.resolve_nodes("WÄRME", std::string("concept"));
+    check(unicode_match.size() == 1 && unicode_match[0].node.id == warmth.id,
+          "resolution handles German Unicode case variants");
+    check(unicode_match[0].match_kind == "normalized",
+          "Unicode resolution is distinguished from the legacy identity key");
+
+    const auto inflection = db.add_node_alias(warmth.id, "Wärmen", "inflection");
+    check(inflection.kind == "inflection", "alias kind is retained");
+    const auto same = db.get_or_create_node("concept", "wärmen");
+    check(same.id == warmth.id,
+          "get-or-create reuses one unambiguous explicitly curated alias");
+
+    const auto temperature = db.create_node("concept", "Temperatur");
+    db.add_node_alias(temperature.id, "Wärmen", "domain-synonym");
+    const auto ambiguous = db.resolve_nodes("WÄRMEN", std::string("concept"));
+    check(ambiguous.size() == 2,
+          "one alias may expose a real ambiguity instead of merging identities");
+    check_throws<std::invalid_argument>(
+        [&] { db.get_or_create_node("concept", "Wärmen"); },
+        "get-or-create rejects ambiguous aliases");
+
+    const auto aliases = db.list_node_aliases(warmth.id);
+    check(aliases.size() == 1 && aliases[0].alias == "Wärmen",
+          "aliases can be inspected independently of canonical nodes");
+    check(db.resolve_nodes("wärmen", std::string("other")).empty(),
+          "type filters keep resolution scopes separate");
+}
+
+void test_encoding_repair_preview_and_commit() {
+    neurofs::Database db(":memory:");
+    const auto broken = db.create_node("concept", "WÃ¤rme");
+    const auto audit = db.audit_node_repairs();
+    check(audit.size() == 1 && audit[0].node.id == broken.id &&
+              audit[0].proposed_name == "Wärme" && audit[0].action == "rename",
+          "audit previews a supported mojibake repair without writing");
+    check(db.find_node("concept", "WÃ¤rme").has_value(),
+          "preview leaves the original node untouched");
+
+    const auto repaired = db.repair_node(broken.id, true);
+    check(repaired.committed && repaired.action == "rename",
+          "encoding repair requires an explicit commit");
+    const auto canonical = db.find_node("concept", "Wärme");
+    check(canonical && canonical->id == broken.id,
+          "repair preserves node identity when no canonical target exists");
+    const auto legacy = db.resolve_nodes("WÃ¤rme", std::string("concept"));
+    check(legacy.size() == 1 && legacy[0].node.id == broken.id &&
+              legacy[0].match_kind == "alias",
+          "the broken spelling remains resolvable as an encoding alias");
+}
+
+void test_controlled_merge_preserves_edges_and_evidence() {
+    neurofs::Database db(":memory:");
+    const auto fire = db.create_node("concept", "Feuer");
+    const auto warmth = db.create_node("concept", "Wärme");
+    const auto broken = db.create_node("concept", "WÃ¤rme");
+    const auto first_source =
+        db.get_or_create_source("document", "a", "", "a", 1.0);
+    const auto second_source =
+        db.get_or_create_source("document", "b", "", "b", 1.0);
+    const auto first_item =
+        db.get_or_create_information_item(first_source.id, "1", "hash-a");
+    const auto second_item =
+        db.get_or_create_information_item(second_source.id, "1", "hash-b");
+    const auto kept = db.observe(first_item.id, fire.id, warmth.id, "ERZEUGT",
+                                 neurofs::EvidenceStance::Support, 0.9);
+    db.observe(second_item.id, fire.id, broken.id, "ERZEUGT",
+               neurofs::EvidenceStance::Support, 0.8);
+
+    const auto preview = db.repair_node(broken.id, false);
+    check(preview.action == "merge" && preview.merge_target &&
+              preview.merge_target->id == warmth.id && preview.can_commit,
+          "repair previews a merge when the corrected canonical node exists");
+    check(db.database_stats().node_count == 3,
+          "merge preview does not mutate the graph");
+
+    const auto applied = db.repair_node(broken.id, true);
+    check(applied.committed, "explicit repair commit performs the controlled merge");
+    const auto stats = db.database_stats();
+    check(stats.node_count == 2 && stats.edge_count == 1 && stats.evidence_count == 2,
+          "merge consolidates duplicate edges while preserving independent evidence");
+    check(db.list_evidence(kept.edge.id).size() == 2,
+          "both provenance records remain attached to the consolidated edge");
+    const auto legacy = db.resolve_nodes("WÃ¤rme", std::string("concept"));
+    check(legacy.size() == 1 && legacy[0].node.id == warmth.id,
+          "merged display spelling becomes an explicit alias of the target");
+
+    const auto linked = db.create_node("concept", "Linked");
+    db.create_link(warmth.id, linked.id, "VERBUNDEN_MIT");
+    const auto blocked = db.merge_nodes(linked.id, warmth.id, false);
+    check(!blocked.can_commit && blocked.self_links == 1,
+          "merge refuses to erase an explicit relation as a self-link");
+
+    const auto other_type = db.create_node("word", "Hitze");
+    const auto type_conflict = db.merge_nodes(other_type.id, warmth.id, false);
+    check(!type_conflict.can_commit,
+          "merge refuses nodes of different types without an explicit type decision");
+}
+
 void test_bounded_recall_and_database_operations() {
     neurofs::Database db(":memory:");
     const auto root = db.create_node("concept", "Root");
@@ -386,6 +487,9 @@ void test_relation_semantics_and_alias_normalization() {
 
 int main() {
     test_node_normalization_and_deduplication();
+    test_alias_resolution_and_unicode_casefolding();
+    test_encoding_repair_preview_and_commit();
+    test_controlled_merge_preserves_edges_and_evidence();
     test_create_link();
     test_multi_hop_scores_and_sorting();
     test_cycle_avoidance_and_best_path();

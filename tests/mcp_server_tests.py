@@ -67,7 +67,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "0.7.0"
+        assert initialized["serverInfo"]["version"] == "0.8.0"
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
@@ -75,6 +75,9 @@ def main() -> int:
         assert names == {
             "neurofs_status",
             "neurofs_relation_catalog",
+            "neurofs_resolve",
+            "neurofs_alias_add",
+            "neurofs_hygiene_audit",
             "neurofs_remember",
             "neurofs_remember_batch",
             "neurofs_recall",
@@ -91,6 +94,9 @@ def main() -> int:
         assert possible_cause["base_relation"] == "VERURSACHT"
         assert possible_cause["modality"] == "possible"
         assert catalog["automatic_transitive_inference"] is False
+
+        audit = call("neurofs_hygiene_audit", {})
+        assert audit == {"repairs": [], "database_changed": False}
 
         fire = call(
             "neurofs_remember",
@@ -130,6 +136,26 @@ def main() -> int:
         assert fire["identity_merged"] is False
         assert heater["claim_count"] == 2
         assert fire["subject"]["id"] != heater["claims"][0]["subject"]["id"]
+
+        alias = call(
+            "neurofs_alias_add",
+            {
+                "node_id": fire["subject"]["id"],
+                "alias": "Feuerschein",
+                "kind": "synonym",
+            },
+        )
+        assert alias["alias"]["kind"] == "synonym"
+        resolved = call("neurofs_resolve", {"name": "feuerschein"})
+        assert resolved["candidates"][0]["node"]["id"] == fire["subject"]["id"]
+        assert resolved["candidates"][0]["match_kind"] == "alias"
+        assert resolved["identity_merged"] is False
+
+        recalled_by_alias = call(
+            "neurofs_recall",
+            {"node_name": "FEUERSCHEIN", "depth": 1, "limit": 20},
+        )
+        assert recalled_by_alias["node"]["name"] == "Feuer"
 
         recalled = call(
             "neurofs_recall",

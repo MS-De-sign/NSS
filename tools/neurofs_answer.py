@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NeuroFS 0.6 question resolution and source-backed answer composition."""
+"""NeuroFS question resolution and source-backed answer composition."""
 
 from __future__ import annotations
 
@@ -58,6 +58,7 @@ class GraphSnapshot:
     def __init__(self, database: Path):
         self.database = database.expanduser().resolve()
         self.nodes: dict[int, dict[str, Any]] = {}
+        self.aliases: list[dict[str, Any]] = []
         self._load_nodes()
 
     def _connect(self) -> sqlite3.Connection:
@@ -72,22 +73,48 @@ class GraphSnapshot:
         try:
             with closing(self._connect()) as connection:
                 rows = connection.execute("SELECT id, type, name FROM nodes ORDER BY id").fetchall()
+                try:
+                    alias_rows = connection.execute(
+                        "SELECT node_id, alias, kind FROM node_aliases ORDER BY id"
+                    ).fetchall()
+                except sqlite3.OperationalError:
+                    alias_rows = []
         except sqlite3.Error as error:
             raise AnswerError(f"cannot read NeuroFS nodes: {error}") from error
         self.nodes = {
             int(row[0]): {"id": int(row[0]), "type": str(_decode(row[1])), "name": str(_decode(row[2]))}
             for row in rows
         }
+        self.aliases = [
+            {
+                "node_id": int(row[0]),
+                "alias": str(_decode(row[1])),
+                "kind": str(_decode(row[2])),
+            }
+            for row in alias_rows
+        ]
 
     def resolve(self, name: str, node_type: str | None = None) -> list[dict[str, Any]]:
         wanted_name = _normalized(name)
         wanted_type = _normalized(node_type) if node_type else None
-        return [
+        matches = [
             node
             for node in self.nodes.values()
             if _normalized(node["name"]) == wanted_name
             and (wanted_type is None or _normalized(node["type"]) == wanted_type)
         ]
+        seen = {node["id"] for node in matches}
+        for alias in self.aliases:
+            node = self.nodes.get(alias["node_id"])
+            if node is None or node["id"] in seen:
+                continue
+            if _normalized(alias["alias"]) != wanted_name:
+                continue
+            if wanted_type is not None and _normalized(node["type"]) != wanted_type:
+                continue
+            matches.append(node)
+            seen.add(node["id"])
+        return matches
 
     def edges(self, edge_ids: set[int]) -> dict[int, dict[str, Any]]:
         if not edge_ids:

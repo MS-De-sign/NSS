@@ -1,6 +1,7 @@
 # Datenbankschema
 
-NeuroFS 0.7 ergänzt den Relationskatalog `relation_definitions`. Bestehende Kanten
+NeuroFS 0.8 ergänzt aliasfähige Konzeptauflösung und kontrollierte Datenhygiene.
+NeuroFS 0.7 ergänzte den Relationskatalog `relation_definitions`. Bestehende Kanten
 werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
 `%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die
 analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
@@ -21,14 +22,40 @@ NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfun
 | `type` | `TEXT` | Nicht leer, `NOT NULL` | Fachlicher Typ, z. B. `person` |
 | `name` | `TEXT` | Nicht leer, `NOT NULL` | Anzeigename |
 | `normalized_name` | `TEXT` | Nicht leer, zusammen mit `type` eindeutig | Getrimmter und kleingeschriebener Identitätsschlüssel |
+| `resolution_key` | `TEXT` | Nicht leer für reguläre Nodes, indiziert mit `type` | Unicode-fähiger Suchschlüssel mit vereinheitlichten Leerzeichen |
 
 Der zuerst gespeicherte Anzeigename bleibt unverändert erhalten. `Feuer`, ` feuer ` und `FEUER`
 haben innerhalb desselben Typs denselben normalisierten Schlüssel und werden durch
-`get-or-create` auf denselben Node aufgelöst. Die Kleinschreibung in 0.2 ist
-ASCII-basiert; eine sprachabhängige Unicode-Normalisierung ist noch nicht enthalten.
+`get-or-create` auf denselben Node aufgelöst. Der historische `normalized_name`
+bleibt aus Kompatibilitätsgründen bestehen. `resolution_key` ergänzt deutsche
+Unicode-Groß-/Kleinschreibung und vereinheitlichte Zwischenräume, ohne ähnlich
+klingende Begriffe gleichzusetzen.
 Beim Öffnen einer 0.1-Datenbank wird `normalized_name` ergänzt und befüllt. Enthält
 die alte Datenbank bereits dadurch kollidierende Nodes, wird die Migration mit einer
 klaren Fehlermeldung abgebrochen, statt Nodes und Edges still zusammenzuführen.
+
+## `node_aliases`
+
+| Spalte | Bedeutung |
+|---|---|
+| `id` | Eindeutige Alias-ID |
+| `node_id` | Kanonischer Zielknoten; beim Löschen des Nodes werden seine Aliasse gelöscht |
+| `alias` | Erhaltener Anzeigename der Variante |
+| `normalized_alias` | Unicode-fähiger Suchschlüssel |
+| `kind` | Frei beschreibbare Herkunft, etwa `synonym`, `inflection`, `encoding` oder `abbreviation` |
+| `created_at` | Erstellungszeitpunkt |
+
+Ein Alias ist eine ausdrückliche Auflösungsentscheidung, keine neue Identität und
+keine Wissenskante. Derselbe Alias darf absichtlich auf mehrere Nodes zeigen, damit
+echte Mehrdeutigkeit sichtbar bleibt. `get-or-create` verwendet einen Alias nur,
+wenn genau ein Kandidat desselben Typs existiert; andernfalls verlangt es eine
+explizite Auswahl. Singular/Plural und Synonyme werden nicht heuristisch als
+Identität behauptet, sondern als überprüfbare Aliasse eingetragen.
+
+Kodierungsreparaturen speichern die alte Schreibweise als Alias. Existiert der
+korrigierte Node bereits, erzeugt 0.8 zunächst nur einen Merge-Plan. Ein expliziter
+Commit führt Kanten und Evidenz zusammen. Typunterschiede, entstehende Selbstkanten
+und unvereinbare Evidenz desselben Informationsobjekts blockieren den Vorgang.
 
 ## `edges`
 

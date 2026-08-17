@@ -15,6 +15,7 @@ using EdgeId = std::int64_t;
 using SourceId = std::int64_t;
 using InformationItemId = std::int64_t;
 using EvidenceId = std::int64_t;
+using NodeAliasId = std::int64_t;
 
 struct Node {
     NodeId id;
@@ -35,6 +36,44 @@ struct Edge {
     std::int64_t access_count;
     double base_weight;
     double base_confidence;
+};
+
+struct NodeAlias {
+    NodeAliasId id;
+    NodeId node_id;
+    std::string alias;
+    std::string normalized_alias;
+    std::string kind;
+    std::string created_at;
+};
+
+struct NodeResolution {
+    Node node;
+    std::string match_kind;
+    std::string matched_text;
+    std::string alias_kind;
+};
+
+struct NodeMergePlan {
+    Node source;
+    Node target;
+    std::int64_t incident_edges;
+    std::int64_t duplicate_edges;
+    std::int64_t self_links;
+    std::int64_t evidence_conflicts;
+    bool can_commit;
+    bool committed;
+    std::string reason;
+};
+
+struct NodeRepairPlan {
+    Node node;
+    std::string proposed_name;
+    std::string action;
+    std::optional<Node> merge_target;
+    bool can_commit;
+    bool committed;
+    std::string reason;
 };
 
 struct RelationDefinition {
@@ -138,6 +177,18 @@ public:
     Node create_node(const std::string& type, const std::string& name);
     Node get_or_create_node(const std::string& type, const std::string& name);
     std::optional<Node> find_node(const std::string& type, const std::string& name) const;
+    NodeAlias add_node_alias(NodeId node_id,
+                             const std::string& alias,
+                             const std::string& kind = "synonym");
+    std::vector<NodeAlias> list_node_aliases(NodeId node_id) const;
+    std::vector<NodeResolution> resolve_nodes(
+        const std::string& name,
+        const std::optional<std::string>& type = std::nullopt) const;
+    NodeMergePlan merge_nodes(NodeId source_node_id,
+                              NodeId target_node_id,
+                              bool commit = false);
+    std::vector<NodeRepairPlan> audit_node_repairs();
+    NodeRepairPlan repair_node(NodeId node_id, bool commit = false);
     Edge create_link(NodeId source_node_id,
                      NodeId target_node_id,
                      const std::string& relation,

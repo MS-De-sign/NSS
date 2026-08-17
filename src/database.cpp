@@ -164,6 +164,17 @@ Evidence read_evidence(sqlite3_stmt* statement, int offset) {
     };
 }
 
+NodeAlias read_node_alias(sqlite3_stmt* statement, int offset) {
+    return NodeAlias{
+        sqlite3_column_int64(statement, offset),
+        sqlite3_column_int64(statement, offset + 1),
+        text_column(statement, offset + 2),
+        text_column(statement, offset + 3),
+        text_column(statement, offset + 4),
+        text_column(statement, offset + 5),
+    };
+}
+
 RelationDefinition read_relation_definition(sqlite3_stmt* statement, int offset) {
     return RelationDefinition{
         text_column(statement, offset),
@@ -212,6 +223,49 @@ void replace_all(std::string& value, const std::string& from, const std::string&
         value.replace(position, from.size(), to);
         position += to.size();
     }
+}
+
+std::string normalize_resolution_key(const std::string& value) {
+    std::string key = trim_copy(value);
+    replace_all(key, "Ä", "ä");
+    replace_all(key, "Ö", "ö");
+    replace_all(key, "Ü", "ü");
+    replace_all(key, "ẞ", "ß");
+
+    std::string normalized;
+    normalized.reserve(key.size());
+    bool previous_space = false;
+    for (const unsigned char character : key) {
+        if (std::isspace(character)) {
+            if (!normalized.empty() && !previous_space) {
+                normalized.push_back(' ');
+            }
+            previous_space = true;
+            continue;
+        }
+        normalized.push_back(character < 0x80
+                                 ? static_cast<char>(std::tolower(character))
+                                 : static_cast<char>(character));
+        previous_space = false;
+    }
+    if (!normalized.empty() && normalized.back() == ' ') {
+        normalized.pop_back();
+    }
+    return normalized;
+}
+
+std::string repair_common_mojibake(const std::string& value) {
+    std::string repaired = value;
+    replace_all(repaired, "Ã¤", "ä");
+    replace_all(repaired, "Ã¶", "ö");
+    replace_all(repaired, "Ã¼", "ü");
+    replace_all(repaired, "Ã„", "Ä");
+    replace_all(repaired, "Ã–", "Ö");
+    replace_all(repaired, "Ãœ", "Ü");
+    replace_all(repaired, "ÃŸ", "ß");
+    replace_all(repaired, "Â°", "°");
+    replace_all(repaired, "Â", "");
+    return repaired;
 }
 
 std::string relation_lookup_key(const std::string& relation) {
@@ -356,6 +410,17 @@ std::string canonicalize_relation(const std::string& relation) {
     return found == relation_aliases().end() ? stored : found->second;
 }
 
+Node select_node(sqlite3* db, NodeId id) {
+    Statement select(db, R"sql(
+        SELECT id, type, name, normalized_name FROM nodes WHERE id = ?;
+    )sql");
+    select.bind(1, id);
+    if (!select.step_row()) {
+        throw std::invalid_argument("node does not exist");
+    }
+    return read_node(select.get(), 0);
+}
+
 Database::Database(const std::string& path) : path_(path) {
     const int result = sqlite3_open_v2(path.c_str(), &db_,
                                        SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr);
@@ -388,7 +453,18 @@ void Database::initialize_schema() {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             type TEXT NOT NULL CHECK(length(trim(type)) > 0),
             name TEXT NOT NULL CHECK(length(trim(name)) > 0),
-            normalized_name TEXT NOT NULL CHECK(length(normalized_name) > 0)
+            normalized_name TEXT NOT NULL CHECK(length(normalized_name) > 0),
+            resolution_key TEXT NOT NULL DEFAULT ''
+        );
+
+        CREATE TABLE IF NOT EXISTS node_aliases (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            node_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+            alias TEXT NOT NULL CHECK(length(trim(alias)) > 0),
+            normalized_alias TEXT NOT NULL CHECK(length(normalized_alias) > 0),
+            kind TEXT NOT NULL CHECK(length(trim(kind)) > 0),
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            UNIQUE(node_id, normalized_alias)
         );
 
         CREATE TABLE IF NOT EXISTS edges (
@@ -461,6 +537,8 @@ void Database::initialize_schema() {
             ON edges(source_node_id, weight DESC);
         CREATE INDEX IF NOT EXISTS idx_edges_target_weight
             ON edges(target_node_id, weight DESC);
+        CREATE INDEX IF NOT EXISTS idx_node_aliases_normalized
+            ON node_aliases(normalized_alias, node_id);
         CREATE INDEX IF NOT EXISTS idx_relation_definitions_family
             ON relation_definitions(family, base_relation);
         CREATE INDEX IF NOT EXISTS idx_information_items_source
@@ -563,6 +641,9 @@ void Database::initialize_schema() {
     if (!table_has_column(db_, "nodes", "normalized_name")) {
         execute(db_, "ALTER TABLE nodes ADD COLUMN normalized_name TEXT;");
     }
+    if (!table_has_column(db_, "nodes", "resolution_key")) {
+        execute(db_, "ALTER TABLE nodes ADD COLUMN resolution_key TEXT NOT NULL DEFAULT '';");
+    }
     if (!table_has_column(db_, "edges", "base_weight")) {
         execute(db_, "ALTER TABLE edges ADD COLUMN base_weight REAL;");
         execute(db_, "UPDATE edges SET base_weight = weight WHERE base_weight IS NULL;");
@@ -592,6 +673,30 @@ void Database::initialize_schema() {
         update.step_done();
     }
 
+    std::vector<std::pair<NodeId, std::string>> resolution_keys;
+    {
+        Statement select(db_, R"sql(
+            SELECT id, name FROM nodes
+            WHERE resolution_key IS NULL OR length(resolution_key) = 0;
+        )sql");
+        while (select.step_row()) {
+            resolution_keys.emplace_back(
+                sqlite3_column_int64(select.get(), 0),
+                normalize_resolution_key(text_column(select.get(), 1)));
+        }
+    }
+    for (const auto& entry : resolution_keys) {
+        Statement update(db_, "UPDATE nodes SET resolution_key = ? WHERE id = ?;");
+        update.bind(1, entry.second);
+        update.bind(2, entry.first);
+        update.step_done();
+    }
+
+    execute(db_, R"sql(
+        CREATE INDEX IF NOT EXISTS idx_nodes_type_resolution_key
+            ON nodes(type, resolution_key);
+    )sql");
+
     try {
         execute(db_, R"sql(
             CREATE UNIQUE INDEX IF NOT EXISTS idx_nodes_type_normalized_name
@@ -608,6 +713,7 @@ Node Database::create_node(const std::string& type, const std::string& name) {
     require_trimmed(name, "name");
     const std::string& display_name = name;
     const std::string normalized_name = normalize_name(display_name);
+    const std::string resolution_key = normalize_resolution_key(display_name);
 
     Statement existing(db_, R"sql(
         SELECT id, type, name, normalized_name
@@ -619,11 +725,20 @@ Node Database::create_node(const std::string& type, const std::string& name) {
         throw std::invalid_argument("node already exists; use node get-or-create");
     }
 
-    Statement insert(db_,
-                     "INSERT INTO nodes(type, name, normalized_name) VALUES (?, ?, ?);");
+    const auto resolved = resolve_nodes(display_name, stored_type);
+    if (!resolved.empty()) {
+        throw std::invalid_argument(
+            "name resolves to an existing node or alias; use node resolve");
+    }
+
+    Statement insert(db_, R"sql(
+        INSERT INTO nodes(type, name, normalized_name, resolution_key)
+        VALUES (?, ?, ?, ?);
+    )sql");
     insert.bind(1, stored_type);
     insert.bind(2, display_name);
     insert.bind(3, normalized_name);
+    insert.bind(4, resolution_key);
     insert.step_done();
     return Node{sqlite3_last_insert_rowid(db_), stored_type, display_name, normalized_name};
 }
@@ -633,6 +748,7 @@ Node Database::get_or_create_node(const std::string& type, const std::string& na
     require_trimmed(name, "name");
     const std::string& display_name = name;
     const std::string normalized_name = normalize_name(display_name);
+    const std::string resolution_key = normalize_resolution_key(display_name);
 
     {
         Statement existing(db_, R"sql(
@@ -646,13 +762,23 @@ Node Database::get_or_create_node(const std::string& type, const std::string& na
         }
     }
 
+    const auto resolved = resolve_nodes(display_name, stored_type);
+    if (resolved.size() == 1) {
+        return resolved.front().node;
+    }
+    if (resolved.size() > 1) {
+        throw std::invalid_argument(
+            "name resolves ambiguously; use node resolve and choose a node explicitly");
+    }
+
     Statement insert(db_, R"sql(
-        INSERT INTO nodes(type, name, normalized_name) VALUES (?, ?, ?)
+        INSERT INTO nodes(type, name, normalized_name, resolution_key) VALUES (?, ?, ?, ?)
         ON CONFLICT(type, normalized_name) DO NOTHING;
     )sql");
     insert.bind(1, stored_type);
     insert.bind(2, display_name);
     insert.bind(3, normalized_name);
+    insert.bind(4, resolution_key);
     insert.step_done();
 
     Statement select(db_, R"sql(
@@ -682,7 +808,417 @@ std::optional<Node> Database::find_node(const std::string& type,
     if (!select.step_row()) {
         return std::nullopt;
     }
+
     return read_node(select.get(), 0);
+}
+
+NodeAlias Database::add_node_alias(NodeId node_id,
+                                   const std::string& alias,
+                                   const std::string& kind) {
+    const Node node = select_node(db_, node_id);
+    const std::string stored_alias = require_trimmed(alias, "alias");
+    const std::string stored_kind = require_trimmed(kind, "alias kind");
+    const std::string normalized_alias = normalize_resolution_key(stored_alias);
+    if (normalized_alias == normalize_resolution_key(node.name)) {
+        throw std::invalid_argument("alias already resolves through the canonical name");
+    }
+
+    Statement insert(db_, R"sql(
+        INSERT INTO node_aliases(node_id, alias, normalized_alias, kind)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(node_id, normalized_alias) DO NOTHING;
+    )sql");
+    insert.bind(1, node_id);
+    insert.bind(2, stored_alias);
+    insert.bind(3, normalized_alias);
+    insert.bind(4, stored_kind);
+    insert.step_done();
+
+    Statement select(db_, R"sql(
+        SELECT id, node_id, alias, normalized_alias, kind, created_at
+        FROM node_aliases WHERE node_id = ? AND normalized_alias = ?;
+    )sql");
+    select.bind(1, node_id);
+    select.bind(2, normalized_alias);
+    if (!select.step_row()) {
+        throw std::runtime_error("node alias could not be read after insertion");
+    }
+    return read_node_alias(select.get(), 0);
+}
+
+std::vector<NodeAlias> Database::list_node_aliases(NodeId node_id) const {
+    select_node(db_, node_id);
+    Statement select(db_, R"sql(
+        SELECT id, node_id, alias, normalized_alias, kind, created_at
+        FROM node_aliases WHERE node_id = ? ORDER BY kind, normalized_alias, id;
+    )sql");
+    select.bind(1, node_id);
+    std::vector<NodeAlias> aliases;
+    while (select.step_row()) {
+        aliases.push_back(read_node_alias(select.get(), 0));
+    }
+    return aliases;
+}
+
+std::vector<NodeResolution> Database::resolve_nodes(
+    const std::string& name,
+    const std::optional<std::string>& type) const {
+    require_trimmed(name, "name");
+    const std::string key = normalize_resolution_key(name);
+    const std::optional<std::string> stored_type =
+        type ? std::optional<std::string>(require_trimmed(*type, "type")) : std::nullopt;
+
+    std::vector<NodeResolution> results;
+    std::unordered_set<NodeId> seen;
+    const auto append_canonical = [&](Statement& select) {
+        while (select.step_row()) {
+            Node node = read_node(select.get(), 0);
+            if (seen.insert(node.id).second) {
+                const bool exact = normalize_name(name) == node.normalized_name;
+                results.push_back(NodeResolution{
+                    std::move(node), exact ? "canonical" : "normalized", name, {}});
+            }
+        }
+    };
+
+    if (stored_type) {
+        Statement select(db_, R"sql(
+            SELECT id, type, name, normalized_name FROM nodes
+            WHERE type = ? AND resolution_key = ? ORDER BY id;
+        )sql");
+        select.bind(1, *stored_type);
+        select.bind(2, key);
+        append_canonical(select);
+    } else {
+        Statement select(db_, R"sql(
+            SELECT id, type, name, normalized_name FROM nodes
+            WHERE resolution_key = ? ORDER BY type, id;
+        )sql");
+        select.bind(1, key);
+        append_canonical(select);
+    }
+
+    const auto append_aliases = [&](Statement& select) {
+        while (select.step_row()) {
+            Node node = read_node(select.get(), 0);
+            const std::string matched_alias = text_column(select.get(), 4);
+            const std::string alias_kind = text_column(select.get(), 5);
+            if (seen.insert(node.id).second) {
+                results.push_back(NodeResolution{
+                    std::move(node), "alias", matched_alias, alias_kind});
+            }
+        }
+    };
+
+    if (stored_type) {
+        Statement select(db_, R"sql(
+            SELECT node.id, node.type, node.name, node.normalized_name,
+                   alias.alias, alias.kind
+            FROM node_aliases alias
+            JOIN nodes node ON node.id = alias.node_id
+            WHERE node.type = ? AND alias.normalized_alias = ?
+            ORDER BY node.id;
+        )sql");
+        select.bind(1, *stored_type);
+        select.bind(2, key);
+        append_aliases(select);
+    } else {
+        Statement select(db_, R"sql(
+            SELECT node.id, node.type, node.name, node.normalized_name,
+                   alias.alias, alias.kind
+            FROM node_aliases alias
+            JOIN nodes node ON node.id = alias.node_id
+            WHERE alias.normalized_alias = ?
+            ORDER BY node.type, node.id;
+        )sql");
+        select.bind(1, key);
+        append_aliases(select);
+    }
+    return results;
+}
+
+NodeMergePlan Database::merge_nodes(NodeId source_node_id,
+                                    NodeId target_node_id,
+                                    bool commit) {
+    if (source_node_id == target_node_id) {
+        throw std::invalid_argument("source and target node must differ");
+    }
+    const Node source = select_node(db_, source_node_id);
+    const Node target = select_node(db_, target_node_id);
+
+    std::vector<Edge> incident;
+    {
+        Statement select(db_, R"sql(
+            SELECT id, source_node_id, target_node_id, relation, weight, confidence,
+                   created_at, last_access, access_count, base_weight, base_confidence
+            FROM edges WHERE source_node_id = ? OR target_node_id = ? ORDER BY id;
+        )sql");
+        select.bind(1, source_node_id);
+        select.bind(2, source_node_id);
+        while (select.step_row()) {
+            incident.push_back(read_edge(select.get(), 0));
+        }
+    }
+
+    std::int64_t duplicate_edges = 0;
+    std::int64_t self_links = 0;
+    std::int64_t evidence_conflicts = 0;
+    for (const Edge& edge : incident) {
+        const NodeId new_source =
+            edge.source_node_id == source_node_id ? target_node_id : edge.source_node_id;
+        const NodeId new_target =
+            edge.target_node_id == source_node_id ? target_node_id : edge.target_node_id;
+        if (new_source == new_target) {
+            ++self_links;
+            continue;
+        }
+        Statement existing(db_, R"sql(
+            SELECT id FROM edges
+            WHERE source_node_id = ? AND target_node_id = ? AND relation = ? AND id <> ?;
+        )sql");
+        existing.bind(1, new_source);
+        existing.bind(2, new_target);
+        existing.bind(3, edge.relation);
+        existing.bind(4, edge.id);
+        if (!existing.step_row()) {
+            continue;
+        }
+        ++duplicate_edges;
+        const EdgeId existing_id = sqlite3_column_int64(existing.get(), 0);
+        Statement conflicts(db_, R"sql(
+            SELECT COUNT(*)
+            FROM edge_evidence old_evidence
+            JOIN edge_evidence kept_evidence
+              ON kept_evidence.information_item_id = old_evidence.information_item_id
+            WHERE old_evidence.edge_id = ? AND kept_evidence.edge_id = ?
+              AND (old_evidence.stance <> kept_evidence.stance OR
+                   abs(old_evidence.extraction_confidence -
+                       kept_evidence.extraction_confidence) > 0.000000000001);
+        )sql");
+        conflicts.bind(1, edge.id);
+        conflicts.bind(2, existing_id);
+        if (conflicts.step_row()) {
+            evidence_conflicts += sqlite3_column_int64(conflicts.get(), 0);
+        }
+    }
+
+    NodeMergePlan plan{source,
+                       target,
+                       static_cast<std::int64_t>(incident.size()),
+                       duplicate_edges,
+                       self_links,
+                       evidence_conflicts,
+                       true,
+                       false,
+                       {}};
+    if (source.type != target.type) {
+        plan.can_commit = false;
+        plan.reason = "node types differ; add an alias or resolve the type conflict first";
+    } else if (self_links != 0) {
+        plan.can_commit = false;
+        plan.reason = "merge would turn an explicit relation into a self-link";
+    } else if (evidence_conflicts != 0) {
+        plan.can_commit = false;
+        plan.reason = "duplicate edges contain conflicting evidence from one item";
+    }
+    if (!commit) {
+        return plan;
+    }
+    if (!plan.can_commit) {
+        throw std::invalid_argument(plan.reason);
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        const std::string source_alias_key = normalize_resolution_key(source.name);
+        if (source_alias_key != normalize_resolution_key(target.name)) {
+            Statement alias(db_, R"sql(
+                INSERT OR IGNORE INTO node_aliases(node_id, alias, normalized_alias, kind)
+                VALUES (?, ?, ?, 'merged-name');
+            )sql");
+            alias.bind(1, target_node_id);
+            alias.bind(2, source.name);
+            alias.bind(3, source_alias_key);
+            alias.step_done();
+        }
+        {
+            Statement aliases(db_, R"sql(
+                INSERT OR IGNORE INTO node_aliases(node_id, alias, normalized_alias, kind)
+                SELECT ?, alias, normalized_alias, kind
+                FROM node_aliases WHERE node_id = ?;
+            )sql");
+            aliases.bind(1, target_node_id);
+            aliases.bind(2, source_node_id);
+            aliases.step_done();
+        }
+
+        std::unordered_set<EdgeId> recompute;
+        for (const Edge& edge : incident) {
+            const NodeId new_source = edge.source_node_id == source_node_id
+                                          ? target_node_id
+                                          : edge.source_node_id;
+            const NodeId new_target = edge.target_node_id == source_node_id
+                                          ? target_node_id
+                                          : edge.target_node_id;
+            Statement existing(db_, R"sql(
+                SELECT id FROM edges
+                WHERE source_node_id = ? AND target_node_id = ? AND relation = ?
+                  AND id <> ?;
+            )sql");
+            existing.bind(1, new_source);
+            existing.bind(2, new_target);
+            existing.bind(3, edge.relation);
+            existing.bind(4, edge.id);
+            if (existing.step_row()) {
+                const EdgeId kept_id = sqlite3_column_int64(existing.get(), 0);
+                Statement combine(db_, R"sql(
+                    UPDATE edges
+                    SET base_weight = max(base_weight, ?),
+                        base_confidence = max(base_confidence, ?),
+                        access_count = access_count + ?,
+                        last_access = max(last_access, ?)
+                    WHERE id = ?;
+                )sql");
+                combine.bind(1, edge.base_weight);
+                combine.bind(2, edge.base_confidence);
+                combine.bind(3, edge.access_count);
+                combine.bind(4, edge.last_access);
+                combine.bind(5, kept_id);
+                combine.step_done();
+
+                Statement move_evidence(db_, R"sql(
+                    INSERT OR IGNORE INTO edge_evidence(
+                        edge_id, information_item_id, stance,
+                        extraction_confidence, created_at)
+                    SELECT ?, information_item_id, stance,
+                           extraction_confidence, created_at
+                    FROM edge_evidence WHERE edge_id = ?;
+                )sql");
+                move_evidence.bind(1, kept_id);
+                move_evidence.bind(2, edge.id);
+                move_evidence.step_done();
+
+                Statement remove(db_, "DELETE FROM edges WHERE id = ?;");
+                remove.bind(1, edge.id);
+                remove.step_done();
+                recompute.insert(kept_id);
+            } else {
+                Statement update(db_, R"sql(
+                    UPDATE edges SET source_node_id = ?, target_node_id = ? WHERE id = ?;
+                )sql");
+                update.bind(1, new_source);
+                update.bind(2, new_target);
+                update.bind(3, edge.id);
+                update.step_done();
+            }
+        }
+
+        Statement remove_source(db_, "DELETE FROM nodes WHERE id = ?;");
+        remove_source.bind(1, source_node_id);
+        remove_source.step_done();
+        for (const EdgeId edge_id : recompute) {
+            recompute_edge(edge_id);
+        }
+        execute(db_, "COMMIT;");
+    } catch (...) {
+        try {
+            execute(db_, "ROLLBACK;");
+        } catch (...) {
+        }
+        throw;
+    }
+    plan.committed = true;
+    return plan;
+}
+
+std::vector<NodeRepairPlan> Database::audit_node_repairs() {
+    Statement select(db_, R"sql(
+        SELECT id, type, name, normalized_name FROM nodes ORDER BY id;
+    )sql");
+    std::vector<NodeRepairPlan> plans;
+    while (select.step_row()) {
+        const Node node = read_node(select.get(), 0);
+        if (repair_common_mojibake(node.name) != node.name) {
+            plans.push_back(repair_node(node.id, false));
+        }
+    }
+    return plans;
+}
+
+NodeRepairPlan Database::repair_node(NodeId node_id, bool commit) {
+    const Node node = select_node(db_, node_id);
+    const std::string proposed_name = repair_common_mojibake(node.name);
+    if (proposed_name == node.name) {
+        return NodeRepairPlan{
+            node, proposed_name, "none", std::nullopt, false, false,
+            "no supported encoding repair was detected"};
+    }
+
+    const auto resolutions = resolve_nodes(proposed_name, node.type);
+    std::vector<Node> targets;
+    for (const auto& resolution : resolutions) {
+        if (resolution.node.id != node.id) {
+            targets.push_back(resolution.node);
+        }
+    }
+    if (targets.size() > 1) {
+        return NodeRepairPlan{
+            node, proposed_name, "merge", std::nullopt, false, false,
+            "corrected name is ambiguous; resolve the target node explicitly"};
+    }
+    if (targets.size() == 1) {
+        const Node& target = targets.front();
+        NodeMergePlan merge = merge_nodes(node.id, target.id, false);
+        NodeRepairPlan plan{node,
+                            proposed_name,
+                            "merge",
+                            target,
+                            merge.can_commit,
+                            false,
+                            merge.reason};
+        if (commit) {
+            merge_nodes(node.id, target.id, true);
+            plan.committed = true;
+        }
+        return plan;
+    }
+
+    NodeRepairPlan plan{node, proposed_name, "rename", std::nullopt, true, false, {}};
+    if (!commit) {
+        return plan;
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        Statement alias(db_, R"sql(
+            INSERT OR IGNORE INTO node_aliases(node_id, alias, normalized_alias, kind)
+            VALUES (?, ?, ?, 'encoding');
+        )sql");
+        alias.bind(1, node.id);
+        alias.bind(2, node.name);
+        alias.bind(3, normalize_resolution_key(node.name));
+        alias.step_done();
+
+        Statement update(db_, R"sql(
+            UPDATE nodes
+            SET name = ?, normalized_name = ?, resolution_key = ?
+            WHERE id = ?;
+        )sql");
+        update.bind(1, proposed_name);
+        update.bind(2, normalize_name(proposed_name));
+        update.bind(3, normalize_resolution_key(proposed_name));
+        update.bind(4, node.id);
+        update.step_done();
+        execute(db_, "COMMIT;");
+    } catch (...) {
+        try {
+            execute(db_, "ROLLBACK;");
+        } catch (...) {
+        }
+        throw;
+    }
+    plan.committed = true;
+    return plan;
 }
 
 bool Database::node_exists(NodeId node_id) const {

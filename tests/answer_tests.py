@@ -94,6 +94,24 @@ def main() -> int:
             completed = run([core, "--db", str(database), "--json", *extra])
             return json.loads(completed.stdout.decode("utf-8"))
 
+        fire_node = core_json("node", "find", "concept", "Feuer")
+        core_json(
+            "node", "alias", "add", str(fire_node["id"]), "Feuerschein", "--kind", "synonym"
+        )
+        alias_answer_process = run(
+            [
+                sys.executable,
+                str(tools / "neurofs_answer.py"),
+                "Was ist Feuerschein?",
+                "--min-score",
+                "0",
+                "--json",
+            ]
+        )
+        alias_answer = json.loads(alias_answer_process.stdout.decode("utf-8"))
+        assert alias_answer["status"] == "ok"
+        assert alias_answer["focus"]["id"] == fire_node["id"]
+
         process_node = core_json("node", "get-or-create", "process", "Verbrennung")
         oxygen = core_json("node", "get-or-create", "substance", "Sauerstoff")
         core_json("link", "create", str(process_node["id"]), str(oxygen["id"]), "BENOETIGT")

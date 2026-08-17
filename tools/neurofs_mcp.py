@@ -105,6 +105,54 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
     },
     {
+        "name": "neurofs_resolve",
+        "description": (
+            "Resolve a canonical node name or an explicitly curated alias. Returns all "
+            "candidates when a name is ambiguous and never merges identities."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "node_type": {"type": "string"},
+            },
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_alias_add",
+        "description": (
+            "Add an explicit spelling, inflection, abbreviation, encoding variant, or "
+            "synonym for one existing node. Similarity alone is never sufficient."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "node_id": {"type": "integer", "minimum": 1},
+                "alias": {"type": "string"},
+                "kind": {"type": "string", "default": "synonym"},
+            },
+            "required": ["node_id", "alias"],
+            "additionalProperties": False,
+        },
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": True,
+        },
+    },
+    {
+        "name": "neurofs_hygiene_audit",
+        "description": (
+            "Preview supported node encoding repairs. This audit never changes the database; "
+            "repairs and merges require explicit CLI confirmation."
+        ),
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
         "name": "neurofs_remember",
         "description": (
             "Store one source-backed directed claim. This creates an association only; "
@@ -357,9 +405,19 @@ def _recall(arguments: dict[str, Any]) -> dict[str, Any]:
     node: dict[str, Any] | None = None
     if node_id is None:
         node_name = _required(arguments, "node_name")
-        node = _run_core(
-            "node", "find", str(arguments.get("node_type", "concept")), str(node_name)
-        )
+        resolve_args = ["node", "resolve", str(node_name)]
+        if arguments.get("node_type"):
+            resolve_args.extend(("--type", str(arguments["node_type"])))
+        candidates = _run_core(*resolve_args)
+        if not candidates:
+            raise CoreError(f"node does not exist: {node_name}")
+        if len(candidates) > 1:
+            summary = ", ".join(
+                f"{entry['node']['id']} [{entry['node']['type']}] {entry['node']['name']}"
+                for entry in candidates
+            )
+            raise CoreError(f"node name is ambiguous: {summary}")
+        node = candidates[0]["node"]
         node_id = node["id"]
     recall = _run_core(
         "recall",
@@ -385,6 +443,35 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             "relations": _run_core("relation", "list"),
             "identity_inferred": False,
             "automatic_transitive_inference": False,
+        }
+    if name == "neurofs_resolve":
+        command = ["node", "resolve", str(_required(arguments, "name"))]
+        if arguments.get("node_type"):
+            command.extend(("--type", str(arguments["node_type"])))
+        candidates = _run_core(*command)
+        return {
+            "query": str(arguments["name"]),
+            "candidates": candidates,
+            "ambiguous": len(candidates) > 1,
+            "identity_merged": False,
+        }
+    if name == "neurofs_alias_add":
+        return {
+            "alias": _run_core(
+                "node",
+                "alias",
+                "add",
+                str(_required(arguments, "node_id")),
+                str(_required(arguments, "alias")),
+                "--kind",
+                str(arguments.get("kind", "synonym")),
+            ),
+            "identity_merged": False,
+        }
+    if name == "neurofs_hygiene_audit":
+        return {
+            "repairs": _run_core("node", "repair", "list"),
+            "database_changed": False,
         }
     if name == "neurofs_remember":
         return _remember(arguments)
@@ -442,15 +529,17 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.7.0"},
+                "serverInfo": {"name": "neurofs", "version": "0.8.0"},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "
                     "multi-hop recall. Store only when the user asks to learn or remember. "
                     "Use remember_batch for multiple claims from one item, answer for "
                     "source-backed questions, consult relation_catalog for canonical "
-                    "relation semantics, explain for provenance, and preserve "
-                    "contradictions as evidence."
+                    "relation semantics, use resolve for canonical names and curated aliases, "
+                    "explain for provenance, and preserve contradictions as evidence. "
+                    "Aliases require an explicit user or source-backed identity decision; "
+                    "similarity is never enough."
                 ),
             },
         )

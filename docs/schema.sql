@@ -4,11 +4,28 @@ CREATE TABLE IF NOT EXISTS nodes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     type TEXT NOT NULL CHECK(length(trim(type)) > 0),
     name TEXT NOT NULL CHECK(length(trim(name)) > 0),
-    normalized_name TEXT NOT NULL CHECK(length(normalized_name) > 0)
+    normalized_name TEXT NOT NULL CHECK(length(normalized_name) > 0),
+    resolution_key TEXT NOT NULL DEFAULT ''
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_nodes_type_normalized_name
     ON nodes(type, normalized_name);
+CREATE INDEX IF NOT EXISTS idx_nodes_type_resolution_key
+    ON nodes(type, resolution_key);
+
+CREATE TABLE IF NOT EXISTS node_aliases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    node_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+    alias TEXT NOT NULL CHECK(length(trim(alias)) > 0),
+    normalized_alias TEXT NOT NULL CHECK(length(normalized_alias) > 0),
+    kind TEXT NOT NULL CHECK(length(trim(kind)) > 0),
+    created_at TEXT NOT NULL
+        DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE(node_id, normalized_alias)
+);
+
+CREATE INDEX IF NOT EXISTS idx_node_aliases_normalized
+    ON node_aliases(normalized_alias, node_id);
 
 CREATE TABLE IF NOT EXISTS edges (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

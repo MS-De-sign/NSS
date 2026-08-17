@@ -17,12 +17,18 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.7
+    output << R"(NeuroFS 0.8
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>
   neurofs [--db PATH] [--json] node get-or-create <type> <name>
   neurofs [--db PATH] [--json] node find <type> <name>
+  neurofs [--db PATH] [--json] node resolve <name> [--type TYPE]
+  neurofs [--db PATH] [--json] node alias add <node-id> <alias> [--kind KIND]
+  neurofs [--db PATH] [--json] node alias list <node-id>
+  neurofs [--db PATH] [--json] node merge <source-id> <target-id> [--commit]
+  neurofs [--db PATH] [--json] node repair list
+  neurofs [--db PATH] [--json] node repair <node-id> [--commit]
   neurofs [--db PATH] [--json] relation list
   neurofs [--db PATH] [--json] relation describe <name-or-alias>
   neurofs [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
@@ -158,6 +164,54 @@ void print_node_json(const neurofs::Node& node) {
     std::cout << "{\"id\":" << node.id << ",\"type\":" << json_string(node.type)
               << ",\"name\":" << json_string(node.name)
               << ",\"normalized_name\":" << json_string(node.normalized_name) << "}\n";
+}
+
+void print_alias_json(const neurofs::NodeAlias& alias) {
+    std::cout << "{\"id\":" << alias.id << ",\"node_id\":" << alias.node_id
+              << ",\"alias\":" << json_string(alias.alias)
+              << ",\"normalized_alias\":" << json_string(alias.normalized_alias)
+              << ",\"kind\":" << json_string(alias.kind)
+              << ",\"created_at\":" << json_string(alias.created_at) << '}';
+}
+
+void print_resolution_json(const neurofs::NodeResolution& resolution) {
+    std::cout << "{\"node\":";
+    std::cout << "{\"id\":" << resolution.node.id
+              << ",\"type\":" << json_string(resolution.node.type)
+              << ",\"name\":" << json_string(resolution.node.name)
+              << ",\"normalized_name\":"
+              << json_string(resolution.node.normalized_name) << '}';
+    std::cout << ",\"match_kind\":" << json_string(resolution.match_kind)
+              << ",\"matched_text\":" << json_string(resolution.matched_text)
+              << ",\"alias_kind\":" << json_string(resolution.alias_kind) << '}';
+}
+
+void print_merge_json(const neurofs::NodeMergePlan& plan) {
+    std::cout << "{\"source_id\":" << plan.source.id
+              << ",\"target_id\":" << plan.target.id
+              << ",\"incident_edges\":" << plan.incident_edges
+              << ",\"duplicate_edges\":" << plan.duplicate_edges
+              << ",\"self_links\":" << plan.self_links
+              << ",\"evidence_conflicts\":" << plan.evidence_conflicts
+              << ",\"can_commit\":" << (plan.can_commit ? "true" : "false")
+              << ",\"committed\":" << (plan.committed ? "true" : "false")
+              << ",\"reason\":" << json_string(plan.reason) << '}';
+}
+
+void print_repair_json(const neurofs::NodeRepairPlan& plan) {
+    std::cout << "{\"node_id\":" << plan.node.id
+              << ",\"current_name\":" << json_string(plan.node.name)
+              << ",\"proposed_name\":" << json_string(plan.proposed_name)
+              << ",\"action\":" << json_string(plan.action)
+              << ",\"merge_target_id\":";
+    if (plan.merge_target) {
+        std::cout << plan.merge_target->id;
+    } else {
+        std::cout << "null";
+    }
+    std::cout << ",\"can_commit\":" << (plan.can_commit ? "true" : "false")
+              << ",\"committed\":" << (plan.committed ? "true" : "false")
+              << ",\"reason\":" << json_string(plan.reason) << '}';
 }
 
 void print_source_json(const neurofs::InformationSource& source) {
@@ -310,6 +364,155 @@ int main(int argc, char* argv[]) {
             } else {
                 std::cout << "node " << node->id << " [" << node->type << "] " << node->name
                           << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 3 || args.size() == 5) && args[0] == "node" &&
+            args[1] == "resolve") {
+            std::optional<std::string> type;
+            if (args.size() == 5) {
+                if (args[3] != "--type") {
+                    throw std::invalid_argument("unknown option: " + args[3]);
+                }
+                type = args[4];
+            }
+            const auto resolutions = database.resolve_nodes(args[2], type);
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < resolutions.size(); ++index) {
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    print_resolution_json(resolutions[index]);
+                }
+                std::cout << "]\n";
+            } else if (resolutions.empty()) {
+                std::cout << "no matching node\n";
+            } else {
+                for (const auto& resolution : resolutions) {
+                    std::cout << "node " << resolution.node.id << " ["
+                              << resolution.node.type << "] " << resolution.node.name
+                              << " via=" << resolution.match_kind;
+                    if (!resolution.alias_kind.empty()) {
+                        std::cout << " alias_kind=" << resolution.alias_kind;
+                    }
+                    std::cout << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 5 || args.size() == 7) && args[0] == "node" &&
+            args[1] == "alias" && args[2] == "add") {
+            std::string kind = "synonym";
+            if (args.size() == 7) {
+                if (args[5] != "--kind") {
+                    throw std::invalid_argument("unknown option: " + args[5]);
+                }
+                kind = args[6];
+            }
+            const auto alias =
+                database.add_node_alias(parse_id(args[3], "node-id"), args[4], kind);
+            if (json_output) {
+                print_alias_json(alias);
+                std::cout << '\n';
+            } else {
+                std::cout << "alias " << alias.id << " node=" << alias.node_id
+                          << " kind=" << alias.kind << " name=" << alias.alias << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 4 && args[0] == "node" && args[1] == "alias" &&
+            args[2] == "list") {
+            const auto aliases =
+                database.list_node_aliases(parse_id(args[3], "node-id"));
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < aliases.size(); ++index) {
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    print_alias_json(aliases[index]);
+                }
+                std::cout << "]\n";
+            } else {
+                for (const auto& alias : aliases) {
+                    std::cout << alias.id << '\t' << alias.kind << '\t' << alias.alias
+                              << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 4 || args.size() == 5) && args[0] == "node" &&
+            args[1] == "merge") {
+            const bool commit = args.size() == 5 && args[4] == "--commit";
+            if (args.size() == 5 && !commit) {
+                throw std::invalid_argument("unknown option: " + args[4]);
+            }
+            const auto plan = database.merge_nodes(parse_id(args[2], "source-id"),
+                                                   parse_id(args[3], "target-id"),
+                                                   commit);
+            if (json_output) {
+                print_merge_json(plan);
+                std::cout << '\n';
+            } else {
+                std::cout << (plan.committed ? "merged" : "merge preview")
+                          << " source=" << plan.source.id << " target=" << plan.target.id
+                          << " edges=" << plan.incident_edges
+                          << " duplicates=" << plan.duplicate_edges
+                          << " can_commit=" << (plan.can_commit ? "yes" : "no");
+                if (!plan.reason.empty()) {
+                    std::cout << " reason=" << plan.reason;
+                }
+                std::cout << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 3 && args[0] == "node" && args[1] == "repair" &&
+            args[2] == "list") {
+            const auto plans = database.audit_node_repairs();
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < plans.size(); ++index) {
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    print_repair_json(plans[index]);
+                }
+                std::cout << "]\n";
+            } else {
+                for (const auto& plan : plans) {
+                    std::cout << plan.node.id << '\t' << plan.node.name << " -> "
+                              << plan.proposed_name << '\t' << plan.action << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 3 || args.size() == 4) && args[0] == "node" &&
+            args[1] == "repair") {
+            const bool commit = args.size() == 4 && args[3] == "--commit";
+            if (args.size() == 4 && !commit) {
+                throw std::invalid_argument("unknown option: " + args[3]);
+            }
+            const auto plan =
+                database.repair_node(parse_id(args[2], "node-id"), commit);
+            if (json_output) {
+                print_repair_json(plan);
+                std::cout << '\n';
+            } else {
+                std::cout << (plan.committed ? "repaired" : "repair preview")
+                          << " node=" << plan.node.id << " " << plan.node.name << " -> "
+                          << plan.proposed_name << " action=" << plan.action
+                          << " can_commit=" << (plan.can_commit ? "yes" : "no");
+                if (!plan.reason.empty()) {
+                    std::cout << " reason=" << plan.reason;
+                }
+                std::cout << '\n';
             }
             return EXIT_SUCCESS;
         }
