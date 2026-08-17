@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(NeuroFS VERSION 0.6.0 LANGUAGES C CXX)
+project(NeuroFS VERSION 0.7.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,6 +43,11 @@ if(NEUROFS_BUILD_TESTS)
 
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        add_test(
+            NAME neurofs_visualizer_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/visualizer_tests.py
+        )
         add_test(
             NAME neurofs_mcp_tests
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/mcp_server_tests.py

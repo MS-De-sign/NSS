@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <functional>
 #include <limits>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -163,6 +164,20 @@ Evidence read_evidence(sqlite3_stmt* statement, int offset) {
     };
 }
 
+RelationDefinition read_relation_definition(sqlite3_stmt* statement, int offset) {
+    return RelationDefinition{
+        text_column(statement, offset),
+        text_column(statement, offset + 1),
+        text_column(statement, offset + 2),
+        text_column(statement, offset + 3),
+        text_column(statement, offset + 4),
+        text_column(statement, offset + 5),
+        text_column(statement, offset + 6),
+        sqlite3_column_int(statement, offset + 7) != 0,
+        text_column(statement, offset + 8),
+    };
+}
+
 std::string trim_copy(const std::string& value) {
     auto first = value.begin();
     while (first != value.end() && std::isspace(static_cast<unsigned char>(*first))) {
@@ -189,6 +204,110 @@ std::string require_trimmed(const std::string& value, const char* field) {
         throw std::invalid_argument(std::string(field) + " must not be empty");
     }
     return trimmed;
+}
+
+void replace_all(std::string& value, const std::string& from, const std::string& to) {
+    std::size_t position = 0;
+    while ((position = value.find(from, position)) != std::string::npos) {
+        value.replace(position, from.size(), to);
+        position += to.size();
+    }
+}
+
+std::string relation_lookup_key(const std::string& relation) {
+    std::string key = trim_copy(relation);
+    replace_all(key, "Ä", "AE");
+    replace_all(key, "Ö", "OE");
+    replace_all(key, "Ü", "UE");
+    replace_all(key, "ä", "AE");
+    replace_all(key, "ö", "OE");
+    replace_all(key, "ü", "UE");
+    replace_all(key, "ß", "SS");
+
+    std::string normalized;
+    normalized.reserve(key.size());
+    bool previous_separator = false;
+    for (const unsigned char character : key) {
+        const bool separator = std::isspace(character) || character == '-' || character == '_';
+        if (separator) {
+            if (!normalized.empty() && !previous_separator) {
+                normalized.push_back('_');
+            }
+            previous_separator = true;
+            continue;
+        }
+        normalized.push_back(static_cast<char>(std::toupper(character)));
+        previous_separator = false;
+    }
+    if (!normalized.empty() && normalized.back() == '_') {
+        normalized.pop_back();
+    }
+    return normalized;
+}
+
+const std::map<std::string, std::string>& relation_aliases() {
+    static const std::map<std::string, std::string> aliases{
+        {"IST_MIT_VERBUNDEN", "VERBUNDEN_MIT"},
+        {"SIND_MIT_VERBUNDEN", "VERBUNDEN_MIT"},
+        {"KANN_VERURSACHEN", "KANN_VERURSACHEN"},
+        {"KOENNEN_VERURSACHEN", "KANN_VERURSACHEN"},
+        {"KANN_FUEHREN_ZU", "KANN_FUEHREN_ZU"},
+        {"KOENNEN_FUEHREN_ZU", "KANN_FUEHREN_ZU"},
+        {"KANN_ERZEUGEN", "KANN_ERZEUGEN"},
+        {"KOENNEN_ERZEUGEN", "KANN_ERZEUGEN"},
+        {"KANN_VERHINDERN", "KANN_VERHINDERN"},
+        {"KOENNEN_VERHINDERN", "KANN_VERHINDERN"},
+        {"KANN_ERHOEHEN", "KANN_ERHOEHEN"},
+        {"KOENNEN_ERHOEHEN", "KANN_ERHOEHEN"},
+        {"KANN_VERRINGERN", "KANN_VERRINGERN"},
+        {"KOENNEN_VERRINGERN", "KANN_VERRINGERN"},
+        {"FUEHRT_ZU", "FUEHRT_ZU"},
+        {"BENOETIGT", "BENOETIGT"},
+        {"BENOETIGEN", "BENOETIGT"},
+        {"BRAUCHT", "BENOETIGT"},
+        {"BRAUCHEN", "BENOETIGT"},
+        {"ENTHAELT", "ENTHAELT"},
+        {"ENTHALTEN", "ENTHAELT"},
+        {"HAENGT_AB_VON", "HAENGT_AB_VON"},
+        {"HAENGEN_AB_VON", "HAENGT_AB_VON"},
+        {"VERURSACHT", "VERURSACHT"},
+        {"VERURSACHEN", "VERURSACHT"},
+        {"ERZEUGT", "ERZEUGT"},
+        {"ERZEUGEN", "ERZEUGT"},
+        {"VERHINDERT", "VERHINDERT"},
+        {"VERHINDERN", "VERHINDERT"},
+        {"ERHOEHT", "ERHOEHT"},
+        {"ERHOEHEN", "ERHOEHT"},
+        {"VERRINGERT", "VERRINGERT"},
+        {"VERRINGERN", "VERRINGERT"},
+        {"BESTEHT_AUS", "BESTEHT_AUS"},
+        {"GIBT_AB", "GIBT_AB"},
+        {"SETZT_FREI", "SETZT_FREI"},
+        {"VERBUNDEN_MIT", "VERBUNDEN_MIT"},
+        {"ERMOEGLICHT", "ERMOEGLICHT"},
+        {"BEDINGT", "BEDINGT"},
+        {"TEIL_VON", "TEIL_VON"},
+        {"HAT_UNTERART", "HAT_UNTERART"},
+        {"UNTERART_VON", "UNTERART_VON"},
+        {"INSTANZ_VON", "INSTANZ_VON"},
+        {"NIMMT_AUF", "NIMMT_AUF"},
+        {"WANDELT_UM_IN", "WANDELT_UM_IN"},
+        {"DIENT_ZU", "DIENT_ZU"},
+        {"WIRD_VERWENDET_FUER", "WIRD_VERWENDET_FUER"},
+        {"SICHERER_ALS", "SICHERER_ALS"},
+        {"STAERKER_ALS", "STAERKER_ALS"},
+        {"AEHNELT", "AEHNELT"},
+        {"BEFINDET_SICH_IN", "BEFINDET_SICH_IN"},
+        {"NAHE_BEI", "NAHE_BEI"},
+        {"FOLGT_AUF", "FOLGT_AUF"},
+        {"WEIST_HIN_AUF", "WEIST_HIN_AUF"},
+        {"WIRD_GELOESCHT_MIT", "WIRD_GELOESCHT_MIT"},
+        {"DARF_NICHT_GELOESCHT_WERDEN_MIT", "DARF_NICHT_GELOESCHT_WERDEN_MIT"},
+        {"EMPFOHLEN_FUER", "EMPFOHLEN_FUER"},
+        {"IST_SICHTBARER_AUSDRUCK_VON", "IST_SICHTBARER_AUSDRUCK_VON"},
+        {"WIRD_CHEMISCH_BESCHRIEBEN_ALS", "WIRD_CHEMISCH_BESCHRIEBEN_ALS"},
+    };
+    return aliases;
 }
 
 bool table_has_column(sqlite3* db, const std::string& table, const std::string& column) {
@@ -230,6 +349,12 @@ double sigmoid(double value) {
 }
 
 }  // namespace
+
+std::string canonicalize_relation(const std::string& relation) {
+    const std::string stored = require_trimmed(relation, "relation");
+    const auto found = relation_aliases().find(relation_lookup_key(stored));
+    return found == relation_aliases().end() ? stored : found->second;
+}
 
 Database::Database(const std::string& path) : path_(path) {
     const int result = sqlite3_open_v2(path.c_str(), &db_,
@@ -283,6 +408,22 @@ void Database::initialize_schema() {
             UNIQUE(source_node_id, target_node_id, relation)
         );
 
+        CREATE TABLE IF NOT EXISTS relation_definitions (
+            name TEXT PRIMARY KEY CHECK(length(trim(name)) > 0),
+            family TEXT NOT NULL CHECK(length(trim(family)) > 0),
+            base_relation TEXT NOT NULL CHECK(length(trim(base_relation)) > 0),
+            modality TEXT NOT NULL DEFAULT 'asserted'
+                CHECK(modality IN ('asserted', 'possible', 'probable', 'necessary',
+                                   'recommended', 'prohibited', 'permitted')),
+            polarity TEXT NOT NULL DEFAULT 'positive'
+                CHECK(polarity IN ('positive', 'negative')),
+            directionality TEXT NOT NULL DEFAULT 'directed'
+                CHECK(directionality IN ('directed', 'symmetric')),
+            inverse_relation TEXT NOT NULL DEFAULT '',
+            transitive INTEGER NOT NULL DEFAULT 0 CHECK(transitive IN (0, 1)),
+            description TEXT NOT NULL DEFAULT ''
+        );
+
         CREATE TABLE IF NOT EXISTS information_sources (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             kind TEXT NOT NULL CHECK(length(trim(kind)) > 0),
@@ -320,12 +461,103 @@ void Database::initialize_schema() {
             ON edges(source_node_id, weight DESC);
         CREATE INDEX IF NOT EXISTS idx_edges_target_weight
             ON edges(target_node_id, weight DESC);
+        CREATE INDEX IF NOT EXISTS idx_relation_definitions_family
+            ON relation_definitions(family, base_relation);
         CREATE INDEX IF NOT EXISTS idx_information_items_source
             ON information_items(source_id);
         CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge
             ON edge_evidence(edge_id);
         CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
             ON edge_evidence(information_item_id, edge_id);
+
+        INSERT OR IGNORE INTO relation_definitions
+            (name, family, base_relation, modality, polarity, directionality,
+             inverse_relation, transitive, description)
+        VALUES
+            ('VERBUNDEN_MIT', 'association', 'VERBUNDEN_MIT', 'asserted', 'positive',
+             'symmetric', 'VERBUNDEN_MIT', 0, 'Allgemeine symmetrische Verbindung'),
+            ('VERURSACHT', 'causal', 'VERURSACHT', 'asserted', 'positive',
+             'directed', 'WIRD_VERURSACHT_DURCH', 0, 'Direkte Ursache'),
+            ('KANN_VERURSACHEN', 'causal', 'VERURSACHT', 'possible', 'positive',
+             'directed', 'KANN_VERURSACHT_WERDEN_DURCH', 0, 'Moegliche Ursache'),
+            ('FUEHRT_ZU', 'causal', 'FUEHRT_ZU', 'asserted', 'positive',
+             'directed', '', 0, 'Fuehrt zu einer Folge'),
+            ('KANN_FUEHREN_ZU', 'causal', 'FUEHRT_ZU', 'possible', 'positive',
+             'directed', '', 0, 'Kann zu einer Folge fuehren'),
+            ('ERZEUGT', 'causal', 'ERZEUGT', 'asserted', 'positive',
+             'directed', 'WIRD_ERZEUGT_VON', 0, 'Erzeugt ein Ergebnis'),
+            ('KANN_ERZEUGEN', 'causal', 'ERZEUGT', 'possible', 'positive',
+             'directed', '', 0, 'Kann ein Ergebnis erzeugen'),
+            ('VERHINDERT', 'causal', 'VERHINDERT', 'asserted', 'positive',
+             'directed', '', 0, 'Verhindert ein Ergebnis'),
+            ('KANN_VERHINDERN', 'causal', 'VERHINDERT', 'possible', 'positive',
+             'directed', '', 0, 'Kann ein Ergebnis verhindern'),
+            ('ERHOEHT', 'influence', 'ERHOEHT', 'asserted', 'positive',
+             'directed', '', 0, 'Erhoeht einen Wert oder ein Risiko'),
+            ('KANN_ERHOEHEN', 'influence', 'ERHOEHT', 'possible', 'positive',
+             'directed', '', 0, 'Kann einen Wert oder ein Risiko erhoehen'),
+            ('VERRINGERT', 'influence', 'VERRINGERT', 'asserted', 'positive',
+             'directed', '', 0, 'Verringert einen Wert oder ein Risiko'),
+            ('KANN_VERRINGERN', 'influence', 'VERRINGERT', 'possible', 'positive',
+             'directed', '', 0, 'Kann einen Wert oder ein Risiko verringern'),
+            ('BENOETIGT', 'dependency', 'BENOETIGT', 'necessary', 'positive',
+             'directed', 'WIRD_BENOETIGT_VON', 0, 'Notwendige Voraussetzung'),
+            ('HAENGT_AB_VON', 'dependency', 'HAENGT_AB_VON', 'asserted', 'positive',
+             'directed', '', 0, 'Abhaengigkeit von einer Bedingung oder Groesse'),
+            ('ERMOEGLICHT', 'dependency', 'ERMOEGLICHT', 'asserted', 'positive',
+             'directed', '', 0, 'Ermoeglicht einen Vorgang'),
+            ('BEDINGT', 'dependency', 'BEDINGT', 'asserted', 'positive',
+             'directed', '', 0, 'Ist Bedingung fuer einen Zusammenhang'),
+            ('BESTEHT_AUS', 'structural', 'BESTEHT_AUS', 'asserted', 'positive',
+             'directed', 'TEIL_VON', 0, 'Zusammensetzung'),
+            ('ENTHAELT', 'structural', 'ENTHAELT', 'asserted', 'positive',
+             'directed', 'TEIL_VON', 0, 'Enthaelt einen Bestandteil'),
+            ('TEIL_VON', 'structural', 'TEIL_VON', 'asserted', 'positive',
+             'directed', 'ENTHAELT', 0, 'Teil-Ganzes-Beziehung'),
+            ('HAT_UNTERART', 'classification', 'HAT_UNTERART', 'asserted', 'positive',
+             'directed', 'UNTERART_VON', 0, 'Besitzt eine Unterart'),
+            ('UNTERART_VON', 'classification', 'UNTERART_VON', 'asserted', 'positive',
+             'directed', 'HAT_UNTERART', 1, 'Taxonomische Unterordnung'),
+            ('INSTANZ_VON', 'classification', 'INSTANZ_VON', 'asserted', 'positive',
+             'directed', '', 0, 'Konkrete Instanz einer Klasse'),
+            ('GIBT_AB', 'transfer', 'GIBT_AB', 'asserted', 'positive',
+             'directed', 'NIMMT_AUF', 0, 'Abgabe eines Stoffes oder einer Energie'),
+            ('NIMMT_AUF', 'transfer', 'NIMMT_AUF', 'asserted', 'positive',
+             'directed', 'GIBT_AB', 0, 'Aufnahme eines Stoffes oder einer Energie'),
+            ('SETZT_FREI', 'transfer', 'SETZT_FREI', 'asserted', 'positive',
+             'directed', '', 0, 'Freisetzung eines Stoffes oder einer Energie'),
+            ('WANDELT_UM_IN', 'transformation', 'WANDELT_UM_IN', 'asserted', 'positive',
+             'directed', '', 0, 'Umwandlung in ein Ergebnis'),
+            ('DIENT_ZU', 'function', 'DIENT_ZU', 'asserted', 'positive',
+             'directed', '', 0, 'Funktion oder Zweck'),
+            ('WIRD_VERWENDET_FUER', 'function', 'WIRD_VERWENDET_FUER', 'asserted',
+             'positive', 'directed', '', 0, 'Verwendungszweck'),
+            ('SICHERER_ALS', 'comparison', 'SICHERER_ALS', 'asserted', 'positive',
+             'directed', '', 0, 'Vergleich der Sicherheit'),
+            ('STAERKER_ALS', 'comparison', 'STAERKER_ALS', 'asserted', 'positive',
+             'directed', '', 0, 'Vergleich der Staerke'),
+            ('AEHNELT', 'comparison', 'AEHNELT', 'asserted', 'positive',
+             'symmetric', 'AEHNELT', 0, 'Aehnlichkeit ohne Identitaet'),
+            ('BEFINDET_SICH_IN', 'spatial', 'BEFINDET_SICH_IN', 'asserted', 'positive',
+             'directed', 'ENTHAELT', 0, 'Raeumliche Lage'),
+            ('NAHE_BEI', 'spatial', 'NAHE_BEI', 'asserted', 'positive',
+             'symmetric', 'NAHE_BEI', 0, 'Raeumliche Naehe'),
+            ('FOLGT_AUF', 'temporal', 'FOLGT_AUF', 'asserted', 'positive',
+             'directed', 'GEHT_VORAUS', 0, 'Zeitliche Folge'),
+            ('WEIST_HIN_AUF', 'evidential', 'WEIST_HIN_AUF', 'possible', 'positive',
+             'directed', '', 0, 'Indikator ohne Identitaetsbehauptung'),
+            ('WIRD_GELOESCHT_MIT', 'safety', 'WIRD_GELOESCHT_MIT', 'asserted', 'positive',
+             'directed', '', 0, 'Geeignetes Loeschmittel'),
+            ('DARF_NICHT_GELOESCHT_WERDEN_MIT', 'safety', 'WIRD_GELOESCHT_MIT',
+             'prohibited', 'positive', 'directed', '', 0, 'Verbotenes Loeschmittel'),
+            ('EMPFOHLEN_FUER', 'normative', 'EMPFOHLEN_FUER', 'recommended', 'positive',
+             'directed', '', 0, 'Empfehlung fuer einen Zweck'),
+            ('IST_SICHTBARER_AUSDRUCK_VON', 'descriptive',
+             'IST_SICHTBARER_AUSDRUCK_VON', 'asserted', 'positive', 'directed', '', 0,
+             'Sichtbarer Ausdruck eines Vorgangs'),
+            ('WIRD_CHEMISCH_BESCHRIEBEN_ALS', 'classification',
+             'WIRD_CHEMISCH_BESCHRIEBEN_ALS', 'asserted', 'positive', 'directed', '', 0,
+             'Fachspezifische Beschreibung');
     )sql");
 
     if (!table_has_column(db_, "nodes", "normalized_name")) {
@@ -464,7 +696,7 @@ Edge Database::create_link(NodeId source_node_id,
                            const std::string& relation,
                            double weight,
                            double confidence) {
-    const std::string stored_relation = require_trimmed(relation, "relation");
+    const std::string stored_relation = canonicalize_relation(relation);
     if (source_node_id == target_node_id) {
         throw std::invalid_argument("a node cannot be linked to itself");
     }
@@ -492,6 +724,35 @@ Edge Database::create_link(NodeId source_node_id,
     insert.bind(7, confidence);
     insert.step_done();
     return select_edge(db_, sqlite3_last_insert_rowid(db_));
+}
+
+std::vector<RelationDefinition> Database::list_relation_definitions() const {
+    Statement select(db_, R"sql(
+        SELECT name, family, base_relation, modality, polarity, directionality,
+               inverse_relation, transitive, description
+        FROM relation_definitions
+        ORDER BY family ASC, base_relation ASC, modality ASC, name ASC;
+    )sql");
+    std::vector<RelationDefinition> definitions;
+    while (select.step_row()) {
+        definitions.push_back(read_relation_definition(select.get(), 0));
+    }
+    return definitions;
+}
+
+std::optional<RelationDefinition> Database::find_relation_definition(
+    const std::string& relation) const {
+    const std::string canonical = canonicalize_relation(relation);
+    Statement select(db_, R"sql(
+        SELECT name, family, base_relation, modality, polarity, directionality,
+               inverse_relation, transitive, description
+        FROM relation_definitions WHERE name = ?;
+    )sql");
+    select.bind(1, canonical);
+    if (!select.step_row()) {
+        return std::nullopt;
+    }
+    return read_relation_definition(select.get(), 0);
 }
 
 InformationSource Database::get_or_create_source(const std::string& kind,
@@ -742,7 +1003,7 @@ ObservationResult Database::observe(InformationItemId information_item_id,
                                     const std::string& relation,
                                     EvidenceStance stance,
                                     double extraction_confidence) {
-    const std::string stored_relation = require_trimmed(relation, "relation");
+    const std::string stored_relation = canonicalize_relation(relation);
     if (stance != EvidenceStance::Support && stance != EvidenceStance::Contradict) {
         throw std::invalid_argument("stance must be support or contradict");
     }

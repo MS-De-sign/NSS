@@ -13,6 +13,8 @@ import subprocess
 import sys
 from typing import Any
 
+import relation_semantics
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
@@ -94,6 +96,15 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
     },
     {
+        "name": "neurofs_relation_catalog",
+        "description": (
+            "List canonical NeuroFS relation types and their family, base relation, "
+            "modality, directionality, inverse relation, and transitivity metadata."
+        ),
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
         "name": "neurofs_remember",
         "description": (
             "Store one source-backed directed claim. This creates an association only; "
@@ -112,7 +123,7 @@ TOOLS: list[dict[str, Any]] = [
                 "content": {"type": "string", "description": "Optional content used only to compute a hash; it is not persisted"},
                 "subject_type": {"type": "string", "default": "concept"},
                 "subject_name": {"type": "string"},
-                "relation": {"type": "string"},
+                "relation": {"type": "string", "description": "Canonical relation or a recognized grammatical alias"},
                 "object_type": {"type": "string", "default": "concept"},
                 "object_name": {"type": "string"},
                 "stance": {"type": "string", "enum": ["support", "contradict"], "default": "support"},
@@ -156,7 +167,7 @@ TOOLS: list[dict[str, Any]] = [
                         "properties": {
                             "subject_type": {"type": "string", "default": "concept"},
                             "subject_name": {"type": "string"},
-                            "relation": {"type": "string"},
+                            "relation": {"type": "string", "description": "Canonical relation or a recognized grammatical alias"},
                             "object_type": {"type": "string", "default": "concept"},
                             "object_name": {"type": "string"},
                             "stance": {"type": "string", "enum": ["support", "contradict"], "default": "support"},
@@ -304,7 +315,7 @@ def _store_claim(
         str(item["id"]),
         str(subject["id"]),
         str(object_node["id"]),
-        str(_required(claim, "relation")),
+        relation_semantics.canonicalize_relation(str(_required(claim, "relation"))),
         str(claim.get("stance", "support")),
         "--confidence",
         str(claim.get("extraction_confidence", 1.0)),
@@ -369,6 +380,12 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         stats["database_path"] = str(_database_path())
         stats["core_path"] = str(_core_path())
         return stats
+    if name == "neurofs_relation_catalog":
+        return {
+            "relations": _run_core("relation", "list"),
+            "identity_inferred": False,
+            "automatic_transitive_inference": False,
+        }
     if name == "neurofs_remember":
         return _remember(arguments)
     if name == "neurofs_remember_batch":
@@ -425,13 +442,14 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.6.0"},
+                "serverInfo": {"name": "neurofs", "version": "0.7.0"},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "
                     "multi-hop recall. Store only when the user asks to learn or remember. "
                     "Use remember_batch for multiple claims from one item, answer for "
-                    "source-backed questions, explain for provenance, and preserve "
+                    "source-backed questions, consult relation_catalog for canonical "
+                    "relation semantics, explain for provenance, and preserve "
                     "contradictions as evidence."
                 ),
             },

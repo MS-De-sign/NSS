@@ -30,6 +30,25 @@ CREATE TABLE IF NOT EXISTS edges (
     UNIQUE(source_node_id, target_node_id, relation)
 );
 
+CREATE TABLE IF NOT EXISTS relation_definitions (
+    name TEXT PRIMARY KEY CHECK(length(trim(name)) > 0),
+    family TEXT NOT NULL CHECK(length(trim(family)) > 0),
+    base_relation TEXT NOT NULL CHECK(length(trim(base_relation)) > 0),
+    modality TEXT NOT NULL DEFAULT 'asserted'
+        CHECK(modality IN ('asserted', 'possible', 'probable', 'necessary',
+                           'recommended', 'prohibited', 'permitted')),
+    polarity TEXT NOT NULL DEFAULT 'positive'
+        CHECK(polarity IN ('positive', 'negative')),
+    directionality TEXT NOT NULL DEFAULT 'directed'
+        CHECK(directionality IN ('directed', 'symmetric')),
+    inverse_relation TEXT NOT NULL DEFAULT '',
+    transitive INTEGER NOT NULL DEFAULT 0 CHECK(transitive IN (0, 1)),
+    description TEXT NOT NULL DEFAULT ''
+);
+
+-- The Core seeds the built-in 0.7 catalog idempotently. Custom catalog rows may be
+-- added without changing existing edges.
+
 CREATE TABLE IF NOT EXISTS information_sources (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     kind TEXT NOT NULL CHECK(length(trim(kind)) > 0),
@@ -71,6 +90,8 @@ CREATE INDEX IF NOT EXISTS idx_edges_source_weight
     ON edges(source_node_id, weight DESC);
 CREATE INDEX IF NOT EXISTS idx_edges_target_weight
     ON edges(target_node_id, weight DESC);
+CREATE INDEX IF NOT EXISTS idx_relation_definitions_family
+    ON relation_definitions(family, base_relation);
 CREATE INDEX IF NOT EXISTS idx_information_items_source
     ON information_items(source_id);
 CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge

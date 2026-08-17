@@ -1,7 +1,8 @@
 # Datenbankschema
 
-NeuroFS 0.5 und 0.6 ändern das fachliche SQLite-Schema nicht. Ingestion-Auftragsstatus liegt
-getrennt unter `%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die
+NeuroFS 0.7 ergänzt den Relationskatalog `relation_definitions`. Bestehende Kanten
+werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
+`%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die
 analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
 Quellen-, Informationsobjekt- und Evidenztabellen. Die 0.6-Antwortschicht liest diese
 Tabellen und behält lediglich die dokumentierten Recall-Zugriffsmetadaten bei.
@@ -49,6 +50,29 @@ klaren Fehlermeldung abgebrochen, statt Nodes und Edges still zusammenzuführen.
 werden sie deterministisch aus den unveränderten `base_*`-Werten und allen
 Evidenzdatensätzen neu berechnet. Dadurch bleibt die manuelle Ausgangsaussage
 erhalten und Änderungen der Quellen-Reliability können rückwirkend berechnet werden.
+
+## `relation_definitions`
+
+Der Relationskatalog beschreibt die Semantik bekannter Relationsnamen, ohne daraus
+automatisch neue Kanten abzuleiten.
+
+| Spalte | Bedeutung |
+|---|---|
+| `name` | Kanonischer Relationsname, beispielsweise `KANN_VERURSACHEN` |
+| `family` | Gröbere Familie wie `causal`, `dependency` oder `structural` |
+| `base_relation` | Gemeinsamer Bedeutungskern, z. B. `VERURSACHT` |
+| `modality` | `asserted`, `possible`, `probable`, `necessary`, `recommended`, `prohibited` oder `permitted` |
+| `polarity` | Positive oder negative Aussage |
+| `directionality` | Gerichtete oder symmetrische Semantik |
+| `inverse_relation` | Fachliche Gegenrichtung, sofern bekannt |
+| `transitive` | Kennzeichnet fachlich transitive Relationsarten wie `UNTERART_VON` |
+| `description` | Kurze menschlich lesbare Erklärung |
+
+Damit bleiben `VERURSACHT` und `KANN_VERURSACHEN` getrennte Aussagen, gehören aber
+zur selben Basisrelation. Rein grammatische Varianten werden normalisiert:
+`KÖNNEN_VERURSACHEN`, `koennen verursachen` und `KANN_VERURSACHEN` ergeben alle
+`KANN_VERURSACHEN`. Metadaten wie `inverse_relation` oder `transitive` dienen in 0.7
+nur der Interpretation und Anzeige. Sie erzeugen keine unbelegten Fakten.
 
 ## `information_sources`
 

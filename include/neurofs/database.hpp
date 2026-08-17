@@ -37,6 +37,18 @@ struct Edge {
     double base_confidence;
 };
 
+struct RelationDefinition {
+    std::string name;
+    std::string family;
+    std::string base_relation;
+    std::string modality;
+    std::string polarity;
+    std::string directionality;
+    std::string inverse_relation;
+    bool transitive;
+    std::string description;
+};
+
 struct InformationSource {
     SourceId id;
     std::string kind;
@@ -131,6 +143,9 @@ public:
                      const std::string& relation,
                      double weight = 1.0,
                      double confidence = 1.0);
+    std::vector<RelationDefinition> list_relation_definitions() const;
+    std::optional<RelationDefinition> find_relation_definition(
+        const std::string& relation) const;
     InformationSource get_or_create_source(const std::string& kind,
                                             const std::string& locator,
                                             const std::string& display_name = {},
@@ -164,5 +179,7 @@ private:
     bool node_exists(NodeId node_id) const;
     Edge recompute_edge(EdgeId edge_id);
 };
+
+std::string canonicalize_relation(const std::string& relation);
 
 }  // namespace neurofs

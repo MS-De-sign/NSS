@@ -9,15 +9,22 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.4
+    output << R"(NeuroFS 0.7
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>
   neurofs [--db PATH] [--json] node get-or-create <type> <name>
   neurofs [--db PATH] [--json] node find <type> <name>
+  neurofs [--db PATH] [--json] relation list
+  neurofs [--db PATH] [--json] relation describe <name-or-alias>
   neurofs [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
   neurofs [--db PATH] source get-or-create <kind> <locator> [--name NAME] [--independence-key KEY] [--reliability N]
   neurofs [--db PATH] source reliability <source-id> <value>
@@ -67,6 +74,34 @@ double parse_number(const std::string& value, const char* label) {
     return parsed;
 }
 
+#ifdef _WIN32
+std::string utf8_argument(const wchar_t* value) {
+    if (!value || *value == L'\0') {
+        return {};
+    }
+    const int size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, value, -1,
+                                         nullptr, 0, nullptr, nullptr);
+    if (size == 0) {
+        throw std::runtime_error("cannot convert a command-line argument to UTF-8");
+    }
+    std::string result(static_cast<std::size_t>(size), '\0');
+    if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, value, -1,
+                            result.data(), size, nullptr, nullptr) == 0) {
+        throw std::runtime_error("cannot convert a command-line argument to UTF-8");
+    }
+    result.pop_back();
+    return result;
+}
+
+std::vector<std::string> arguments(int argc, wchar_t* argv[]) {
+    std::vector<std::string> result;
+    result.reserve(static_cast<std::size_t>(argc));
+    for (int index = 1; index < argc; ++index) {
+        result.emplace_back(utf8_argument(argv[index]));
+    }
+    return result;
+}
+#else
 std::vector<std::string> arguments(int argc, char* argv[]) {
     std::vector<std::string> result;
     result.reserve(static_cast<std::size_t>(argc));
@@ -75,6 +110,7 @@ std::vector<std::string> arguments(int argc, char* argv[]) {
     }
     return result;
 }
+#endif
 
 neurofs::EvidenceStance parse_stance(const std::string& value) {
     if (value == "support") {
@@ -140,6 +176,18 @@ void print_item_json(const neurofs::InformationItem& item) {
               << ",\"observed_at\":" << json_string(item.observed_at) << "}\n";
 }
 
+void print_relation_json(const neurofs::RelationDefinition& relation) {
+    std::cout << "{\"name\":" << json_string(relation.name)
+              << ",\"family\":" << json_string(relation.family)
+              << ",\"base_relation\":" << json_string(relation.base_relation)
+              << ",\"modality\":" << json_string(relation.modality)
+              << ",\"polarity\":" << json_string(relation.polarity)
+              << ",\"directionality\":" << json_string(relation.directionality)
+              << ",\"inverse_relation\":" << json_string(relation.inverse_relation)
+              << ",\"transitive\":" << (relation.transitive ? "true" : "false")
+              << ",\"description\":" << json_string(relation.description) << '}';
+}
+
 void print_stats_json(const neurofs::DatabaseStats& stats) {
     std::cout << "{\"nodes\":" << stats.node_count << ",\"edges\":" << stats.edge_count
               << ",\"sources\":" << stats.source_count
@@ -157,7 +205,11 @@ void print_stats_json(const neurofs::DatabaseStats& stats) {
 
 }  // namespace
 
+#ifdef _WIN32
+int wmain(int argc, wchar_t* argv[]) {
+#else
 int main(int argc, char* argv[]) {
+#endif
     bool json_output = false;
     try {
         auto args = arguments(argc, argv);
@@ -182,6 +234,49 @@ int main(int argc, char* argv[]) {
         }
 
         neurofs::Database database(database_path);
+
+        if (args.size() == 2 && args[0] == "relation" && args[1] == "list") {
+            const auto relations = database.list_relation_definitions();
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < relations.size(); ++index) {
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    print_relation_json(relations[index]);
+                }
+                std::cout << "]\n";
+            } else {
+                for (const auto& relation : relations) {
+                    std::cout << relation.name << '\t' << relation.family << '\t'
+                              << "base=" << relation.base_relation << '\t'
+                              << "modality=" << relation.modality << '\t'
+                              << relation.directionality << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 3 && args[0] == "relation" && args[1] == "describe") {
+            const auto relation = database.find_relation_definition(args[2]);
+            if (!relation) {
+                throw std::invalid_argument("relation is not in the built-in catalog");
+            }
+            if (json_output) {
+                print_relation_json(*relation);
+                std::cout << '\n';
+            } else {
+                std::cout << relation->name << " family=" << relation->family
+                          << " base=" << relation->base_relation
+                          << " modality=" << relation->modality
+                          << " polarity=" << relation->polarity
+                          << " direction=" << relation->directionality
+                          << " inverse=" << relation->inverse_relation
+                          << " transitive=" << (relation->transitive ? "yes" : "no")
+                          << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
 
         if (args.size() == 4 && args[0] == "node" && args[1] == "create") {
             const auto node = database.create_node(args[2], args[3]);

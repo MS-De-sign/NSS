@@ -47,7 +47,9 @@ if ($LASTEXITCODE -ne 0) { throw 'SQLite compilation failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Core compilation failed.' }
 & $zig c++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Wno-nullability-completeness "-I$include" "-I$sqlite" -c (Join-Path $repo 'src\main.cpp') -o $mainObject
 if ($LASTEXITCODE -ne 0) { throw 'CLI compilation failed.' }
-& $zig c++ -Wno-nullability-completeness $databaseObject $mainObject $sqliteObject -o (Join-Path $build 'neurofs.exe')
+$unicodeEntry = @()
+if ($env:OS -eq 'Windows_NT') { $unicodeEntry += '-municode' }
+& $zig c++ @unicodeEntry -Wno-nullability-completeness $databaseObject $mainObject $sqliteObject -o (Join-Path $build 'neurofs.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Core link failed.' }
 
 if ($Tests) {
@@ -78,6 +80,8 @@ if ($Tests) {
         if ($LASTEXITCODE -ne 0) { throw 'Ingestion tests failed.' }
         & $python (Join-Path $repo 'tests\answer_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Answer tests failed.' }
+        & $python (Join-Path $repo 'tests\visualizer_tests.py')
+        if ($LASTEXITCODE -ne 0) { throw 'Visualizer tests failed.' }
     } else {
         Write-Warning 'Python 3 not found; MCP tests were skipped.'
     }

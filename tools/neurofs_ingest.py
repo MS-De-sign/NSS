@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NeuroFS 0.5 text ingestion orchestrator.
+"""NeuroFS 0.7 text ingestion orchestrator.
 
 The C++ core remains unaware of analyzers. This module chunks transient input,
 asks a replaceable analyzer for typed claims, validates them, and stores only
@@ -19,6 +19,7 @@ import sys
 from typing import Any, Callable
 
 import neurofs_mcp as bridge
+import relation_semantics
 
 
 ANALYZER_PROTOCOL = "neurofs-analyzer/1"
@@ -189,7 +190,7 @@ def validate_claims(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
         object_name = str(claim.get("object_name", "")).strip()
         if not subject or not relation or not object_name:
             raise IngestionError(f"claim {index} requires subject_name, relation, and object_name")
-        normalized_relation = relation.casefold().replace("-", "_").replace(" ", "_")
+        normalized_relation = relation_semantics.relation_key(relation).casefold()
         if normalized_relation in IDENTITY_RELATIONS and not claim.get("explicit_identity", False):
             raise IngestionError(
                 f"claim {index} uses identity relation {relation!r} without explicit_identity=true"
@@ -203,11 +204,17 @@ def validate_claims(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
         stance = str(claim.get("stance", "support"))
         if stance not in ("support", "contradict"):
             raise IngestionError(f"claim {index} stance must be support or contradict")
+        try:
+            canonical_relation = relation_semantics.canonicalize_relation(relation)
+            semantics = relation_semantics.describe_relation(canonical_relation)
+        except ValueError as error:
+            raise IngestionError(f"claim {index} has invalid relation") from error
         validated.append(
             {
                 "subject_type": str(claim.get("subject_type", "concept")).strip() or "concept",
                 "subject_name": subject,
-                "relation": relation,
+                "relation": canonical_relation,
+                "relation_semantics": semantics,
                 "object_type": str(claim.get("object_type", "concept")).strip() or "concept",
                 "object_name": object_name,
                 "stance": stance,

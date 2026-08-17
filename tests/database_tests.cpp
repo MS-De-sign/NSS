@@ -349,6 +349,39 @@ void test_evidence_details_include_provenance() {
     }
 }
 
+void test_relation_semantics_and_alias_normalization() {
+    neurofs::Database db(":memory:");
+    const auto cause = db.create_node("hazard", "Defektes Kabel");
+    const auto effect = db.create_node("event", "Brand");
+
+    const auto asserted = db.create_link(cause.id, effect.id, "VERURSACHT");
+    const auto possible = db.create_link(cause.id, effect.id, "KÖNNEN_VERURSACHEN");
+    check(asserted.relation == "VERURSACHT",
+          "asserted causation keeps its canonical relation");
+    check(possible.relation == "KANN_VERURSACHEN",
+          "plural modal causation is canonicalized without losing modality");
+    check(asserted.id != possible.id,
+          "asserted and possible causation remain separate edges");
+    check_throws<std::runtime_error>(
+        [&] { db.create_link(cause.id, effect.id, "koennen verursachen"); },
+        "another grammatical alias cannot create a duplicate possible edge");
+
+    const auto definition = db.find_relation_definition("können verursachen");
+    check(definition.has_value(), "relation aliases resolve in the catalog");
+    if (definition) {
+        check(definition->name == "KANN_VERURSACHEN" &&
+                  definition->family == "causal" &&
+                  definition->base_relation == "VERURSACHT" &&
+                  definition->modality == "possible",
+              "relation catalog retains family, base relation, and modality");
+    }
+    const auto subtype = db.find_relation_definition("UNTERART_VON");
+    check(subtype && subtype->transitive && subtype->inverse_relation == "HAT_UNTERART",
+          "relation catalog exposes transitivity and inverse metadata");
+    check(!db.find_relation_definition("CUSTOM_RELATION"),
+          "unknown custom relations remain valid but are not invented in the catalog");
+}
+
 }  // namespace
 
 int main() {
@@ -362,6 +395,7 @@ int main() {
     test_recall_validation();
     test_bounded_recall_and_database_operations();
     test_evidence_details_include_provenance();
+    test_relation_semantics_and_alias_normalization();
 
     if (failures == 0) {
         std::cout << "All NeuroFS tests passed.\n";

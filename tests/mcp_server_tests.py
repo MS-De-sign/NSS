@@ -67,13 +67,14 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "0.6.0"
+        assert initialized["serverInfo"]["version"] == "0.7.0"
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
         names = {tool["name"] for tool in tools}
         assert names == {
             "neurofs_status",
+            "neurofs_relation_catalog",
             "neurofs_remember",
             "neurofs_remember_batch",
             "neurofs_recall",
@@ -81,6 +82,15 @@ def main() -> int:
             "neurofs_answer",
             "neurofs_optimize",
         }
+
+        catalog = call("neurofs_relation_catalog", {})
+        possible_cause = next(
+            item for item in catalog["relations"] if item["name"] == "KANN_VERURSACHEN"
+        )
+        assert possible_cause["family"] == "causal"
+        assert possible_cause["base_relation"] == "VERURSACHT"
+        assert possible_cause["modality"] == "possible"
+        assert catalog["automatic_transitive_inference"] is False
 
         fire = call(
             "neurofs_remember",

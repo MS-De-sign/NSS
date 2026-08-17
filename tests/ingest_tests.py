@@ -33,6 +33,33 @@ def main() -> int:
         ("Heizung", "FUEHRT_ZU", "Wärme"),
     ]
 
+    normalized = ingestion.validate_claims(
+        [
+            {
+                "subject_name": "Defekte Kabel",
+                "relation": "KÖNNEN_VERURSACHEN",
+                "object_name": "Schwelbrände",
+            },
+            {
+                "subject_name": "Defektes Kabel",
+                "relation": "VERURSACHT",
+                "object_name": "Brand",
+            },
+        ]
+    )
+    assert normalized[0]["relation"] == "KANN_VERURSACHEN"
+    assert normalized[0]["relation_semantics"] == {
+        "name": "KANN_VERURSACHEN",
+        "family": "causal",
+        "base_relation": "VERURSACHT",
+        "modality": "possible",
+        "polarity": "positive",
+        "directionality": "directed",
+        "inverse_relation": "KANN_VERURSACHT_WERDEN_DURCH",
+        "transitive": False,
+    }
+    assert normalized[1]["relation"] == "VERURSACHT"
+
     try:
         ingestion.validate_claims(
             [{"subject_name": "Heizung", "relation": "same_as", "object_name": "Feuer"}]
@@ -71,6 +98,24 @@ def main() -> int:
         assert preview["status"] == "preview"
         assert preview["proposed_claims"] == 2
         assert not database.exists(), "preview must not create the knowledge database"
+
+        catalog_process = subprocess.run(
+            [
+                str(Path(arguments.neurofs).resolve()),
+                "--db",
+                str(database),
+                "--json",
+                "relation",
+                "list",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        assert catalog_process.returncode == 0, catalog_process.stderr
+        core_catalog = {entry["name"] for entry in json.loads(catalog_process.stdout.decode("utf-8"))}
+        assert core_catalog == set(ingestion.relation_semantics.CATALOG), (
+            "Python ingestion and C++ core relation catalogs must stay synchronized"
+        )
 
         stored = run_ingest(
             "text",

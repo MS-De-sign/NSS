@@ -1,15 +1,32 @@
-# NeuroFS 0.6 Core
+# NeuroFS 0.7 Core
 
 NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
 Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
 Relationen, Gewicht, Confidence und Zugriffsmetadaten. Quellenbelegte Unterstützung
 und Widerspruch verändern die Werte, ohne jemals Node-Identitäten zu verschmelzen.
 
-Version 0.6 ergänzt eine nachvollziehbare Frage-Antwort-Schicht. Fragen wie
+Version 0.7 ergänzt einen semantischen Relationskatalog. Grammatische Varianten wie
+`KÖNNEN_VERURSACHEN` und `KANN_VERURSACHEN` werden vereinheitlicht, während der
+Bedeutungsunterschied zwischen `VERURSACHT` und `KANN_VERURSACHEN` erhalten bleibt.
+Version 0.6 ergänzte eine nachvollziehbare Frage-Antwort-Schicht. Fragen wie
 `Was ist Feuer?` werden auf vorhandene Nodes aufgelöst und aus direkten belegten
 Aussagen sowie klar getrennten indirekten Assoziationspfaden beantwortet. Die
 KI-unabhängige Text-Ingestion aus 0.5, Größenmessung, Wartung, JSON-CLI und der lokale
 MCP-Server bleiben erhalten.
+
+## Neu in 0.7
+
+- Semantischer Katalog mit 41 kanonischen Relationstypen aus 16 Familien.
+- Grammatische Aliasse werden vereinheitlicht, echte Bedeutungsunterschiede wie
+  `VERURSACHT` und `KANN_VERURSACHEN` bleiben getrennt.
+- Relationsmetadaten für Basisrelation, Modalität, Polarität, Richtung,
+  Gegenrelation und Transitivität.
+- Neue CLI-Befehle `relation list` und `relation describe` sowie das
+  MCP-Werkzeug `neurofs_relation_catalog`.
+- Lokaler interaktiver 3D-Wissensraum mit animierten Neuronen und Verbindungen,
+  Suche, Typ- und Stärke-Filtern, Detailansicht und automatischer Aktualisierung.
+- UTF-8- und Windows-1252-kompatible Anzeige bestehender deutscher Daten im
+  Visualizer.
 
 ## Schnellstart unter Windows
 
@@ -75,6 +92,26 @@ Der Adapter erhält pro Textabschnitt ein UTF-8-JSON-Dokument über `stdin` und 
 entweder ein Array von Aussagen oder `{ "claims": [...] }` über `stdout`. Das
 Protokoll und die Sicherheitsgrenzen stehen in
 [docs/architecture-0.5.md](docs/architecture-0.5.md).
+
+## Beziehungen präzise modellieren
+
+Der 0.7-Relationskatalog gruppiert Beziehungen nach Familie und Basisrelation und
+beschreibt Modalität, Polarität, Richtung, Gegenrelation und Transitivität:
+
+```powershell
+.\scripts\neurofs.ps1 relation list
+.\scripts\neurofs.ps1 relation describe KÖNNEN_VERURSACHEN
+```
+
+Beispielsweise gehören `VERURSACHT` und `KANN_VERURSACHEN` beide zur kausalen
+Basisrelation `VERURSACHT`, bleiben aber getrennte Kanten. `KÖNNEN_VERURSACHEN`,
+`koennen verursachen` und `KANN_VERURSACHEN` werden dagegen auf denselben
+kanonischen Namen normalisiert. Der Katalog enthält außerdem Struktur-,
+Abhängigkeits-, Transfer-, Vergleichs-, Raum-, Zeit- und Sicherheitsrelationen.
+
+Inverse oder transitive Metadaten erzeugen keine neuen Fakten. Sie beschreiben nur,
+wie eine belegte Kante interpretiert werden darf. Details stehen in
+[docs/architecture-0.7.md](docs/architecture-0.7.md).
 
 Abgeschlossene Analyseaufträge werden anhand von Quelle, Inhaltshash und Analyzer
 wiedererkannt. Der kleine Jobstatus liegt getrennt von der Wissensdatenbank unter
@@ -191,7 +228,7 @@ Herkunft weiterhin prüfbar bleibt. Details stehen in
 ## Mit Codex über MCP verwenden
 
 Der lokale STDIO-Server liegt in `tools/neurofs_mcp.py` und benötigt nur Python 3.
-Er bietet `neurofs_status`, `neurofs_remember`, `neurofs_remember_batch`,
+Er bietet `neurofs_status`, `neurofs_relation_catalog`, `neurofs_remember`, `neurofs_remember_batch`,
 `neurofs_recall`, `neurofs_answer`, `neurofs_explain` und `neurofs_optimize` an. Der Batch-Pfad nimmt
 bis zu 500 Aussagen eines Informationsobjekts in einem MCP-Aufruf entgegen und
 verwendet bereits aufgelöste Nodes erneut. Codex startet den Server bei Bedarf;
@@ -219,6 +256,30 @@ Danach den lokalen Client neu starten. Die offizielle Codex-Dokumentation beschr
 lokale STDIO-Server und die gemeinsame MCP-Konfiguration:
 [developers.openai.com/codex/mcp](https://developers.openai.com/codex/mcp).
 
+## 3D-Neuronenansicht
+
+Die lokale Visualisierungs-App zeigt die in NeuroFS gespeicherten Knoten und
+gerichteten Verbindungen als interaktiven 3D-Wissensraum. Sie liest dieselbe
+`knowledge.db` wie der MCP-Server und verändert beim Anzeigen keine Daten.
+
+```powershell
+.\scripts\start-visualizer.ps1
+```
+
+Der Browser öffnet sich automatisch auf `http://127.0.0.1:8765`. Ziehen dreht den
+Raum, das Mausrad zoomt und ein Klick auf ein Neuron zeigt seine stärksten
+Beziehungen. Suche, Typfilter und Mindeststärke helfen bei größeren Graphen. Die
+Ansicht lädt Änderungen aus dem Hauptchat automatisch alle 30 Sekunden nach.
+
+Eine andere Datenbank oder ein anderer Port können explizit angegeben werden:
+
+```powershell
+.\scripts\start-visualizer.ps1 -Database 'D:\NeuroFS\wissen.db' -Port 9000
+```
+
+Die App benötigt außer Python 3 keine Web- oder npm-Pakete und bindet standardmäßig
+nur an den lokalen Rechner.
+
 Der MCP-Server speichert den optional übergebenen Rohtext nicht. Er verwendet ihn nur,
 um lokal einen SHA-256-Hash zu berechnen. Der Analyzer formuliert daraus einzelne
 gerichtete Aussagen. Die Server-Instruktion verbietet ausdrücklich, Ähnlichkeit,
@@ -237,7 +298,8 @@ Behauptung und der Recall-Score die aktuelle Pfadaktivierung. Widerspruch senkt 
 Confidence, bleibt aber vollständig mit Herkunft erhalten. Recall persistiert keine
 indirekten Pfade als neue Fakten.
 
-Die Antwortarchitektur steht in
+Der semantische Relationskatalog steht in
+[docs/architecture-0.7.md](docs/architecture-0.7.md), die Antwortarchitektur in
 [docs/architecture-0.6.md](docs/architecture-0.6.md), die Ingestion-Architektur in
 [docs/architecture-0.5.md](docs/architecture-0.5.md) und die Identitätsinvarianten in
 [docs/architecture-0.3.md](docs/architecture-0.3.md), das Betriebskonzept in
