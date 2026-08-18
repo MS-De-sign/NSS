@@ -152,7 +152,7 @@ def read_graph(database: Path, limit: int = MAX_GRAPH_NODES) -> dict:
 
 
 class VisualizerHandler(BaseHTTPRequestHandler):
-    server_version = "NeuroFSVisualizer/0.1"
+    server_version = "NeuroFSVisualizer/0.9.1"
 
     def log_message(self, format: str, *args) -> None:
         sys.stdout.write("[%s] %s\n" % (self.log_date_time_string(), format % args))

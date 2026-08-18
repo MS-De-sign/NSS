@@ -1,4 +1,4 @@
-# NeuroFS 0.9 Core
+# NeuroFS 0.9.1 Core
 
 NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
 Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
@@ -11,6 +11,18 @@ Evidenzqualität sowie optional die Aktualität. Das neue MCP-Werkzeug
 `neurofs_context` erzeugt daraus ein kleines, quellenbelegtes Kontextpaket für eine
 KI. Ein indirekter Pfad bleibt dabei immer eine Assoziation und wird nie automatisch
 als neuer Fakt gespeichert.
+
+Version 0.9.1 verbessert den 3D-Visualizer: Der Schalter über den Bereichen blendet
+jetzt wahlweise alle Kategorien ein oder aus. Der räumliche Zoom reicht bis 25× und
+bleibt beim Mausrad auf den Bereich unter dem Mauszeiger ausgerichtet.
+
+## Neu in 0.9.1
+
+- `Alle zeigen` wechselt zu `Alle ausblenden`, sobald sämtliche Bereiche aktiv sind.
+- Nach `Alle ausblenden` kann gezielt nur eine einzelne Kategorie eingeschaltet werden.
+- Eine absichtlich leere Auswahl bleibt bei der automatischen Aktualisierung erhalten.
+- Echter räumlicher Zoom von 0,25× bis 25× statt des bisherigen Maximums von 3,5×.
+- Mausrad-Zoom bleibt auf den Punkt unter dem Mauszeiger zentriert.
 
 Version 0.8.1 ergänzt die sichere Erkennung alter Windows-1252-Textbytes. Bestehende
 Auflösungsschlüssel werden beim Öffnen aktualisiert, JSON-Ausgaben bleiben gültiges
@@ -532,10 +544,27 @@ gerichteten Verbindungen als interaktiven 3D-Wissensraum. Sie liest dieselbe
 .\scripts\start-visualizer.ps1
 ```
 
+Beispielausgabe:
+
+```text
+NeuroFS 3D läuft auf http://127.0.0.1:8765/
+Datenbank: C:\Users\NAME\AppData\Local\NeuroFS\knowledge.db
+Beenden mit Strg+C
+```
+
+Der Starter liest die Datenbank nur und öffnet die Ansicht im Browser. Über den
+Schalter `Alle ausblenden` werden zunächst sämtliche Bereiche deaktiviert. Danach
+kann beispielsweise nur `concept` eingeschaltet werden, ohne alle übrigen
+Kategorien einzeln abwählen zu müssen.
+
 Der Browser öffnet sich automatisch auf `http://127.0.0.1:8765`. Ziehen dreht den
 Raum, das Mausrad zoomt und ein Klick auf ein Neuron zeigt seine stärksten
 Beziehungen. Suche, Typfilter und Mindeststärke helfen bei größeren Graphen. Die
 Ansicht lädt Änderungen aus dem Hauptchat automatisch alle 30 Sekunden nach.
+
+Der Zoom reicht in 0.9.1 bis 25×. Beim Scrollen bleibt der Punkt unter dem
+Mauszeiger im Fokus, sodass sich auch eng beieinanderliegende Neuronen genauer
+untersuchen lassen. `⌾` oder der Reset-Button stellen die Ausgangsansicht wieder her.
 
 Eine andere Datenbank oder ein anderer Port können explizit angegeben werden:
 

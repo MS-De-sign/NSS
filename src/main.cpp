@@ -17,7 +17,7 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.9
+    output << R"(NeuroFS 0.9.1
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>

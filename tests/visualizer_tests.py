@@ -13,6 +13,17 @@ SPEC.loader.exec_module(visualizer)
 
 
 class VisualizerTests(unittest.TestCase):
+    def test_091_assets_include_bulk_filter_toggle_and_deep_zoom(self):
+        application = (REPO / "ui" / "app.js").read_text(encoding="utf-8")
+        page = (REPO / "ui" / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn('allEnabled ? "Alle ausblenden" : "Alle zeigen"', application)
+        self.assertIn("state.enabledTypes = allEnabled ? new Set() : new Set(types)", application)
+        self.assertIn("const MAX_ZOOM = 25", application)
+        self.assertIn("function setZoom", application)
+        self.assertIn("Scrollen zum Zoomen (bis 25×)", page)
+        self.assertEqual(visualizer.VisualizerHandler.server_version, "NeuroFSVisualizer/0.9.1")
+
     def test_database_text_supports_utf8_and_legacy_windows_umlauts(self):
         self.assertEqual(visualizer.decode_database_text("Wärme".encode("utf-8")), "Wärme")
         self.assertEqual(visualizer.decode_database_text("Wärme".encode("cp1252")), "Wärme")

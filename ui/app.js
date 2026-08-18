@@ -6,6 +6,8 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const palette = ["#57e6ff", "#9c7cff", "#ff6ac7", "#75edbd", "#ffbc6b", "#6f92ff", "#f17887", "#a5f06b"];
   const els = Object.fromEntries([...document.querySelectorAll("[id]")].map(el => [el.id, el]));
+  const MIN_ZOOM = .25;
+  const MAX_ZOOM = 25;
 
   const state = {
     graph: { nodes: [], edges: [], meta: {} },
@@ -70,12 +72,16 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const graph = await response.json();
       const previousTypes = new Set(state.enabledTypes);
+      const previousAvailableTypes = new Set(state.graph.nodes.map(node => node.type));
+      const previouslyShowedAll = previousAvailableTypes.size === 0 ||
+        [...previousAvailableTypes].every(type => previousTypes.has(type));
       state.graph = graph;
       state.nodeMap = new Map(graph.nodes.map(node => [node.id, node]));
       const types = [...new Set(graph.nodes.map(node => node.type))];
       state.typeColors = new Map(types.map((type, index) => [type, palette[index % palette.length]]));
-      state.enabledTypes = new Set(types.filter(type => previousTypes.size === 0 || previousTypes.has(type)));
-      if (!state.enabledTypes.size) state.enabledTypes = new Set(types);
+      state.enabledTypes = previouslyShowedAll
+        ? new Set(types)
+        : new Set(types.filter(type => previousTypes.has(type)));
       assignPositions(graph.nodes);
       state.loadError = graph.meta.error || null;
       renderFilters();
@@ -127,8 +133,20 @@
       const type = button.dataset.type;
       state.enabledTypes.has(type) ? state.enabledTypes.delete(type) : state.enabledTypes.add(type);
       button.classList.toggle("off", !state.enabledTypes.has(type));
+      updateTypeToggleButton();
       filterGraph(); updateStats();
     }));
+    updateTypeToggleButton();
+  }
+
+  function updateTypeToggleButton() {
+    const types = [...new Set(state.graph.nodes.map(node => node.type))];
+    const allEnabled = types.length > 0 && types.every(type => state.enabledTypes.has(type));
+    els.showAllButton.textContent = allEnabled ? "Alle ausblenden" : "Alle zeigen";
+    els.showAllButton.setAttribute(
+      "aria-label",
+      allEnabled ? "Alle Bereiche ausblenden" : "Alle Bereiche zeigen",
+    );
   }
 
   function updateStats() {
@@ -152,8 +170,8 @@
     const z1 = node.x * sy + node.z * cy;
     const y1 = node.y * cp - z1 * sp;
     const z2 = node.y * sp + z1 * cp;
-    const camera = 540 / state.zoom;
-    const scale = camera / Math.max(120, camera + z2);
+    const camera = 540;
+    const scale = camera / Math.max(120, camera + z2) * state.zoom;
     return { x: state.width / 2 + state.panX + x1 * scale, y: state.height / 2 + state.panY + y1 * scale, z: z2, scale };
   }
 
@@ -195,7 +213,7 @@
     const selected = state.selected?.id === node.id, hovered = state.hovered?.id === node.id;
     const dim = state.search && !node.searchMatch;
     const pulse = 1 + Math.sin(state.time * .0015 + node.phase) * .08;
-    const radius = clamp(node.radius * item.scale * state.zoom * pulse, 2.2, selected ? 14 : 10);
+    const radius = clamp(node.radius * item.scale * pulse, 2.2, selected ? 14 : 10);
     item.radius = Math.max(radius, 7);
     ctx.globalAlpha = dim ? .12 : 1;
     const glowRadius = radius * (selected ? 4.8 : hovered ? 3.6 : 2.7);
@@ -204,7 +222,7 @@
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(item.x, item.y, glowRadius, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "rgba(244,250,255,.9)"; ctx.beginPath(); ctx.arc(item.x - radius * .12, item.y - radius * .15, Math.max(1, radius * .25), 0, Math.PI * 2); ctx.fill();
     if (selected) { ctx.strokeStyle = color; ctx.lineWidth = .8; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(item.x, item.y, radius * 2.25 + Math.sin(state.time*.003)*3, 0, Math.PI*2); ctx.stroke(); }
-    if (!dim && (selected || hovered || node.searchMatch && state.search || (node.degree >= 3 && item.scale * state.zoom > .78))) {
+    if (!dim && (selected || hovered || node.searchMatch && state.search || (node.degree >= 3 && item.scale > .78))) {
       const fontSize = selected ? 11 : 9;
       ctx.font = `${selected ? 600 : 500} ${fontSize}px Inter, sans-serif`; ctx.textAlign = "center";
       ctx.shadowColor = "#05070b"; ctx.shadowBlur = 6; ctx.fillStyle = selected ? "#f4f8ff" : "rgba(210,220,240,.78)";
@@ -276,6 +294,18 @@
 
   function resetView() { state.yaw = -.42; state.pitch = .16; state.zoom = 1; state.panX = 0; state.panY = 0; }
 
+  function setZoom(nextZoom, anchorX = state.width / 2, anchorY = state.height / 2) {
+    const previousZoom = state.zoom;
+    const zoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
+    if (zoom === previousZoom) return;
+    const ratio = zoom / previousZoom;
+    const relativeX = anchorX - state.width / 2;
+    const relativeY = anchorY - state.height / 2;
+    state.panX = relativeX - (relativeX - state.panX) * ratio;
+    state.panY = relativeY - (relativeY - state.panY) * ratio;
+    state.zoom = zoom;
+  }
+
   canvas.addEventListener("pointerdown", event => { state.dragging = true; state.moved = false; state.lastX = event.clientX; state.lastY = event.clientY; canvas.setPointerCapture(event.pointerId); });
   canvas.addEventListener("pointermove", event => {
     const bounds = canvas.getBoundingClientRect(), x = event.clientX - bounds.left, y = event.clientY - bounds.top;
@@ -292,15 +322,28 @@
   });
   canvas.addEventListener("pointerup", event => { if (!state.moved) { const bounds=canvas.getBoundingClientRect(); selectNode(findNodeAt(event.clientX-bounds.left,event.clientY-bounds.top)); } state.dragging=false; });
   canvas.addEventListener("pointerleave", () => { state.hovered=null; els.tooltip.hidden=true; });
-  canvas.addEventListener("wheel", event => { event.preventDefault(); state.zoom = clamp(state.zoom * Math.exp(-event.deltaY * .001), .35, 3.5); }, { passive: false });
+  canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+    const bounds = canvas.getBoundingClientRect();
+    setZoom(
+      state.zoom * Math.exp(-event.deltaY * .0014),
+      event.clientX - bounds.left,
+      event.clientY - bounds.top,
+    );
+  }, { passive: false });
   canvas.addEventListener("dblclick", event => { const bounds=canvas.getBoundingClientRect(); focusNode(findNodeAt(event.clientX-bounds.left,event.clientY-bounds.top)); });
 
   els.searchInput.addEventListener("input", event => { state.search=event.target.value; filterGraph(); });
   els.strengthInput.addEventListener("input", event => { state.minStrength=Number(event.target.value)/100; els.strengthValue.textContent=`${event.target.value}%`; filterGraph(); updateStats(); });
-  els.showAllButton.addEventListener("click", () => { state.enabledTypes=new Set(state.graph.nodes.map(n=>n.type)); renderFilters(); filterGraph(); updateStats(); });
+  els.showAllButton.addEventListener("click", () => {
+    const types = [...new Set(state.graph.nodes.map(node => node.type))];
+    const allEnabled = types.length > 0 && types.every(type => state.enabledTypes.has(type));
+    state.enabledTypes = allEnabled ? new Set() : new Set(types);
+    renderFilters(); filterGraph(); updateStats();
+  });
   els.resetButton.addEventListener("click", resetView); els.centerButton.addEventListener("click", resetView);
-  els.zoomInButton.addEventListener("click", () => state.zoom=clamp(state.zoom*1.22,.35,3.5));
-  els.zoomOutButton.addEventListener("click", () => state.zoom=clamp(state.zoom/1.22,.35,3.5));
+  els.zoomInButton.addEventListener("click", () => setZoom(state.zoom * 1.35));
+  els.zoomOutButton.addEventListener("click", () => setZoom(state.zoom / 1.35));
   els.refreshButton.addEventListener("click", () => loadGraph(true));
   els.closeDetailButton.addEventListener("click", () => selectNode(null));
   window.addEventListener("resize", resize);

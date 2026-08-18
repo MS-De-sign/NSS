@@ -40,7 +40,7 @@
           <article><strong id="typeCount">0</strong><span>Bereiche</span></article>
         </div>
 
-        <div class="section-title"><span>Bereiche</span><button id="showAllButton" type="button">Alle zeigen</button></div>
+        <div class="section-title"><span>Bereiche</span><button id="showAllButton" type="button" aria-label="Alle Bereiche zeigen">Alle zeigen</button></div>
         <div id="typeFilters" class="type-filters"></div>
 
         <div class="strength-filter">
@@ -51,7 +51,7 @@
 
         <div class="controls-hint">
           <span><i class="mouse-icon"></i>Ziehen zum Drehen</span>
-          <span><i class="wheel-icon"></i>Scrollen zum Zoomen</span>
+          <span><i class="wheel-icon"></i>Scrollen zum Zoomen (bis 25×)</span>
         </div>
       </aside>
 
@@ -67,8 +67,8 @@
         <div id="tooltip" class="tooltip" hidden></div>
         <div class="live-pill"><span></span><b>LIVE</b><em id="lastUpdated">wird geladen</em></div>
         <div class="view-controls glass">
-          <button id="zoomInButton" type="button" aria-label="Vergrößern">+</button>
-          <button id="zoomOutButton" type="button" aria-label="Verkleinern">−</button>
+          <button id="zoomInButton" type="button" aria-label="Vergrößern" title="Vergrößern (bis 25×)">+</button>
+          <button id="zoomOutButton" type="button" aria-label="Verkleinern" title="Verkleinern">−</button>
           <button id="centerButton" type="button" aria-label="Zentrieren">⌾</button>
         </div>
       </section>
