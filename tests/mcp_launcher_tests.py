@@ -50,9 +50,9 @@ def main() -> int:
         assert completed.returncode == 0, completed.stderr.decode("utf-8", errors="replace")
         response = json.loads(completed.stdout)
         assert response["id"] == 1
-        assert response["result"]["serverInfo"]["name"] == "neurofs"
+        assert response["result"]["serverInfo"]["name"] == "nss"
 
-    print("NeuroFS MCP launcher test passed.")
+    print("NSS MCP launcher test passed.")
     return 0
 
 

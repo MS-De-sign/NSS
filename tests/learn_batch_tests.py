@@ -121,7 +121,7 @@ def main() -> int:
         protocol_error = run("learn", "batch", str(wrong_path), expect_success=False)
         assert "protocol" in protocol_error["error"].lower()
 
-    print("All NeuroFS learn batch tests passed.")
+    print("All NSS learn batch tests passed.")
     return 0
 
 

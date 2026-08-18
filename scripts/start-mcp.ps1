@@ -1,8 +1,10 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$server = Join-Path $repo 'tools\neurofs_mcp.py'
+$server = Join-Path $repo 'tools\nss_mcp.py'
 
-$python = if ($env:NEUROFS_PYTHON) {
+$python = if ($env:NSS_PYTHON) {
+    $env:NSS_PYTHON
+} elseif ($env:NEUROFS_PYTHON) {
     $env:NEUROFS_PYTHON
 } else {
     $command = Get-Command python -ErrorAction SilentlyContinue
@@ -14,7 +16,7 @@ $python = if ($env:NEUROFS_PYTHON) {
     }
 }
 if (-not $python) {
-    throw 'Python 3 was not found. Set NEUROFS_PYTHON to python.exe.'
+    throw 'Python 3 was not found. Set NSS_PYTHON to python.exe.'
 }
 
 & $python $server

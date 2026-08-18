@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create isolated deterministic NeuroFS fixtures and measure graph traversal."""
+"""Create isolated deterministic NSS fixtures and measure graph traversal."""
 
 from __future__ import annotations
 
@@ -31,20 +31,20 @@ def _core_path(configured: str | None) -> Path:
         candidate = Path(configured).expanduser().resolve()
         if candidate.is_file():
             return candidate
-        raise BenchmarkError(f"NeuroFS executable does not exist: {candidate}")
-    executable = "neurofs.exe" if os.name == "nt" else "neurofs"
-    candidates = (
-        ROOT / "build" / "Release" / executable,
-        ROOT / "build" / executable,
-        ROOT / "build" / "Debug" / executable,
+        raise BenchmarkError(f"NSS executable does not exist: {candidate}")
+    names = ("nss.exe", "neurofs.exe") if os.name == "nt" else ("nss", "neurofs")
+    candidates = tuple(
+        ROOT / "build" / configuration / executable
+        for executable in names
+        for configuration in ("Release", "", "Debug")
     )
     for candidate in candidates:
         if candidate.is_file():
             return candidate.resolve()
-    from_path = shutil.which("neurofs")
+    from_path = shutil.which("nss") or shutil.which("neurofs")
     if from_path:
         return Path(from_path).resolve()
-    raise BenchmarkError("NeuroFS is not built; pass --neurofs or run the build script")
+    raise BenchmarkError("NSS is not built; pass --neurofs or run the build script")
 
 
 def _run_core(core: Path, database: Path, *arguments: str) -> Any:
@@ -353,7 +353,7 @@ def _write_report(report: dict[str, Any], json_output: bool) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Create isolated NeuroFS scale fixtures and measure recall/activation."
+        description="Create isolated NSS scale fixtures and measure recall/activation."
     )
     parser.add_argument("mode", choices=("create", "learn", "measure"))
     parser.add_argument("--database", required=True, type=Path)

@@ -61,41 +61,44 @@ std::string manifest_text(sqlite3_stmt* statement, int column) {
 }
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 1.0.0
+    output << R"(NSS - Neural Storage System 1.1.0
 
 Usage:
-  neurofs [--db PATH] [--json] node create <type> <name>
-  neurofs [--db PATH] [--json] node get-or-create <type> <name>
-  neurofs [--db PATH] [--json] node find <type> <name>
-  neurofs [--db PATH] [--json] node resolve <name> [--type TYPE]
-  neurofs [--db PATH] [--json] node alias add <node-id> <alias> [--kind KIND]
-  neurofs [--db PATH] [--json] node alias list <node-id>
-  neurofs [--db PATH] [--json] node merge <source-id> <target-id> [--commit]
-  neurofs [--db PATH] [--json] node repair list
-  neurofs [--db PATH] [--json] node repair <node-id> [--commit]
-  neurofs [--db PATH] [--json] relation list
-  neurofs [--db PATH] [--json] relation describe <name-or-alias>
-  neurofs [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
-  neurofs [--db PATH] source get-or-create <kind> <locator> [--name NAME] [--independence-key KEY] [--reliability N]
-  neurofs [--db PATH] source reliability <source-id> <value>
-  neurofs [--db PATH] item get-or-create <source-id> <external-ref> <content-hash>
-  neurofs [--db PATH] evidence observe <item-id> <source-node-id> <target-node-id> <relation> <support|contradict> [--confidence N]
-  neurofs [--db PATH] evidence list <edge-id>
-  neurofs [--db PATH] evidence explain <edge-id>
-  neurofs [--db PATH] learn batch <manifest.json> [--commit]
-  neurofs [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N] [--trace PATH]
-  neurofs [--db PATH] activate <node-id> [--depth N] [--limit N]
+  nss [--db PATH] [--json] node create <type> <name>
+  nss [--db PATH] [--json] node get-or-create <type> <name>
+  nss [--db PATH] [--json] node find <type> <name>
+  nss [--db PATH] [--json] node resolve <name> [--type TYPE]
+  nss [--db PATH] [--json] node alias add <node-id> <alias> [--kind KIND]
+  nss [--db PATH] [--json] node alias list <node-id>
+  nss [--db PATH] [--json] node merge <source-id> <target-id> [--commit]
+  nss [--db PATH] [--json] node repair list
+  nss [--db PATH] [--json] node repair <node-id> [--commit]
+  nss [--db PATH] [--json] relation list
+  nss [--db PATH] [--json] relation describe <name-or-alias>
+  nss [--db PATH] [--json] relation add <name> --family FAMILY --base BASE
+      --description TEXT [--modality VALUE] [--polarity VALUE]
+      [--direction directed|symmetric] [--inverse NAME] [--transitive] --commit
+  nss [--db PATH] link create <source-id> <target-id> <relation> [--weight N] [--confidence N]
+  nss [--db PATH] source get-or-create <kind> <locator> [--name NAME] [--independence-key KEY] [--reliability N]
+  nss [--db PATH] source reliability <source-id> <value>
+  nss [--db PATH] item get-or-create <source-id> <external-ref> <content-hash>
+  nss [--db PATH] evidence observe <item-id> <source-node-id> <target-node-id> <relation> <support|contradict> [--confidence N]
+  nss [--db PATH] evidence list <edge-id>
+  nss [--db PATH] evidence explain <edge-id>
+  nss [--db PATH] learn batch <manifest.json> [--commit]
+  nss [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N] [--trace PATH]
+  nss [--db PATH] activate <node-id> [--depth N] [--limit N]
           [--min-score N] [--budget N] [--family FAMILY]
           [--direction both|out|in] [--recency-half-life-days N] [--trace PATH]
-  neurofs [--db PATH] database stats
-  neurofs [--db PATH] database version
-  neurofs [--db PATH] database check [--full]
-  neurofs [--db PATH] database backup <path>
-  neurofs [--db PATH] database restore <path> [--commit]
-  neurofs [--db PATH] database optimize [--vacuum]
+  nss [--db PATH] database stats
+  nss [--db PATH] database version
+  nss [--db PATH] database check [--full]
+  nss [--db PATH] database backup <path>
+  nss [--db PATH] database restore <path> [--commit]
+  nss [--db PATH] database optimize [--vacuum]
 
 Defaults:
-  PATH         neurofs.db
+  PATH         nss.db
   --weight     1.0
   --confidence 1.0
   recall:      depth=1, limit=unlimited, min-score=0.0
@@ -592,7 +595,7 @@ int main(int argc, char* argv[]) {
     bool json_output = false;
     try {
         auto args = arguments(argc, argv);
-        std::string database_path = "neurofs.db";
+        std::string database_path = "nss.db";
         while (!args.empty()) {
             if (args[0] == "--json") {
                 json_output = true;
@@ -653,6 +656,61 @@ int main(int argc, char* argv[]) {
                           << " inverse=" << relation->inverse_relation
                           << " transitive=" << (relation->transitive ? "yes" : "no")
                           << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() >= 4 && args[0] == "relation" && args[1] == "add") {
+            neurofs::RelationDefinition definition{args[2], "", "", "asserted",
+                                                   "positive", "directed", "", false, ""};
+            bool commit = false;
+            for (std::size_t index = 3; index < args.size();) {
+                const std::string& option = args[index];
+                if (option == "--commit") {
+                    commit = true;
+                    ++index;
+                    continue;
+                }
+                if (option == "--transitive") {
+                    definition.transitive = true;
+                    ++index;
+                    continue;
+                }
+                if (index + 1 >= args.size()) {
+                    throw std::invalid_argument("missing value for " + option);
+                }
+                const std::string& value = args[index + 1];
+                if (option == "--family") {
+                    definition.family = value;
+                } else if (option == "--base") {
+                    definition.base_relation = value;
+                } else if (option == "--description") {
+                    definition.description = value;
+                } else if (option == "--modality") {
+                    definition.modality = value;
+                } else if (option == "--polarity") {
+                    definition.polarity = value;
+                } else if (option == "--direction") {
+                    definition.directionality = value;
+                } else if (option == "--inverse") {
+                    definition.inverse_relation = value;
+                } else {
+                    throw std::invalid_argument("unknown option: " + option);
+                }
+                index += 2;
+            }
+            if (!commit) {
+                throw std::invalid_argument(
+                    "adding a new relation requires explicit --commit after review");
+            }
+            const auto relation = database.add_relation_definition(definition);
+            if (json_output) {
+                std::cout << "{\"committed\":true,\"relation\":";
+                print_relation_json(relation);
+                std::cout << "}\n";
+            } else {
+                std::cout << "added relation " << relation.name << " family="
+                          << relation.family << " base=" << relation.base_relation << '\n';
             }
             return EXIT_SUCCESS;
         }

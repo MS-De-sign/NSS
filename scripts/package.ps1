@@ -10,7 +10,7 @@ $architecture = switch ($env:PROCESSOR_ARCHITECTURE) {
     'ARM64' { 'arm64' }
     default { 'x64' }
 }
-$packageName = "NeuroFS-$version-windows-$architecture"
+$packageName = "NSS-$version-windows-$architecture"
 $output = if ([IO.Path]::IsPathRooted($OutputDirectory)) {
     [IO.Path]::GetFullPath($OutputDirectory)
 } else {
@@ -26,8 +26,8 @@ if (-not $SkipBuild) {
 }
 
 $coreCandidates = @(
-    (Join-Path $repo 'build\Release\neurofs.exe'),
-    (Join-Path $repo 'build\neurofs.exe')
+    (Join-Path $repo 'build\Release\nss.exe'),
+    (Join-Path $repo 'build\nss.exe')
 )
 $core = $coreCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $core) { throw 'Release core was not found. Run scripts\build.ps1 first.' }
@@ -37,7 +37,7 @@ if ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $archive) -or
 }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'build\Release') | Out-Null
-Copy-Item -LiteralPath $core -Destination (Join-Path $stage 'build\Release\neurofs.exe')
+Copy-Item -LiteralPath $core -Destination (Join-Path $stage 'build\Release\nss.exe')
 Copy-Item -LiteralPath (Join-Path $repo 'VERSION') -Destination $stage
 Copy-Item -LiteralPath (Join-Path $repo 'README.md') -Destination $stage
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'docs') | Out-Null
@@ -48,11 +48,12 @@ foreach ($directory in @('scripts', 'tools', 'ui')) {
     New-Item -ItemType Directory -Force -Path (Join-Path $stage $directory) | Out-Null
 }
 foreach ($name in @('analyze.ps1', 'analyze.sh', 'ask.ps1', 'ask.sh',
-                     'neurofs.ps1', 'neurofs.sh', 'start-mcp.ps1', 'start-mcp.sh', 'start-visualizer.ps1',
+                     'nss.ps1', 'nss.sh', 'neurofs.ps1', 'neurofs.sh', 'start-mcp.ps1', 'start-mcp.sh', 'start-visualizer.ps1',
                      'start-visualizer.sh')) {
     Copy-Item -LiteralPath (Join-Path $repo "scripts\$name") -Destination (Join-Path $stage 'scripts')
 }
-foreach ($name in @('neurofs_answer.py', 'neurofs_benchmark.py', 'neurofs_ingest.py',
+foreach ($name in @('nss_answer.py', 'nss_benchmark.py', 'nss_ingest.py', 'nss_mcp.py',
+                     'neurofs_answer.py', 'neurofs_benchmark.py', 'neurofs_ingest.py',
                      'neurofs_mcp.py', 'relation_semantics.py')) {
     Copy-Item -LiteralPath (Join-Path $repo "tools\$name") -Destination (Join-Path $stage 'tools')
 }
@@ -74,5 +75,5 @@ try {
 }
 Set-Content -LiteralPath $checksum -Value "$hash  $([IO.Path]::GetFileName($archive))" -Encoding ascii
 
-Write-Host "NeuroFS $version package: $archive"
+Write-Host "NSS $version package: $archive"
 Write-Host "SHA-256: $hash"

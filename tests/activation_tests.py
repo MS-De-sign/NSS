@@ -92,7 +92,7 @@ def main() -> int:
             assert connection.execute("SELECT COUNT(*) FROM nodes").fetchone()[0] == 3
             assert connection.execute("SELECT COUNT(*) FROM edges").fetchone()[0] == 2
 
-    print("All NeuroFS 0.9 activation CLI tests passed.")
+    print("All NSS activation CLI tests passed.")
     return 0
 
 

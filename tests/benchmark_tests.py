@@ -88,7 +88,7 @@ def main() -> int:
         assert learning_report["storage"]["information_items"] == 2
         assert learning_report["storage"]["evidence"] == 100
 
-    print("All NeuroFS benchmark tests passed.")
+    print("All NSS benchmark tests passed.")
     return 0
 
 

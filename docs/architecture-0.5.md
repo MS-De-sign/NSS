@@ -116,10 +116,23 @@ Evidenzinvarianten verhindern dennoch doppelte Datensätze.
 
 Der Analyzer `simple-de-v1` erkennt nur eine kleine Menge expliziter deutscher
 Satzmuster. Er dient als offline nutzbare Referenz, als End-to-End-Test und als
-Fallback für kontrollierte Eingaben. Allgemeine Dokumentanalyse erfolgt später über
-einen Anbieteradapter, der dasselbe Protokoll implementiert. Dadurch kann ein
-Cloud-Modell oder ein lokales Modell ausgetauscht werden, ohne Schema oder Core zu
-ändern.
+Fallback für kontrollierte Eingaben. Seit NSS 1.1 kann der eingebaute
+Ollama-Adapter freie Texte durch ein lokales Modell analysieren. Externe Prozesse
+verwenden weiterhin dasselbe Protokoll. Dadurch kann ein Analyzer ausgetauscht
+werden, ohne Schema oder Core zu ändern.
+
+Beispiel für die lokale 1.1-Analyse:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama
+```
+
+```text
+NSS-Ingestion preview: 3 Aussagen Vorschau
+```
+
+Konfiguration und Sicherheitsgrenzen stehen in
+[`architecture-1.1.md`](architecture-1.1.md).
 
 ## Bewusste Grenzen der ersten 0.5-Stufe
 

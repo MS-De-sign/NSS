@@ -5,11 +5,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$analyzer = Join-Path $repo 'tools\neurofs_ingest.py'
+$analyzer = Join-Path $repo 'tools\nss_ingest.py'
 
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    throw 'Python 3 is required for the NeuroFS 0.5 ingestion layer.'
+$python = if ($env:NSS_PYTHON) { $env:NSS_PYTHON } elseif ($env:NEUROFS_PYTHON) { $env:NEUROFS_PYTHON } else { 'python' }
+if (-not (Get-Command $python -ErrorAction SilentlyContinue)) {
+    throw 'Python 3 is required for the NSS ingestion layer.'
 }
 
-& python $analyzer @CommandArguments
+& $python $analyzer @CommandArguments
 exit $LASTEXITCODE

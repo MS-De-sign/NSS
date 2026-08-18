@@ -23,7 +23,7 @@ class VisualizerTests(unittest.TestCase):
         self.assertIn("const MAX_ZOOM = 25", application)
         self.assertIn("function setZoom", application)
         self.assertIn("Scrollen zum Zoomen (bis 25×)", page)
-        self.assertEqual(visualizer.VisualizerHandler.server_version, "NeuroFSVisualizer/1.0.0")
+        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.1.0")
 
     def test_database_text_supports_utf8_and_legacy_windows_umlauts(self):
         self.assertEqual(visualizer.decode_database_text("Wärme".encode("utf-8")), "Wärme")
@@ -48,11 +48,11 @@ class VisualizerTests(unittest.TestCase):
             environment={},
             home=Path("/Users/test"),
         )
-        self.assertEqual(linux, Path("/srv/neuro-data/neurofs/knowledge.db"))
-        self.assertEqual(fallback, Path("/home/test/.local/share/neurofs/knowledge.db"))
+        self.assertEqual(linux, Path("/srv/neuro-data/nss/knowledge.db"))
+        self.assertEqual(fallback, Path("/home/test/.local/share/nss/knowledge.db"))
         self.assertEqual(
             macos,
-            Path("/Users/test/Library/Application Support/NeuroFS/knowledge.db"),
+            Path("/Users/test/Library/Application Support/NSS/knowledge.db"),
         )
 
     def test_092_assets_include_last_request_and_live_modes(self):
@@ -68,6 +68,7 @@ class VisualizerTests(unittest.TestCase):
     def test_linux_launchers_cover_all_public_entry_points(self):
         expected = {
             "build.sh",
+            "nss.sh",
             "neurofs.sh",
             "start-mcp.sh",
             "start-visualizer.sh",
@@ -79,9 +80,9 @@ class VisualizerTests(unittest.TestCase):
             self.assertTrue(content.startswith("#!/bin/sh\n"), name)
             self.assertNotIn("\r\n", content, name)
             self.assertIn("set -eu", content, name)
-        neurofs = (REPO / "scripts" / "neurofs.sh").read_text(encoding="utf-8")
-        self.assertIn("XDG_DATA_HOME", neurofs)
-        self.assertIn("exec \"$core\"", neurofs)
+        nss = (REPO / "scripts" / "nss.sh").read_text(encoding="utf-8")
+        self.assertIn("XDG_DATA_HOME", nss)
+        self.assertIn("exec \"$core\"", nss)
 
     def test_activity_reader_streams_current_run_and_keeps_latest(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,8 +1,9 @@
-# NeuroFS 1.0 – stabile Lern- und Abrufschnittstellen
+# NSS 1.0 – stabile Lern- und Abrufschnittstellen
 
-NeuroFS enthält absichtlich kein Sprachmodell. Ein vorgeschalteter Analyzer – etwa
-Codex, eine andere KI oder der mitgelieferte Regel-Analyzer – zerlegt flüchtigen Text
-in gerichtete Claims. Der Core entscheidet nicht, was ein Satz bedeutet; er
+NSS enthält absichtlich kein Sprachmodell. Ein vorgeschalteter Analyzer – etwa
+Codex, der lokale Ollama-Adapter, eine andere KI oder der mitgelieferte
+Regel-Analyzer – zerlegt flüchtigen Text in gerichtete Claims. Der Core entscheidet
+nicht, was ein Satz bedeutet; er
 validiert Identitäten, Relation, Provenienz, Evidenz und Transaktion und kann das
 gespeicherte Netz anschließend nachvollziehbar durchsuchen.
 
@@ -28,7 +29,7 @@ Relations-, Identitäts- und Evidenzregeln wie beim späteren Schreiben.
 
 | Protokoll | Richtung | Zweck |
 |---|---|---|
-| `neurofs-analyzer/1` | NeuroFS → externer Analyzer | Quellenausschnitt und Metadaten zur Claim-Extraktion |
+| `neurofs-analyzer/1` | NSS → externer Analyzer | Quellenausschnitt und Metadaten zur Claim-Extraktion |
 | `neurofs-learn/1` | Client → C++-Core | Quelle, Informationseintrag und höchstens 500 Claims |
 | `neurofs-learn-report/1` | C++-Core → Client | Vorschau oder Commit mit Änderungen und Claim-Ergebnissen |
 | `neurofs-ingest-report/1` | Analyzer-Orchestrator → Client | Mehrteiliger Analyseauftrag, Chunkstatus und Lernberichte |
@@ -38,6 +39,31 @@ Relations-, Identitäts- und Evidenzregeln wie beim späteren Schreiben.
 Neue optionale Felder dürfen innerhalb einer Protokollversion ergänzt werden.
 Bestehende Felder behalten Typ und Bedeutung. Eine inkompatible Änderung benötigt
 eine neue Versionsnummer. Ein unbekanntes Eingabeprotokoll wird abgelehnt.
+
+## Eingebauter Ollama-Adapter in 1.1
+
+Der Ollama-Adapter ist eine Implementierung vor denselben stabilen Protokollen. Er
+sendet jeden Abschnitt an `/api/chat`, verlangt eine strukturierte Antwort und
+übergibt die Claims anschließend an die vorhandene Validierung.
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --json
+```
+
+Gekürzte Beispielausgabe:
+
+```json
+{
+  "protocol": "neurofs-ingest-report/1",
+  "status": "preview",
+  "analyzer_id": "ollama:neurofs-ollama-de-v1:http://127.0.0.1:11434:qwen3.5:9b",
+  "proposed_claims": 3
+}
+```
+
+Es entsteht kein neues Protokoll und keine neue Schreibberechtigung. Ohne
+`--commit` bleibt die Datenbank unverändert. Details stehen in
+[`architecture-1.1.md`](architecture-1.1.md).
 
 ## Lernmanifest
 
@@ -55,8 +81,8 @@ höchstens 500 Claims. Ohne `--commit` wird der vollständig berechnete Plan
 zurückgerollt:
 
 ```powershell
-.\scripts\neurofs.ps1 --json learn batch .\learn.json
-.\scripts\neurofs.ps1 --json learn batch .\learn.json --commit
+.\scripts\nss.ps1 --json learn batch .\learn.json
+.\scripts\nss.ps1 --json learn batch .\learn.json --commit
 ```
 
 Der Bericht enthält immer `committed`, `source`, `item`, `changes`, `claim_count`,

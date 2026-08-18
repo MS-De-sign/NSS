@@ -5,11 +5,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$answer = Join-Path $repo 'tools\neurofs_answer.py'
+$answer = Join-Path $repo 'tools\nss_answer.py'
 
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    throw 'Python 3 is required for the NeuroFS 0.9 answer and context layer.'
+$python = if ($env:NSS_PYTHON) { $env:NSS_PYTHON } elseif ($env:NEUROFS_PYTHON) { $env:NEUROFS_PYTHON } else { 'python' }
+if (-not (Get-Command $python -ErrorAction SilentlyContinue)) {
+    throw 'Python 3 is required for the NSS answer and context layer.'
 }
 
-& python $answer @CommandArguments
+& $python $answer @CommandArguments
 exit $LASTEXITCODE

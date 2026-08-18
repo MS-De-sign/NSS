@@ -249,7 +249,7 @@ def main() -> int:
         assert disambiguated["status"] == "ok"
         assert disambiguated["focus"]["type"] == "process"
 
-    print("All NeuroFS answer tests passed.")
+    print("All NSS answer tests passed.")
     return 0
 
 

@@ -1,8 +1,30 @@
-# Versionsverlauf von NeuroFS
+# Versionsverlauf von NSS – Neural Storage System
 
 Diese Datei hält die Entwicklungsschritte fest. Die GitHub-Startseite zeigt nur den
 aktuellen Stand, damit neue Leser nicht zuerst durch historische Details navigieren
 müssen.
+
+## 1.1.0 – NSS-Rebranding und gehärteter lokaler Ollama-Analyzer
+
+- öffentlicher Name **NSS – Neural Storage System** mit kompatiblen NeuroFS-Aliassen,
+- direkte Anbindung an eine lokale Ollama-HTTP-API,
+- automatische Abschnittsanalyse vollständiger `.txt`-Dateien,
+- exakte Belegzitate, atomare Prüfsperre und Kontextschutz,
+- kontrollierte Freigabe neuer Relationstypen,
+- verpflichtende Quellenzuverlässigkeit bei schreibenden Ollama-Läufen,
+- wählbares Modell, Serveradresse und Zeitlimit,
+- zusätzlicher Schutz vor unbeabsichtigten Identitätsbehauptungen,
+- Vorschau bleibt Standard; nur `--commit` schreibt Evidenz.
+
+Beispiel:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama
+```
+
+```text
+NSS-Ingestion preview: 3 Aussagen Vorschau
+```
 
 ## 1.0.0 – Stable Core
 
@@ -18,8 +40,8 @@ müssen.
 Beispiel:
 
 ```powershell
-.\scripts\neurofs.ps1 database version
-.\scripts\neurofs.ps1 database check --full
+.\scripts\nss.ps1 database version
+.\scripts\nss.ps1 database check --full
 ```
 
 ```text

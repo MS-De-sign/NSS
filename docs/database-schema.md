@@ -1,6 +1,9 @@
-# Datenbankschema
+# NSS-Datenbankschema
 
-Das erste NeuroFS-1.0-Arbeitspaket führt die explizite Schema-Version `1` ein.
+Das erste, damals noch NeuroFS genannte 1.0-Arbeitspaket führte die explizite
+Schema-Version `1` ein. NSS 1.1 ändert diese Schemaversion nicht: Der Ollama-Adapter schreibt über den
+vorhandenen Lernvertrag in dieselben Quellen-, Informations-, Node-, Edge- und
+Evidenztabellen.
 SQLite speichert sie sowohl in `PRAGMA user_version` als auch nachvollziehbar in
 `schema_migrations`. Bestehende NeuroFS-Datenbanken ohne Versionskennzeichnung
 haben Version `0` und werden beim ersten Öffnen innerhalb einer Transaktion auf
@@ -22,7 +25,7 @@ Quellen-, Informationsobjekt- und Evidenztabellen. Die Antwort- und
 Aktivierungsschichten lesen diese Tabellen und verändern lediglich die dokumentierten
 Recall-/Activation-Zugriffsmetadaten.
 
-NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfung mit
+NSS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfung mit
 `PRAGMA foreign_keys = ON`. Dateibasierte Datenbanken verwenden zusätzlich WAL,
 `synchronous=NORMAL` und einen Busy-Timeout von fünf Sekunden. Das Schema wird beim
 Öffnen einer Datenbank idempotent angelegt. Die ausführbare SQL-Fassung steht in
@@ -33,13 +36,23 @@ NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfun
 | Spalte | SQLite-Typ | Regeln | Bedeutung |
 |---|---|---|---|
 | `version` | `INTEGER` | Primärschlüssel, größer als null | Dauerhafte Schema-Version |
-| `application_version` | `TEXT` | Nicht leer | NeuroFS-Version, welche die Migration eingeführt hat |
+| `application_version` | `TEXT` | Nicht leer | NSS-/frühere NeuroFS-Version, welche die Migration eingeführt hat |
 | `applied_at` | `TEXT` | UTC-Zeitstempel | Zeitpunkt der erfolgreichen Migration |
 
 Version `1` ist die stabile Ausgangsbasis für die weiteren 1.0-Arbeitspakete.
 `PRAGMA user_version` dient der schnellen Kompatibilitätsprüfung; die Tabelle hält
 die nachvollziehbare Historie. Beide Werte werden erst unmittelbar vor dem Commit
 der Migration gesetzt.
+
+Auch nach einem 1.1-Start lautet die Ausgabe daher:
+
+```powershell
+.\scripts\nss.ps1 database version
+```
+
+```text
+schema_version=1 supported_schema_version=1
+```
 
 ## `nodes`
 

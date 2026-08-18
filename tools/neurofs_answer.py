@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NeuroFS question resolution and source-backed answer composition."""
+"""NSS question resolution and source-backed answer composition."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ class GraphSnapshot:
 
     def _connect(self) -> sqlite3.Connection:
         if not self.database.is_file():
-            raise AnswerError(f"NeuroFS database not found: {self.database}")
+            raise AnswerError(f"NSS database not found: {self.database}")
         uri = self.database.as_uri() + "?mode=ro"
         connection = sqlite3.connect(uri, uri=True, timeout=2.0, cached_statements=0)
         connection.text_factory = bytes
@@ -108,7 +108,7 @@ class GraphSnapshot:
                 except sqlite3.OperationalError:
                     alias_rows = []
         except sqlite3.Error as error:
-            raise AnswerError(f"cannot read NeuroFS nodes: {error}") from error
+            raise AnswerError(f"cannot read NSS nodes: {error}") from error
         self.nodes = {
             int(row[0]): {"id": int(row[0]), "type": str(_decode(row[1])), "name": str(_decode(row[2]))}
             for row in rows
@@ -159,7 +159,7 @@ class GraphSnapshot:
                     tuple(sorted(edge_ids)),
                 ).fetchall()
         except sqlite3.Error as error:
-            raise AnswerError(f"cannot read NeuroFS paths: {error}") from error
+            raise AnswerError(f"cannot read NSS paths: {error}") from error
         return {
             int(row[0]): {
                 "id": int(row[0]),
@@ -313,7 +313,7 @@ def answer_question(
             "status": "unknown",
             "question": question,
             "subject": subject,
-            "answer_text": f"NeuroFS kennt keinen Begriff mit dem Namen „{subject}“.",
+            "answer_text": f"NSS kennt keinen Begriff mit dem Namen „{subject}“.",
             "candidates": [],
         }
     if len(matches) > 1:
@@ -418,7 +418,7 @@ def answer_question(
             indirect.append(entry)
 
     lines = [
-        f"NeuroFS kennt zu „{focus['name']}“ {len(direct)} direkte gespeicherte Beziehungen und "
+        f"NSS kennt zu „{focus['name']}“ {len(direct)} direkte gespeicherte Beziehungen und "
         f"{len(indirect)} indirekte Assoziationen."
     ]
     if direct:
@@ -538,7 +538,7 @@ def _write_utf8(value: str, *, error: bool = False) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Answer a question from the local NeuroFS graph.")
+    parser = argparse.ArgumentParser(description="Answer a question from the local NSS graph.")
     parser.add_argument("question")
     parser.add_argument("--node-type")
     parser.add_argument("--depth", type=int, default=2)

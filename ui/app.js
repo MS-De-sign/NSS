@@ -72,7 +72,7 @@
     if (!activityMode) return;
     if (!run) {
       els.activityTitle.textContent = "Noch keine Anfrage";
-      els.activityMeta.textContent = "NeuroFS wartet auf eine Gedächtnisabfrage.";
+      els.activityMeta.textContent = "NSS wartet auf eine Gedächtnisabfrage.";
       return;
     }
     const summary = run.summary || {};
@@ -105,7 +105,7 @@
       if (state.mode !== "graph") { filterGraph(); updateStats(); }
       updateActivityBanner();
     } catch (error) {
-      console.error("NeuroFS-Aktivität konnte nicht geladen werden:", error);
+      console.error("NSS-Aktivität konnte nicht geladen werden:", error);
     }
   }
 
@@ -211,10 +211,10 @@
       els.emptyState.hidden = graph.nodes.length !== 0;
     } catch (error) {
       state.loadError = error.message;
-      console.error("NeuroFS-Graph konnte nicht geladen werden:", error);
+      console.error("NSS-Graph konnte nicht geladen werden:", error);
       els.emptyState.hidden = false;
       els.emptyState.querySelector("h2").textContent = "Verbindung nicht möglich";
-      els.emptyState.querySelector("p").textContent = `Der lokale NeuroFS-Server konnte die Graphdaten nicht laden: ${error.message}`;
+      els.emptyState.querySelector("p").textContent = `Der lokale NSS-Server konnte die Graphdaten nicht laden: ${error.message}`;
     } finally {
       els.refreshButton.classList.remove("loading");
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canonical NeuroFS 0.7 relation names and semantic descriptions.
+"""Canonical NSS relation names and semantic descriptions (introduced in 0.7).
 
 The graph keeps meaningful distinctions such as asserted versus possible causation,
 while grammatical number, spelling variants, spaces, and umlauts resolve to one

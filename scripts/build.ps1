@@ -21,13 +21,14 @@ if ($cmake) {
 }
 
 $zigCandidates = @()
+if ($env:NSS_ZIG) { $zigCandidates += $env:NSS_ZIG }
 if ($env:NEUROFS_ZIG) { $zigCandidates += $env:NEUROFS_ZIG }
 $zigCommand = Get-Command zig -ErrorAction SilentlyContinue
 if ($zigCommand) { $zigCandidates += $zigCommand.Source }
 $zigCandidates += (Join-Path $repo '..\zig\ziglang\zig.exe')
 $zig = $zigCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $zig) {
-    throw 'No CMake or Zig compiler found. Install CMake with a C++17 compiler, or set NEUROFS_ZIG.'
+    throw 'No CMake or Zig compiler found. Install CMake with a C++17 compiler, or set NSS_ZIG.'
 }
 
 $include = Join-Path $repo 'include'
@@ -49,8 +50,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Core compilation failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'CLI compilation failed.' }
 $unicodeEntry = @()
 if ($env:OS -eq 'Windows_NT') { $unicodeEntry += '-municode' }
-& $zig c++ @unicodeEntry -Wno-nullability-completeness $databaseObject $mainObject $sqliteObject -o (Join-Path $build 'neurofs.exe')
+& $zig c++ @unicodeEntry -Wno-nullability-completeness $databaseObject $mainObject $sqliteObject -o (Join-Path $build 'nss.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Core link failed.' }
+Copy-Item -LiteralPath (Join-Path $build 'nss.exe') -Destination (Join-Path $build 'neurofs.exe') -Force
 
 if ($Tests) {
     & $zig c++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Wno-nullability-completeness "-I$include" "-I$sqlite" -c (Join-Path $repo 'tests\database_tests.cpp') -o $testsObject
@@ -60,7 +62,9 @@ if ($Tests) {
     & (Join-Path $build 'neurofs_tests.exe')
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
 
-    $python = if ($env:NEUROFS_PYTHON) {
+    $python = if ($env:NSS_PYTHON) {
+        $env:NSS_PYTHON
+    } elseif ($env:NEUROFS_PYTHON) {
         $env:NEUROFS_PYTHON
     } else {
         $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
@@ -72,27 +76,27 @@ if ($Tests) {
         }
     }
     if ($python) {
-        & $python (Join-Path $repo 'tests\mcp_server_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\mcp_server_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'MCP server tests failed.' }
-        & $python (Join-Path $repo 'tests\mcp_launcher_tests.py') --neurofs (Join-Path $build 'neurofs.exe') --launcher (Join-Path $repo 'scripts\start-mcp.ps1')
+        & $python (Join-Path $repo 'tests\mcp_launcher_tests.py') --neurofs (Join-Path $build 'nss.exe') --launcher (Join-Path $repo 'scripts\start-mcp.ps1')
         if ($LASTEXITCODE -ne 0) { throw 'MCP launcher tests failed.' }
-        & $python (Join-Path $repo 'tests\ingest_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\ingest_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Ingestion tests failed.' }
-        & $python (Join-Path $repo 'tests\answer_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\answer_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Answer tests failed.' }
-        & $python (Join-Path $repo 'tests\activation_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\activation_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw '0.9 activation tests failed.' }
-        & $python (Join-Path $repo 'tests\database_admin_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\database_admin_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Database administration tests failed.' }
-        & $python (Join-Path $repo 'tests\learn_batch_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\learn_batch_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Learn batch tests failed.' }
-        & $python (Join-Path $repo 'tests\benchmark_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\benchmark_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Benchmark tests failed.' }
-        & $python (Join-Path $repo 'tests\release_e2e_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
-        if ($LASTEXITCODE -ne 0) { throw '1.0 release end-to-end test failed.' }
-        & $python (Join-Path $repo 'tests\package_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\release_e2e_tests.py') --neurofs (Join-Path $build 'nss.exe')
+        if ($LASTEXITCODE -ne 0) { throw '1.1 release end-to-end test failed.' }
+        & $python (Join-Path $repo 'tests\package_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw '1.0 package test failed.' }
-        & $python (Join-Path $repo 'tests\migration_08_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        & $python (Join-Path $repo 'tests\migration_08_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw '0.8 migration tests failed.' }
         & $python (Join-Path $repo 'tests\visualizer_tests.py')
         if ($LASTEXITCODE -ne 0) { throw 'Visualizer tests failed.' }
@@ -101,4 +105,4 @@ if ($Tests) {
     }
 }
 
-Write-Host "NeuroFS core built: $(Join-Path $build 'neurofs.exe')"
+Write-Host "NSS core built: $(Join-Path $build 'nss.exe')"

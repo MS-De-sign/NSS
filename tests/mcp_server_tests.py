@@ -69,7 +69,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "1.0.0"
+        assert initialized["serverInfo"] == {"name": "nss", "version": "1.1.0"}
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
@@ -311,7 +311,7 @@ def main() -> int:
         return_code = process.wait(timeout=10)
         assert return_code == 0
 
-    print("All NeuroFS MCP tests passed.")
+    print("All NSS MCP tests passed.")
     return 0
 
 

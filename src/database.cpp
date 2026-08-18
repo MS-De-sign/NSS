@@ -674,7 +674,7 @@ Database::Database(const std::string& path) : path_(path) {
         if (stored_schema_version > kCurrentSchemaVersion) {
             throw std::runtime_error(
                 "database schema version " + std::to_string(stored_schema_version) +
-                " is newer than this NeuroFS core supports (" +
+                " is newer than this NSS core supports (" +
                 std::to_string(kCurrentSchemaVersion) + ")");
         }
         execute(db_, "PRAGMA journal_mode = WAL;");
@@ -695,13 +695,13 @@ void Database::initialize_schema() {
     if (stored_schema_version > kCurrentSchemaVersion) {
         throw std::runtime_error(
             "database schema version " + std::to_string(stored_schema_version) +
-            " is newer than this NeuroFS core supports (" +
+            " is newer than this NSS core supports (" +
                 std::to_string(kCurrentSchemaVersion) + ")");
     }
     if (stored_schema_version == kCurrentSchemaVersion) {
         if (!has_current_schema(db_)) {
             throw std::runtime_error(
-                "database declares the current schema version but required NeuroFS tables "
+                "database declares the current schema version but required NSS tables "
                 "or migration records are missing");
         }
         return;
@@ -1573,6 +1573,53 @@ std::optional<RelationDefinition> Database::find_relation_definition(
         return std::nullopt;
     }
     return read_relation_definition(select.get(), 0);
+}
+
+RelationDefinition Database::add_relation_definition(const RelationDefinition& definition) {
+    const std::string name = relation_lookup_key(require_trimmed(definition.name, "name"));
+    if (name.size() > 40 ||
+        std::count(name.begin(), name.end(), '_') > 2 ||
+        std::any_of(name.begin(), name.end(), [](unsigned char value) {
+            return std::isdigit(value) != 0;
+        })) {
+        throw std::invalid_argument(
+            "relation name must contain at most three semantic words, 40 characters, and no digits");
+    }
+    if (find_relation_definition(name)) {
+        throw std::invalid_argument("relation already exists in the catalog");
+    }
+
+    const std::string family = normalize_name(require_trimmed(definition.family, "family"));
+    const std::string base_relation =
+        relation_lookup_key(require_trimmed(definition.base_relation, "base-relation"));
+    const std::string modality =
+        normalize_name(require_trimmed(definition.modality, "modality"));
+    const std::string polarity =
+        normalize_name(require_trimmed(definition.polarity, "polarity"));
+    const std::string directionality =
+        normalize_name(require_trimmed(definition.directionality, "directionality"));
+    const std::string inverse_relation = definition.inverse_relation.empty()
+                                             ? std::string{}
+                                             : relation_lookup_key(definition.inverse_relation);
+    const std::string description = require_trimmed(definition.description, "description");
+
+    Statement insert(db_, R"sql(
+        INSERT INTO relation_definitions
+            (name, family, base_relation, modality, polarity, directionality,
+             inverse_relation, transitive, description)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+    )sql");
+    insert.bind(1, name);
+    insert.bind(2, family);
+    insert.bind(3, base_relation);
+    insert.bind(4, modality);
+    insert.bind(5, polarity);
+    insert.bind(6, directionality);
+    insert.bind(7, inverse_relation);
+    insert.bind(8, static_cast<std::int64_t>(definition.transitive ? 1 : 0));
+    insert.bind(9, description);
+    insert.step_done();
+    return *find_relation_definition(name);
 }
 
 InformationSource Database::get_or_create_source(const std::string& kind,
@@ -2528,7 +2575,7 @@ DatabaseRestoreReport Database::restore(const std::string& source_path, bool com
     if (source_schema_version > kCurrentSchemaVersion) {
         return DatabaseRestoreReport{
             source_file.string(), {}, source_schema_version, schema_version(), false, false,
-            "backup schema is newer than this NeuroFS core supports"};
+            "backup schema is newer than this NSS core supports"};
     }
     const bool has_legacy_core =
         table_exists(source_db.get(), "nodes") && table_exists(source_db.get(), "edges");
@@ -2537,7 +2584,7 @@ DatabaseRestoreReport Database::restore(const std::string& source_path, bool com
     if (!has_legacy_core || !has_versioned_core) {
         return DatabaseRestoreReport{
             source_file.string(), {}, source_schema_version, schema_version(), false, false,
-            "source is a valid SQLite file but not a supported NeuroFS database"};
+            "source is a valid SQLite file but not a supported NSS database"};
     }
     const auto source_integrity = check_connection(source_db.get(), true);
     if (!source_integrity.ok) {

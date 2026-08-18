@@ -1,7 +1,7 @@
-# NeuroFS 1.0 – reproduzierbare Größen- und Leistungsmessung
+# NSS 1.0 – reproduzierbare Größen- und Leistungsmessung
 
 Das fünfte 1.0-Arbeitspaket liefert ein lokales Benchmark-Werkzeug, das niemals
-automatisch die normale NeuroFS-Datenbank verwendet. `--database` ist Pflicht und
+automatisch die normale NSS-Datenbank verwendet. `--database` ist Pflicht und
 eine vorhandene Datei wird abgelehnt. Dadurch müssen Messdaten bewusst in einer
 neuen, getrennten Datenbank angelegt werden.
 
@@ -13,7 +13,7 @@ Activation. Die Aufbauzeit ist ausdrücklich keine Messung des produktiven
 Lernprotokolls.
 
 ```powershell
-python .\tools\neurofs_benchmark.py create `
+python .\tools\nss_benchmark.py create `
   --database .\build\benchmark-100k-1m.db `
   --nodes 100000 --edges 1000000 --runs 20
 ```
@@ -22,7 +22,7 @@ python .\tools\neurofs_benchmark.py create `
 Informationseintrag, Nodes, Edge und Evidenz durch den C++-Core:
 
 ```powershell
-python .\tools\neurofs_benchmark.py learn `
+python .\tools\nss_benchmark.py learn `
   --database .\build\benchmark-learn-10k.db `
   --claims 10000 --batch-size 500 --runs 10
 ```
@@ -32,7 +32,7 @@ Unter Linux sind dieselben Befehle mit `python3` und beispielsweise
 auf einer bereits vorhandenen Benchmarkdatei:
 
 ```powershell
-python .\tools\neurofs_benchmark.py measure `
+python .\tools\nss_benchmark.py measure `
   --database .\build\benchmark-100k-1m.db --runs 20
 ```
 
@@ -83,7 +83,7 @@ ein realer Wissensgraph kann deutlich stärker konzentrierte Knoten haben.
   Edges.
 - Derselbe Datengenerator ermöglicht spätere Vergleiche ohne wechselnde Inhalte.
 - Der echte Batchpfad lässt sich getrennt von der reinen Graphgröße messen.
-- Die Messung vergleicht NeuroFS noch nicht mit Vektor-, Dokument- oder anderen
+- Die Messung vergleicht NSS noch nicht mit Vektor-, Dokument- oder anderen
   Graphdatenbanken; solche Vergleiche benötigen dieselbe fachliche Nutzlast und
   dieselben Korrektheitsanforderungen.
 - Sie bewertet keine Antwortqualität. Dafür dienen die Evidenz- und End-to-End-Tests.
@@ -93,7 +93,7 @@ ein realer Wissensgraph kann deutlich stärker konzentrierte Knoten haben.
 Für eine Funktionskontrolle muss nicht sofort ein Millionengraph erzeugt werden:
 
 ```powershell
-python .\tools\neurofs_benchmark.py create `
+python .\tools\nss_benchmark.py create `
   --database .\build\benchmark-klein.db `
   --nodes 1000 --edges 5000 --runs 3 --json
 ```

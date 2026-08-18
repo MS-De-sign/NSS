@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free local web server for the NeuroFS graph visualizer."""
+"""Dependency-free local web server for the NSS graph visualizer."""
 
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ from urllib.parse import parse_qs, urlparse
 
 UI_ROOT = Path(__file__).resolve().parent
 APP_ROOT = UI_ROOT.parent
-NEUROFS_VERSION = (APP_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+NSS_VERSION = (APP_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+NEUROFS_VERSION = NSS_VERSION  # Legacy import compatibility.
 
 
 def default_database_path(
@@ -32,11 +33,17 @@ def default_database_path(
     values = os.environ if environment is None else environment
     home_path = Path.home() if home is None else home
     if platform_name == "nt" and values.get("LOCALAPPDATA"):
-        return Path(values["LOCALAPPDATA"]) / "NeuroFS" / "knowledge.db"
+        new_path = Path(values["LOCALAPPDATA"]) / "NSS" / "knowledge.db"
+        legacy_path = Path(values["LOCALAPPDATA"]) / "NeuroFS" / "knowledge.db"
+        return new_path if new_path.exists() or not legacy_path.exists() else legacy_path
     if system_platform == "darwin":
-        return home_path / "Library" / "Application Support" / "NeuroFS" / "knowledge.db"
+        new_path = home_path / "Library" / "Application Support" / "NSS" / "knowledge.db"
+        legacy_path = home_path / "Library" / "Application Support" / "NeuroFS" / "knowledge.db"
+        return new_path if new_path.exists() or not legacy_path.exists() else legacy_path
     data_home = Path(values.get("XDG_DATA_HOME", home_path / ".local" / "share"))
-    return data_home / "neurofs" / "knowledge.db"
+    new_path = data_home / "nss" / "knowledge.db"
+    legacy_path = data_home / "neurofs" / "knowledge.db"
+    return new_path if new_path.exists() or not legacy_path.exists() else legacy_path
 
 
 DEFAULT_DB = default_database_path()
@@ -54,7 +61,7 @@ def decode_database_text(value: bytes) -> str:
 
 
 def read_graph(database: Path, limit: int = MAX_GRAPH_NODES) -> dict:
-    """Read a consistent, non-mutating graph snapshot from a NeuroFS database."""
+    """Read a consistent, non-mutating graph snapshot from an NSS database."""
     result = {
         "nodes": [],
         "edges": [],
@@ -228,7 +235,7 @@ def read_activity(activity_dir: Path, known_latest_run: str = "") -> dict:
 
 
 class VisualizerHandler(BaseHTTPRequestHandler):
-    server_version = f"NeuroFSVisualizer/{NEUROFS_VERSION}"
+    server_version = f"NSSVisualizer/{NSS_VERSION}"
 
     def log_message(self, format: str, *args) -> None:
         if self.path.startswith("/api/activity"):
@@ -301,8 +308,8 @@ class VisualizerServer(ThreadingHTTPServer):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Start the local NeuroFS 3D visualizer")
-    parser.add_argument("--db", type=Path, default=Path(os.environ.get("NEUROFS_DB", DEFAULT_DB)))
+    parser = argparse.ArgumentParser(description="Start the local NSS 3D visualizer")
+    parser.add_argument("--db", type=Path, default=Path(os.environ.get("NSS_DB", os.environ.get("NEUROFS_DB", DEFAULT_DB))))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--activity-dir", type=Path)
@@ -313,11 +320,11 @@ def main() -> int:
     activity_dir = (
         args.activity_dir.expanduser().resolve()
         if args.activity_dir
-        else Path(os.environ.get("NEUROFS_ACTIVITY_DIR", database.parent / "activity")).resolve()
+        else Path(os.environ.get("NSS_ACTIVITY_DIR", os.environ.get("NEUROFS_ACTIVITY_DIR", database.parent / "activity"))).resolve()
     )
     server = VisualizerServer((args.host, args.port), database, activity_dir)
     url = f"http://{args.host}:{server.server_port}/"
-    print(f"NeuroFS 3D läuft auf {url}")
+    print(f"NSS 3D läuft auf {url}")
     print(f"Datenbank: {server.database}")
     print(f"Aktivität: {server.activity_dir}")
     print("Beenden mit Strg+C")
@@ -326,7 +333,7 @@ def main() -> int:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nNeuroFS 3D beendet.")
+        print("\nNSS 3D beendet.")
     finally:
         server.server_close()
     return 0

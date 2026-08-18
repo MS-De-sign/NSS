@@ -51,7 +51,7 @@ def main() -> int:
         )
         assert completed.returncode == 0, completed.stderr.decode("utf-8", errors="replace")
 
-        archives = list(output.glob("NeuroFS-*.*"))
+        archives = list(output.glob("NSS-*.*"))
         archives = [path for path in archives if not path.name.endswith(".sha256")]
         archives = [path for path in archives if path.is_file()]
         assert len(archives) == 1, archives
@@ -78,23 +78,28 @@ def main() -> int:
         package_roots = {name.split("/", 1)[0] for name in names if name}
         assert len(package_roots) == 1
         package_name = next(iter(package_roots))
-        assert package_name.startswith(f"NeuroFS-{version}-")
+        assert package_name.startswith(f"NSS-{version}-")
         prefix = package_name + "/"
         required = {
             prefix + "VERSION",
             prefix + "README.md",
+            prefix + "scripts/nss.ps1",
+            prefix + "scripts/nss.sh",
             prefix + "scripts/neurofs.ps1",
             prefix + "scripts/neurofs.sh",
+            prefix + "tools/nss_mcp.py",
+            prefix + "tools/nss_ingest.py",
             prefix + "tools/neurofs_mcp.py",
             prefix + "tools/neurofs_ingest.py",
             prefix + "ui/server.py",
             prefix + "ui/index.html",
             prefix + "docs/architecture-1.0.md",
+            prefix + "docs/architecture-1.1.md",
         }
         if os.name == "nt":
-            required.add(prefix + "build/Release/neurofs.exe")
+            required.add(prefix + "build/Release/nss.exe")
         else:
-            required.add(prefix + "build/neurofs")
+            required.add(prefix + "build/nss")
         assert required.issubset(set(names)), sorted(required - set(names))
 
         forbidden_parts = ("/.git/", "/tests/", "/src/", "/include/", "/third_party/")
@@ -107,15 +112,15 @@ def main() -> int:
 
         package_root = root / "extracted" / package_name
         packaged_core = (
-            package_root / "build" / "Release" / "neurofs.exe"
+            package_root / "build" / "Release" / "nss.exe"
             if os.name == "nt"
-            else package_root / "build" / "neurofs"
+            else package_root / "build" / "nss"
         )
         help_result = subprocess.run(
             [str(packaged_core), "--help"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
         assert help_result.returncode == 0
-        assert f"NeuroFS {version}" in help_result.stdout.decode("utf-8")
+        assert f"NSS - Neural Storage System {version}" in help_result.stdout.decode("utf-8")
 
         runtime_database = root / "runtime" / "knowledge.db"
         runtime_database.parent.mkdir()
@@ -135,8 +140,8 @@ def main() -> int:
         assert json.loads(version_result.stdout.decode("utf-8"))["schema_version"] == 1
 
         mcp_environment = environment.copy()
-        mcp_environment["NEUROFS_BIN"] = str(packaged_core)
-        mcp_environment["NEUROFS_DB"] = str(runtime_database)
+        mcp_environment["NSS_BIN"] = str(packaged_core)
+        mcp_environment["NSS_DB"] = str(runtime_database)
         mcp = subprocess.Popen(
             [sys.executable, str(package_root / "tools" / "neurofs_mcp.py")],
             stdin=subprocess.PIPE,
@@ -166,7 +171,7 @@ def main() -> int:
         assert not any(package_root.rglob("*.db-wal"))
         assert not any(package_root.rglob("*.db-shm"))
 
-    print(f"NeuroFS {version} package test passed.")
+    print(f"NSS {version} package test passed.")
     return 0
 
 

@@ -1,6 +1,6 @@
-# Installation und erste Schritte mit NeuroFS 1.0
+# Installation und erste Schritte mit NSS 1.1
 
-Diese Anleitung baut NeuroFS, legt ein kleines getrenntes Wissensnetz an, fragt es
+Diese Anleitung baut NSS, legt ein kleines getrenntes Wissensnetz an, fragt es
 ab und startet den Visualizer. Die Beispiele verwenden eine eigene Testdatenbank,
 damit eine vorhandene `knowledge.db` nicht verändert wird.
 
@@ -10,6 +10,10 @@ damit eine vorhandene `knowledge.db` nicht verändert wird.
 - C++17-kompatibler Compiler
 - Python 3
 - Git
+
+Für die neue lokale Analyse freier Texte werden zusätzlich Ollama und ein lokal
+installiertes Modell benötigt. Der Core und der einfache Regel-Analyzer funktionieren
+weiterhin ohne Ollama.
 
 SQLite wird aus `third_party/sqlite` mitgebaut und muss nicht separat installiert
 werden. Für Core und Visualizer sind keine npm-Pakete erforderlich.
@@ -36,9 +40,9 @@ sh scripts/build.sh --tests
 Am Ende eines erfolgreichen Windows-Builds erscheint beispielsweise:
 
 ```text
-All NeuroFS tests passed.
-NeuroFS 1.0 release end-to-end test passed.
-NeuroFS core built: ...\build\Release\neurofs.exe
+All NSS tests passed.
+NSS 1.1 release end-to-end test passed.
+NSS core built: ...\build\Release\nss.exe
 ```
 
 ## Eine getrennte Beispieldatenbank verwenden
@@ -46,13 +50,13 @@ NeuroFS core built: ...\build\Release\neurofs.exe
 Windows:
 
 ```powershell
-$env:NEUROFS_DB = Join-Path $PWD 'build\erste-schritte.db'
+$env:NSS_DB = Join-Path $PWD 'build\erste-schritte.db'
 ```
 
 Linux:
 
 ```bash
-export NEUROFS_DB="$PWD/build/erste-schritte.db"
+export NSS_DB="$PWD/build/erste-schritte.db"
 ```
 
 Die Starter verwenden nun diesen Pfad statt der normalen Benutzerdatenbank.
@@ -60,11 +64,11 @@ Die Starter verwenden nun diesen Pfad statt der normalen Benutzerdatenbank.
 ## Nodes und Beziehungen anlegen
 
 ```powershell
-.\scripts\neurofs.ps1 node get-or-create concept Feuer
-.\scripts\neurofs.ps1 node get-or-create concept "Wärme"
-.\scripts\neurofs.ps1 node get-or-create concept Heizung
-.\scripts\neurofs.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
-.\scripts\neurofs.ps1 link create 3 2 ERZEUGT --weight 0.8 --confidence 0.95
+.\scripts\nss.ps1 node get-or-create concept Feuer
+.\scripts\nss.ps1 node get-or-create concept "Wärme"
+.\scripts\nss.ps1 node get-or-create concept Heizung
+.\scripts\nss.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
+.\scripts\nss.ps1 link create 3 2 ERZEUGT --weight 0.8 --confidence 0.95
 ```
 
 Beispielausgabe, gekürzt:
@@ -85,7 +89,7 @@ gespeicherte Anzeigename `Feuer` bleibt erhalten.
 Direkte und indirekte Nachbarn:
 
 ```powershell
-.\scripts\neurofs.ps1 recall 1 --depth 2
+.\scripts\nss.ps1 recall 1 --depth 2
 ```
 
 Beispielausgabe:
@@ -101,7 +105,7 @@ Assoziation sichtbar, speichert aber niemals `Feuer IST Heizung`.
 Budgetierte Aktivierung:
 
 ```powershell
-.\scripts\neurofs.ps1 activate 1 --depth 2 --budget 100 --limit 10
+.\scripts\nss.ps1 activate 1 --depth 2 --budget 100 --limit 10
 ```
 
 ## Text analysieren und erst nach Vorschau lernen
@@ -125,8 +129,52 @@ Erst der bestätigte Aufruf speichert:
 .\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff." --commit
 ```
 
-Der mitgelieferte Analyzer versteht absichtlich nur einfache Satzmuster. Für freie
-Texte kann ein externer Analyzer dasselbe versionierte Protokoll verwenden.
+Ohne weitere Auswahl verwendet dieser Befehl den mitgelieferten Analyzer, der
+absichtlich nur einfache Satzmuster versteht.
+
+### Vollständige Texte mit Ollama analysieren
+
+Nach der Installation von Ollama wird das empfohlene lokale Modell einmalig geladen:
+
+```powershell
+ollama pull qwen3.5:9b
+```
+
+Nun kann eine vollständige `.txt`-Datei automatisch in Abschnitte geteilt und
+analysiert werden:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama
+```
+
+Beispielausgabe:
+
+```text
+NSS-Ingestion preview: 3 Aussagen Vorschau
+  0001: preview (3 Aussagen)
+    Feuer --ERZEUGT--> Wärme
+    Heizung --ERZEUGT--> Wärme
+    Feuer --BENOETIGT--> Sauerstoff
+```
+
+Auch diese Ausführung ist nur eine Vorschau. Erst nach Prüfung wird gespeichert:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama `
+  --source-reliability 0.85 `
+  --commit
+```
+
+Die Zuverlässigkeit stammt vom Benutzer beziehungsweise vom Importprozess, nicht
+vom Sprachmodell. NSS verlangt diese Angabe bei jedem Ollama-Commit ausdrücklich.
+Eine unbekannte Relation oder ein unsicherer Claim blockiert den gesamten Import
+und erzeugt stattdessen eine Prüfliste; bereits sichere Claims werden dabei nicht
+teilweise gespeichert.
+
+Ollama läuft standardmäßig lokal unter `http://127.0.0.1:11434`. Eine gemeinsame
+Verbindung zu `Wärme` erzeugt niemals eine Identität zwischen `Feuer` und `Heizung`.
+Alle Optionen und Sicherheitsgrenzen stehen in
+[`architecture-1.1.md`](architecture-1.1.md).
 
 ## Eine Antwort aus der Datenbank erzeugen
 
@@ -149,7 +197,7 @@ Indirekte Assoziationen:
 Windows:
 
 ```powershell
-.\scripts\start-visualizer.ps1 -Database $env:NEUROFS_DB
+.\scripts\start-visualizer.ps1 -Database $env:NSS_DB
 ```
 
 Linux:
@@ -180,6 +228,7 @@ gestartet und zeigt nicht selbst eine Chat-Oberfläche.
 ## Nächste Schritte
 
 - [Alle CLI-Befehle und Beispielausgaben](cli-1.0.md)
+- [Lokale Ollama-Textanalyse](architecture-1.1.md)
 - [Text-Ingestion und externe Analyzer](architecture-0.5.md)
 - [MCP- und Lernprotokolle](api-1.0.md)
 - [Datenbank prüfen, sichern und wiederherstellen](architecture-1.0.md)

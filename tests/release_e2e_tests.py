@@ -66,7 +66,7 @@ def main() -> int:
                     "--source-locator",
                     "release:fixed-fire-text",
                     "--source-name",
-                    "NeuroFS release fixture",
+                    "NSS release fixture",
                     *extra,
                     "--json",
                 ]
@@ -213,7 +213,7 @@ def main() -> int:
         assert restored_heat["confidence"] == heat["confidence"]
         assert core_json("database", "check", "--full")["ok"] is True
 
-    print("NeuroFS 1.0 release end-to-end test passed.")
+    print("NSS 1.1 release end-to-end test passed.")
     return 0
 
 

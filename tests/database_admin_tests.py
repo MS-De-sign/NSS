@@ -41,6 +41,47 @@ def main() -> int:
         version = run(core, *prefix, "database", "version")
         assert version == {"schema_version": 1, "supported_schema_version": 1}
 
+        relation_arguments = (
+            "relation",
+            "add",
+            "BESTAEUBT",
+            "--family",
+            "biological",
+            "--base",
+            "BESTAEUBT",
+            "--inverse",
+            "WIRD_BESTAEUBT_VON",
+            "--description",
+            "Überträgt Pollen auf eine Blüte",
+        )
+        unconfirmed_relation = run(
+            core, *prefix, *relation_arguments, expect_success=False
+        )
+        assert "requires explicit --commit" in unconfirmed_relation["error"]
+        added_relation = run(core, *prefix, *relation_arguments, "--commit")
+        assert added_relation["committed"] is True
+        assert added_relation["relation"]["name"] == "BESTAEUBT"
+        assert run(core, *prefix, "relation", "describe", "BESTAEUBT")[
+            "family"
+        ] == "biological"
+
+        invalid_relation = run(
+            core,
+            *prefix,
+            "relation",
+            "add",
+            "WURDE_ENTWICKELT_VOR_3000_JAHREN",
+            "--family",
+            "temporal",
+            "--base",
+            "ENTSTAND_IN",
+            "--description",
+            "Ungültiges Satzfragment",
+            "--commit",
+            expect_success=False,
+        )
+        assert "at most three semantic words" in invalid_relation["error"]
+
         check = run(core, *prefix, "database", "check", "--full")
         assert check["ok"] is True
         assert check["mode"] == "full"
@@ -75,7 +116,7 @@ def main() -> int:
             expect_success=False,
         )
         assert rejected["can_commit"] is False
-        assert "not a supported NeuroFS database" in rejected["reason"]
+        assert "not a supported NSS database" in rejected["reason"]
 
         incompatible_legacy = root / "incompatible-legacy.db"
         with sqlite3.connect(incompatible_legacy) as connection:
@@ -121,7 +162,7 @@ def main() -> int:
         assert Path(restored["safety_backup_path"]).is_file()
         assert run(core, *prefix, "database", "stats")["nodes"] == 1
 
-    print("All NeuroFS database administration tests passed.")
+    print("All NSS database administration tests passed.")
     return 0
 
 

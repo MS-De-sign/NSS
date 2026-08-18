@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free local MCP bridge for the NeuroFS CLI."""
+"""Dependency-free local MCP bridge for NSS (Neural Storage System)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ from typing import Any
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-NEUROFS_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+NSS_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+NEUROFS_VERSION = NSS_VERSION  # Legacy import compatibility.
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_ACTIVITY_EVENTS = 5002
 TRACED_TOOLS = {
@@ -44,45 +45,51 @@ def _decode(raw: bytes) -> str:
 
 
 def _core_path() -> Path:
-    configured = os.environ.get("NEUROFS_BIN")
+    configured = os.environ.get("NSS_BIN") or os.environ.get("NEUROFS_BIN")
     if configured:
         return Path(configured).expanduser().resolve()
-    executable = "neurofs.exe" if os.name == "nt" else "neurofs"
-    candidates = (
-        ROOT / "build" / "Release" / executable,
-        ROOT / "build" / executable,
-        ROOT / "build" / "Debug" / executable,
+    names = ("nss.exe", "neurofs.exe") if os.name == "nt" else ("nss", "neurofs")
+    candidates = tuple(
+        ROOT / "build" / configuration / executable
+        for executable in names
+        for configuration in ("Release", "", "Debug")
     )
     for candidate in candidates:
         if candidate.is_file():
             return candidate
-    from_path = shutil.which("neurofs")
+    from_path = shutil.which("nss") or shutil.which("neurofs")
     if from_path:
         return Path(from_path)
     raise CoreError(
-        "NeuroFS core is not built. Run scripts/build.ps1 on Windows or "
-        "scripts/build.sh on Linux, or set NEUROFS_BIN."
+        "NSS core is not built. Run scripts/build.ps1 on Windows or "
+        "scripts/build.sh on Linux, or set NSS_BIN."
     )
 
 
 def _database_path() -> Path:
-    configured = os.environ.get("NEUROFS_DB")
+    configured = os.environ.get("NSS_DB") or os.environ.get("NEUROFS_DB")
     if configured:
         path = Path(configured).expanduser()
     elif os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        path = Path(os.environ["LOCALAPPDATA"]) / "NeuroFS" / "knowledge.db"
+        new_path = Path(os.environ["LOCALAPPDATA"]) / "NSS" / "knowledge.db"
+        legacy_path = Path(os.environ["LOCALAPPDATA"]) / "NeuroFS" / "knowledge.db"
+        path = new_path if new_path.exists() or not legacy_path.exists() else legacy_path
     elif sys.platform == "darwin":
-        path = Path.home() / "Library" / "Application Support" / "NeuroFS" / "knowledge.db"
+        new_path = Path.home() / "Library" / "Application Support" / "NSS" / "knowledge.db"
+        legacy_path = Path.home() / "Library" / "Application Support" / "NeuroFS" / "knowledge.db"
+        path = new_path if new_path.exists() or not legacy_path.exists() else legacy_path
     else:
         data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-        path = data_home / "neurofs" / "knowledge.db"
+        new_path = data_home / "nss" / "knowledge.db"
+        legacy_path = data_home / "neurofs" / "knowledge.db"
+        path = new_path if new_path.exists() or not legacy_path.exists() else legacy_path
     path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def _activity_dir() -> Path:
-    configured = os.environ.get("NEUROFS_ACTIVITY_DIR")
+    configured = os.environ.get("NSS_ACTIVITY_DIR") or os.environ.get("NEUROFS_ACTIVITY_DIR")
     path = Path(configured).expanduser() if configured else _database_path().parent / "activity"
     path = path.resolve()
     path.mkdir(parents=True, exist_ok=True)
@@ -302,7 +309,7 @@ LEARN_BATCH_INPUT_SCHEMA: dict[str, Any] = {
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "neurofs_status",
-        "description": "Show local NeuroFS record counts and database storage usage.",
+        "description": "Show local NSS record counts and database storage usage.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
     },
@@ -336,7 +343,7 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "neurofs_relation_catalog",
         "description": (
-            "List canonical NeuroFS relation types and their family, base relation, "
+            "List canonical NSS relation types and their family, base relation, "
             "modality, directionality, inverse relation, and transitivity metadata."
         ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -865,9 +872,9 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": NEUROFS_VERSION},
+                "serverInfo": {"name": "nss", "version": NSS_VERSION},
                 "instructions": (
-                    "NeuroFS stores source-backed associations, never implicit identity. "
+                    "NSS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "
                     "multi-hop recall. Store only when the user asks to learn or remember. "
                     "Use learning_plan to validate and preview claims without writing. Use "

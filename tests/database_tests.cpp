@@ -859,6 +859,22 @@ void test_relation_semantics_and_alias_normalization() {
           "relation catalog exposes transitivity and inverse metadata");
     check(!db.find_relation_definition("CUSTOM_RELATION"),
           "unknown custom relations remain valid but are not invented in the catalog");
+
+    const neurofs::RelationDefinition proposed{
+        "BESTAEUBT", "biological", "BESTAEUBT", "asserted", "positive",
+        "directed", "WIRD_BESTAEUBT_VON", false, "Uebertraegt Pollen auf eine Bluete"};
+    const auto added = db.add_relation_definition(proposed);
+    check(added.name == "BESTAEUBT" && added.family == "biological" &&
+              added.inverse_relation == "WIRD_BESTAEUBT_VON",
+          "an explicitly reviewed relation can extend the runtime catalog");
+    check_throws<std::invalid_argument>(
+        [&] { db.add_relation_definition(proposed); },
+        "the relation catalog rejects duplicate approvals");
+    auto invalid = proposed;
+    invalid.name = "WURDE_ENTWICKELT_VOR_3000_JAHREN";
+    check_throws<std::invalid_argument>(
+        [&] { db.add_relation_definition(invalid); },
+        "relation approval rejects sentence fragments and concrete values");
 }
 
 }  // namespace
@@ -888,7 +904,7 @@ int main() {
     test_relation_semantics_and_alias_normalization();
 
     if (failures == 0) {
-        std::cout << "All NeuroFS tests passed.\n";
+        std::cout << "All NSS tests passed.\n";
         return 0;
     }
     std::cerr << failures << " test(s) failed.\n";

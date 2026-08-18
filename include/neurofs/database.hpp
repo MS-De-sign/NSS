@@ -326,6 +326,7 @@ public:
     std::vector<RelationDefinition> list_relation_definitions() const;
     std::optional<RelationDefinition> find_relation_definition(
         const std::string& relation) const;
+    RelationDefinition add_relation_definition(const RelationDefinition& definition);
     InformationSource get_or_create_source(const std::string& kind,
                                             const std::string& locator,
                                             const std::string& display_name = {},

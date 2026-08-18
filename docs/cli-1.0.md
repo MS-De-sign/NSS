@@ -1,4 +1,4 @@
-# NeuroFS 1.0 – CLI-Befehle mit Beispielen
+# NSS 1.1 – CLI-Befehle mit Beispielen
 
 Dieses Dokument erklärt die öffentlichen Befehle des C++-Cores und die mitgelieferten
 Starter. Ausgaben sind repräsentativ und teilweise gekürzt. IDs, Scores, Zeitstempel
@@ -9,21 +9,21 @@ und Dateigrößen hängen von der Datenbank ab.
 Windows verwendet gewöhnlich:
 
 ```powershell
-.\scripts\neurofs.ps1 <Befehl>
+.\scripts\nss.ps1 <Befehl>
 ```
 
 Linux verwendet:
 
 ```bash
-sh scripts/neurofs.sh <Befehl>
+sh scripts/nss.sh <Befehl>
 ```
 
-Ein eigener Datenbankpfad kann über `NEUROFS_DB` gesetzt werden. Wer den Core direkt
+Ein eigener Datenbankpfad kann über `NSS_DB` gesetzt werden. Wer den Core direkt
 aufruft, kann zusätzlich `--db PATH` angeben. `--json` liefert maschinenlesbare
 Ausgaben:
 
 ```powershell
-.\scripts\neurofs.ps1 --json database version
+.\scripts\nss.ps1 --json database version
 ```
 
 ```json
@@ -35,7 +35,7 @@ Ausgaben:
 ### Node bewusst neu anlegen
 
 ```powershell
-.\scripts\neurofs.ps1 node create concept Feuer
+.\scripts\nss.ps1 node create concept Feuer
 ```
 
 ```text
@@ -48,8 +48,8 @@ ab. Für normale Imports ist `get-or-create` geeigneter.
 ### Vorhandenen Node wiederverwenden
 
 ```powershell
-.\scripts\neurofs.ps1 node get-or-create concept " Feuer "
-.\scripts\neurofs.ps1 node get-or-create concept FEUER
+.\scripts\nss.ps1 node get-or-create concept " Feuer "
+.\scripts\nss.ps1 node get-or-create concept FEUER
 ```
 
 Beide Aufrufe liefern beispielsweise:
@@ -64,7 +64,7 @@ Anzeigename bleibt erhalten.
 ### Exakten Typ und Namen suchen
 
 ```powershell
-.\scripts\neurofs.ps1 node find concept feuer
+.\scripts\nss.ps1 node find concept feuer
 ```
 
 ```text
@@ -74,8 +74,8 @@ Anzeigename bleibt erhalten.
 ### Typübergreifend auflösen
 
 ```powershell
-.\scripts\neurofs.ps1 node resolve "WÄRME"
-.\scripts\neurofs.ps1 node resolve Bank --type concept
+.\scripts\nss.ps1 node resolve "WÄRME"
+.\scripts\nss.ps1 node resolve Bank --type concept
 ```
 
 Beispiel für einen eindeutigen Treffer:
@@ -90,8 +90,8 @@ verschmolzen.
 ## Aliasse, Reparatur und Merge
 
 ```powershell
-.\scripts\neurofs.ps1 node alias add 2 Hitzeenergie --kind synonym
-.\scripts\neurofs.ps1 node alias list 2
+.\scripts\nss.ps1 node alias add 2 Hitzeenergie --kind synonym
+.\scripts\nss.ps1 node alias list 2
 ```
 
 ```text
@@ -103,21 +103,21 @@ Ein Alias ist eine kuratierte Suchhilfe und keine Wissenskante.
 Kodierungsprobleme zunächst nur anzeigen:
 
 ```powershell
-.\scripts\neurofs.ps1 node repair list
-.\scripts\neurofs.ps1 node repair 42
+.\scripts\nss.ps1 node repair list
+.\scripts\nss.ps1 node repair 42
 ```
 
 Erst diese Form schreibt:
 
 ```powershell
-.\scripts\neurofs.ps1 node repair 42 --commit
+.\scripts\nss.ps1 node repair 42 --commit
 ```
 
 Auch eine Zusammenführung besitzt zwingend Vorschau und Commit:
 
 ```powershell
-.\scripts\neurofs.ps1 node merge 42 2
-.\scripts\neurofs.ps1 node merge 42 2 --commit
+.\scripts\nss.ps1 node merge 42 2
+.\scripts\nss.ps1 node merge 42 2 --commit
 ```
 
 Die Vorschau nennt betroffene Edges, mögliche Dubletten, Selbstkanten und
@@ -126,8 +126,8 @@ Evidenzkonflikte. Ein unsicherer Merge wird abgelehnt.
 ## Relationskatalog
 
 ```powershell
-.\scripts\neurofs.ps1 relation list
-.\scripts\neurofs.ps1 relation describe KÖNNEN_VERURSACHEN
+.\scripts\nss.ps1 relation list
+.\scripts\nss.ps1 relation describe KÖNNEN_VERURSACHEN
 ```
 
 Beispielausgabe, gekürzt:
@@ -140,10 +140,32 @@ polarity=positive direction=directed transitive=no
 Die grammatische Variante wird kanonisiert. `KANN_VERURSACHEN` bleibt trotzdem eine
 andere Aussage als das sichere `VERURSACHT`.
 
+### Einen geprüften Relationstyp freigeben
+
+Eine vom Analyzer vorgeschlagene, wirklich neue Bedeutung wird erst nach fachlicher
+Prüfung aufgenommen:
+
+```powershell
+.\scripts\nss.ps1 relation add BESTAEUBT `
+  --family biological `
+  --base BESTAEUBT `
+  --inverse WIRD_BESTAEUBT_VON `
+  --description "Überträgt Pollen auf eine Blüte" `
+  --commit
+```
+
+```text
+added relation BESTAEUBT family=biological base=BESTAEUBT
+```
+
+Ohne `--commit` wird nichts angelegt. Der Core lehnt unter anderem Dubletten,
+Ziffern, mehr als drei Wörter und Namen über 40 Zeichen ab. Die fachliche Bedeutung
+von Familie, Basisrelation, Richtung und Gegenrelation muss ein Mensch festlegen.
+
 ## Kanten manuell anlegen
 
 ```powershell
-.\scripts\neurofs.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
+.\scripts\nss.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
 ```
 
 ```text
@@ -158,7 +180,7 @@ demselben Knotenpaar sind erlaubt; eine identische Edge wird nicht doppelt angel
 Eine Quelle beschreibt die allgemeine Herkunft:
 
 ```powershell
-.\scripts\neurofs.ps1 source get-or-create document wissen/feuer.txt `
+.\scripts\nss.ps1 source get-or-create document wissen/feuer.txt `
   --name "Feuertext" --independence-key herausgeber-a --reliability 0.9
 ```
 
@@ -169,7 +191,7 @@ source 1 document wissen/feuer.txt reliability=0.9 independence_key=herausgeber-
 Eine konkrete Quellenversion erhält einen Hash:
 
 ```powershell
-.\scripts\neurofs.ps1 item get-or-create 1 abschnitt-1 sha256:abc123
+.\scripts\nss.ps1 item get-or-create 1 abschnitt-1 sha256:abc123
 ```
 
 ```text
@@ -179,7 +201,7 @@ item 1 source=1 ref=abschnitt-1 hash=sha256:abc123
 Die Zuverlässigkeit einer Quelle kann kontrolliert geändert werden:
 
 ```powershell
-.\scripts\neurofs.ps1 source reliability 1 0.8
+.\scripts\nss.ps1 source reliability 1 0.8
 ```
 
 Betroffene Edge-Werte werden anschließend aus allen Evidenzen neu berechnet.
@@ -189,20 +211,20 @@ Betroffene Edge-Werte werden anschließend aus allen Evidenzen neu berechnet.
 Unterstützung:
 
 ```powershell
-.\scripts\neurofs.ps1 evidence observe 1 1 2 ERZEUGT support --confidence 0.95
+.\scripts\nss.ps1 evidence observe 1 1 2 ERZEUGT support --confidence 0.95
 ```
 
 Widerspruch aus einem anderen Informationsobjekt:
 
 ```powershell
-.\scripts\neurofs.ps1 evidence observe 2 1 2 ERZEUGT contradict --confidence 0.7
+.\scripts\nss.ps1 evidence observe 2 1 2 ERZEUGT contradict --confidence 0.7
 ```
 
 Anschließend lassen sich die Belege einer Edge anzeigen:
 
 ```powershell
-.\scripts\neurofs.ps1 evidence list 1
-.\scripts\neurofs.ps1 evidence explain 1
+.\scripts\nss.ps1 evidence list 1
+.\scripts\nss.ps1 evidence explain 1
 ```
 
 Beispielausgabe, gekürzt:
@@ -248,7 +270,7 @@ Ein Manifest bündelt Quelle, Quellenversion und Claims:
 Vorschau:
 
 ```powershell
-.\scripts\neurofs.ps1 --json learn batch .\learn.json
+.\scripts\nss.ps1 --json learn batch .\learn.json
 ```
 
 ```json
@@ -263,7 +285,7 @@ Vorschau:
 Bestätigtes Speichern:
 
 ```powershell
-.\scripts\neurofs.ps1 --json learn batch .\learn.json --commit
+.\scripts\nss.ps1 --json learn batch .\learn.json --commit
 ```
 
 Im Erfolgsbericht ist `committed` nun `true`. Ist nur ein Claim ungültig, wird der
@@ -272,7 +294,7 @@ gesamte Batch zurückgerollt.
 ## Recall
 
 ```powershell
-.\scripts\neurofs.ps1 recall 1 --depth 3 --limit 20 --min-score 0.05
+.\scripts\nss.ps1 recall 1 --depth 3 --limit 20 --min-score 0.05
 ```
 
 ```text
@@ -287,13 +309,13 @@ zulässig; pro Zielknoten bleibt nur der beste Pfad.
 Eine Laufzeitspur kann explizit geschrieben werden:
 
 ```powershell
-.\scripts\neurofs.ps1 recall 1 --depth 2 --trace .\build\recall.jsonl
+.\scripts\nss.ps1 recall 1 --depth 2 --trace .\build\recall.jsonl
 ```
 
 ## Budgetierte Aktivierung
 
 ```powershell
-.\scripts\neurofs.ps1 activate 1 --depth 3 --limit 20 --min-score 0.05 `
+.\scripts\nss.ps1 activate 1 --depth 3 --limit 20 --min-score 0.05 `
   --budget 256 --family causal --direction both
 ```
 
@@ -309,7 +331,7 @@ ohne gespeicherte Werte zu verändern.
 ## Datenbankstatus und Wartung
 
 ```powershell
-.\scripts\neurofs.ps1 database stats
+.\scripts\nss.ps1 database stats
 ```
 
 ```text
@@ -320,8 +342,8 @@ database_bytes=... wal_bytes=... reclaimable_bytes=...
 Schnelle oder vollständige Integritätsprüfung:
 
 ```powershell
-.\scripts\neurofs.ps1 database check
-.\scripts\neurofs.ps1 database check --full
+.\scripts\nss.ps1 database check
+.\scripts\nss.ps1 database check --full
 ```
 
 ```text
@@ -331,23 +353,23 @@ database check passed: mode=full schema=1 foreign_key_violations=0
 Online-Backup:
 
 ```powershell
-.\scripts\neurofs.ps1 database backup .\backup\wissen.db
+.\scripts\nss.ps1 database backup .\backup\wissen.db
 ```
 
 Restore zunächst nur prüfen und anschließend bewusst bestätigen:
 
 ```powershell
-.\scripts\neurofs.ps1 database restore .\backup\wissen.db
-.\scripts\neurofs.ps1 database restore .\backup\wissen.db --commit
+.\scripts\nss.ps1 database restore .\backup\wissen.db
+.\scripts\nss.ps1 database restore .\backup\wissen.db --commit
 ```
 
-Vor dem Commit legt NeuroFS automatisch eine geprüfte Pre-Restore-Sicherung an.
+Vor dem Commit legt NSS automatisch eine geprüfte Pre-Restore-Sicherung an.
 
 Planerstatistiken aktualisieren und optional freie Seiten zurückgeben:
 
 ```powershell
-.\scripts\neurofs.ps1 database optimize
-.\scripts\neurofs.ps1 database optimize --vacuum
+.\scripts\nss.ps1 database optimize
+.\scripts\nss.ps1 database optimize --vacuum
 ```
 
 `--vacuum` benötigt exklusiven Zugriff und vorübergehend zusätzlichen Speicher.
@@ -365,6 +387,55 @@ Nach Prüfung übernehmen:
 ```powershell
 .\scripts\analyze.ps1 file .\wissen.txt --commit
 ```
+
+Freie Texte durch das lokal laufende Ollama-Modell analysieren, weiterhin zunächst
+nur als Vorschau:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt `
+  --analyzer ollama `
+  --ollama-model qwen3.5:9b
+```
+
+Beispielausgabe:
+
+```text
+NSS-Ingestion preview: 3 Aussagen Vorschau
+  0001: preview (3 Aussagen)
+    Feuer --ERZEUGT--> Wärme
+    Heizung --ERZEUGT--> Wärme
+    Feuer --BENOETIGT--> Sauerstoff
+```
+
+Erst diese Form speichert die validierten Claims samt Quelle und Evidenz. Die
+Quellenzuverlässigkeit ist bei Ollama-Commits Pflicht und darf nicht vom Modell
+selbst geschätzt werden:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama `
+  --source-reliability 0.85 `
+  --commit
+```
+
+Verfügbare Ollama-Optionen:
+
+```text
+--ollama-url URL          Standard: http://127.0.0.1:11434
+--ollama-model NAME       Standard: qwen3.5:9b
+--ollama-timeout SEKUNDEN Standard: 180 je Abschnitt
+--chunk-size ZEICHEN      Standard: 3500
+--source-reliability 0..1 Pflicht bei Ollama plus --commit
+```
+
+Bei unbekannten Relationen oder abgelehnten Claims lautet der Status
+`review_required`. Der vollständige Auftrag bleibt atomar schreibgeschützt. Ein
+Commit-Versuch endet mit Exitcode `2` und schreibt eine kompakte `.review.json`-Datei
+in das NSS-Ingestion-Verzeichnis.
+
+Die entsprechenden Umgebungsvariablen heißen `NSS_OLLAMA_URL`,
+`NSS_OLLAMA_MODEL` und `NSS_OLLAMA_TIMEOUT`. Einrichtung, Datenschutz,
+Identitätsschutz und Fehlerbilder beschreibt
+[`architecture-1.1.md`](architecture-1.1.md).
 
 Antwort aus vorhandenem Wissen:
 
@@ -385,10 +456,10 @@ kommuniziert über STDIO und wird gewöhnlich durch den verbundenen Client gesta
 ## Hilfe anzeigen
 
 ```powershell
-.\build\Release\neurofs.exe --help
-python .\tools\neurofs_ingest.py text --help
-python .\tools\neurofs_answer.py --help
-python .\tools\neurofs_benchmark.py --help
+.\build\Release\nss.exe --help
+python .\tools\nss_ingest.py text --help
+python .\tools\nss_answer.py --help
+python .\tools\nss_benchmark.py --help
 ```
 
 Für Architektur und Sicherheitsgrenzen siehe [architecture-1.0.md](architecture-1.0.md),
