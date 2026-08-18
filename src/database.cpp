@@ -1768,7 +1768,8 @@ ObservationResult Database::observe(InformationItemId information_item_id,
 std::vector<RecallResult> Database::recall(NodeId node_id,
                                            int max_depth,
                                            std::size_t limit,
-                                           double min_score) {
+                                           double min_score,
+                                           const TraversalObserver& observer) {
     if (max_depth < 1) {
         throw std::invalid_argument("depth must be at least 1");
     }
@@ -1832,11 +1833,19 @@ std::vector<RecallResult> Database::recall(NodeId node_id,
                     const double score = current_score * neighbor.edge.weight *
                                          neighbor.edge.confidence * decay;
 
+                    const auto found = best.find(neighbor.node.id);
+                    const bool improves_best =
+                        found == best.end() || score > found->second.score;
+                    const bool accepted = score >= min_score && improves_best;
+                    if (observer) {
+                        observer(TraversalEvent{neighbor.edge, current, neighbor.node,
+                                                score, next_depth, accepted});
+                    }
+
                     path_nodes.insert(neighbor.node.id);
                     path_edges.push_back(neighbor.edge);
 
-                    const auto found = best.find(neighbor.node.id);
-                    if (found == best.end() || score > found->second.score) {
+                    if (improves_best) {
                         best.insert_or_assign(
                             neighbor.node.id, Candidate{neighbor.node, score, path_edges});
                     }
@@ -2066,6 +2075,14 @@ ActivationReport Database::activate(NodeId node_id, const ActivationOptions& opt
                 const int next_depth = state.depth + 1;
                 const double decay = next_depth == 1 ? 1.0 : kDepthDecay;
                 const double score = state.score * neighbor.edge_factor * decay;
+                const auto found = best.find(neighbor.node.id);
+                const bool accepted = score >= options.min_score &&
+                    (found == best.end() || score > found->second.activation_score);
+                if (options.observer) {
+                    options.observer(TraversalEvent{neighbor.edge, state.node.id,
+                                                    neighbor.node, score, next_depth,
+                                                    accepted});
+                }
                 if (score < options.min_score) {
                     continue;
                 }
@@ -2076,8 +2093,7 @@ ActivationReport Database::activate(NodeId node_id, const ActivationOptions& opt
                                     neighbor.freshness, neighbor.edge_factor};
                 std::vector<ActivationStep> path = state.path;
                 path.push_back(step);
-                const auto found = best.find(neighbor.node.id);
-                if (found == best.end() || score > found->second.activation_score) {
+                if (accepted) {
                     best.insert_or_assign(
                         neighbor.node.id,
                         ActivationResult{neighbor.node, score, next_depth, path});

@@ -26,15 +26,21 @@ def main() -> int:
             "method": "initialize",
             "params": {"protocolVersion": "2025-06-18"},
         }
-        completed = subprocess.run(
+        launcher = Path(arguments.launcher).resolve()
+        launcher_command = (
             [
                 "powershell",
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",
                 "-File",
-                str(Path(arguments.launcher).resolve()),
-            ],
+                str(launcher),
+            ]
+            if launcher.suffix.casefold() == ".ps1"
+            else ["sh", str(launcher)]
+        )
+        completed = subprocess.run(
+            launcher_command,
             input=json.dumps(request, separators=(",", ":")).encode("utf-8") + b"\n",
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

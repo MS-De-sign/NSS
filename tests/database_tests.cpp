@@ -596,6 +596,44 @@ void test_activation_uses_evidence_confidence_and_best_path() {
           "the same target is returned once through its strongest evidence-aware path");
 }
 
+void test_traversal_observers_report_evaluated_edges() {
+    neurofs::Database db(":memory:");
+    const auto root = db.create_node("concept", "Feuer");
+    const auto heat = db.create_node("concept", "Wärme");
+    const auto heater = db.create_node("concept", "Heizung");
+    const auto root_heat = db.create_link(root.id, heat.id, "ERZEUGT", 1.0, 0.9);
+    db.create_link(heat.id, heater.id, "VERBUNDEN_MIT", 0.8, 0.75);
+
+    std::vector<neurofs::TraversalEvent> recall_events;
+    db.recall(root.id, 2, 20, 0.0,
+              [&](const neurofs::TraversalEvent& event) {
+                  recall_events.push_back(event);
+              });
+    check(!recall_events.empty(), "recall observer receives traversal events");
+    check(recall_events.front().edge.id == root_heat.id &&
+              recall_events.front().from_node_id == root.id &&
+              recall_events.front().node.id == heat.id &&
+              recall_events.front().accepted,
+          "recall observer exposes direction, target, and best-path decision");
+
+    std::vector<neurofs::TraversalEvent> activation_events;
+    neurofs::ActivationOptions options;
+    options.max_depth = 2;
+    options.limit = 20;
+    options.min_score = 0.0;
+    options.activation_budget = 20;
+    options.update_access_metadata = false;
+    options.observer = [&](const neurofs::TraversalEvent& event) {
+        activation_events.push_back(event);
+    };
+    const auto report = db.activate(root.id, options);
+    check(activation_events.size() == report.evaluated_edges,
+          "activation observer reports every budgeted edge evaluation");
+    check(!activation_events.empty() && activation_events.front().depth == 1 &&
+              activation_events.front().score > 0.0,
+          "activation observer exposes depth and score");
+}
+
 void test_evidence_details_include_provenance() {
     neurofs::Database db(":memory:");
     const auto subject = db.create_node("concept", "Feuer");
@@ -667,6 +705,7 @@ int main() {
     test_budgeted_semantic_activation();
     test_activation_budget_and_non_persistence();
     test_activation_uses_evidence_confidence_and_best_path();
+    test_traversal_observers_report_evaluated_edges();
     test_evidence_details_include_provenance();
     test_relation_semantics_and_alias_normalization();
 

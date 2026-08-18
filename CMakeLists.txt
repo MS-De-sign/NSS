@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(NeuroFS VERSION 0.9.1 LANGUAGES C CXX)
+project(NeuroFS VERSION 0.9.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -76,13 +76,16 @@ if(NEUROFS_BUILD_TESTS)
                     --neurofs $<TARGET_FILE:neurofs>
         )
         if(WIN32)
-            add_test(
-                NAME neurofs_mcp_launcher_tests
-                COMMAND ${Python3_EXECUTABLE}
-                        ${CMAKE_CURRENT_SOURCE_DIR}/tests/mcp_launcher_tests.py
-                        --neurofs $<TARGET_FILE:neurofs>
-                        --launcher ${CMAKE_CURRENT_SOURCE_DIR}/scripts/start-mcp.ps1
-            )
+            set(NEUROFS_MCP_LAUNCHER ${CMAKE_CURRENT_SOURCE_DIR}/scripts/start-mcp.ps1)
+        else()
+            set(NEUROFS_MCP_LAUNCHER ${CMAKE_CURRENT_SOURCE_DIR}/scripts/start-mcp.sh)
         endif()
+        add_test(
+            NAME neurofs_mcp_launcher_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/mcp_launcher_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+                    --launcher ${NEUROFS_MCP_LAUNCHER}
+        )
     endif()
 endif()

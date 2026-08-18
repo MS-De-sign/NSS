@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -164,6 +165,17 @@ struct RecallResult {
     std::vector<Edge> path;
 };
 
+struct TraversalEvent {
+    Edge edge;
+    NodeId from_node_id;
+    Node node;
+    double score;
+    int depth;
+    bool accepted;
+};
+
+using TraversalObserver = std::function<void(const TraversalEvent&)>;
+
 enum class ActivationDirection {
     Both,
     Outgoing,
@@ -179,6 +191,7 @@ struct ActivationOptions {
     ActivationDirection direction = ActivationDirection::Both;
     double recency_half_life_days = 0.0;
     bool update_access_metadata = true;
+    TraversalObserver observer;
 };
 
 struct ActivationStep {
@@ -261,7 +274,8 @@ public:
     std::vector<RecallResult> recall(NodeId node_id,
                                      int depth = 1,
                                      std::size_t limit = 0,
-                                     double min_score = 0.0);
+                                     double min_score = 0.0,
+                                     const TraversalObserver& observer = {});
     ActivationReport activate(NodeId node_id,
                               const ActivationOptions& options = ActivationOptions{});
     DatabaseStats database_stats() const;

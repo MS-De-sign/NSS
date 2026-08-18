@@ -58,6 +58,15 @@
       <section id="stage" class="stage" aria-label="Interaktive 3D-Neuronenansicht">
         <canvas id="graphCanvas"></canvas>
         <div class="vignette"></div>
+        <div class="activity-toolbar glass" role="group" aria-label="Visualisierungsmodus">
+          <button class="activity-mode active" type="button" data-mode="graph" aria-pressed="true">Gesamtnetz</button>
+          <button class="activity-mode" type="button" data-mode="last" aria-pressed="false">Letzte Anfrage</button>
+          <button class="activity-mode" type="button" data-mode="live" aria-pressed="false"><i></i> Live</button>
+        </div>
+        <div id="activityBanner" class="activity-banner glass" hidden>
+          <span id="activityStateDot"></span>
+          <div><b id="activityTitle">Noch keine Anfrage</b><em id="activityMeta">NeuroFS wartet auf eine Gedächtnisabfrage.</em></div>
+        </div>
         <div id="emptyState" class="empty-state" hidden>
           <span class="empty-orbit"><i></i></span>
           <h2>Noch keine Neuronen</h2>
@@ -65,7 +74,7 @@
           <code>neurofs_remember</code>
         </div>
         <div id="tooltip" class="tooltip" hidden></div>
-        <div class="live-pill"><span></span><b>LIVE</b><em id="lastUpdated">wird geladen</em></div>
+        <div class="live-pill"><span id="connectionDot"></span><b id="connectionLabel">BEREIT</b><em id="lastUpdated">wird geladen</em></div>
         <div class="view-controls glass">
           <button id="zoomInButton" type="button" aria-label="Vergrößern" title="Vergrößern (bis 25×)">+</button>
           <button id="zoomOutButton" type="button" aria-label="Verkleinern" title="Verkleinern">−</button>

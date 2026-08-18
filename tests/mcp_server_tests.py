@@ -22,6 +22,8 @@ def main() -> int:
         environment = os.environ.copy()
         environment["NEUROFS_BIN"] = str(Path(arguments.neurofs).resolve())
         environment["NEUROFS_DB"] = str(Path(temporary) / "knowledge.db")
+        activity_dir = Path(temporary) / "activity"
+        environment["NEUROFS_ACTIVITY_DIR"] = str(activity_dir)
         process = subprocess.Popen(
             [sys.executable, str(server)],
             stdin=subprocess.PIPE,
@@ -67,7 +69,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "0.9.1"
+        assert initialized["serverInfo"]["version"] == "0.9.2"
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
@@ -183,6 +185,17 @@ def main() -> int:
         assert activated["results"][0]["name"] == "Wärme"
         assert activated["results"][0]["relation_family"] == "causal"
         assert activated["results"][0]["path"][0]["modality_factor"] == 1
+        activation_trace = json.loads(
+            (activity_dir / "latest.json").read_text(encoding="utf-8")
+        )
+        assert activation_trace["tool"] == "neurofs_activate"
+        assert activation_trace["status"] == "complete"
+        assert activation_trace["rootNodeId"] == fire["subject"]["id"]
+        assert activation_trace["summary"]["evaluatedEdges"] >= 1
+        assert any(event.get("kind") == "edge" for event in activation_trace["events"])
+        assert any(event.get("accepted") is True for event in activation_trace["events"])
+        assert any(event.get("selected") is True for event in activation_trace["events"])
+        assert len(list((activity_dir / "runs").glob("*.jsonl"))) <= 2
 
         answered = call(
             "neurofs_answer",
@@ -195,6 +208,9 @@ def main() -> int:
         assert answered["identity_inferred"] is False
         assert answered["activation"]["activation_budget"] == 256
         assert answered["context_package"]["constraints"]["indirect_paths_are_facts"] is False
+        answer_trace = json.loads((activity_dir / "latest.json").read_text(encoding="utf-8"))
+        assert answer_trace["tool"] == "neurofs_answer"
+        assert answer_trace["query"] == "Was ist Feuer?"
 
         context = call(
             "neurofs_context",

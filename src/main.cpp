@@ -2,9 +2,11 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -17,7 +19,7 @@
 namespace {
 
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.9.1
+    output << R"(NeuroFS 0.9.2
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>
@@ -38,10 +40,10 @@ Usage:
   neurofs [--db PATH] evidence observe <item-id> <source-node-id> <target-node-id> <relation> <support|contradict> [--confidence N]
   neurofs [--db PATH] evidence list <edge-id>
   neurofs [--db PATH] evidence explain <edge-id>
-  neurofs [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N]
+  neurofs [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N] [--trace PATH]
   neurofs [--db PATH] activate <node-id> [--depth N] [--limit N]
           [--min-score N] [--budget N] [--family FAMILY]
-          [--direction both|out|in] [--recency-half-life-days N]
+          [--direction both|out|in] [--recency-half-life-days N] [--trace PATH]
   neurofs [--db PATH] database stats
   neurofs [--db PATH] database optimize [--vacuum]
 
@@ -183,6 +185,67 @@ std::string json_string(const std::string& value) {
     escaped.push_back('"');
     return escaped;
 }
+
+class TraversalTraceWriter {
+public:
+    TraversalTraceWriter(const std::string& path,
+                         const std::string& traversal,
+                         neurofs::NodeId root_node_id)
+        : stream_(path, std::ios::binary | std::ios::trunc) {
+        if (!stream_) {
+            throw std::runtime_error("cannot open traversal trace: " + path);
+        }
+        stream_ << "{\"sequence\":0,\"kind\":\"start\",\"traversal\":"
+                << json_string(traversal) << ",\"root_node_id\":" << root_node_id
+                << "}\n";
+        stream_.flush();
+    }
+
+    void record(const neurofs::TraversalEvent& event) {
+        ++evaluated_edges_;
+        if (recorded_edges_ >= kMaxRecordedEdges) {
+            return;
+        }
+        ++recorded_edges_;
+        ++sequence_;
+        stream_ << std::setprecision(12)
+                << "{\"sequence\":" << sequence_
+                << ",\"kind\":\"edge\",\"edge_id\":" << event.edge.id
+                << ",\"from_node_id\":" << event.from_node_id
+                << ",\"node_id\":" << event.node.id
+                << ",\"node_type\":" << json_string(event.node.type)
+                << ",\"node_name\":" << json_string(event.node.name)
+                << ",\"source_node_id\":" << event.edge.source_node_id
+                << ",\"target_node_id\":" << event.edge.target_node_id
+                << ",\"relation\":" << json_string(event.edge.relation)
+                << ",\"weight\":" << event.edge.weight
+                << ",\"confidence\":" << event.edge.confidence
+                << ",\"score\":" << event.score
+                << ",\"depth\":" << event.depth
+                << ",\"accepted\":" << (event.accepted ? "true" : "false")
+                << "}\n";
+        stream_.flush();
+    }
+
+    void complete(std::size_t result_count, bool budget_exhausted = false) {
+        ++sequence_;
+        stream_ << "{\"sequence\":" << sequence_
+                << ",\"kind\":\"complete\",\"evaluated_edges\":"
+                << evaluated_edges_ << ",\"result_count\":" << result_count
+                << ",\"budget_exhausted\":"
+                << (budget_exhausted ? "true" : "false")
+                << ",\"truncated\":"
+                << (evaluated_edges_ > recorded_edges_ ? "true" : "false") << "}\n";
+        stream_.flush();
+    }
+
+private:
+    std::ofstream stream_;
+    static constexpr std::size_t kMaxRecordedEdges = 5000;
+    std::size_t sequence_ = 0;
+    std::size_t evaluated_edges_ = 0;
+    std::size_t recorded_edges_ = 0;
+};
 
 void print_node_json(const neurofs::Node& node) {
     std::cout << "{\"id\":" << node.id << ",\"type\":" << json_string(node.type)
@@ -753,6 +816,7 @@ int main(int argc, char* argv[]) {
             int depth = 1;
             std::size_t limit = 0;
             double min_score = 0.0;
+            std::string trace_path;
             for (std::size_t index = 2; index < args.size();) {
                 if (index + 1 >= args.size()) {
                     throw std::invalid_argument("missing value for " + args[index]);
@@ -772,12 +836,25 @@ int main(int argc, char* argv[]) {
                         throw std::invalid_argument(
                             "min-score must be a finite non-negative number");
                     }
+                } else if (args[index] == "--trace") {
+                    trace_path = args[index + 1];
                 } else {
                     throw std::invalid_argument("unknown option: " + args[index]);
                 }
                 index += 2;
             }
-            const auto results = database.recall(node_id, depth, limit, min_score);
+            std::unique_ptr<TraversalTraceWriter> trace;
+            neurofs::TraversalObserver observer;
+            if (!trace_path.empty()) {
+                trace = std::make_unique<TraversalTraceWriter>(trace_path, "recall", node_id);
+                observer = [&trace](const neurofs::TraversalEvent& event) {
+                    trace->record(event);
+                };
+            }
+            const auto results = database.recall(node_id, depth, limit, min_score, observer);
+            if (trace) {
+                trace->complete(results.size());
+            }
             std::cout << std::setprecision(6);
             if (json_output) {
                 std::cout << '[';
@@ -826,6 +903,7 @@ int main(int argc, char* argv[]) {
         if (args.size() >= 2 && args[0] == "activate") {
             const auto node_id = parse_id(args[1], "node-id");
             neurofs::ActivationOptions options;
+            std::string trace_path;
             for (std::size_t index = 2; index < args.size();) {
                 if (index + 1 >= args.size()) {
                     throw std::invalid_argument("missing value for " + args[index]);
@@ -853,13 +931,25 @@ int main(int argc, char* argv[]) {
                 } else if (option == "--recency-half-life-days") {
                     options.recency_half_life_days =
                         parse_number(value, "recency-half-life-days");
+                } else if (option == "--trace") {
+                    trace_path = value;
                 } else {
                     throw std::invalid_argument("unknown option: " + option);
                 }
                 index += 2;
             }
 
+            std::unique_ptr<TraversalTraceWriter> trace;
+            if (!trace_path.empty()) {
+                trace = std::make_unique<TraversalTraceWriter>(trace_path, "activate", node_id);
+                options.observer = [&trace](const neurofs::TraversalEvent& event) {
+                    trace->record(event);
+                };
+            }
             const auto report = database.activate(node_id, options);
+            if (trace) {
+                trace->complete(report.results.size(), report.budget_exhausted);
+            }
             std::cout << std::setprecision(6);
             if (json_output) {
                 std::cout << "{\"root_node_id\":" << report.root_node_id

@@ -100,8 +100,24 @@ input[type="range"] { width: 100%; height: 2px; accent-color: var(--cyan); curso
 .stage:active { cursor: grabbing; }
 #graphCanvas { width: 100%; height: 100%; display: block; }
 .vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 110px rgba(0,0,0,.76); background: radial-gradient(circle at center, transparent 45%, rgba(2,4,9,.22)); }
+.activity-toolbar { position: absolute; z-index: 6; top: 15px; left: 50%; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 11px; }
+.activity-mode { border: 0; border-radius: 7px; padding: 8px 11px; color: #68748a; background: transparent; font-size: 8px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.activity-mode:hover { color: #aebbd1; background: rgba(255,255,255,.025); }
+.activity-mode.active { color: #eaf8ff; background: rgba(87,230,255,.1); box-shadow: inset 0 0 0 1px rgba(87,230,255,.16); }
+.activity-mode i { display: inline-block; width: 5px; height: 5px; margin-right: 4px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+.activity-mode.active[data-mode="live"] i { animation: livePulse 1.1s ease-in-out infinite; }
+.activity-banner { position: absolute; z-index: 5; top: 62px; left: 50%; transform: translateX(-50%); min-width: 285px; max-width: min(520px, calc(100% - 32px)); display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 10px; pointer-events: none; }
+.activity-banner[hidden] { display: none; }
+.activity-banner > span { flex: 0 0 auto; width: 8px; height: 8px; border: 2px solid var(--violet); border-radius: 50%; box-shadow: 0 0 13px var(--violet); }
+.activity-banner.running > span { border-color: var(--green); box-shadow: 0 0 13px var(--green); animation: livePulse .8s ease-in-out infinite; }
+.activity-banner.error > span { border-color: var(--pink); box-shadow: 0 0 13px var(--pink); }
+.activity-banner div { min-width: 0; }
+.activity-banner b, .activity-banner em { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-banner b { color: #dce8fa; font-size: 9px; font-weight: 650; }
+.activity-banner em { margin-top: 3px; color: #6d7990; font-size: 8px; font-style: normal; }
 .live-pill { position: absolute; left: 18px; bottom: 16px; background: rgba(8, 12, 21, .77); border: 1px solid var(--line); border-radius: 99px; padding: 8px 12px; color: #68748a; font-size: 8px; letter-spacing: .08em; backdrop-filter: blur(12px); }
 .live-pill b { color: var(--green); font-size: 8px; margin-right: 7px; }.live-pill em { font-style: normal; }
+@keyframes livePulse { 50% { opacity: .35; transform: scale(.75); } }
 .view-controls { position: absolute; right: 15px; bottom: 15px; padding: 4px; display: flex; border-radius: 10px; }
 .view-controls button { width: 31px; height: 29px; border-width: 0 0 0 1px; color: #7c89a0; font-size: 16px; }
 .view-controls button:first-child { border: 0; }
@@ -137,5 +153,6 @@ input[type="range"] { width: 100%; height: 2px; accent-color: var(--cyan); curso
 @media (max-width: 700px) {
   .app-shell { padding: 7px; }.topbar { height: 58px; padding: 0 10px; grid-template-columns: auto 1fr auto; gap: 9px; }.brand > span:nth-child(2), .icon-button { display: none; }
   .workspace { height: calc(100% - 64px); grid-template-columns: 1fr; }.left-panel { position: absolute; left: 7px; top: 71px; bottom: 7px; width: 250px; transform: translateX(calc(-100% - 10px)); }.stage { border-radius: 4px 4px 12px 12px; }
+  .activity-toolbar { top: 9px; }.activity-mode { padding: 7px 8px; font-size: 7px; }.activity-banner { top: 49px; min-width: 250px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; } }

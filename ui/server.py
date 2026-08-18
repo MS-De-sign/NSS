@@ -8,6 +8,7 @@ from contextlib import closing
 import json
 import mimetypes
 import os
+import socket
 import sqlite3
 import sys
 import threading
@@ -18,9 +19,28 @@ from urllib.parse import parse_qs, urlparse
 
 
 UI_ROOT = Path(__file__).resolve().parent
-DEFAULT_DB = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "NeuroFS" / "knowledge.db"
+
+
+def default_database_path(
+    platform_name: str = os.name,
+    system_platform: str = sys.platform,
+    environment: dict[str, str] | None = None,
+    home: Path | None = None,
+) -> Path:
+    values = os.environ if environment is None else environment
+    home_path = Path.home() if home is None else home
+    if platform_name == "nt" and values.get("LOCALAPPDATA"):
+        return Path(values["LOCALAPPDATA"]) / "NeuroFS" / "knowledge.db"
+    if system_platform == "darwin":
+        return home_path / "Library" / "Application Support" / "NeuroFS" / "knowledge.db"
+    data_home = Path(values.get("XDG_DATA_HOME", home_path / ".local" / "share"))
+    return data_home / "neurofs" / "knowledge.db"
+
+
+DEFAULT_DB = default_database_path()
 MAX_GRAPH_NODES = 2500
 MAX_GRAPH_EDGES = 8000
+MAX_ACTIVITY_EVENTS = 5002
 
 
 def decode_database_text(value: bytes) -> str:
@@ -151,10 +171,66 @@ def read_graph(database: Path, limit: int = MAX_GRAPH_NODES) -> dict:
         return result
 
 
+def read_json_object(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+
+
+def read_activity_events(activity_dir: Path, event_file: str) -> list[dict]:
+    if not event_file or Path(event_file).name != event_file:
+        return []
+    path = (activity_dir / "runs" / event_file).resolve()
+    runs_dir = (activity_dir / "runs").resolve()
+    if path.parent != runs_dir or not path.is_file():
+        return []
+    events: list[dict] = []
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                if len(events) >= MAX_ACTIVITY_EVENTS:
+                    break
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(event, dict):
+                    events.append(event)
+    except OSError:
+        return []
+    return events
+
+
+def read_activity(activity_dir: Path, known_latest_run: str = "") -> dict:
+    """Read the bounded runtime trace without touching the knowledge database."""
+    current = read_json_object(activity_dir / "current.json")
+    latest = read_json_object(activity_dir / "latest.json")
+    if current.get("status") == "running" and not isinstance(current.get("events"), list):
+        current["events"] = read_activity_events(
+            activity_dir, str(current.get("eventFile", ""))
+        )
+    elif current:
+        current.pop("events", None)
+    latest_unchanged = bool(
+        known_latest_run and latest.get("runId") == known_latest_run
+    )
+    return {
+        "current": current or None,
+        "latest": None if latest_unchanged else latest or None,
+        "latestUnchanged": latest_unchanged,
+    }
+
+
 class VisualizerHandler(BaseHTTPRequestHandler):
-    server_version = "NeuroFSVisualizer/0.9.1"
+    server_version = "NeuroFSVisualizer/0.9.2"
 
     def log_message(self, format: str, *args) -> None:
+        if self.path.startswith("/api/activity"):
+            return
         sys.stdout.write("[%s] %s\n" % (self.log_date_time_string(), format % args))
 
     def send_json(self, payload: dict, status: int = 200) -> None:
@@ -169,7 +245,11 @@ class VisualizerHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/health":
-            self.send_json({"ok": True, "database": str(self.server.database)})
+            self.send_json({
+                "ok": True,
+                "database": str(self.server.database),
+                "activityDirectory": str(self.server.activity_dir),
+            })
             return
         if parsed.path == "/api/graph":
             query = parse_qs(parsed.query)
@@ -178,6 +258,11 @@ class VisualizerHandler(BaseHTTPRequestHandler):
             except ValueError:
                 limit = MAX_GRAPH_NODES
             self.send_json(read_graph(self.server.database, limit))
+            return
+        if parsed.path == "/api/activity":
+            query = parse_qs(parsed.query)
+            known_latest = str(query.get("latest", [""])[0])
+            self.send_json(read_activity(self.server.activity_dir, known_latest))
             return
 
         relative = "index.html" if parsed.path in ("", "/") else parsed.path.lstrip("/")
@@ -200,10 +285,17 @@ class VisualizerHandler(BaseHTTPRequestHandler):
 
 class VisualizerServer(ThreadingHTTPServer):
     daemon_threads = True
+    allow_reuse_address = False
 
-    def __init__(self, address, database: Path):
+    def server_bind(self) -> None:
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+    def __init__(self, address, database: Path, activity_dir: Path | None = None):
         super().__init__(address, VisualizerHandler)
         self.database = database
+        self.activity_dir = activity_dir or database.parent / "activity"
 
 
 def main() -> int:
@@ -211,13 +303,21 @@ def main() -> int:
     parser.add_argument("--db", type=Path, default=Path(os.environ.get("NEUROFS_DB", DEFAULT_DB)))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--activity-dir", type=Path)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
 
-    server = VisualizerServer((args.host, args.port), args.db.expanduser().resolve())
+    database = args.db.expanduser().resolve()
+    activity_dir = (
+        args.activity_dir.expanduser().resolve()
+        if args.activity_dir
+        else Path(os.environ.get("NEUROFS_ACTIVITY_DIR", database.parent / "activity")).resolve()
+    )
+    server = VisualizerServer((args.host, args.port), database, activity_dir)
     url = f"http://{args.host}:{server.server_port}/"
     print(f"NeuroFS 3D läuft auf {url}")
     print(f"Datenbank: {server.database}")
+    print(f"Aktivität: {server.activity_dir}")
     print("Beenden mit Strg+C")
     if not args.no_browser:
         threading.Timer(0.35, lambda: webbrowser.open(url)).start()

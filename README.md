@@ -1,4 +1,4 @@
-# NeuroFS 0.9.1 Core
+# NeuroFS 0.9.2 Core
 
 NeuroFS ist ein lokaler, KI-unabhängiger C++17-Graphspeicher mit SQLite-Backend.
 Nodes besitzen eine stabile Identität; gerichtete Edges speichern typisierte
@@ -11,6 +11,25 @@ Evidenzqualität sowie optional die Aktualität. Das neue MCP-Werkzeug
 `neurofs_context` erzeugt daraus ein kleines, quellenbelegtes Kontextpaket für eine
 KI. Ein indirekter Pfad bleibt dabei immer eine Assoziation und wird nie automatisch
 als neuer Fakt gespeichert.
+
+Version 0.9.2 macht diesen Abruf im 3D-Visualizer sichtbar. `recall`, `activate`,
+`answer` und `context` erzeugen eine begrenzte Laufzeitspur außerhalb der
+Wissensdatenbank. Der Modus `Letzte Anfrage` zeigt die zuletzt geprüften und
+aktivierten Bahnen; `Live` verfolgt laufende Traversierungen oder spielt sehr kurze
+Anfragen nachvollziehbar ab.
+
+## Neu in 0.9.2
+
+- Drei Visualizer-Modi: `Gesamtnetz`, `Letzte Anfrage` und `Live`.
+- Der Core meldet geprüfte Kanten mit Reihenfolge, Richtung, Score, Tiefe und
+  Bestpfadentscheidung bereits während `recall` und `activate`.
+- Startknoten, akzeptierte Aktivierungen und nur untersuchte Alternativpfade werden
+  mit verschiedenen Farben, Linien und Lichtimpulsen dargestellt.
+- Kurze Anfragen werden im Live-Modus zeitversetzt wiedergegeben; längere Anfragen
+  erscheinen während der tatsächlichen Traversierung.
+- Laufzeitspuren liegen getrennt unter `NeuroFS/activity`, enthalten höchstens 5000
+  Kantenereignisse pro Lauf und behalten nur zwei Ereignisdateien.
+- Die Visualisierung erzeugt keine Nodes, Edges oder impliziten Identitäten.
 
 Version 0.9.1 verbessert den 3D-Visualizer: Der Schalter über den Bereichen blendet
 jetzt wahlweise alle Kategorien ein oder aus. Der räumliche Zoom reicht bis 25× und
@@ -163,6 +182,38 @@ created edge 1: 1 -[ERZEUGT]-> 2 weight=1 confidence=0.9
 `link create` schreibt eine Beziehung; die IDs in der Ausgabe werden für weitere
 Befehle verwendet. `recall` liest das Netz und aktualisiert nur die
 Zugriffsmetadaten seiner ausgegebenen Pfade.
+
+## Schnellstart unter Linux
+
+Benötigt werden CMake, ein C++17-Compiler und Python 3. Die SQLite-Quelle ist im
+Repository enthalten. Bauen und testen:
+
+```bash
+sh scripts/build.sh --tests
+```
+
+Core-Befehle verwenden unter Linux denselben Wrapper wie unter Windows:
+
+```bash
+sh scripts/neurofs.sh database stats
+sh scripts/neurofs.sh node get-or-create concept Feuer
+sh scripts/neurofs.sh recall 1 --depth 2 --limit 20 --min-score 0.05
+```
+
+Ohne `NEUROFS_DB` verwenden Core, MCP-Server und Visualizer gemeinsam
+`${XDG_DATA_HOME:-$HOME/.local/share}/neurofs/knowledge.db`. Der Laufzeitspeicher
+für 0.9.2 liegt entsprechend im Unterverzeichnis `activity`. Eigene Pfade lassen
+sich plattformübergreifend setzen:
+
+```bash
+export NEUROFS_DB=/srv/neurofs/knowledge.db
+export NEUROFS_ACTIVITY_DIR=/srv/neurofs/activity
+```
+
+Weitere Linux-Starter sind `scripts/analyze.sh`, `scripts/ask.sh`,
+`scripts/start-mcp.sh` und `scripts/start-visualizer.sh`. Nach einem Clone können
+sie entweder mit `sh` aufgerufen oder einmalig mit `chmod +x scripts/*.sh`
+ausführbar gemacht werden.
 
 ## Assoziationen mit 0.9 aktivieren
 
@@ -510,7 +561,8 @@ Er bietet `neurofs_status`, `neurofs_relation_catalog`, `neurofs_resolve`,
 KI. Der Batch-Pfad nimmt
 bis zu 500 Aussagen eines Informationsobjekts in einem MCP-Aufruf entgegen und
 verwendet bereits aufgelöste Nodes erneut. Codex startet den Server bei Bedarf;
-`start-mcp.ps1` muss nicht separat in einem sichtbaren Fenster laufen.
+`start-mcp.ps1` beziehungsweise `start-mcp.sh` muss nicht separat in einem
+sichtbaren Fenster laufen.
 
 In der ChatGPT-Desktop-App unter **Settings → MCP servers → Add server** eintragen:
 
@@ -530,6 +582,15 @@ args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\ABSOLUTER\\PFA
 default_tools_approval_mode = "writes"
 ```
 
+Unter Linux lautet die entsprechende Konfiguration:
+
+```toml
+[mcp_servers.neurofs]
+command = "/bin/sh"
+args = ["/ABSOLUTER/PFAD/NeuroFS/scripts/start-mcp.sh"]
+default_tools_approval_mode = "writes"
+```
+
 Danach den lokalen Client neu starten. Die offizielle Codex-Dokumentation beschreibt
 lokale STDIO-Server und die gemeinsame MCP-Konfiguration:
 [developers.openai.com/codex/mcp](https://developers.openai.com/codex/mcp).
@@ -544,11 +605,18 @@ gerichteten Verbindungen als interaktiven 3D-Wissensraum. Sie liest dieselbe
 .\scripts\start-visualizer.ps1
 ```
 
+Unter Linux:
+
+```bash
+sh scripts/start-visualizer.sh
+```
+
 Beispielausgabe:
 
 ```text
 NeuroFS 3D läuft auf http://127.0.0.1:8765/
 Datenbank: C:\Users\NAME\AppData\Local\NeuroFS\knowledge.db
+Aktivität: C:\Users\NAME\AppData\Local\NeuroFS\activity
 Beenden mit Strg+C
 ```
 
@@ -562,7 +630,26 @@ Raum, das Mausrad zoomt und ein Klick auf ein Neuron zeigt seine stärksten
 Beziehungen. Suche, Typfilter und Mindeststärke helfen bei größeren Graphen. Die
 Ansicht lädt Änderungen aus dem Hauptchat automatisch alle 30 Sekunden nach.
 
-Der Zoom reicht in 0.9.1 bis 25×. Beim Scrollen bleibt der Punkt unter dem
+Über der 3D-Ansicht stehen drei Modi zur Verfügung:
+
+- `Gesamtnetz` zeigt wie bisher alle über Typ und Mindeststärke gewählten Daten.
+- `Letzte Anfrage` isoliert die Bahnen des letzten `recall`, `activate`, `answer`
+  oder `context`-Aufrufs. Cyan markiert übernommene Aktivierungen, violett gestrichelte
+  Linien zeigen untersuchte Alternativen und Orange kennzeichnet den Startknoten.
+- `Live` liest die Laufzeitspur alle 400 Millisekunden. Bei einer längeren Anfrage
+  erscheinen Kanten während der Traversierung. Bereits abgeschlossene kurze Anfragen
+  werden automatisch Schritt für Schritt wiedergegeben.
+
+Die Spur liegt nicht in `knowledge.db`. Unter Windows verwendet NeuroFS
+`%LOCALAPPDATA%\NeuroFS\activity`, unter Linux standardmäßig
+`${XDG_DATA_HOME:-$HOME/.local/share}/neurofs/activity`. Es bleiben nur
+`current.json`, `latest.json` sowie
+höchstens zwei begrenzte JSONL-Ereignisdateien. Damit wächst die Wissensdatenbank
+durch den Visualizer nicht. Der Visualizer selbst verändert auch keine
+Zugriffsmetadaten; die normalen Regeln des ausgeführten Recall- oder
+Aktivierungsaufrufs bleiben davon unberührt.
+
+Der Zoom reicht seit 0.9.1 bis 25×. Beim Scrollen bleibt der Punkt unter dem
 Mauszeiger im Fokus, sodass sich auch eng beieinanderliegende Neuronen genauer
 untersuchen lassen. `⌾` oder der Reset-Button stellen die Ausgangsansicht wieder her.
 

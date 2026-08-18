@@ -17,7 +17,9 @@
     dragging: false, moved: false, lastX: 0, lastY: 0,
     hovered: null, selected: null, search: "", minStrength: 0,
     width: 0, height: 0, dpr: 1, time: 0, lastFrame: performance.now(),
-    loadError: null,
+    loadError: null, mode: "graph", activity: { current: null, latest: null },
+    traceNodes: new Map(), traceEdges: new Map(),
+    liveReplayRunId: null, liveReplayStarted: 0,
   };
 
   const hash = text => {
@@ -28,6 +30,124 @@
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
   const typeLabel = type => type ? type.charAt(0).toUpperCase() + type.slice(1) : "Unbekannt";
+
+  function activityRun() {
+    if (state.mode === "last") return state.activity.latest;
+    if (state.mode === "live") return state.activity.current?.status === "running"
+      ? state.activity.current
+      : state.activity.latest || state.activity.current;
+    return null;
+  }
+
+  function activityEvents(run = activityRun()) {
+    return Array.isArray(run?.events) ? run.events : [];
+  }
+
+  function activitySets(run = activityRun()) {
+    const nodeIds = new Set(), edgeIds = new Set();
+    if (run?.rootNodeId) nodeIds.add(Number(run.rootNodeId));
+    activityEvents(run).forEach(event => {
+      [event.root_node_id, event.from_node_id, event.node_id,
+       event.source_node_id, event.target_node_id].forEach(id => {
+        if (id != null) nodeIds.add(Number(id));
+      });
+      if (event.edge_id != null) edgeIds.add(Number(event.edge_id));
+    });
+    return { nodeIds, edgeIds };
+  }
+
+  function updateActivityBanner() {
+    const run = activityRun();
+    const activityMode = state.mode !== "graph";
+    els.activityBanner.hidden = !activityMode;
+    document.querySelectorAll(".activity-mode").forEach(button => {
+      const active = button.dataset.mode === state.mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const running = state.activity.current?.status === "running";
+    els.connectionLabel.textContent = running ? "AKTIV" : "BEREIT";
+    els.activityBanner.classList.toggle("running", run?.status === "running");
+    els.activityBanner.classList.toggle("error", run?.status === "error");
+    if (!activityMode) return;
+    if (!run) {
+      els.activityTitle.textContent = "Noch keine Anfrage";
+      els.activityMeta.textContent = "NeuroFS wartet auf eine Gedächtnisabfrage.";
+      return;
+    }
+    const summary = run.summary || {};
+    const prefix = state.mode === "last" ? "Letzte Anfrage" :
+      run.status === "running" ? "Live-Aktivierung" : "Live-Wiedergabe";
+    els.activityTitle.textContent = `${prefix}: ${run.query || run.tool}`;
+    if (run.status === "error") {
+      els.activityMeta.textContent = `Fehler: ${run.error || "Anfrage fehlgeschlagen"}`;
+    } else {
+      const evaluated = summary.evaluatedEdges ?? activityEvents(run).filter(event => event.kind === "edge").length;
+      const accepted = summary.acceptedNodes ?? activityEvents(run).filter(event => event.accepted).length;
+      els.activityMeta.textContent = `${evaluated} Bahnen geprüft · ${accepted} Knoten aktiviert${summary.truncated ? " · Spur begrenzt" : ""}`;
+    }
+  }
+
+  async function loadActivity() {
+    try {
+      const knownLatest = encodeURIComponent(state.activity.latest?.runId || "");
+      const response = await fetch(`/api/activity?latest=${knownLatest}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const activity = await response.json();
+      const latest = activity.latestUnchanged ? state.activity.latest : activity.latest;
+      activity.latest = latest;
+      const run = activity.current?.status === "running" ? activity.current : latest || activity.current;
+      if (run?.runId && run.runId !== state.liveReplayRunId) {
+        state.liveReplayRunId = run.runId;
+        state.liveReplayStarted = performance.now();
+      }
+      state.activity = activity;
+      if (state.mode !== "graph") { filterGraph(); updateStats(); }
+      updateActivityBanner();
+    } catch (error) {
+      console.error("NeuroFS-Aktivität konnte nicht geladen werden:", error);
+    }
+  }
+
+  function setActivityMode(mode) {
+    state.mode = mode;
+    if (mode === "live") state.liveReplayStarted = performance.now();
+    filterGraph(); updateStats(); updateActivityBanner();
+  }
+
+  function rebuildTraceState(now) {
+    state.traceNodes = new Map();
+    state.traceEdges = new Map();
+    const run = activityRun();
+    if (!run) return;
+    const rootId = Number(run.rootNodeId || activityEvents(run).find(event => event.kind === "start")?.root_node_id);
+    if (rootId) state.traceNodes.set(rootId, { root: true, accepted: true, score: 1, sequence: 0 });
+    const edgeEvents = activityEvents(run).filter(event => event.kind === "edge");
+    let visibleCount = edgeEvents.length;
+    if (state.mode === "live" && run.status !== "running") {
+      visibleCount = Math.min(edgeEvents.length, Math.max(0, Math.floor((now - state.liveReplayStarted) / 115) + 1));
+    }
+    edgeEvents.slice(0, visibleCount).forEach(event => {
+      const edgeId = Number(event.edge_id), nodeId = Number(event.node_id);
+      const priorEdge = state.traceEdges.get(edgeId);
+      const eventAccepted = event.selected == null ? event.accepted : event.selected;
+      state.traceEdges.set(edgeId, {
+        ...event,
+        accepted: Boolean(eventAccepted || priorEdge?.accepted),
+        score: Math.max(Number(event.score || 0), Number(priorEdge?.score || 0)),
+      });
+      const priorNode = state.traceNodes.get(nodeId);
+      state.traceNodes.set(nodeId, {
+        ...event,
+        accepted: Boolean(eventAccepted || priorNode?.accepted),
+        score: Math.max(Number(event.score || 0), Number(priorNode?.score || 0)),
+      });
+      const fromId = Number(event.from_node_id);
+      if (fromId && !state.traceNodes.has(fromId)) {
+        state.traceNodes.set(fromId, { accepted: true, score: 0, sequence: event.sequence });
+      }
+    });
+  }
 
   function assignPositions(nodes) {
     const types = [...new Set(nodes.map(node => node.type))];
@@ -115,9 +235,17 @@
         if (edge.relation.toLocaleLowerCase("de").includes(query)) { matches.add(edge.source); matches.add(edge.target); }
       });
     }
-    state.visibleNodes = state.graph.nodes.filter(node => state.enabledTypes.has(node.type));
+    if (state.mode === "graph") {
+      state.visibleNodes = state.graph.nodes.filter(node => state.enabledTypes.has(node.type));
+      const visibleIds = new Set(state.visibleNodes.map(node => node.id));
+      state.visibleEdges = state.graph.edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target) && edgeStrength(edge) >= state.minStrength);
+    } else {
+      const { nodeIds, edgeIds } = activitySets();
+      state.visibleNodes = state.graph.nodes.filter(node => nodeIds.has(node.id));
+      const visibleIds = new Set(state.visibleNodes.map(node => node.id));
+      state.visibleEdges = state.graph.edges.filter(edge => edgeIds.has(edge.id) && visibleIds.has(edge.source) && visibleIds.has(edge.target));
+    }
     const visibleIds = new Set(state.visibleNodes.map(node => node.id));
-    state.visibleEdges = state.graph.edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target) && edgeStrength(edge) >= state.minStrength);
     state.visibleNodes.forEach(node => { node.searchMatch = !query || matches.has(node.id); });
     if (state.selected && !visibleIds.has(state.selected.id)) selectNode(null);
   }
@@ -152,7 +280,10 @@
   function updateStats() {
     els.nodeCount.textContent = state.visibleNodes.length.toLocaleString("de-DE");
     els.edgeCount.textContent = state.visibleEdges.length.toLocaleString("de-DE");
-    els.typeCount.textContent = state.enabledTypes.size.toLocaleString("de-DE");
+    const typeCount = state.mode === "graph"
+      ? state.enabledTypes.size
+      : new Set(state.visibleNodes.map(node => node.type)).size;
+    els.typeCount.textContent = typeCount.toLocaleString("de-DE");
   }
 
   function resize() {
@@ -192,37 +323,54 @@
   function drawEdge(edge, a, b, highlighted) {
     const strength = edgeStrength(edge);
     const searchDim = state.search && !(a.node.searchMatch || b.node.searchMatch);
-    const alpha = searchDim ? .018 : highlighted ? .68 : .06 + strength * .17;
-    const color = highlighted ? state.typeColors.get(a.node.type) : "#8295c7";
+    const trace = state.traceEdges.get(edge.id);
+    const traced = state.mode !== "graph" && Boolean(trace);
+    const accepted = traced && trace.accepted;
+    const alpha = searchDim ? .018 : accepted ? .95 : traced ? .42 :
+      state.mode !== "graph" ? .018 : highlighted ? .68 : .06 + strength * .17;
+    const color = accepted ? "#57e6ff" : traced ? "#9c7cff" :
+      highlighted ? state.typeColors.get(a.node.type) : "#8295c7";
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = highlighted ? 1.35 : .45 + strength * .5; ctx.stroke();
+    ctx.setLineDash(traced && !accepted ? [3, 4] : []);
+    ctx.strokeStyle = color; ctx.globalAlpha = alpha;
+    ctx.lineWidth = accepted ? 2.1 : traced ? 1.15 : highlighted ? 1.35 : .45 + strength * .5;
+    ctx.stroke(); ctx.setLineDash([]);
 
-    if ((highlighted || edge.accessCount > 0) && !searchDim) {
-      const speed = .00009 * (1 + Math.min(edge.accessCount, 8));
+    if ((traced || highlighted || edge.accessCount > 0) && !searchDim) {
+      const speed = traced ? .00042 : .00009 * (1 + Math.min(edge.accessCount, 8));
       const t = (state.time * speed + hash(edge.id)) % 1;
-      const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, highlighted ? 6 : 3.5);
+      const reverse = traced && Number(trace.from_node_id) === b.node.id;
+      const start = reverse ? b : a, end = reverse ? a : b;
+      const x = start.x + (end.x - start.x) * t, y = start.y + (end.y - start.y) * t;
+      const particleRadius = accepted ? 7.5 : traced ? 5 : highlighted ? 6 : 3.5;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, particleRadius);
       glow.addColorStop(0, "rgba(255,255,255,.95)"); glow.addColorStop(.25, color); glow.addColorStop(1, "transparent");
-      ctx.globalAlpha = highlighted ? .9 : .45; ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, highlighted ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = traced || highlighted ? .9 : .45; ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(x, y, particleRadius, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
   function drawNode(item) {
-    const node = item.node, color = state.typeColors.get(node.type) || palette[0];
+    const node = item.node, trace = state.traceNodes.get(node.id);
+    let color = state.typeColors.get(node.type) || palette[0];
+    if (trace?.root) color = "#ffbc6b";
+    else if (trace?.accepted) color = "#57e6ff";
+    else if (trace) color = "#9c7cff";
     const selected = state.selected?.id === node.id, hovered = state.hovered?.id === node.id;
-    const dim = state.search && !node.searchMatch;
-    const pulse = 1 + Math.sin(state.time * .0015 + node.phase) * .08;
-    const radius = clamp(node.radius * item.scale * pulse, 2.2, selected ? 14 : 10);
+    const dim = state.search && !node.searchMatch || state.mode !== "graph" && !trace;
+    const activityPulse = trace ? .16 : .08;
+    const pulse = 1 + Math.sin(state.time * (trace ? .004 : .0015) + node.phase) * activityPulse;
+    const radius = clamp(node.radius * item.scale * pulse * (trace ? 1.2 : 1), 2.2, trace ? 14 : selected ? 14 : 10);
     item.radius = Math.max(radius, 7);
     ctx.globalAlpha = dim ? .12 : 1;
-    const glowRadius = radius * (selected ? 4.8 : hovered ? 3.6 : 2.7);
+    const glowRadius = radius * (trace?.root ? 5.4 : trace ? 4.3 : selected ? 4.8 : hovered ? 3.6 : 2.7);
     const glow = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, glowRadius);
     glow.addColorStop(0, "rgba(255,255,255,.98)"); glow.addColorStop(.12, color); glow.addColorStop(.38, color + "55"); glow.addColorStop(1, "transparent");
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(item.x, item.y, glowRadius, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "rgba(244,250,255,.9)"; ctx.beginPath(); ctx.arc(item.x - radius * .12, item.y - radius * .15, Math.max(1, radius * .25), 0, Math.PI * 2); ctx.fill();
-    if (selected) { ctx.strokeStyle = color; ctx.lineWidth = .8; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(item.x, item.y, radius * 2.25 + Math.sin(state.time*.003)*3, 0, Math.PI*2); ctx.stroke(); }
-    if (!dim && (selected || hovered || node.searchMatch && state.search || (node.degree >= 3 && item.scale > .78))) {
+    if (selected || trace?.root || trace?.accepted) { ctx.strokeStyle = color; ctx.lineWidth = trace ? 1.15 : .8; ctx.globalAlpha = .65; ctx.beginPath(); ctx.arc(item.x, item.y, radius * 2.25 + Math.sin(state.time*.003)*3, 0, Math.PI*2); ctx.stroke(); }
+    if (!dim && (trace || selected || hovered || node.searchMatch && state.search || (node.degree >= 3 && item.scale > .78))) {
       const fontSize = selected ? 11 : 9;
       ctx.font = `${selected ? 600 : 500} ${fontSize}px Inter, sans-serif`; ctx.textAlign = "center";
       ctx.shadowColor = "#05070b"; ctx.shadowBlur = 6; ctx.fillStyle = selected ? "#f4f8ff" : "rgba(210,220,240,.78)";
@@ -233,6 +381,7 @@
 
   function render(now) {
     state.time = now; state.lastFrame = now;
+    rebuildTraceState(now);
     drawBackground();
     state.screenNodes = state.visibleNodes.map(node => ({ node, ...project(node) })).filter(item => item.x > -80 && item.x < state.width + 80 && item.y > -80 && item.y < state.height + 80);
     const screenMap = new Map(state.screenNodes.map(item => [item.node.id, item]));
@@ -344,8 +493,10 @@
   els.resetButton.addEventListener("click", resetView); els.centerButton.addEventListener("click", resetView);
   els.zoomInButton.addEventListener("click", () => setZoom(state.zoom * 1.35));
   els.zoomOutButton.addEventListener("click", () => setZoom(state.zoom / 1.35));
-  els.refreshButton.addEventListener("click", () => loadGraph(true));
+  els.refreshButton.addEventListener("click", () => { loadGraph(true); loadActivity(); });
   els.closeDetailButton.addEventListener("click", () => selectNode(null));
+  document.querySelectorAll(".activity-mode").forEach(button =>
+    button.addEventListener("click", () => setActivityMode(button.dataset.mode)));
   window.addEventListener("resize", resize);
   window.addEventListener("keydown", event => {
     if (event.key.toLowerCase()==="f" && document.activeElement!==els.searchInput) { event.preventDefault(); els.searchInput.focus(); }
@@ -354,6 +505,8 @@
 
   resize();
   loadGraph();
+  loadActivity();
   setInterval(() => loadGraph(false), 30000);
+  setInterval(loadActivity, 400);
   requestAnimationFrame(render);
 })();

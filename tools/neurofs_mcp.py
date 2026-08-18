@@ -11,13 +11,23 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 from typing import Any
+import uuid
 
 import relation_semantics
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
+MAX_ACTIVITY_EVENTS = 5002
+TRACED_TOOLS = {
+    "neurofs_recall",
+    "neurofs_activate",
+    "neurofs_answer",
+    "neurofs_context",
+}
+_ACTIVE_ACTIVITY: "ActivityRun | None" = None
 
 
 class CoreError(RuntimeError):
@@ -51,7 +61,8 @@ def _core_path() -> Path:
     if from_path:
         return Path(from_path)
     raise CoreError(
-        "NeuroFS core is not built. Run scripts/build.ps1 first or set NEUROFS_BIN."
+        "NeuroFS core is not built. Run scripts/build.ps1 on Windows or "
+        "scripts/build.sh on Linux, or set NEUROFS_BIN."
     )
 
 
@@ -71,8 +82,161 @@ def _database_path() -> Path:
     return path
 
 
+def _activity_dir() -> Path:
+    configured = os.environ.get("NEUROFS_ACTIVITY_DIR")
+    path = Path(configured).expanduser() if configured else _database_path().parent / "activity"
+    path = path.resolve()
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "runs").mkdir(exist_ok=True)
+    return path
+
+
+def _timestamp() -> str:
+    from datetime import datetime, timezone
+
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    temporary.write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def _read_activity_events(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    events: list[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8", errors="replace") as stream:
+        for line in stream:
+            if len(events) >= MAX_ACTIVITY_EVENTS:
+                break
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(event, dict):
+                events.append(event)
+    return events
+
+
+def _activity_query(tool_name: str, arguments: dict[str, Any]) -> str:
+    if arguments.get("question"):
+        return str(arguments["question"])
+    if arguments.get("node_name"):
+        return str(arguments["node_name"])
+    if arguments.get("node_id"):
+        return f"Knoten #{arguments['node_id']}"
+    return tool_name.removeprefix("neurofs_")
+
+
+def _selected_edge_ids(value: Any) -> set[int]:
+    selected: set[int] = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key == "path_edge_ids" and isinstance(item, list):
+                selected.update(int(edge_id) for edge_id in item if edge_id is not None)
+            elif key == "edge_id" and isinstance(item, int):
+                selected.add(item)
+            else:
+                selected.update(_selected_edge_ids(item))
+    elif isinstance(value, list):
+        for item in value:
+            selected.update(_selected_edge_ids(item))
+    return selected
+
+
+class ActivityRun:
+    def __init__(self, tool_name: str, arguments: dict[str, Any]):
+        self.directory = _activity_dir()
+        self.run_id = uuid.uuid4().hex
+        self.tool_name = tool_name
+        self.query = _activity_query(tool_name, arguments)
+        self.started_at = _timestamp()
+        self.started_clock = time.monotonic()
+        self.event_path = self.directory / "runs" / f"{self.run_id}.jsonl"
+        self.current_path = self.directory / "current.json"
+        self.latest_path = self.directory / "latest.json"
+        _write_json_atomic(self.current_path, self._base_payload("running"))
+
+    def _base_payload(self, status: str) -> dict[str, Any]:
+        return {
+            "schemaVersion": 1,
+            "runId": self.run_id,
+            "tool": self.tool_name,
+            "query": self.query,
+            "status": status,
+            "startedAt": self.started_at,
+            "eventFile": self.event_path.name,
+        }
+
+    def finish(self, result: dict[str, Any]) -> None:
+        events = _read_activity_events(self.event_path)
+        selected_edges = _selected_edge_ids(result)
+        for event in events:
+            if event.get("kind") == "edge":
+                event["selected"] = int(event.get("edge_id", 0)) in selected_edges
+        edge_events = [event for event in events if event.get("kind") == "edge"]
+        accepted_events = [event for event in edge_events if event.get("selected") is True]
+        root_event = next((event for event in events if event.get("kind") == "start"), {})
+        complete_event = next(
+            (event for event in reversed(events) if event.get("kind") == "complete"), {}
+        )
+        payload = {
+            **self._base_payload("complete"),
+            "completedAt": _timestamp(),
+            "durationMs": round((time.monotonic() - self.started_clock) * 1000, 3),
+            "rootNodeId": root_event.get("root_node_id"),
+            "events": events,
+            "summary": {
+                "evaluatedEdges": complete_event.get("evaluated_edges", len(edge_events)),
+                "recordedEdges": len(edge_events),
+                "acceptedNodes": len({event.get("node_id") for event in accepted_events}),
+                "resultCount": complete_event.get("result_count", len(accepted_events)),
+                "budgetExhausted": bool(complete_event.get("budget_exhausted", False)),
+                "truncated": bool(complete_event.get("truncated", False)),
+            },
+        }
+        _write_json_atomic(self.latest_path, payload)
+        _write_json_atomic(self.current_path, payload)
+        self._cleanup_runs()
+
+    def fail(self, error: Exception) -> None:
+        payload = {
+            **self._base_payload("error"),
+            "completedAt": _timestamp(),
+            "durationMs": round((time.monotonic() - self.started_clock) * 1000, 3),
+            "error": str(error),
+            "events": _read_activity_events(self.event_path),
+        }
+        _write_json_atomic(self.current_path, payload)
+
+    def _cleanup_runs(self) -> None:
+        files = sorted(
+            (self.directory / "runs").glob("*.jsonl"),
+            key=lambda path: path.stat().st_mtime_ns,
+            reverse=True,
+        )
+        for stale in files[2:]:
+            try:
+                stale.unlink()
+            except OSError:
+                pass
+
+
 def _run_core(*arguments: str) -> Any:
-    command = [str(_core_path()), "--db", str(_database_path()), "--json", *arguments]
+    core_arguments = list(arguments)
+    if (
+        _ACTIVE_ACTIVITY is not None
+        and core_arguments
+        and core_arguments[0] in {"recall", "activate"}
+        and "--trace" not in core_arguments
+    ):
+        core_arguments.extend(("--trace", str(_ACTIVE_ACTIVITY.event_path)))
+    command = [str(_core_path()), "--db", str(_database_path()), "--json", *core_arguments]
     completed = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     stdout = _decode(completed.stdout).strip()
     stderr = _decode(completed.stderr).strip()
@@ -543,7 +707,7 @@ def _answer_arguments(arguments: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+def _call_tool_impl(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if name == "neurofs_status":
         stats = _run_core("database", "stats")
         stats["database_path"] = str(_database_path())
@@ -619,6 +783,25 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     raise CoreError(f"unknown tool: {name}")
 
 
+def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    global _ACTIVE_ACTIVITY
+    if name not in TRACED_TOOLS:
+        return _call_tool_impl(name, arguments)
+
+    activity = ActivityRun(name, arguments)
+    previous = _ACTIVE_ACTIVITY
+    _ACTIVE_ACTIVITY = activity
+    try:
+        result = _call_tool_impl(name, arguments)
+        activity.finish(result)
+        return result
+    except Exception as error:
+        activity.fail(error)
+        raise
+    finally:
+        _ACTIVE_ACTIVITY = previous
+
+
 def _result(request_id: Any, result: Any) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": request_id, "result": result}
 
@@ -642,7 +825,7 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.9.1"},
+                "serverInfo": {"name": "neurofs", "version": "0.9.2"},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "

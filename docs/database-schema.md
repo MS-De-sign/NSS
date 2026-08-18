@@ -7,7 +7,8 @@ bestehender Auflösungsschlüssel und eine garantiert gültige UTF-8-JSON-Ausgab
 NeuroFS 0.8 ergänzte aliasfähige Konzeptauflösung und kontrollierte Datenhygiene.
 NeuroFS 0.7 ergänzte den Relationskatalog `relation_definitions`. Bestehende Kanten
 werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
-`%LOCALAPPDATA%\NeuroFS\ingestion` und enthält keine Rohtexte. Die
+`%LOCALAPPDATA%\NeuroFS\ingestion` (Windows) beziehungsweise
+`${XDG_DATA_HOME:-~/.local/share}/neurofs/ingestion` (Linux) und enthält keine Rohtexte. Die
 analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
 Quellen-, Informationsobjekt- und Evidenztabellen. Die Antwort- und
 Aktivierungsschichten lesen diese Tabellen und verändern lediglich die dokumentierten
@@ -192,6 +193,16 @@ Pfade einmal aktualisiert. Untersuchte, verworfene und wegen des Budgets nicht m
 geprüfte Kanten bleiben unverändert. Alle Scorefaktoren, Budgetzahlen und Pfade sind
 Bestandteil der Ausgabe, nicht des persistenten Schemas. Weitere Details stehen in
 [`architecture-0.9.md`](architecture-0.9.md).
+
+## Laufzeitspuren in 0.9.2
+
+Die Visualisierung von `recall`, `activate`, `answer` und `context` erweitert das
+SQLite-Schema ausdrücklich nicht. Aktuelle und letzte Aktivierung liegen begrenzt
+im benachbarten Verzeichnis `activity` und enthalten ausschließlich Laufzeitdaten
+wie Run-ID, Kanten-ID, Reihenfolge, Score, Tiefe und Bestpfadentscheidung. Sie sind
+keine Evidenz, erzeugen keine Assoziation und dürfen nicht als Fakt ausgewertet
+werden. Das Format und die Aufbewahrungsgrenzen beschreibt
+[`architecture-0.9.2.md`](architecture-0.9.2.md).
 
 ## Evidenzaggregation
 
