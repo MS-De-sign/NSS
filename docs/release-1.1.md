@@ -84,9 +84,8 @@ neurofs-ingest-report/1
 So bleiben vorhandene MCP- und Analyzer-Clients nutzbar. Neue Dokumentation und
 Benutzeroberflächen verwenden ausschließlich das NSS-Branding.
 
-Der GitHub-Repositoryname kann getrennt vom Software-Release umbenannt werden. Bis
-dahin bleibt die bisherige Clone-Adresse gültig; dies beeinflusst weder Binary,
-Datenbank noch Paketnamen.
+Das Repository ist unter `MS-De-sign/NSS` erreichbar. GitHub leitet die frühere
+Adresse aus der NeuroFS-Zeit auf den neuen Namen weiter.
 
 Details zu Prüfregeln und Relationsfreigabe stehen in
 [`architecture-1.1.md`](architecture-1.1.md).

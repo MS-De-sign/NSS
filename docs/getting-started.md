@@ -21,8 +21,8 @@ werden. Für Core und Visualizer sind keine npm-Pakete erforderlich.
 ## Repository beziehen und bauen
 
 ```bash
-git clone https://github.com/MS-De-sign/NeuroFS.git
-cd NeuroFS
+git clone https://github.com/MS-De-sign/NSS.git
+cd NSS
 ```
 
 Windows PowerShell:

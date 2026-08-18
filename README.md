@@ -49,12 +49,9 @@ Benötigt werden CMake ab 3.20, ein C++17-Compiler, Python 3 und Git. SQLite ist
 Repository enthalten.
 
 ```bash
-git clone https://github.com/MS-De-sign/NeuroFS.git
-cd NeuroFS
+git clone https://github.com/MS-De-sign/NSS.git
+cd NSS
 ```
-
-Der Repositoryname und die URL bleiben bis zu einer getrennten GitHub-Umbenennung
-unverändert.
 
 Windows:
 
