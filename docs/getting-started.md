@@ -207,8 +207,9 @@ sh scripts/start-visualizer.sh
 ```
 
 Die Oberfläche ist anschließend standardmäßig unter
-`http://127.0.0.1:8765` erreichbar. Der Modus **Letzte Anfrage** zeigt die eben
-verwendeten Pfade; **Live** zeigt längere Traversierungen während der Ausführung.
+`http://127.0.0.1:8765` erreichbar. Der Modus **Letzte Anfrage** zeigt die Pfade
+der letzten Abfrage über MCP oder `ask.ps1`/`ask.sh`; **Live** zeigt längere
+Traversierungen während der Ausführung.
 
 ## MCP starten
 

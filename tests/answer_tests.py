@@ -105,6 +105,21 @@ def main() -> int:
         assert answered["context_package"]["activation"]["evaluated_edges"] >= 1
         assert answered["context_package"]["constraints"]["indirect_paths_are_facts"] is False
 
+        activity_dir = temporary_path / "activity"
+        latest_activity = json.loads(
+            (activity_dir / "latest.json").read_text(encoding="utf-8")
+        )
+        current_activity = json.loads(
+            (activity_dir / "current.json").read_text(encoding="utf-8")
+        )
+        assert latest_activity["tool"] == "neurofs_answer"
+        assert latest_activity["query"] == "Was ist Feuer?"
+        assert latest_activity["status"] == "complete"
+        assert latest_activity["rootNodeId"] == answered["focus"]["id"]
+        assert current_activity["runId"] == latest_activity["runId"]
+        assert any(event.get("kind") == "edge" for event in latest_activity["events"])
+        assert any(event.get("selected") is True for event in latest_activity["events"])
+
         fire_fact = answered["direct"][0]
         contradiction_source = core_json(
             "source",

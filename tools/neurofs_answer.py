@@ -553,18 +553,19 @@ def main(argv: list[str] | None = None) -> int:
     try:
         import neurofs_mcp as bridge
 
-        result = answer_question(
-            arguments.question,
-            run_core=bridge._run_core,
-            database_path=bridge._database_path(),
-            node_type=arguments.node_type,
-            depth=arguments.depth,
-            limit=arguments.limit,
-            min_score=arguments.min_score,
-            activation_budget=arguments.budget,
-            relation_family=arguments.family,
-            direction=arguments.direction,
-            recency_half_life_days=arguments.recency_half_life_days,
+        result = bridge._call_tool(
+            "neurofs_answer",
+            {
+                "question": arguments.question,
+                "node_type": arguments.node_type,
+                "depth": arguments.depth,
+                "limit": arguments.limit,
+                "min_score": arguments.min_score,
+                "activation_budget": arguments.budget,
+                "relation_family": arguments.family,
+                "direction": arguments.direction,
+                "recency_half_life_days": arguments.recency_half_life_days,
+            },
         )
         if arguments.json:
             _write_utf8(json.dumps(result, ensure_ascii=False, separators=(",", ":")))

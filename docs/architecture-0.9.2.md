@@ -44,7 +44,8 @@ Traversierung lesen. `recall` und `activate` unterstützen dieselbe Spurform.
 ## MCP-Lebenszyklus
 
 Die MCP-Werkzeuge `neurofs_recall`, `neurofs_activate`, `neurofs_answer` und
-`neurofs_context` starten jeweils eine Activity-Run-ID. Vor dem Core-Aufruf wird
+`neurofs_context` sowie seit NSS 1.1 auch `scripts/ask.ps1` und `scripts/ask.sh`
+starten jeweils eine Activity-Run-ID. Vor dem Core-Aufruf wird
 `current.json` atomar auf `running` gesetzt. Der Core schreibt die Kantenereignisse
 in die zugehörige JSONL-Datei. Nach Erfolg werden Zusammenfassung und Ereignisse
 atomar in `latest.json` übernommen; bei einem Fehler bleibt der Fehler nur im
@@ -67,8 +68,9 @@ Zugriffsmetadaten werden weiterhin ausschließlich nach den Regeln des aufgerufe
 
 ## Grenzen
 
-- Die Standardintegration erfasst Abfragen über den NeuroFS-MCP-Server. Direkte
-  CLI-Aufrufe werden nur mit ausdrücklich gesetztem `--trace PATH` sichtbar.
+- Die Standardintegration erfasst Abfragen über den NSS-MCP-Server und die
+  `ask`-Starter. Direkte Core-Aufrufe werden nur mit ausdrücklich gesetztem
+  `--trace PATH` aufgezeichnet; sie erzeugen keinen Visualizer-Laufdatensatz.
 - Die Spur zeigt geprüfte Kanten und Bestpfadentscheidungen, aber keine neue
   semantische Wahrheit.
 - Bei mehr als 5000 aufgezeichneten Kanten bleibt die Zusammenfassung vollständig,
@@ -95,6 +97,7 @@ Der normale Visualizer-Start lautet:
 .\scripts\start-visualizer.ps1
 ```
 
-Anfragen über MCP füllen `current.json` und `latest.json` automatisch. Im Modus
+Anfragen über MCP oder `scripts/ask.ps1` beziehungsweise `scripts/ask.sh` füllen
+`current.json` und `latest.json` automatisch. Im Modus
 **Letzte Anfrage** wird die fertige Spur angezeigt; **Live** spielt dieselben
 Ereignisse während beziehungsweise unmittelbar nach dem Lauf in Reihenfolge ab.
