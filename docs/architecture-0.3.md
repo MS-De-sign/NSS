@@ -90,3 +90,27 @@ Evidenz erhalten.
 enthalten sind automatische Rohtext-/Bildextraktion, automatische Erkennung kopierter
 Quellen, sprachabhängige Entity Resolution, neuronale Embeddings oder eine autonome
 Bewertung der Quellenqualität.
+
+## Praxisbeispiel: zwei Quellen, eine Aussage
+
+Quelle A unterstützt `Feuer ERZEUGT Wärme` mit Reliability `0.9` und
+Extraktionssicherheit `0.95`. Quelle B widerspricht derselben gerichteten Aussage
+mit Reliability `0.7` und Extraktionssicherheit `0.8`:
+
+```text
+Quelle A ──support────> Feuer ──ERZEUGT────> Wärme
+Quelle B ──contradict─> Feuer ──ERZEUGT────> Wärme
+```
+
+Eine gekürzte Erklärung der Edge sieht anschließend so aus:
+
+```text
+support=1  contradict=1  independence_groups=2
+confidence=<neu aggregierter Wert>
+```
+
+NeuroFS behält beide Belege. Die Assoziation zwischen `Feuer` und `Wärme` bleibt
+stark, während die Confidence der konkreten Behauptung durch den Widerspruch sinkt.
+Würde Quelle B lediglich eine Kopie von A sein, müssten beide denselben
+`independence_key` erhalten und würden nicht wie zwei unabhängige Bestätigungen
+gezählt.

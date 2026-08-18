@@ -1,7 +1,11 @@
 #include "neurofs/database.hpp"
 
+#include <sqlite3.h>
+
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <filesystem>
 #include <functional>
 #include <iostream>
 #include <stdexcept>
@@ -11,6 +15,16 @@
 namespace {
 
 int failures = 0;
+
+std::filesystem::path unique_test_directory(const std::string& label) {
+    const auto stamp = std::chrono::duration_cast<std::chrono::microseconds>(
+                           std::chrono::steady_clock::now().time_since_epoch())
+                           .count();
+    const auto path = std::filesystem::temp_directory_path() /
+                      ("neurofs-" + label + "-" + std::to_string(stamp));
+    std::filesystem::create_directories(path);
+    return path;
+}
 
 void check(bool condition, const std::string& message) {
     if (!condition) {
@@ -470,6 +484,70 @@ void test_bounded_recall_and_database_operations() {
           "non-destructive optimization retains knowledge");
 }
 
+void test_schema_integrity_backup_and_restore() {
+    const auto directory = unique_test_directory("database-admin");
+    const auto database_path = directory / "knowledge.db";
+    const auto backup_path = directory / "knowledge-backup.db";
+    std::string safety_backup_path;
+
+    {
+        neurofs::Database db(database_path.string());
+        check(db.schema_version() == neurofs::kCurrentSchemaVersion,
+              "new databases record the current schema version");
+        const auto quick = db.check_integrity(false);
+        const auto full = db.check_integrity(true);
+        check(quick.ok && !quick.full && full.ok && full.full,
+              "quick and full integrity checks pass for a healthy database");
+
+        db.create_node("concept", "Feuer");
+        const auto backup = db.backup(backup_path.string());
+        check(backup.schema_version == neurofs::kCurrentSchemaVersion &&
+                  backup.file_bytes > 0 && std::filesystem::exists(backup_path),
+              "online backup creates a validated schema-versioned snapshot");
+        check_throws<std::invalid_argument>(
+            [&] { db.backup(backup_path.string()); },
+            "backup refuses to overwrite an existing file");
+
+        db.create_node("concept", "Nur im aktuellen Stand");
+        const auto preview = db.restore(backup_path.string(), false);
+        check(preview.can_commit && !preview.committed &&
+                  preview.source_schema_version == neurofs::kCurrentSchemaVersion,
+              "restore previews a valid backup without writing");
+        check(db.database_stats().node_count == 2,
+              "restore preview leaves the active database unchanged");
+
+        const auto restored = db.restore(backup_path.string(), true);
+        safety_backup_path = restored.safety_backup_path;
+        check(restored.can_commit && restored.committed &&
+                  restored.target_schema_version == neurofs::kCurrentSchemaVersion,
+              "committed restore replaces the database with the validated snapshot");
+        check(db.database_stats().node_count == 1 &&
+                  std::filesystem::exists(safety_backup_path),
+              "restore retains an automatic pre-restore safety backup");
+    }
+
+    {
+        neurofs::Database safety(safety_backup_path);
+        check(safety.database_stats().node_count == 2,
+              "pre-restore safety backup can recover the replaced state");
+    }
+
+    const auto future_path = directory / "future.db";
+    sqlite3* future = nullptr;
+    check(sqlite3_open(future_path.string().c_str(), &future) == SQLITE_OK,
+          "future-schema fixture opens");
+    if (future) {
+        sqlite3_exec(future, "PRAGMA user_version = 2;", nullptr, nullptr, nullptr);
+        sqlite3_close(future);
+    }
+    check_throws<std::runtime_error>(
+        [&] { neurofs::Database unsupported(future_path.string()); },
+        "a newer unknown schema is rejected before migration");
+
+    std::error_code cleanup_error;
+    std::filesystem::remove_all(directory, cleanup_error);
+}
+
 void test_budgeted_semantic_activation() {
     neurofs::Database db(":memory:");
     const auto root = db.create_node("concept", "Root");
@@ -653,6 +731,103 @@ void test_evidence_details_include_provenance() {
     }
 }
 
+void test_atomic_learn_batch_and_change_report() {
+    neurofs::Database db(":memory:");
+    neurofs::LearnBatchRequest request;
+    request.source_kind = "document";
+    request.source_locator = "example:fire";
+    request.source_name = "Fire facts";
+    request.independence_key = "publisher-a";
+    request.source_reliability = 0.9;
+    request.external_ref = "paragraph-1";
+    request.content_hash = "sha256:fire-1";
+    request.claims = {
+        {"concept", "Feuer", "ERZEUGT", "concept", "Wärme",
+         neurofs::EvidenceStance::Support, 0.9},
+        {"concept", "Feuer", "ERZEUGT", "concept", "Licht",
+         neurofs::EvidenceStance::Support, 0.8},
+    };
+
+    const auto preview = db.learn_batch(request);
+    check(!preview.committed, "learn batch previews by default");
+    check(preview.source_created && preview.item_created && preview.new_nodes == 3 &&
+              preview.new_edges == 2 && preview.new_evidence == 2,
+          "learn preview reports all proposed records");
+    const auto preview_stats = db.database_stats();
+    check(preview_stats.node_count == 0 && preview_stats.edge_count == 0 &&
+              preview_stats.source_count == 0 &&
+              preview_stats.information_item_count == 0 &&
+              preview_stats.evidence_count == 0,
+          "learn preview rolls back every proposed record");
+
+    const auto committed = db.learn_batch(request, true);
+    check(committed.committed && committed.new_nodes == 3 && committed.new_edges == 2 &&
+              committed.new_evidence == 2,
+          "learn commit stores the complete batch");
+    const auto committed_stats = db.database_stats();
+    check(committed_stats.node_count == 3 && committed_stats.edge_count == 2 &&
+              committed_stats.source_count == 1 &&
+              committed_stats.information_item_count == 1 &&
+              committed_stats.evidence_count == 2,
+          "learn commit stores source, item, nodes, edges, and evidence together");
+
+    const auto repeated = db.learn_batch(request, true);
+    check(repeated.new_nodes == 0 && repeated.new_edges == 0 &&
+              repeated.new_evidence == 0 && repeated.unchanged == 2,
+          "an identical learn batch is idempotent");
+    const auto repeated_stats = db.database_stats();
+    check(repeated_stats.node_count == committed_stats.node_count &&
+              repeated_stats.edge_count == committed_stats.edge_count &&
+              repeated_stats.evidence_count == committed_stats.evidence_count,
+          "an idempotent retry does not grow the graph");
+
+    neurofs::LearnBatchRequest support = request;
+    support.source_locator = "example:independent-support";
+    support.source_name = "Independent support";
+    support.independence_key = "publisher-b";
+    support.external_ref = "paragraph-7";
+    support.content_hash = "sha256:support-2";
+    support.claims.resize(1);
+    const auto strengthened = db.learn_batch(support, true);
+    check(strengthened.strengthened == 1 && strengthened.weakened == 0,
+          "independent supporting evidence is reported as strengthened");
+
+    neurofs::LearnBatchRequest contradiction = support;
+    contradiction.source_locator = "example:contradiction";
+    contradiction.source_name = "Independent contradiction";
+    contradiction.independence_key = "publisher-c";
+    contradiction.external_ref = "paragraph-2";
+    contradiction.content_hash = "sha256:contradiction-1";
+    contradiction.claims[0].stance = neurofs::EvidenceStance::Contradict;
+    contradiction.claims[0].extraction_confidence = 1.0;
+    const auto weakened = db.learn_batch(contradiction, true);
+    check(weakened.weakened == 1 && weakened.strengthened == 0,
+          "independent contradicting evidence is reported as weakened");
+}
+
+void test_learn_batch_failure_rolls_back_everything() {
+    neurofs::Database db(":memory:");
+    neurofs::LearnBatchRequest request;
+    request.source_kind = "document";
+    request.source_locator = "example:invalid-batch";
+    request.external_ref = "item-1";
+    request.content_hash = "sha256:invalid";
+    request.claims = {
+        {"concept", "A", "ERZEUGT", "concept", "B",
+         neurofs::EvidenceStance::Support, 1.0},
+        {"concept", "A", "ERZEUGT", "concept", "A",
+         neurofs::EvidenceStance::Support, 1.0},
+    };
+
+    check_throws<std::invalid_argument>(
+        [&] { db.learn_batch(request, true); },
+        "one invalid claim rejects the complete learn batch");
+    const auto stats = db.database_stats();
+    check(stats.node_count == 0 && stats.edge_count == 0 && stats.source_count == 0 &&
+              stats.information_item_count == 0 && stats.evidence_count == 0,
+          "a failed learn batch leaves no partial source, nodes, edges, or evidence");
+}
+
 void test_relation_semantics_and_alias_normalization() {
     neurofs::Database db(":memory:");
     const auto cause = db.create_node("hazard", "Defektes Kabel");
@@ -702,11 +877,14 @@ int main() {
     test_independence_groups_and_source_reliability();
     test_recall_validation();
     test_bounded_recall_and_database_operations();
+    test_schema_integrity_backup_and_restore();
     test_budgeted_semantic_activation();
     test_activation_budget_and_non_persistence();
     test_activation_uses_evidence_confidence_and_best_path();
     test_traversal_observers_report_evaluated_edges();
     test_evidence_details_include_provenance();
+    test_atomic_learn_batch_and_change_report();
+    test_learn_batch_failure_rolls_back_everything();
     test_relation_semantics_and_alias_normalization();
 
     if (failures == 0) {

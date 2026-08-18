@@ -131,3 +131,25 @@ Identität zu verwechseln.
 - Relationsfilter und Frageheuristiken erzeugen keine neue semantische Wahrheit.
 - Optionales Aktualitäts-Decaying ersetzt keine fachliche Gültigkeitsdauer von
   Aussagen; ein explizites Zeitmodell bleibt eine spätere Erweiterung.
+
+## Praxisbeispiel: nur kausale Ursachen suchen
+
+Angenommen, Node 7 ist `Brand`. Folgende Abfrage betrachtet nur eingehende kausale
+Beziehungen und höchstens 64 zulässige Kantenprüfungen:
+
+```powershell
+.\scripts\neurofs.ps1 activate 7 --family causal --direction in `
+  --depth 3 --budget 64 --limit 5
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+activation root=7 evaluated=12/64 budget_exhausted=no
+3  concept  Kurzschluss  ->KANN_VERURSACHEN  modality=possible  score=0.52
+5  concept  Funken       ->VERURSACHT       modality=asserted  score=0.48
+```
+
+Ein niedrigerer Score von `KANN_VERURSACHEN` kann durch den Modalitätsfaktor `0.65`
+entstehen. Die Ausgabe erklärt eine Suchpriorität; sie beweist nicht, dass der
+Kurzschluss in einem konkreten Fall tatsächlich den Brand verursacht hat.

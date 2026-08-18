@@ -1,5 +1,7 @@
 #include "neurofs/database.hpp"
 
+#include <sqlite3.h>
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -18,8 +20,48 @@
 
 namespace {
 
+class ManifestStatement {
+public:
+    ManifestStatement(sqlite3* db, const char* sql) : db_(db) {
+        if (sqlite3_prepare_v2(db, sql, -1, &statement_, nullptr) != SQLITE_OK) {
+            throw std::runtime_error(sqlite3_errmsg(db));
+        }
+    }
+
+    ~ManifestStatement() { sqlite3_finalize(statement_); }
+
+    void bind_json(const std::string& value) {
+        if (sqlite3_bind_text(statement_, 1, value.c_str(), static_cast<int>(value.size()),
+                              SQLITE_TRANSIENT) != SQLITE_OK) {
+            throw std::runtime_error(sqlite3_errmsg(db_));
+        }
+    }
+
+    bool step() {
+        const int result = sqlite3_step(statement_);
+        if (result == SQLITE_ROW) {
+            return true;
+        }
+        if (result == SQLITE_DONE) {
+            return false;
+        }
+        throw std::runtime_error(sqlite3_errmsg(db_));
+    }
+
+    sqlite3_stmt* get() const { return statement_; }
+
+private:
+    sqlite3* db_;
+    sqlite3_stmt* statement_ = nullptr;
+};
+
+std::string manifest_text(sqlite3_stmt* statement, int column) {
+    const auto* value = sqlite3_column_text(statement, column);
+    return value ? reinterpret_cast<const char*>(value) : std::string{};
+}
+
 void usage(std::ostream& output) {
-    output << R"(NeuroFS 0.9.2
+    output << R"(NeuroFS 1.0.0
 
 Usage:
   neurofs [--db PATH] [--json] node create <type> <name>
@@ -40,11 +82,16 @@ Usage:
   neurofs [--db PATH] evidence observe <item-id> <source-node-id> <target-node-id> <relation> <support|contradict> [--confidence N]
   neurofs [--db PATH] evidence list <edge-id>
   neurofs [--db PATH] evidence explain <edge-id>
+  neurofs [--db PATH] learn batch <manifest.json> [--commit]
   neurofs [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N] [--trace PATH]
   neurofs [--db PATH] activate <node-id> [--depth N] [--limit N]
           [--min-score N] [--budget N] [--family FAMILY]
           [--direction both|out|in] [--recency-half-life-days N] [--trace PATH]
   neurofs [--db PATH] database stats
+  neurofs [--db PATH] database version
+  neurofs [--db PATH] database check [--full]
+  neurofs [--db PATH] database backup <path>
+  neurofs [--db PATH] database restore <path> [--commit]
   neurofs [--db PATH] database optimize [--vacuum]
 
 Defaults:
@@ -130,6 +177,93 @@ neurofs::EvidenceStance parse_stance(const std::string& value) {
         return neurofs::EvidenceStance::Contradict;
     }
     throw std::invalid_argument("stance must be support or contradict");
+}
+
+neurofs::LearnBatchRequest read_learn_manifest(const std::string& path) {
+    constexpr std::streamoff max_manifest_bytes = 8 * 1024 * 1024;
+    std::ifstream input(path, std::ios::binary | std::ios::ate);
+    if (!input) {
+        throw std::invalid_argument("learn manifest could not be opened: " + path);
+    }
+    const std::streamoff size = input.tellg();
+    if (size < 0 || size > max_manifest_bytes) {
+        throw std::invalid_argument("learn manifest must not exceed 8 MiB");
+    }
+    input.seekg(0);
+    std::string json(static_cast<std::size_t>(size), '\0');
+    if (size > 0 && !input.read(json.data(), size)) {
+        throw std::runtime_error("learn manifest could not be read completely");
+    }
+
+    sqlite3* raw = nullptr;
+    if (sqlite3_open(":memory:", &raw) != SQLITE_OK) {
+        const std::string error = raw ? sqlite3_errmsg(raw) : "could not open JSON parser";
+        sqlite3_close(raw);
+        throw std::runtime_error(error);
+    }
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> parser(raw, sqlite3_close);
+
+    ManifestStatement validity(parser.get(), "SELECT json_valid(?1);");
+    validity.bind_json(json);
+    if (!validity.step() || sqlite3_column_int(validity.get(), 0) != 1) {
+        throw std::invalid_argument("learn manifest is not valid JSON");
+    }
+
+    ManifestStatement header(parser.get(), R"sql(
+        SELECT json_extract(?1, '$.protocol'),
+               json_extract(?1, '$.source.kind'),
+               json_extract(?1, '$.source.locator'),
+               COALESCE(json_extract(?1, '$.source.name'), ''),
+               COALESCE(json_extract(?1, '$.source.independence_key'), ''),
+               COALESCE(json_extract(?1, '$.source.reliability'), 1.0),
+               json_extract(?1, '$.item.external_ref'),
+               json_extract(?1, '$.item.content_hash'),
+               json_type(?1, '$.claims')
+    )sql");
+    header.bind_json(json);
+    if (!header.step()) {
+        throw std::invalid_argument("learn manifest has no root object");
+    }
+    if (manifest_text(header.get(), 0) != "neurofs-learn/1") {
+        throw std::invalid_argument("learn manifest protocol must be neurofs-learn/1");
+    }
+    if (manifest_text(header.get(), 8) != "array") {
+        throw std::invalid_argument("learn manifest claims must be an array");
+    }
+
+    neurofs::LearnBatchRequest request;
+    request.source_kind = manifest_text(header.get(), 1);
+    request.source_locator = manifest_text(header.get(), 2);
+    request.source_name = manifest_text(header.get(), 3);
+    request.independence_key = manifest_text(header.get(), 4);
+    request.source_reliability = sqlite3_column_double(header.get(), 5);
+    request.external_ref = manifest_text(header.get(), 6);
+    request.content_hash = manifest_text(header.get(), 7);
+
+    ManifestStatement claims(parser.get(), R"sql(
+        SELECT COALESCE(json_extract(value, '$.subject_type'), 'concept'),
+               json_extract(value, '$.subject_name'),
+               json_extract(value, '$.relation'),
+               COALESCE(json_extract(value, '$.object_type'), 'concept'),
+               json_extract(value, '$.object_name'),
+               COALESCE(json_extract(value, '$.stance'), 'support'),
+               COALESCE(json_extract(value, '$.extraction_confidence'), 1.0)
+        FROM json_each(json_extract(?1, '$.claims'))
+        ORDER BY CAST(key AS INTEGER);
+    )sql");
+    claims.bind_json(json);
+    while (claims.step()) {
+        request.claims.push_back(neurofs::LearnClaim{
+            manifest_text(claims.get(), 0),
+            manifest_text(claims.get(), 1),
+            manifest_text(claims.get(), 2),
+            manifest_text(claims.get(), 3),
+            manifest_text(claims.get(), 4),
+            parse_stance(manifest_text(claims.get(), 5)),
+            sqlite3_column_double(claims.get(), 6),
+        });
+    }
+    return request;
 }
 
 const char* stance_name(neurofs::EvidenceStance stance) {
@@ -333,7 +467,8 @@ void print_relation_json(const neurofs::RelationDefinition& relation) {
 }
 
 void print_stats_json(const neurofs::DatabaseStats& stats) {
-    std::cout << "{\"nodes\":" << stats.node_count << ",\"edges\":" << stats.edge_count
+    std::cout << "{\"schema_version\":" << stats.schema_version
+              << ",\"nodes\":" << stats.node_count << ",\"edges\":" << stats.edge_count
               << ",\"sources\":" << stats.source_count
               << ",\"information_items\":" << stats.information_item_count
               << ",\"evidence\":" << stats.evidence_count
@@ -345,6 +480,106 @@ void print_stats_json(const neurofs::DatabaseStats& stats) {
               << ",\"file_bytes\":" << stats.file_bytes
               << ",\"wal_bytes\":" << stats.wal_bytes
               << ",\"total_bytes\":" << (stats.file_bytes + stats.wal_bytes) << "}\n";
+}
+
+void print_check_json(const neurofs::DatabaseCheckReport& report) {
+    std::cout << "{\"ok\":" << (report.ok ? "true" : "false")
+              << ",\"mode\":" << json_string(report.full ? "full" : "quick")
+              << ",\"schema_version\":" << report.schema_version
+              << ",\"supported_schema_version\":" << report.supported_schema_version
+              << ",\"foreign_key_violations\":" << report.foreign_key_violations
+              << ",\"messages\":[";
+    for (std::size_t index = 0; index < report.messages.size(); ++index) {
+        if (index != 0) {
+            std::cout << ',';
+        }
+        std::cout << json_string(report.messages[index]);
+    }
+    std::cout << "]}\n";
+}
+
+void print_backup_json(const neurofs::DatabaseBackupReport& report) {
+    std::cout << "{\"path\":" << json_string(report.path)
+              << ",\"schema_version\":" << report.schema_version
+              << ",\"file_bytes\":" << report.file_bytes << "}\n";
+}
+
+void print_restore_json(const neurofs::DatabaseRestoreReport& report) {
+    std::cout << "{\"source_path\":" << json_string(report.source_path)
+              << ",\"safety_backup_path\":";
+    if (report.safety_backup_path.empty()) {
+        std::cout << "null";
+    } else {
+        std::cout << json_string(report.safety_backup_path);
+    }
+    std::cout << ",\"source_schema_version\":" << report.source_schema_version
+              << ",\"target_schema_version\":" << report.target_schema_version
+              << ",\"can_commit\":" << (report.can_commit ? "true" : "false")
+              << ",\"committed\":" << (report.committed ? "true" : "false")
+              << ",\"reason\":" << json_string(report.reason) << "}\n";
+}
+
+void print_learn_report_json(const neurofs::LearnBatchReport& report) {
+    std::cout << "{\"protocol\":\"neurofs-learn-report/1\""
+              << ",\"committed\":" << (report.committed ? "true" : "false")
+              << ",\"source\":{\"id\":" << report.source.id
+              << ",\"kind\":" << json_string(report.source.kind)
+              << ",\"locator\":" << json_string(report.source.locator)
+              << ",\"display_name\":" << json_string(report.source.display_name)
+              << ",\"independence_key\":" << json_string(report.source.independence_key)
+              << ",\"reliability\":" << report.source.reliability << '}'
+              << ",\"item\":{\"id\":" << report.item.id
+              << ",\"source_id\":" << report.item.source_id
+              << ",\"external_ref\":" << json_string(report.item.external_ref)
+              << ",\"content_hash\":" << json_string(report.item.content_hash) << '}'
+              << ",\"changes\":{\"source_created\":"
+              << (report.source_created ? "true" : "false")
+              << ",\"item_created\":" << (report.item_created ? "true" : "false")
+              << ",\"new_nodes\":" << report.new_nodes
+              << ",\"new_edges\":" << report.new_edges
+              << ",\"new_evidence\":" << report.new_evidence
+              << ",\"strengthened\":" << report.strengthened
+              << ",\"weakened\":" << report.weakened
+              << ",\"unchanged\":" << report.unchanged << '}'
+              << ",\"claim_count\":" << report.claims.size() << ",\"claims\":[";
+    for (std::size_t index = 0; index < report.claims.size(); ++index) {
+        if (index != 0) {
+            std::cout << ',';
+        }
+        const auto& result = report.claims[index];
+        std::cout << "{\"subject\":";
+        print_node_json(result.subject);
+        std::cout << ",\"object\":";
+        print_node_json(result.object);
+        std::cout << ",\"relation\":" << json_string(result.observation.edge.relation)
+                  << ",\"stance\":"
+                  << json_string(stance_name(result.observation.evidence.stance))
+                  << ",\"change\":" << json_string(result.change)
+                  << ",\"previous_weight\":" << result.previous_weight
+                  << ",\"previous_confidence\":" << result.previous_confidence
+                  << ",\"weight\":" << result.observation.edge.weight
+                  << ",\"confidence\":" << result.observation.edge.confidence
+                  << ",\"edge_id\":" << result.observation.edge.id
+                  << ",\"evidence_id\":" << result.observation.evidence.id
+                  << ",\"support_count\":"
+                  << result.observation.summary.support_count
+                  << ",\"contradiction_count\":"
+                  << result.observation.summary.contradiction_count
+                  << ",\"observation\":{\"evidence_id\":"
+                  << result.observation.evidence.id
+                  << ",\"edge_id\":" << result.observation.edge.id
+                  << ",\"stance\":"
+                  << json_string(stance_name(result.observation.evidence.stance))
+                  << ",\"weight\":" << result.observation.edge.weight
+                  << ",\"confidence\":" << result.observation.edge.confidence
+                  << ",\"support_count\":"
+                  << result.observation.summary.support_count
+                  << ",\"contradiction_count\":"
+                  << result.observation.summary.contradiction_count
+                  << ",\"independence_groups\":"
+                  << result.observation.summary.independence_groups << "}}";
+    }
+    std::cout << "],\"identity_merged\":false}\n";
 }
 
 }  // namespace
@@ -811,6 +1046,37 @@ int main(int argc, char* argv[]) {
             return EXIT_SUCCESS;
         }
 
+        if ((args.size() == 3 || args.size() == 4) && args[0] == "learn" &&
+            args[1] == "batch") {
+            const bool commit = args.size() == 4 && args[3] == "--commit";
+            if (args.size() == 4 && !commit) {
+                throw std::invalid_argument("unknown option: " + args[3]);
+            }
+            const auto request = read_learn_manifest(args[2]);
+            const auto report = database.learn_batch(request, commit);
+            if (json_output) {
+                print_learn_report_json(report);
+            } else {
+                std::cout << (report.committed ? "learn batch committed" : "learn batch preview")
+                          << ": claims=" << report.claims.size()
+                          << " new_nodes=" << report.new_nodes
+                          << " new_edges=" << report.new_edges
+                          << " new_evidence=" << report.new_evidence
+                          << " strengthened=" << report.strengthened
+                          << " weakened=" << report.weakened
+                          << " unchanged=" << report.unchanged << '\n';
+                if (!report.committed) {
+                    std::cout << "no changes written; repeat with --commit to learn\n";
+                }
+                for (const auto& result : report.claims) {
+                    std::cout << result.subject.name << ' ' << result.observation.edge.relation
+                              << ' ' << result.object.name << " -> " << result.change
+                              << " confidence=" << result.observation.edge.confidence << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
         if (args.size() >= 2 && args[0] == "recall") {
             const auto node_id = parse_id(args[1], "node-id");
             int depth = 1;
@@ -1045,7 +1311,8 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_stats_json(stats);
             } else {
-                std::cout << "nodes=" << stats.node_count << " edges=" << stats.edge_count
+                std::cout << "schema=" << stats.schema_version
+                          << " nodes=" << stats.node_count << " edges=" << stats.edge_count
                           << " sources=" << stats.source_count
                           << " items=" << stats.information_item_count
                           << " evidence=" << stats.evidence_count << '\n'
@@ -1054,6 +1321,78 @@ int main(int argc, char* argv[]) {
                           << " reclaimable_bytes=" << stats.reclaimable_bytes << '\n';
             }
             return EXIT_SUCCESS;
+        }
+
+        if (args.size() == 2 && args[0] == "database" && args[1] == "version") {
+            if (json_output) {
+                std::cout << "{\"schema_version\":" << database.schema_version()
+                          << ",\"supported_schema_version\":"
+                          << neurofs::kCurrentSchemaVersion << "}\n";
+            } else {
+                std::cout << "schema_version=" << database.schema_version()
+                          << " supported_schema_version="
+                          << neurofs::kCurrentSchemaVersion << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 2 || args.size() == 3) && args[0] == "database" &&
+            args[1] == "check") {
+            const bool full = args.size() == 3 && args[2] == "--full";
+            if (args.size() == 3 && !full) {
+                throw std::invalid_argument("unknown option: " + args[2]);
+            }
+            const auto report = database.check_integrity(full);
+            if (json_output) {
+                print_check_json(report);
+            } else {
+                std::cout << "database check " << (report.ok ? "passed" : "failed")
+                          << ": mode=" << (report.full ? "full" : "quick")
+                          << " schema=" << report.schema_version
+                          << " foreign_key_violations="
+                          << report.foreign_key_violations << '\n';
+                for (const auto& message : report.messages) {
+                    std::cout << "- " << message << '\n';
+                }
+            }
+            return report.ok ? EXIT_SUCCESS : EXIT_FAILURE;
+        }
+
+        if (args.size() == 3 && args[0] == "database" && args[1] == "backup") {
+            const auto report = database.backup(args[2]);
+            if (json_output) {
+                print_backup_json(report);
+            } else {
+                std::cout << "database backup created: " << report.path
+                          << " schema=" << report.schema_version
+                          << " bytes=" << report.file_bytes << '\n';
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if ((args.size() == 3 || args.size() == 4) && args[0] == "database" &&
+            args[1] == "restore") {
+            const bool commit = args.size() == 4 && args[3] == "--commit";
+            if (args.size() == 4 && !commit) {
+                throw std::invalid_argument("unknown option: " + args[3]);
+            }
+            const auto report = database.restore(args[2], commit);
+            if (json_output) {
+                print_restore_json(report);
+            } else if (report.committed) {
+                std::cout << "database restored from " << report.source_path
+                          << " schema=" << report.target_schema_version << '\n'
+                          << "safety backup retained at " << report.safety_backup_path << '\n';
+            } else {
+                std::cout << "restore preview: source=" << report.source_path
+                          << " source_schema=" << report.source_schema_version
+                          << " can_commit=" << (report.can_commit ? "yes" : "no") << '\n'
+                          << report.reason << '\n';
+                if (report.can_commit) {
+                    std::cout << "no changes written; repeat with --commit to restore\n";
+                }
+            }
+            return report.can_commit ? EXIT_SUCCESS : EXIT_FAILURE;
         }
 
         if ((args.size() == 2 || args.size() == 3) && args[0] == "database" &&

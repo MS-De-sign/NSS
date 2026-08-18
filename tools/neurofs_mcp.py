@@ -11,14 +11,13 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Any
 import uuid
 
-import relation_semantics
-
-
 ROOT = Path(__file__).resolve().parents[1]
+NEUROFS_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_ACTIVITY_EVENTS = 5002
 TRACED_TOOLS = {
@@ -252,12 +251,87 @@ def _run_core(*arguments: str) -> Any:
         raise CoreError(f"core returned invalid JSON: {stdout}") from error
 
 
+LEARN_BATCH_INPUT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "source_kind": {"type": "string"},
+        "source_locator": {"type": "string"},
+        "source_name": {"type": "string"},
+        "independence_key": {"type": "string"},
+        "source_reliability": {"type": "number", "minimum": 0, "maximum": 1},
+        "external_ref": {"type": "string"},
+        "content_hash": {"type": "string"},
+        "content": {"type": "string", "description": "Used only for hashing; not persisted"},
+        "claims": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "subject_type": {"type": "string", "default": "concept"},
+                    "subject_name": {"type": "string"},
+                    "relation": {
+                        "type": "string",
+                        "description": "Canonical relation or a recognized grammatical alias",
+                    },
+                    "object_type": {"type": "string", "default": "concept"},
+                    "object_name": {"type": "string"},
+                    "stance": {
+                        "type": "string",
+                        "enum": ["support", "contradict"],
+                        "default": "support",
+                    },
+                    "extraction_confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "default": 1,
+                    },
+                },
+                "required": ["subject_name", "relation", "object_name"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["source_kind", "source_locator", "external_ref", "claims"],
+    "additionalProperties": False,
+}
+
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "neurofs_status",
         "description": "Show local NeuroFS record counts and database storage usage.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_database_check",
+        "description": (
+            "Check SQLite integrity and foreign-key consistency. Full mode scans the entire "
+            "database; the default quick check is faster."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"full": {"type": "boolean", "default": False}},
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "neurofs_database_backup",
+        "description": (
+            "Create and validate a consistent SQLite snapshot. Existing files are never "
+            "overwritten. Restore remains an explicit CLI-only operation."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}},
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False},
     },
     {
         "name": "neurofs_relation_catalog",
@@ -319,8 +393,9 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "neurofs_remember",
         "description": (
-            "Store one source-backed directed claim. This creates an association only; "
-            "it never merges the subject and object identities."
+            "Atomically store one source-backed directed claim and report whether records "
+            "were new, strengthened, weakened, or unchanged. This creates an association "
+            "only; it never merges the subject and object identities."
         ),
         "inputSchema": {
             "type": "object",
@@ -354,50 +429,23 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
     },
     {
+        "name": "neurofs_learning_plan",
+        "description": (
+            "Validate and preview an atomic source-backed learning batch without changing "
+            "the database. Returns the same versioned change report as remember_batch, "
+            "with committed=false. Use this before confirmed storage."
+        ),
+        "inputSchema": LEARN_BATCH_INPUT_SCHEMA,
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True},
+    },
+    {
         "name": "neurofs_remember_batch",
         "description": (
-            "Store multiple directed claims from one source item efficiently. Claims create "
-            "associations only and never merge concept identities."
+            "Atomically store multiple directed claims from one source item. Either source, "
+            "item, nodes, edges, and evidence all commit or none do. The result reports new, "
+            "strengthened, weakened, and unchanged claims. Identities are never merged."
         ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "source_kind": {"type": "string"},
-                "source_locator": {"type": "string"},
-                "source_name": {"type": "string"},
-                "independence_key": {"type": "string"},
-                "source_reliability": {"type": "number", "minimum": 0, "maximum": 1},
-                "external_ref": {"type": "string"},
-                "content_hash": {"type": "string"},
-                "content": {"type": "string", "description": "Used only for hashing; not persisted"},
-                "claims": {
-                    "type": "array",
-                    "minItems": 1,
-                    "maxItems": 500,
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "subject_type": {"type": "string", "default": "concept"},
-                            "subject_name": {"type": "string"},
-                            "relation": {"type": "string", "description": "Canonical relation or a recognized grammatical alias"},
-                            "object_type": {"type": "string", "default": "concept"},
-                            "object_name": {"type": "string"},
-                            "stance": {"type": "string", "enum": ["support", "contradict"], "default": "support"},
-                            "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
-                        },
-                        "required": ["subject_name", "relation", "object_name"],
-                        "additionalProperties": False,
-                    },
-                },
-            },
-            "required": [
-                "source_kind",
-                "source_locator",
-                "external_ref",
-                "claims",
-            ],
-            "additionalProperties": False,
-        },
+        "inputSchema": LEARN_BATCH_INPUT_SCHEMA,
         "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
     },
     {
@@ -531,81 +579,63 @@ def _required(arguments: dict[str, Any], name: str) -> Any:
     return value
 
 
-def _source_and_item(arguments: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _learn_manifest(arguments: dict[str, Any], claims: list[dict[str, Any]]) -> dict[str, Any]:
     content_hash = arguments.get("content_hash")
     if not content_hash:
         content = arguments.get("content")
         if content is None:
             raise CoreError("content_hash or content is required")
+        if not isinstance(content, str):
+            raise CoreError("content must be a string")
         content_hash = "sha256:" + hashlib.sha256(content.encode("utf-8")).hexdigest()
 
-    source_args = [
-        "source",
-        "get-or-create",
-        str(_required(arguments, "source_kind")),
-        str(_required(arguments, "source_locator")),
-    ]
+    source: dict[str, Any] = {
+        "kind": str(_required(arguments, "source_kind")),
+        "locator": str(_required(arguments, "source_locator")),
+        "reliability": arguments.get("source_reliability", 1.0),
+    }
     if arguments.get("source_name"):
-        source_args.extend(("--name", str(arguments["source_name"])))
+        source["name"] = str(arguments["source_name"])
     if arguments.get("independence_key"):
-        source_args.extend(("--independence-key", str(arguments["independence_key"])))
-    source_args.extend(
-        ("--reliability", str(arguments.get("source_reliability", 1.0)))
-    )
-    source = _run_core(*source_args)
-    item = _run_core(
-        "item",
-        "get-or-create",
-        str(source["id"]),
-        str(_required(arguments, "external_ref")),
-        str(content_hash),
-    )
-    return source, item
-
-
-def _store_claim(
-    item: dict[str, Any],
-    claim: dict[str, Any],
-    node_cache: dict[tuple[str, str], dict[str, Any]] | None = None,
-) -> dict[str, Any]:
-    cache = node_cache if node_cache is not None else {}
-    subject_type = str(claim.get("subject_type", "concept"))
-    subject_name = str(_required(claim, "subject_name"))
-    object_type = str(claim.get("object_type", "concept"))
-    object_name = str(_required(claim, "object_name"))
-    subject_key = (subject_type, subject_name)
-    object_key = (object_type, object_name)
-    subject = cache.get(subject_key)
-    if subject is None:
-        subject = _run_core("node", "get-or-create", subject_type, subject_name)
-        cache[subject_key] = subject
-    object_node = cache.get(object_key)
-    if object_node is None:
-        object_node = _run_core("node", "get-or-create", object_type, object_name)
-        cache[object_key] = object_node
-    observation = _run_core(
-        "evidence",
-        "observe",
-        str(item["id"]),
-        str(subject["id"]),
-        str(object_node["id"]),
-        relation_semantics.canonicalize_relation(str(_required(claim, "relation"))),
-        str(claim.get("stance", "support")),
-        "--confidence",
-        str(claim.get("extraction_confidence", 1.0)),
-    )
+        source["independence_key"] = str(arguments["independence_key"])
     return {
-        "subject": subject,
-        "object": object_node,
-        "observation": observation,
-        "identity_merged": False,
+        "protocol": "neurofs-learn/1",
+        "source": source,
+        "item": {
+            "external_ref": str(_required(arguments, "external_ref")),
+            "content_hash": str(content_hash),
+        },
+        "claims": claims,
     }
 
 
+def _run_learn_batch(
+    arguments: dict[str, Any], claims: list[dict[str, Any]], *, commit: bool
+) -> dict[str, Any]:
+    manifest = _learn_manifest(arguments, claims)
+    with tempfile.TemporaryDirectory(prefix="neurofs-learn-") as temporary:
+        manifest_path = Path(temporary) / "manifest.json"
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        command = ["learn", "batch", str(manifest_path)]
+        if commit:
+            command.append("--commit")
+        return _run_core(*command)
+
+
 def _remember(arguments: dict[str, Any]) -> dict[str, Any]:
-    source, item = _source_and_item(arguments)
-    stored = _store_claim(item, arguments)
-    return {"source": source, "item": item, **stored}
+    report = _run_learn_batch(arguments, [arguments], commit=True)
+    return {
+        "protocol": report["protocol"],
+        "source": report["source"],
+        "item": report["item"],
+        **report["claims"][0],
+        "changes": report["changes"],
+        "committed": report["committed"],
+        "identity_merged": False,
+    }
 
 
 def _remember_batch(arguments: dict[str, Any]) -> dict[str, Any]:
@@ -614,16 +644,16 @@ def _remember_batch(arguments: dict[str, Any]) -> dict[str, Any]:
         raise CoreError("claims must be a non-empty array")
     if len(claims) > 500:
         raise CoreError("claims must contain at most 500 entries")
-    source, item = _source_and_item(arguments)
-    node_cache: dict[tuple[str, str], dict[str, Any]] = {}
-    stored = [_store_claim(item, claim, node_cache) for claim in claims]
-    return {
-        "source": source,
-        "item": item,
-        "claim_count": len(stored),
-        "claims": stored,
-        "identity_merged": False,
-    }
+    return _run_learn_batch(arguments, claims, commit=True)
+
+
+def _learning_plan(arguments: dict[str, Any]) -> dict[str, Any]:
+    claims = _required(arguments, "claims")
+    if not isinstance(claims, list) or not claims:
+        raise CoreError("claims must be a non-empty array")
+    if len(claims) > 500:
+        raise CoreError("claims must contain at most 500 entries")
+    return _run_learn_batch(arguments, claims, commit=False)
 
 
 def _resolve_tool_node(arguments: dict[str, Any]) -> tuple[int, dict[str, Any] | None]:
@@ -713,6 +743,13 @@ def _call_tool_impl(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         stats["database_path"] = str(_database_path())
         stats["core_path"] = str(_core_path())
         return stats
+    if name == "neurofs_database_check":
+        command = ["database", "check"]
+        if arguments.get("full", False):
+            command.append("--full")
+        return _run_core(*command)
+    if name == "neurofs_database_backup":
+        return _run_core("database", "backup", str(_required(arguments, "path")))
     if name == "neurofs_relation_catalog":
         return {
             "relations": _run_core("relation", "list"),
@@ -750,6 +787,8 @@ def _call_tool_impl(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         }
     if name == "neurofs_remember":
         return _remember(arguments)
+    if name == "neurofs_learning_plan":
+        return _learning_plan(arguments)
     if name == "neurofs_remember_batch":
         return _remember_batch(arguments)
     if name == "neurofs_recall":
@@ -770,6 +809,7 @@ def _call_tool_impl(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         if answer.get("status") != "ok":
             return answer
         return {
+            "protocol": answer["context_package"]["protocol"],
             "status": "ok",
             "question": answer["question"],
             "subject": answer["subject"],
@@ -825,12 +865,13 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             {
                 "protocolVersion": protocol,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "neurofs", "version": "0.9.2"},
+                "serverInfo": {"name": "neurofs", "version": NEUROFS_VERSION},
                 "instructions": (
                     "NeuroFS stores source-backed associations, never implicit identity. "
                     "Do not infer or write IST/same_as from similarity, shared neighbors, or "
                     "multi-hop recall. Store only when the user asks to learn or remember. "
-                    "Use remember_batch for multiple claims from one item, activate for "
+                    "Use learning_plan to validate and preview claims without writing. Use "
+                    "remember_batch only after storage is confirmed. Use activate for "
                     "budgeted associative traversal, context for compact AI input, answer "
                     "for source-backed questions, and relation_catalog for canonical "
                     "relation semantics, use resolve for canonical names and curated aliases, "

@@ -50,6 +50,11 @@ Zu jeder angezeigten direkten Aussage werden die verfügbaren Evidenzdetails aus
 Extraktions-Confidence und Quellenzuverlässigkeit. Eine manuell angelegte Kante ohne
 Evidenz bleibt sichtbar, hat aber eine leere Provenienzliste.
 
+Seit dem vierten 1.0-Arbeitspaket werden Unterstützung und Widerspruch zusätzlich in
+`support_evidence` und `contradicting_evidence` getrennt. `evidence_summary` nennt
+beide Anzahlen und die Zahl unabhängiger Herkunftsgruppen. Die Textantwort zeigt die
+aktuelle Edge-Confidence und weist vorhandene Widersprüche ausdrücklich aus.
+
 ## Indirekte Assoziationen
 
 Ergebnisse ab Tiefe 2 werden nicht zu Sätzen umgedeutet. Die Ausgabe zeigt stattdessen
@@ -102,10 +107,11 @@ MCP:
 }
 ```
 
-Die strukturierte Antwort enthält `focus`, `direct`, `indirect`, `answer_text`,
-Pfade, Scores und Evidenz. Dadurch kann ein Client die deterministische Textantwort
-direkt anzeigen oder die belegten Daten später in einer eigenen Oberfläche
-darstellen.
+Die strukturierte Antwort verwendet `neurofs-answer/1` und enthält `focus`,
+`direct`, `indirect`, `answer_text`, Pfade, Scores, Confidence sowie getrennte
+Unterstützung und Widersprüche. Das KI-Kontextpaket verwendet
+`neurofs-context/1`. Dadurch kann ein Client die deterministische Textantwort direkt
+anzeigen oder die belegten Daten später in einer eigenen Oberfläche darstellen.
 
 ## Bewusste Grenzen
 
@@ -119,3 +125,39 @@ darstellen.
 0.6 beantwortet daher präzise, was NeuroFS zu einem Begriff gespeichert und
 assoziiert hat. Es behauptet nicht, dass diese Teilmenge bereits das gesamte Wissen
 über den Begriff darstellt.
+
+## Praxisbeispiel: Fakt und Assoziation auseinanderhalten
+
+Für den Graphen
+
+```text
+Feuer ──ERZEUGT──> Wärme <──ERZEUGT── Heizung
+```
+
+liefert
+
+```powershell
+.\scripts\ask.ps1 "Was ist Feuer?" --depth 2 --limit 10
+```
+
+beispielsweise:
+
+```text
+Direkte Aussagen:
+- Feuer ERZEUGT Wärme. Confidence: 0.90.
+
+Indirekte Assoziationen:
+- Heizung über Feuer → Wärme ← Heizung; Score: 0.58.
+  Dieser Pfad ist kein direkter Fakt und keine Identitätsaussage.
+```
+
+In der JSON-Ausgabe steht derselbe Unterschied in getrennten Feldern:
+
+```json
+{
+  "direct": [{"relation":"ERZEUGT","target":{"name":"Wärme"}}],
+  "indirect": [{"target":{"name":"Heizung"},"depth":2}],
+  "identity_inferred": false,
+  "recall_persisted_as_fact": false
+}
+```

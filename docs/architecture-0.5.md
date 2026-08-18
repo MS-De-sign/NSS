@@ -133,3 +133,35 @@ Cloud-Modell oder ein lokales Modell ausgetauscht werden, ohne Schema oder Core 
 Diese Grenzen halten den ersten Schritt prüfbar. PDF und Websites werden später zu
 Textadaptern vor derselben Ingestion-Schnittstelle; ein Anbieteradapter ersetzt nur
 die Analysefunktion.
+
+## Praxisbeispiel: Text zuerst prüfen
+
+```powershell
+.\scripts\analyze.ps1 text "Feuer erzeugt Wärme. Feuer benötigt Sauerstoff."
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+committed: false
+chunks: 1
+claims: 2
+Feuer --ERZEUGT--> Wärme
+Feuer --BENÖTIGT--> Sauerstoff
+```
+
+Die Datenbank ist nach dieser Vorschau unverändert. Erst der bestätigte Aufruf
+schreibt beide Claims gemeinsam:
+
+```powershell
+.\scripts\analyze.ps1 text "Feuer erzeugt Wärme. Feuer benötigt Sauerstoff." --commit
+```
+
+```text
+committed: true
+new_nodes: 3  new_edges: 2  new_evidence: 2
+```
+
+Bei einer Datei wird `text` lediglich durch `file .\wissen.txt` ersetzt. Erkennt der
+kleine Referenz-Analyzer keinen eindeutigen Satz, meldet die Vorschau null Claims,
+statt eine Relation zu erraten.

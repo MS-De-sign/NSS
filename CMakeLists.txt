@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(NeuroFS VERSION 0.9.2 LANGUAGES C CXX)
+project(NeuroFS VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -67,6 +67,36 @@ if(NEUROFS_BUILD_TESTS)
             NAME neurofs_activation_tests
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/activation_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_database_admin_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/database_admin_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_learn_batch_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/learn_batch_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_benchmark_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_release_e2e_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/release_e2e_tests.py
+                    --neurofs $<TARGET_FILE:neurofs>
+        )
+        add_test(
+            NAME neurofs_package_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/package_tests.py
                     --neurofs $<TARGET_FILE:neurofs>
         )
         add_test(

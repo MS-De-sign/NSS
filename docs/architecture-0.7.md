@@ -80,3 +80,28 @@ verantwortlich.
 - Der Katalog führt keine Identitätsverschmelzung aus.
 - Bestehende benutzerdefinierte Relationsnamen werden nicht automatisch migriert.
 - Transitive, inverse und symmetrische Metadaten erzeugen keine neuen Edges.
+
+## Praxisbeispiel: sprachliche Variante kanonisieren
+
+```powershell
+.\scripts\neurofs.ps1 relation describe KÖNNEN_VERURSACHEN
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+KANN_VERURSACHEN family=causal base=VERURSACHT modality=possible
+polarity=positive direction=directed transitive=no
+```
+
+Beim folgenden Anlegen wird deshalb der kanonische Name gespeichert:
+
+```powershell
+.\scripts\neurofs.ps1 link create 10 11 "können verursachen" --confidence 0.8
+```
+
+```text
+edge ...: 10 --KANN_VERURSACHEN--> 11
+```
+
+Aus der möglichen Aussage entsteht weder `VERURSACHT` noch eine weitere Kante.

@@ -69,18 +69,21 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"]["version"] == "0.9.2"
+        assert initialized["serverInfo"]["version"] == "1.0.0"
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
         names = {tool["name"] for tool in tools}
         assert names == {
             "neurofs_status",
+            "neurofs_database_check",
+            "neurofs_database_backup",
             "neurofs_relation_catalog",
             "neurofs_resolve",
             "neurofs_alias_add",
             "neurofs_hygiene_audit",
             "neurofs_remember",
+            "neurofs_learning_plan",
             "neurofs_remember_batch",
             "neurofs_recall",
             "neurofs_activate",
@@ -102,7 +105,47 @@ def main() -> int:
         audit = call("neurofs_hygiene_audit", {})
         assert audit == {"repairs": [], "database_changed": False}
 
+        learning_plan = call(
+            "neurofs_learning_plan",
+            {
+                "source_kind": "document",
+                "source_locator": "example-a",
+                "external_ref": "sentence-1",
+                "content": "Feuer erzeugt Wärme.",
+                "claims": [
+                    {
+                        "subject_name": "Feuer",
+                        "relation": "ERZEUGT",
+                        "object_name": "Wärme",
+                        "stance": "support",
+                        "extraction_confidence": 0.9,
+                    }
+                ],
+            },
+        )
+        assert learning_plan["protocol"] == "neurofs-learn-report/1"
+        assert learning_plan["committed"] is False
+        assert learning_plan["changes"]["new_nodes"] == 2
+        empty_after_plan = call("neurofs_status", {})
+        assert empty_after_plan["nodes"] == 0
+        assert empty_after_plan["edges"] == 0
+        assert empty_after_plan["evidence"] == 0
+
         fire = call(
+            "neurofs_remember",
+            {
+                "source_kind": "document",
+                "source_locator": "example-a",
+                "external_ref": "sentence-1",
+                "content": "Feuer erzeugt Wärme.",
+                "subject_name": "Feuer",
+                "relation": "ERZEUGT",
+                "object_name": "Wärme",
+                "stance": "support",
+                "extraction_confidence": 0.9,
+            },
+        )
+        fire_repeated = call(
             "neurofs_remember",
             {
                 "source_kind": "document",
@@ -138,7 +181,13 @@ def main() -> int:
             },
         )
         assert fire["identity_merged"] is False
+        assert fire["protocol"] == "neurofs-learn-report/1"
+        assert fire["committed"] is True
+        assert fire["changes"]["new_evidence"] == 1
+        assert fire_repeated["changes"]["new_evidence"] == 0
+        assert fire_repeated["changes"]["unchanged"] == 1
         assert heater["claim_count"] == 2
+        assert heater["changes"]["new_evidence"] == 2
         assert fire["subject"]["id"] != heater["claims"][0]["subject"]["id"]
 
         alias = call(
@@ -201,6 +250,7 @@ def main() -> int:
             "neurofs_answer",
             {"question": "Was ist Feuer?", "depth": 2, "limit": 20, "min_score": 0},
         )
+        assert answered["protocol"] == "neurofs-answer/1"
         assert answered["status"] == "ok"
         assert answered["focus"]["name"] == "Feuer"
         assert any(entry["node"]["name"] == "Wärme" for entry in answered["direct"])
@@ -208,6 +258,8 @@ def main() -> int:
         assert answered["identity_inferred"] is False
         assert answered["activation"]["activation_budget"] == 256
         assert answered["context_package"]["constraints"]["indirect_paths_are_facts"] is False
+        assert answered["context_package"]["protocol"] == "neurofs-context/1"
+        assert "evidence_summary" in answered["context_package"]["direct_facts"][0]
         answer_trace = json.loads((activity_dir / "latest.json").read_text(encoding="utf-8"))
         assert answer_trace["tool"] == "neurofs_answer"
         assert answer_trace["query"] == "Was ist Feuer?"
@@ -222,6 +274,7 @@ def main() -> int:
             },
         )
         package = context["context_package"]
+        assert context["protocol"] == "neurofs-context/1"
         assert package["query_profile"] == {
             "relation_family": "causal",
             "direction": "in",
@@ -238,9 +291,19 @@ def main() -> int:
         assert explained["evidence"][0]["source_locator"] == "example-a"
 
         status = call("neurofs_status", {})
+        assert status["schema_version"] == 1
         assert status["nodes"] == 4
         assert status["edges"] == 3
         assert status["evidence"] == 3
+        database_check = call("neurofs_database_check", {"full": True})
+        assert database_check["ok"] is True
+        assert database_check["schema_version"] == 1
+        mcp_backup_path = Path(temporary) / "mcp-backup.db"
+        database_backup = call(
+            "neurofs_database_backup", {"path": str(mcp_backup_path)}
+        )
+        assert database_backup["schema_version"] == 1
+        assert mcp_backup_path.is_file()
         optimized = call("neurofs_optimize", {"vacuum": False})
         assert optimized["nodes"] == status["nodes"]
 

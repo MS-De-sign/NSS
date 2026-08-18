@@ -19,6 +19,8 @@ from urllib.parse import parse_qs, urlparse
 
 
 UI_ROOT = Path(__file__).resolve().parent
+APP_ROOT = UI_ROOT.parent
+NEUROFS_VERSION = (APP_ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def default_database_path(
@@ -226,7 +228,7 @@ def read_activity(activity_dir: Path, known_latest_run: str = "") -> dict:
 
 
 class VisualizerHandler(BaseHTTPRequestHandler):
-    server_version = "NeuroFSVisualizer/0.9.2"
+    server_version = f"NeuroFSVisualizer/{NEUROFS_VERSION}"
 
     def log_message(self, format: str, *args) -> None:
         if self.path.startswith("/api/activity"):

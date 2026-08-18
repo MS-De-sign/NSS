@@ -4,11 +4,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <functional>
+#include <initializer_list>
 #include <limits>
 #include <map>
+#include <memory>
 #include <queue>
 #include <stdexcept>
 #include <string>
@@ -21,6 +24,8 @@ namespace neurofs {
 namespace {
 
 constexpr double kDepthDecay = 0.85;
+
+using SqliteHandle = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 
 double modality_factor(const std::string& modality) {
     if (modality == "possible") {
@@ -108,6 +113,100 @@ std::int64_t scalar_int64(sqlite3* db, const char* sql) {
         throw std::runtime_error("database statistic could not be read");
     }
     return sqlite3_column_int64(statement.get(), 0);
+}
+
+std::string text_column(sqlite3_stmt* statement, int index);
+
+int read_schema_version(sqlite3* db) {
+    return static_cast<int>(scalar_int64(db, "PRAGMA user_version;"));
+}
+
+SqliteHandle open_database_file(const std::string& path, int flags) {
+    sqlite3* raw = nullptr;
+    const int result = sqlite3_open_v2(path.c_str(), &raw, flags, nullptr);
+    if (result != SQLITE_OK) {
+        const std::string error = raw ? sqlite3_errmsg(raw) : "could not open database";
+        sqlite3_close(raw);
+        throw std::runtime_error(error);
+    }
+    return SqliteHandle(raw, sqlite3_close);
+}
+
+void copy_database(sqlite3* source, sqlite3* destination) {
+    sqlite3_backup* backup = sqlite3_backup_init(destination, "main", source, "main");
+    if (!backup) {
+        throw std::runtime_error(sqlite3_errmsg(destination));
+    }
+
+    int result = SQLITE_OK;
+    int retries = 0;
+    do {
+        result = sqlite3_backup_step(backup, -1);
+        if ((result == SQLITE_BUSY || result == SQLITE_LOCKED) && retries++ < 50) {
+            sqlite3_sleep(10);
+        }
+    } while ((result == SQLITE_BUSY || result == SQLITE_LOCKED) && retries <= 50);
+
+    const int finish_result = sqlite3_backup_finish(backup);
+    if (result != SQLITE_DONE || finish_result != SQLITE_OK) {
+        throw std::runtime_error(sqlite3_errmsg(destination));
+    }
+}
+
+DatabaseCheckReport check_connection(sqlite3* db, bool full) {
+    DatabaseCheckReport report{
+        read_schema_version(db), kCurrentSchemaVersion, full, true, 0, {}};
+    Statement integrity(db, full ? "PRAGMA integrity_check;" : "PRAGMA quick_check;");
+    while (integrity.step_row()) {
+        const std::string message = text_column(integrity.get(), 0);
+        if (message != "ok") {
+            report.messages.push_back(message);
+        }
+    }
+
+    Statement foreign_keys(db, "PRAGMA foreign_key_check;");
+    while (foreign_keys.step_row()) {
+        ++report.foreign_key_violations;
+        report.messages.push_back(
+            "foreign key violation: table=" + text_column(foreign_keys.get(), 0) +
+            " rowid=" + std::to_string(sqlite3_column_int64(foreign_keys.get(), 1)) +
+            " parent=" + text_column(foreign_keys.get(), 2));
+    }
+    report.ok = report.messages.empty() && report.foreign_key_violations == 0;
+    return report;
+}
+
+std::filesystem::path unique_sidecar_path(const std::filesystem::path& base,
+                                          const std::string& label) {
+    const auto stamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+                           std::chrono::system_clock::now().time_since_epoch())
+                           .count();
+    for (int attempt = 0; attempt < 1000; ++attempt) {
+        std::filesystem::path candidate =
+            base.string() + "." + label + "-" + std::to_string(stamp) + "-" +
+            std::to_string(attempt) + ".db";
+        if (!std::filesystem::exists(candidate)) {
+            return candidate;
+        }
+    }
+    throw std::runtime_error("could not allocate a unique database sidecar path");
+}
+
+void remove_database_files(const std::filesystem::path& path) {
+    std::error_code ignored;
+    std::filesystem::remove(path, ignored);
+    std::filesystem::remove(path.string() + "-wal", ignored);
+    std::filesystem::remove(path.string() + "-shm", ignored);
+}
+
+bool same_file_path(const std::filesystem::path& left, const std::filesystem::path& right) {
+    std::error_code error;
+    if (std::filesystem::exists(left, error) && !error &&
+        std::filesystem::exists(right, error) && !error) {
+        return std::filesystem::equivalent(left, right, error) && !error;
+    }
+    return std::filesystem::absolute(left).lexically_normal() ==
+           std::filesystem::absolute(right).lexically_normal();
 }
 
 std::int64_t file_size_or_zero(const std::string& path) {
@@ -484,6 +583,29 @@ bool table_has_column(sqlite3* db, const std::string& table, const std::string& 
     return false;
 }
 
+bool table_exists(sqlite3* db, const std::string& table) {
+    Statement statement(db, R"sql(
+        SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;
+    )sql");
+    statement.bind(1, table);
+    return statement.step_row();
+}
+
+bool has_current_schema(sqlite3* db) {
+    for (const char* table : {"nodes", "node_aliases", "edges", "relation_definitions",
+                              "information_sources", "information_items", "edge_evidence",
+                              "schema_migrations"}) {
+        if (!table_exists(db, table)) {
+            return false;
+        }
+    }
+    Statement migration(db, R"sql(
+        SELECT 1 FROM schema_migrations WHERE version = ?;
+    )sql");
+    migration.bind(1, static_cast<std::int64_t>(kCurrentSchemaVersion));
+    return migration.step_row();
+}
+
 Edge select_edge(sqlite3* db, EdgeId id) {
     Statement select(db, R"sql(
         SELECT id, source_node_id, target_node_id, relation, weight, confidence,
@@ -548,6 +670,13 @@ Database::Database(const std::string& path) : path_(path) {
     try {
         execute(db_, "PRAGMA foreign_keys = ON;");
         execute(db_, "PRAGMA busy_timeout = 5000;");
+        const int stored_schema_version = read_schema_version(db_);
+        if (stored_schema_version > kCurrentSchemaVersion) {
+            throw std::runtime_error(
+                "database schema version " + std::to_string(stored_schema_version) +
+                " is newer than this NeuroFS core supports (" +
+                std::to_string(kCurrentSchemaVersion) + ")");
+        }
         execute(db_, "PRAGMA journal_mode = WAL;");
         execute(db_, "PRAGMA synchronous = NORMAL;");
         execute(db_, "PRAGMA temp_store = MEMORY;");
@@ -562,7 +691,25 @@ Database::Database(const std::string& path) : path_(path) {
 Database::~Database() { sqlite3_close(db_); }
 
 void Database::initialize_schema() {
-    execute(db_, R"sql(
+    const int stored_schema_version = read_schema_version(db_);
+    if (stored_schema_version > kCurrentSchemaVersion) {
+        throw std::runtime_error(
+            "database schema version " + std::to_string(stored_schema_version) +
+            " is newer than this NeuroFS core supports (" +
+                std::to_string(kCurrentSchemaVersion) + ")");
+    }
+    if (stored_schema_version == kCurrentSchemaVersion) {
+        if (!has_current_schema(db_)) {
+            throw std::runtime_error(
+                "database declares the current schema version but required NeuroFS tables "
+                "or migration records are missing");
+        }
+        return;
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        execute(db_, R"sql(
         CREATE TABLE IF NOT EXISTS nodes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             type TEXT NOT NULL CHECK(length(trim(type)) > 0),
@@ -645,6 +792,12 @@ void Database::initialize_schema() {
                 CHECK(extraction_confidence >= 0.0 AND extraction_confidence <= 1.0),
             created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
             UNIQUE(edge_id, information_item_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INTEGER PRIMARY KEY CHECK(version > 0),
+            application_version TEXT NOT NULL CHECK(length(trim(application_version)) > 0),
+            applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
         );
 
         CREATE INDEX IF NOT EXISTS idx_edges_source_weight
@@ -750,7 +903,7 @@ void Database::initialize_schema() {
             ('WIRD_CHEMISCH_BESCHRIEBEN_ALS', 'classification',
              'WIRD_CHEMISCH_BESCHRIEBEN_ALS', 'asserted', 'positive', 'directed', '', 0,
              'Fachspezifische Beschreibung');
-    )sql");
+        )sql");
 
     if (!table_has_column(db_, "nodes", "normalized_name")) {
         execute(db_, "ALTER TABLE nodes ADD COLUMN normalized_name TEXT;");
@@ -821,6 +974,17 @@ void Database::initialize_schema() {
     } catch (const std::runtime_error&) {
         throw std::runtime_error(
             "existing nodes contain duplicate type/name concepts after normalization");
+    }
+
+        execute(db_, R"sql(
+            INSERT OR IGNORE INTO schema_migrations(version, application_version)
+            VALUES (1, '1.0');
+            PRAGMA user_version = 1;
+        )sql");
+        execute(db_, "COMMIT;");
+    } catch (...) {
+        sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
     }
 }
 
@@ -1681,7 +1845,10 @@ ObservationResult Database::observe(InformationItemId information_item_id,
         }
     }
 
-    execute(db_, "BEGIN IMMEDIATE;");
+    const bool owns_transaction = sqlite3_get_autocommit(db_) != 0;
+    if (owns_transaction) {
+        execute(db_, "BEGIN IMMEDIATE;");
+    }
     try {
         EdgeId edge_id = 0;
         {
@@ -1757,8 +1924,132 @@ ObservationResult Database::observe(InformationItemId information_item_id,
 
         const Edge edge = recompute_edge(edge_id);
         const EvidenceSummary summary = evidence_summary(edge_id);
-        execute(db_, "COMMIT;");
+        if (owns_transaction) {
+            execute(db_, "COMMIT;");
+        }
         return ObservationResult{edge, evidence, summary};
+    } catch (...) {
+        if (owns_transaction) {
+            sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        }
+        throw;
+    }
+}
+
+LearnBatchReport Database::learn_batch(const LearnBatchRequest& request, bool commit) {
+    if (request.claims.empty()) {
+        throw std::invalid_argument("learn batch requires at least one claim");
+    }
+    if (request.claims.size() > 500) {
+        throw std::invalid_argument("learn batch accepts at most 500 claims");
+    }
+    if (!std::isfinite(request.source_reliability) || request.source_reliability < 0.0 ||
+        request.source_reliability > 1.0) {
+        throw std::invalid_argument("source reliability must be between 0 and 1");
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        const std::int64_t nodes_before = scalar_int64(db_, "SELECT COUNT(*) FROM nodes;");
+        const std::int64_t edges_before = scalar_int64(db_, "SELECT COUNT(*) FROM edges;");
+        const std::int64_t evidence_before =
+            scalar_int64(db_, "SELECT COUNT(*) FROM edge_evidence;");
+        const std::int64_t sources_before =
+            scalar_int64(db_, "SELECT COUNT(*) FROM information_sources;");
+        const std::int64_t items_before =
+            scalar_int64(db_, "SELECT COUNT(*) FROM information_items;");
+
+        const InformationSource source = get_or_create_source(
+            request.source_kind, request.source_locator, request.source_name,
+            request.independence_key, request.source_reliability);
+        const InformationItem item = get_or_create_information_item(
+            source.id, request.external_ref, request.content_hash);
+
+        std::vector<LearnClaimResult> results;
+        results.reserve(request.claims.size());
+        std::int64_t strengthened = 0;
+        std::int64_t weakened = 0;
+        std::int64_t unchanged = 0;
+
+        for (const LearnClaim& claim : request.claims) {
+            const Node subject = get_or_create_node(claim.subject_type, claim.subject_name);
+            const Node object = get_or_create_node(claim.object_type, claim.object_name);
+            const std::string relation = canonicalize_relation(claim.relation);
+
+            std::optional<Edge> previous_edge;
+            {
+                Statement existing_edge(db_, R"sql(
+                    SELECT id FROM edges
+                    WHERE source_node_id = ? AND target_node_id = ? AND relation = ?;
+                )sql");
+                existing_edge.bind(1, subject.id);
+                existing_edge.bind(2, object.id);
+                existing_edge.bind(3, relation);
+                if (existing_edge.step_row()) {
+                    previous_edge =
+                        select_edge(db_, sqlite3_column_int64(existing_edge.get(), 0));
+                }
+            }
+
+            bool evidence_existed = false;
+            if (previous_edge) {
+                Statement existing_evidence(db_, R"sql(
+                    SELECT 1 FROM edge_evidence
+                    WHERE edge_id = ? AND information_item_id = ?;
+                )sql");
+                existing_evidence.bind(1, previous_edge->id);
+                existing_evidence.bind(2, item.id);
+                evidence_existed = existing_evidence.step_row();
+            }
+
+            const ObservationResult observation = observe(
+                item.id, subject.id, object.id, relation, claim.stance,
+                claim.extraction_confidence);
+            std::string change = "new";
+            const double previous_weight = previous_edge ? previous_edge->weight : 0.0;
+            const double previous_confidence = previous_edge ? previous_edge->confidence : 0.0;
+            if (previous_edge) {
+                if (evidence_existed ||
+                    std::abs(observation.edge.confidence - previous_edge->confidence) <= 1e-12) {
+                    change = "unchanged";
+                    ++unchanged;
+                } else if (observation.edge.confidence > previous_edge->confidence) {
+                    change = "strengthened";
+                    ++strengthened;
+                } else {
+                    change = "weakened";
+                    ++weakened;
+                }
+            }
+            results.push_back(LearnClaimResult{subject, object, observation, change,
+                                               previous_weight, previous_confidence});
+        }
+
+        const std::int64_t nodes_after = scalar_int64(db_, "SELECT COUNT(*) FROM nodes;");
+        const std::int64_t edges_after = scalar_int64(db_, "SELECT COUNT(*) FROM edges;");
+        const std::int64_t evidence_after =
+            scalar_int64(db_, "SELECT COUNT(*) FROM edge_evidence;");
+        const std::int64_t sources_after =
+            scalar_int64(db_, "SELECT COUNT(*) FROM information_sources;");
+        const std::int64_t items_after =
+            scalar_int64(db_, "SELECT COUNT(*) FROM information_items;");
+
+        LearnBatchReport report{
+            source,
+            item,
+            commit,
+            sources_after > sources_before,
+            items_after > items_before,
+            nodes_after - nodes_before,
+            edges_after - edges_before,
+            evidence_after - evidence_before,
+            strengthened,
+            weakened,
+            unchanged,
+            std::move(results),
+        };
+        execute(db_, commit ? "COMMIT;" : "ROLLBACK;");
+        return report;
     } catch (...) {
         sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
         throw;
@@ -2167,11 +2458,165 @@ ActivationReport Database::activate(NodeId node_id, const ActivationOptions& opt
     }
 }
 
+int Database::schema_version() const { return read_schema_version(db_); }
+
+DatabaseCheckReport Database::check_integrity(bool full) const {
+    return check_connection(db_, full);
+}
+
+DatabaseBackupReport Database::backup(const std::string& destination_path) const {
+    if (destination_path.empty()) {
+        throw std::invalid_argument("backup path must not be empty");
+    }
+    const std::filesystem::path destination(destination_path);
+    if (path_ != ":memory:" && same_file_path(path_, destination)) {
+        throw std::invalid_argument("backup path must differ from the active database");
+    }
+    if (std::filesystem::exists(destination)) {
+        throw std::invalid_argument("backup path already exists; choose a new file");
+    }
+
+    std::error_code filesystem_error;
+    if (!destination.parent_path().empty()) {
+        std::filesystem::create_directories(destination.parent_path(), filesystem_error);
+        if (filesystem_error) {
+            throw std::runtime_error("could not create backup directory: " +
+                                     filesystem_error.message());
+        }
+    }
+
+    const std::filesystem::path temporary = unique_sidecar_path(destination, "tmp");
+    try {
+        auto destination_db = open_database_file(
+            temporary.string(), SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+        execute(destination_db.get(), "PRAGMA busy_timeout = 5000;");
+        copy_database(db_, destination_db.get());
+        const auto integrity = check_connection(destination_db.get(), true);
+        if (!integrity.ok || integrity.schema_version != kCurrentSchemaVersion) {
+            throw std::runtime_error("created backup did not pass validation");
+        }
+        destination_db.reset();
+        std::filesystem::rename(temporary, destination);
+    } catch (...) {
+        std::filesystem::remove(temporary, filesystem_error);
+        throw;
+    }
+
+    return DatabaseBackupReport{
+        destination.string(), schema_version(), file_size_or_zero(destination.string())};
+}
+
+DatabaseRestoreReport Database::restore(const std::string& source_path, bool commit) {
+    if (source_path.empty()) {
+        throw std::invalid_argument("restore source path must not be empty");
+    }
+    if (path_ == ":memory:") {
+        throw std::invalid_argument("restore requires a file-backed active database");
+    }
+
+    const std::filesystem::path source_file(source_path);
+    if (!std::filesystem::exists(source_file)) {
+        throw std::invalid_argument("restore source does not exist");
+    }
+    if (same_file_path(path_, source_file)) {
+        throw std::invalid_argument("restore source must differ from the active database");
+    }
+
+    auto source_db = open_database_file(source_file.string(), SQLITE_OPEN_READONLY);
+    execute(source_db.get(), "PRAGMA busy_timeout = 5000;");
+    const int source_schema_version = read_schema_version(source_db.get());
+    if (source_schema_version > kCurrentSchemaVersion) {
+        return DatabaseRestoreReport{
+            source_file.string(), {}, source_schema_version, schema_version(), false, false,
+            "backup schema is newer than this NeuroFS core supports"};
+    }
+    const bool has_legacy_core =
+        table_exists(source_db.get(), "nodes") && table_exists(source_db.get(), "edges");
+    const bool has_versioned_core =
+        source_schema_version == 0 || has_current_schema(source_db.get());
+    if (!has_legacy_core || !has_versioned_core) {
+        return DatabaseRestoreReport{
+            source_file.string(), {}, source_schema_version, schema_version(), false, false,
+            "source is a valid SQLite file but not a supported NeuroFS database"};
+    }
+    const auto source_integrity = check_connection(source_db.get(), true);
+    if (!source_integrity.ok) {
+        return DatabaseRestoreReport{
+            source_file.string(), {}, source_schema_version, schema_version(), false, false,
+            "backup failed integrity or foreign-key validation"};
+    }
+
+    if (source_schema_version < kCurrentSchemaVersion) {
+        const std::filesystem::path migration_preview = unique_sidecar_path(
+            std::filesystem::temp_directory_path() / "neurofs-restore-preview", "tmp");
+        try {
+            {
+                auto preview_db = open_database_file(
+                    migration_preview.string(), SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+                copy_database(source_db.get(), preview_db.get());
+            }
+            {
+                Database preview(migration_preview.string());
+                if (!preview.check_integrity(true).ok) {
+                    throw std::runtime_error("migrated preview failed validation");
+                }
+            }
+            remove_database_files(migration_preview);
+        } catch (const std::exception& migration_error) {
+            remove_database_files(migration_preview);
+            return DatabaseRestoreReport{
+                source_file.string(), {}, source_schema_version, schema_version(), false, false,
+                "legacy backup cannot be migrated safely: " +
+                    std::string(migration_error.what())};
+        }
+    }
+
+    const std::string preview_reason =
+        source_schema_version == kCurrentSchemaVersion
+            ? "backup passed full integrity and foreign-key validation"
+            : "legacy backup passed validation and will be migrated during restore";
+    if (!commit) {
+        return DatabaseRestoreReport{source_file.string(), {}, source_schema_version,
+                                     schema_version(), true, false, preview_reason};
+    }
+
+    const std::filesystem::path safety_path =
+        unique_sidecar_path(std::filesystem::path(path_), "pre-restore");
+    backup(safety_path.string());
+
+    try {
+        copy_database(source_db.get(), db_);
+        initialize_schema();
+        const auto restored_integrity = check_integrity(true);
+        if (!restored_integrity.ok) {
+            throw std::runtime_error("restored database failed validation");
+        }
+    } catch (const std::exception& restore_error) {
+        try {
+            auto safety_db = open_database_file(safety_path.string(), SQLITE_OPEN_READONLY);
+            copy_database(safety_db.get(), db_);
+            initialize_schema();
+        } catch (const std::exception& recovery_error) {
+            throw std::runtime_error(
+                "restore failed and automatic recovery also failed; safety backup remains at " +
+                safety_path.string() + ": " + recovery_error.what());
+        }
+        throw std::runtime_error(
+            "restore failed; the original database was recovered and the safety backup remains at " +
+            safety_path.string() + ": " + restore_error.what());
+    }
+
+    return DatabaseRestoreReport{source_file.string(), safety_path.string(),
+                                 source_schema_version, schema_version(), true, true,
+                                 preview_reason};
+}
+
 DatabaseStats Database::database_stats() const {
     const std::int64_t page_size = scalar_int64(db_, "PRAGMA page_size;");
     const std::int64_t page_count = scalar_int64(db_, "PRAGMA page_count;");
     const std::int64_t free_page_count = scalar_int64(db_, "PRAGMA freelist_count;");
     return DatabaseStats{
+        schema_version(),
         scalar_int64(db_, "SELECT COUNT(*) FROM nodes;"),
         scalar_int64(db_, "SELECT COUNT(*) FROM edges;"),
         scalar_int64(db_, "SELECT COUNT(*) FROM information_sources;"),

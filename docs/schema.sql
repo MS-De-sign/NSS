@@ -103,6 +103,18 @@ CREATE TABLE IF NOT EXISTS edge_evidence (
     UNIQUE(edge_id, information_item_id)
 );
 
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY CHECK(version > 0),
+    application_version TEXT NOT NULL CHECK(length(trim(application_version)) > 0),
+    applied_at TEXT NOT NULL
+        DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+INSERT OR IGNORE INTO schema_migrations(version, application_version)
+    VALUES (1, '1.0');
+
+PRAGMA user_version = 1;
+
 CREATE INDEX IF NOT EXISTS idx_edges_source_weight
     ON edges(source_node_id, weight DESC);
 CREATE INDEX IF NOT EXISTS idx_edges_target_weight
@@ -115,3 +127,27 @@ CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge
     ON edge_evidence(edge_id);
 CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
     ON edge_evidence(information_item_id, edge_id);
+
+-- Lesende Beispiele (nicht automatisch ausgeführt):
+--
+-- Aktuelle Schema-Version:
+--   PRAGMA user_version;
+--
+-- Gerichtete Aussagen mit Anzeigenamen:
+--   SELECT e.id, source.name, e.relation, target.name,
+--          e.weight, e.confidence
+--   FROM edges AS e
+--   JOIN nodes AS source ON source.id = e.source_node_id
+--   JOIN nodes AS target ON target.id = e.target_node_id
+--   ORDER BY e.id;
+--
+-- Evidenz einer Edge einschließlich Quelle:
+--   SELECT ev.edge_id, ev.stance, ev.extraction_confidence,
+--          src.kind, src.locator, src.reliability
+--   FROM edge_evidence AS ev
+--   JOIN information_items AS item ON item.id = ev.information_item_id
+--   JOIN information_sources AS src ON src.id = item.source_id
+--   WHERE ev.edge_id = 1;
+--
+-- Integrität:
+--   PRAGMA foreign_key_check;

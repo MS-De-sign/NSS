@@ -50,6 +50,12 @@ def main() -> int:
                 raise AssertionError(completed.stderr.decode("utf-8", errors="replace"))
             return completed
 
+        core = str(Path(arguments.neurofs).resolve())
+
+        def core_json(*extra: str) -> dict:
+            completed = run([core, "--db", str(database), "--json", *extra])
+            return json.loads(completed.stdout.decode("utf-8"))
+
         run(
             [
                 sys.executable,
@@ -78,6 +84,7 @@ def main() -> int:
             ]
         )
         answered = json.loads(answered_process.stdout.decode("utf-8"))
+        assert answered["protocol"] == "neurofs-answer/1"
         assert answered["status"] == "ok"
         assert answered["focus"]["name"] == "Feuer"
         assert answered["direct"][0]["statement"] == "Feuer erzeugt Wärme."
@@ -87,8 +94,74 @@ def main() -> int:
         assert answered["identity_inferred"] is False
         assert answered["recall_persisted_as_fact"] is False
         assert answered["context_package"]["focus"]["name"] == "Feuer"
+        assert answered["context_package"]["protocol"] == "neurofs-context/1"
+        assert answered["direct"][0]["evidence_summary"] == {
+            "support_count": 1,
+            "contradiction_count": 0,
+            "independence_groups": 1,
+        }
+        assert answered["context_package"]["direct_facts"][0]["confidence"] > 0.5
+        assert answered["context_package"]["contradictions"] == []
         assert answered["context_package"]["activation"]["evaluated_edges"] >= 1
         assert answered["context_package"]["constraints"]["indirect_paths_are_facts"] is False
+
+        fire_fact = answered["direct"][0]
+        contradiction_source = core_json(
+            "source",
+            "get-or-create",
+            "document",
+            "test:independent-contradiction",
+            "--independence-key",
+            "publisher-b",
+            "--reliability",
+            "1",
+        )
+        contradiction_item = core_json(
+            "item",
+            "get-or-create",
+            str(contradiction_source["id"]),
+            "sentence-1",
+            "sha256:contradiction",
+        )
+        core_json(
+            "evidence",
+            "observe",
+            str(contradiction_item["id"]),
+            str(answered["focus"]["id"]),
+            str(fire_fact["node"]["id"]),
+            fire_fact["relation"],
+            "contradict",
+            "--confidence",
+            "1",
+        )
+        contradicted_process = run(
+            [
+                sys.executable,
+                str(tools / "neurofs_answer.py"),
+                "Was ist Feuer?",
+                "--depth",
+                "2",
+                "--limit",
+                "20",
+                "--min-score",
+                "0",
+                "--json",
+            ]
+        )
+        contradicted = json.loads(contradicted_process.stdout.decode("utf-8"))
+        contradicted_fact = next(
+            entry for entry in contradicted["direct"] if entry["edge_id"] == fire_fact["edge_id"]
+        )
+        assert contradicted_fact["evidence_summary"] == {
+            "support_count": 1,
+            "contradiction_count": 1,
+            "independence_groups": 2,
+        }
+        assert len(contradicted_fact["support_evidence"]) == 1
+        assert len(contradicted_fact["contradicting_evidence"]) == 1
+        assert contradicted_fact["confidence"] < fire_fact["confidence"]
+        assert "Widersprüche: 1" in contradicted["answer_text"]
+        assert contradicted["context_package"]["contradictions"][0]["edge_id"] == fire_fact["edge_id"]
 
         causal_process = run(
             [
@@ -116,12 +189,6 @@ def main() -> int:
         )
         unknown = json.loads(unknown_process.stdout.decode("utf-8"))
         assert unknown["status"] == "unknown"
-
-        core = str(Path(arguments.neurofs).resolve())
-
-        def core_json(*extra: str) -> dict:
-            completed = run([core, "--db", str(database), "--json", *extra])
-            return json.loads(completed.stdout.decode("utf-8"))
 
         fire_node = core_json("node", "find", "concept", "Feuer")
         core_json(

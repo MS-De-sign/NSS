@@ -82,6 +82,16 @@ if ($Tests) {
         if ($LASTEXITCODE -ne 0) { throw 'Answer tests failed.' }
         & $python (Join-Path $repo 'tests\activation_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
         if ($LASTEXITCODE -ne 0) { throw '0.9 activation tests failed.' }
+        & $python (Join-Path $repo 'tests\database_admin_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Database administration tests failed.' }
+        & $python (Join-Path $repo 'tests\learn_batch_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Learn batch tests failed.' }
+        & $python (Join-Path $repo 'tests\benchmark_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Benchmark tests failed.' }
+        & $python (Join-Path $repo 'tests\release_e2e_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw '1.0 release end-to-end test failed.' }
+        & $python (Join-Path $repo 'tests\package_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
+        if ($LASTEXITCODE -ne 0) { throw '1.0 package test failed.' }
         & $python (Join-Path $repo 'tests\migration_08_tests.py') --neurofs (Join-Path $build 'neurofs.exe')
         if ($LASTEXITCODE -ne 0) { throw '0.8 migration tests failed.' }
         & $python (Join-Path $repo 'tests\visualizer_tests.py')

@@ -11,6 +11,8 @@ struct sqlite3;
 
 namespace neurofs {
 
+inline constexpr int kCurrentSchemaVersion = 1;
+
 using NodeId = std::int64_t;
 using EdgeId = std::int64_t;
 using SourceId = std::int64_t;
@@ -136,6 +138,51 @@ struct ObservationResult {
     EvidenceSummary summary;
 };
 
+struct LearnClaim {
+    std::string subject_type = "concept";
+    std::string subject_name;
+    std::string relation;
+    std::string object_type = "concept";
+    std::string object_name;
+    EvidenceStance stance = EvidenceStance::Support;
+    double extraction_confidence = 1.0;
+};
+
+struct LearnBatchRequest {
+    std::string source_kind;
+    std::string source_locator;
+    std::string source_name;
+    std::string independence_key;
+    double source_reliability = 1.0;
+    std::string external_ref;
+    std::string content_hash;
+    std::vector<LearnClaim> claims;
+};
+
+struct LearnClaimResult {
+    Node subject;
+    Node object;
+    ObservationResult observation;
+    std::string change;
+    double previous_weight;
+    double previous_confidence;
+};
+
+struct LearnBatchReport {
+    InformationSource source;
+    InformationItem item;
+    bool committed;
+    bool source_created;
+    bool item_created;
+    std::int64_t new_nodes;
+    std::int64_t new_edges;
+    std::int64_t new_evidence;
+    std::int64_t strengthened;
+    std::int64_t weakened;
+    std::int64_t unchanged;
+    std::vector<LearnClaimResult> claims;
+};
+
 struct EvidenceDetail {
     Evidence evidence;
     InformationItem item;
@@ -143,6 +190,7 @@ struct EvidenceDetail {
 };
 
 struct DatabaseStats {
+    int schema_version;
     std::int64_t node_count;
     std::int64_t edge_count;
     std::int64_t source_count;
@@ -155,6 +203,31 @@ struct DatabaseStats {
     std::int64_t reclaimable_bytes;
     std::int64_t file_bytes;
     std::int64_t wal_bytes;
+};
+
+struct DatabaseCheckReport {
+    int schema_version;
+    int supported_schema_version;
+    bool full;
+    bool ok;
+    std::int64_t foreign_key_violations;
+    std::vector<std::string> messages;
+};
+
+struct DatabaseBackupReport {
+    std::string path;
+    int schema_version;
+    std::int64_t file_bytes;
+};
+
+struct DatabaseRestoreReport {
+    std::string source_path;
+    std::string safety_backup_path;
+    int source_schema_version;
+    int target_schema_version;
+    bool can_commit;
+    bool committed;
+    std::string reason;
 };
 
 struct RecallResult {
@@ -268,6 +341,7 @@ public:
                               const std::string& relation,
                               EvidenceStance stance,
                               double extraction_confidence = 1.0);
+    LearnBatchReport learn_batch(const LearnBatchRequest& request, bool commit = false);
     EvidenceSummary evidence_summary(EdgeId edge_id) const;
     std::vector<Evidence> list_evidence(EdgeId edge_id) const;
     std::vector<EvidenceDetail> list_evidence_details(EdgeId edge_id) const;
@@ -278,6 +352,10 @@ public:
                                      const TraversalObserver& observer = {});
     ActivationReport activate(NodeId node_id,
                               const ActivationOptions& options = ActivationOptions{});
+    int schema_version() const;
+    DatabaseCheckReport check_integrity(bool full = false) const;
+    DatabaseBackupReport backup(const std::string& destination_path) const;
+    DatabaseRestoreReport restore(const std::string& source_path, bool commit = false);
     DatabaseStats database_stats() const;
     DatabaseStats optimize(bool vacuum = false);
 

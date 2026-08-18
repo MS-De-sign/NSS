@@ -1,0 +1,87 @@
+# Versionsverlauf von NeuroFS
+
+Diese Datei hält die Entwicklungsschritte fest. Die GitHub-Startseite zeigt nur den
+aktuellen Stand, damit neue Leser nicht zuerst durch historische Details navigieren
+müssen.
+
+## 1.0.0 – Stable Core
+
+- explizite Schema-Version und transaktionale Migration,
+- Datenbankprüfung, Online-Backup und abgesichertes Restore,
+- atomarer Lernvertrag mit Vorschau und höchstens 500 Claims je Batch,
+- versionierte Analyzer-, Lern-, Antwort- und Kontextprotokolle,
+- getrennte Anzeige von Unterstützung und Widerspruch,
+- reproduzierbare Größen-, Lern- und Abrufbenchmarks,
+- fester End-to-End-Release-Test,
+- geprüfte Windows- und Linux-Laufzeitpakete.
+
+Beispiel:
+
+```powershell
+.\scripts\neurofs.ps1 database version
+.\scripts\neurofs.ps1 database check --full
+```
+
+```text
+schema_version=1 supported_schema_version=1
+database check passed: mode=full schema=1 foreign_key_violations=0
+```
+
+## 0.9.2 – Live Activity Visualization
+
+Der 3D-Visualizer erhielt die Modi **Letzte Anfrage** und **Live**. Laufzeitspuren
+von `recall`, `activate`, `answer` und `context` bleiben getrennt vom Fachwissen.
+
+## 0.9.1 – Visualizer Controls
+
+Hinzu kamen `Alle zeigen`, `Alle ausblenden`, gezielte Bereichsauswahl, Zoom bis
+25× und Zoom auf den Punkt unter dem Mauszeiger.
+
+## 0.9 – Associative Activation
+
+Einführung der budgetierten Aktivierung mit Relation, Richtung, Modalität,
+Confidence, Evidenz, Tiefe und optionaler Aktualität als sichtbaren Faktoren.
+
+## 0.8.1 – Encoding Repair
+
+Erkennung und kontrollierte Reparatur älterer Windows-1252-Daten ohne automatische
+Veränderung der Node-Identität.
+
+## 0.8 – Concept Resolution and Hygiene
+
+Unicode-fähige Namensauflösung, kuratierte Aliasse, Hygiene-Audits und sichere
+Node-Merges mit Vorschau.
+
+## 0.7 – Relations and 3D Visualizer
+
+Semantischer Relationskatalog mit kanonischen Relationstypen und der erste
+interaktive 3D-Visualizer.
+
+## 0.6 – Answer Layer
+
+Nachvollziehbare Antworten aus vorhandenen Nodes. Direkte Aussagen und indirekte
+Assoziationen werden getrennt.
+
+## 0.5 – Text Ingestion
+
+Konservative Textanalyse mit Vorschau. Nur ein ausdrückliches `--commit` übernimmt
+Claims samt Herkunft als Evidenz.
+
+## 0.4 – Local MCP Bridge
+
+Lokale MCP-Schnittstelle sowie Funktionen zur Überwachung und Wartung der
+SQLite-Datenbank.
+
+## 0.3 – Evidence-Based Learning
+
+Quellen, Informationsobjekte und unterstützende beziehungsweise widersprechende
+Evidenz wurden Teil des Datenmodells.
+
+## 0.2 – Multi-Hop Recall
+
+Namensnormalisierung, `get-or-create` und Recall über mehrere zyklusfreie Pfade mit
+Best-Score-Auswahl.
+
+## 0.1 – Core
+
+Erster C++17-/SQLite-Core mit Nodes, gerichteten gewichteten Edges, CLI und Tests.

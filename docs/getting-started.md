@@ -1,0 +1,185 @@
+# Installation und erste Schritte mit NeuroFS 1.0
+
+Diese Anleitung baut NeuroFS, legt ein kleines getrenntes Wissensnetz an, fragt es
+ab und startet den Visualizer. Die Beispiele verwenden eine eigene Testdatenbank,
+damit eine vorhandene `knowledge.db` nicht verändert wird.
+
+## Voraussetzungen
+
+- CMake 3.20 oder neuer
+- C++17-kompatibler Compiler
+- Python 3
+- Git
+
+SQLite wird aus `third_party/sqlite` mitgebaut und muss nicht separat installiert
+werden. Für Core und Visualizer sind keine npm-Pakete erforderlich.
+
+## Repository beziehen und bauen
+
+```bash
+git clone https://github.com/MS-De-sign/NeuroFS.git
+cd NeuroFS
+```
+
+Windows PowerShell:
+
+```powershell
+.\scripts\build.ps1 -Tests
+```
+
+Linux:
+
+```bash
+sh scripts/build.sh --tests
+```
+
+Am Ende eines erfolgreichen Windows-Builds erscheint beispielsweise:
+
+```text
+All NeuroFS tests passed.
+NeuroFS 1.0 release end-to-end test passed.
+NeuroFS core built: ...\build\Release\neurofs.exe
+```
+
+## Eine getrennte Beispieldatenbank verwenden
+
+Windows:
+
+```powershell
+$env:NEUROFS_DB = Join-Path $PWD 'build\erste-schritte.db'
+```
+
+Linux:
+
+```bash
+export NEUROFS_DB="$PWD/build/erste-schritte.db"
+```
+
+Die Starter verwenden nun diesen Pfad statt der normalen Benutzerdatenbank.
+
+## Nodes und Beziehungen anlegen
+
+```powershell
+.\scripts\neurofs.ps1 node get-or-create concept Feuer
+.\scripts\neurofs.ps1 node get-or-create concept "Wärme"
+.\scripts\neurofs.ps1 node get-or-create concept Heizung
+.\scripts\neurofs.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
+.\scripts\neurofs.ps1 link create 3 2 ERZEUGT --weight 0.8 --confidence 0.95
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+node 1 [concept] Feuer
+node 2 [concept] Wärme
+node 3 [concept] Heizung
+created edge 1: 1 -[ERZEUGT]-> 2 weight=1 confidence=0.9
+created edge 2: 3 -[ERZEUGT]-> 2 weight=0.8 confidence=0.95
+```
+
+Ein erneuter Aufruf mit ` feuer ` oder `FEUER` liefert wieder Node 1. Der zuerst
+gespeicherte Anzeigename `Feuer` bleibt erhalten.
+
+## Wissen abrufen
+
+Direkte und indirekte Nachbarn:
+
+```powershell
+.\scripts\neurofs.ps1 recall 1 --depth 2
+```
+
+Beispielausgabe:
+
+```text
+2  concept  Wärme    ->ERZEUGT  score=0.9     depth=1
+3  concept  Heizung  <-ERZEUGT  score=0.5814  depth=2
+```
+
+Der zweite Score entsteht aus `0.9 × 0.8 × 0.95 × 0.85`. Der Pfad macht die
+Assoziation sichtbar, speichert aber niemals `Feuer IST Heizung`.
+
+Budgetierte Aktivierung:
+
+```powershell
+.\scripts\neurofs.ps1 activate 1 --depth 2 --budget 100 --limit 10
+```
+
+## Text analysieren und erst nach Vorschau lernen
+
+```powershell
+.\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff."
+```
+
+Die erste Ausführung ist schreibgeschützt. Eine gekürzte Vorschau sieht so aus:
+
+```text
+committed: false
+claims: 2
+Feuer --ERZEUGT--> Licht
+Feuer --BENÖTIGT--> Sauerstoff
+```
+
+Erst der bestätigte Aufruf speichert:
+
+```powershell
+.\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff." --commit
+```
+
+Der mitgelieferte Analyzer versteht absichtlich nur einfache Satzmuster. Für freie
+Texte kann ein externer Analyzer dasselbe versionierte Protokoll verwenden.
+
+## Eine Antwort aus der Datenbank erzeugen
+
+```powershell
+.\scripts\ask.ps1 "Was ist Feuer?" --depth 2 --limit 10
+```
+
+Beispielausgabe, abhängig vom gespeicherten Wissen:
+
+```text
+Direkte Aussagen:
+- Feuer ERZEUGT Wärme. Confidence: 0.900.
+- Feuer ERZEUGT Licht. Confidence: ...
+Indirekte Assoziationen:
+- Feuer → Wärme ← Heizung. Dies ist kein direkter Fakt.
+```
+
+## Visualizer starten
+
+Windows:
+
+```powershell
+.\scripts\start-visualizer.ps1 -Database $env:NEUROFS_DB
+```
+
+Linux:
+
+```bash
+sh scripts/start-visualizer.sh
+```
+
+Die Oberfläche ist anschließend standardmäßig unter
+`http://127.0.0.1:8765` erreichbar. Der Modus **Letzte Anfrage** zeigt die eben
+verwendeten Pfade; **Live** zeigt längere Traversierungen während der Ausführung.
+
+## MCP starten
+
+```powershell
+.\scripts\start-mcp.ps1
+```
+
+beziehungsweise:
+
+```bash
+sh scripts/start-mcp.sh
+```
+
+MCP verwendet STDIO. Es wird deshalb gewöhnlich von einem MCP-fähigen Client
+gestartet und zeigt nicht selbst eine Chat-Oberfläche.
+
+## Nächste Schritte
+
+- [Alle CLI-Befehle und Beispielausgaben](cli-1.0.md)
+- [Text-Ingestion und externe Analyzer](architecture-0.5.md)
+- [MCP- und Lernprotokolle](api-1.0.md)
+- [Datenbank prüfen, sichern und wiederherstellen](architecture-1.0.md)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NeuroFS 0.9.2 text ingestion orchestrator.
+"""NeuroFS 1.0 text ingestion orchestrator.
 
 The C++ core remains unaware of analyzers. This module chunks transient input,
 asks a replaceable analyzer for typed claims, validates them, and stores only
@@ -23,6 +23,7 @@ import relation_semantics
 
 
 ANALYZER_PROTOCOL = "neurofs-analyzer/1"
+INGEST_REPORT_PROTOCOL = "neurofs-ingest-report/1"
 IDENTITY_RELATIONS = {
     "same_as",
     "identical_to",
@@ -278,15 +279,21 @@ def ingest(
     state_path = _ingestion_home() / f"{job_id}.json"
     state = _load_state(state_path) if commit else {}
     if state.get("status") == "completed" and not force:
-        return {**state, "status": "already_completed", "state_path": str(state_path)}
+        return {
+            **state,
+            "protocol": INGEST_REPORT_PROTOCOL,
+            "analyzer_protocol": ANALYZER_PROTOCOL,
+            "status": "already_completed",
+            "state_path": str(state_path),
+        }
 
     completed = set(state.get("completed_chunks", [])) if not force else set()
     output_chunks: list[dict[str, Any]] = []
     total_claims = int(state.get("stored_claims", 0)) if completed else 0
     proposed_claims = 0
-    node_cache: dict[tuple[str, str], dict[str, Any]] = {}
     state = {
-        "protocol": ANALYZER_PROTOCOL,
+        "protocol": INGEST_REPORT_PROTOCOL,
+        "analyzer_protocol": ANALYZER_PROTOCOL,
         "job_id": job_id,
         "status": "running" if commit else "preview",
         "source_kind": source_kind,
@@ -336,17 +343,19 @@ def ingest(
                 source_arguments["source_name"] = source_name
             if independence_key:
                 source_arguments["independence_key"] = independence_key
-            source, item = bridge._source_and_item(source_arguments)
-            stored = [bridge._store_claim(item, claim, node_cache) for claim in claims]
+            learned = bridge._remember_batch({**source_arguments, "claims": claims})
             chunk_result.update(
                 {
                     "status": "stored",
-                    "source_id": source["id"],
-                    "information_item_id": item["id"],
-                    "edge_ids": [entry["observation"]["edge_id"] for entry in stored],
+                    "source_id": learned["source"]["id"],
+                    "information_item_id": learned["item"]["id"],
+                    "edge_ids": [
+                        entry["observation"]["edge_id"] for entry in learned["claims"]
+                    ],
+                    "changes": learned["changes"],
                 }
             )
-            total_claims += len(stored)
+            total_claims += len(learned["claims"])
         elif commit:
             chunk_result["status"] = "no_claims"
 

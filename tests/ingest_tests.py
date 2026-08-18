@@ -96,6 +96,8 @@ def main() -> int:
             "test:article-1",
         )
         assert preview["status"] == "preview"
+        assert preview["protocol"] == "neurofs-ingest-report/1"
+        assert preview["analyzer_protocol"] == "neurofs-analyzer/1"
         assert preview["proposed_claims"] == 2
         assert not database.exists(), "preview must not create the knowledge database"
 

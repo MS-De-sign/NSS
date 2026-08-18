@@ -97,3 +97,33 @@ gleichzeitige Schreiber, Datenmengen im Milliardenbereich oder verteilte Verarbe
 erforderlich werden, bleibt das fachliche Modell erhalten, während der Storage-Adapter
 ausgetauscht oder nach Wissensraum partitioniert werden kann. Diese Verteilung ist
 nicht Bestandteil von 0.4.
+
+## Praxisbeispiel: Wachstum prüfen und pflegen
+
+```powershell
+.\scripts\neurofs.ps1 database stats
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+nodes=12500 edges=28400 sources=73 items=912 evidence=30110
+database_bytes=9437184 wal_bytes=0 reclaimable_bytes=327680
+```
+
+`reclaimable_bytes` zeigt freien Platz innerhalb der SQLite-Datei. Zunächst werden
+nur die Planerstatistiken aktualisiert:
+
+```powershell
+.\scripts\neurofs.ps1 database optimize
+```
+
+Erst wenn der Platz tatsächlich an das Dateisystem zurückgegeben werden soll und
+exklusiver Zugriff möglich ist:
+
+```powershell
+.\scripts\neurofs.ps1 database optimize --vacuum
+```
+
+Die Datensatzanzahlen bleiben dabei unverändert. Nur die physische Anordnung und
+gegebenenfalls die Dateigröße ändern sich.

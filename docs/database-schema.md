@@ -1,5 +1,13 @@
 # Datenbankschema
 
+Das erste NeuroFS-1.0-Arbeitspaket führt die explizite Schema-Version `1` ein.
+SQLite speichert sie sowohl in `PRAGMA user_version` als auch nachvollziehbar in
+`schema_migrations`. Bestehende NeuroFS-Datenbanken ohne Versionskennzeichnung
+haben Version `0` und werden beim ersten Öffnen innerhalb einer Transaktion auf
+Version `1` migriert. Schlägt ein Schritt fehl, wird die vollständige Migration
+zurückgerollt. Datenbanken mit einer neueren unbekannten Version werden nicht
+geöffnet oder verändert.
+
 NeuroFS 0.9 ändert das persistente Schema nicht. Die neue Aktivierung berechnet
 Budget-, Relations-, Modalitäts- und Aktualitätsfaktoren während des Abrufs und
 speichert daraus keine neuen Fakten. NeuroFS 0.8.1 ergänzt die Erkennung alter Windows-1252-Bytes, die Aktualisierung
@@ -19,6 +27,19 @@ NeuroFS verwendet SQLite und aktiviert pro Verbindung die Fremdschlüsselprüfun
 `synchronous=NORMAL` und einen Busy-Timeout von fünf Sekunden. Das Schema wird beim
 Öffnen einer Datenbank idempotent angelegt. Die ausführbare SQL-Fassung steht in
 [`schema.sql`](schema.sql).
+
+## `schema_migrations`
+
+| Spalte | SQLite-Typ | Regeln | Bedeutung |
+|---|---|---|---|
+| `version` | `INTEGER` | Primärschlüssel, größer als null | Dauerhafte Schema-Version |
+| `application_version` | `TEXT` | Nicht leer | NeuroFS-Version, welche die Migration eingeführt hat |
+| `applied_at` | `TEXT` | UTC-Zeitstempel | Zeitpunkt der erfolgreichen Migration |
+
+Version `1` ist die stabile Ausgangsbasis für die weiteren 1.0-Arbeitspakete.
+`PRAGMA user_version` dient der schnellen Kompatibilitätsprüfung; die Tabelle hält
+die nachvollziehbare Historie. Beide Werte werden erst unmittelbar vor dem Commit
+der Migration gesetzt.
 
 ## `nodes`
 
@@ -139,6 +160,12 @@ Pro Informationsobjekt und Edge ist nur eine Evidenz zulässig. Ein erneuter
 identischer Import ist idempotent; ein widersprüchlicher Reimport desselben Objekts
 wird abgelehnt.
 
+Der 1.0-Lernvertrag verändert dieses Schema nicht, sondern fasst seine Tabellen
+transaktional zusammen: `information_sources`, `information_items`, `nodes`, `edges`
+und `edge_evidence` eines Batches werden gemeinsam bestätigt oder gemeinsam
+zurückgerollt. Der Änderungsbericht wird aus den Zählerständen und Edge-Werten vor
+und nach der Transaktion berechnet und selbst nicht als Fachdatum gespeichert.
+
 Selbstbezüge sind ausgeschlossen. Die Kombination aus Ausgangsknoten, Zielknoten und
 Relation ist eindeutig; verschiedene Relationstypen zwischen demselben geordneten
 Knotenpaar sind erlaubt. Die Relation wird gerichtet gespeichert. `recall` traversiert
@@ -240,3 +267,61 @@ zeigen die tatsächlich vorhandenen Dateien zum Zeitpunkt der Abfrage.
 Hauptdatei. Es werden dabei keine Nodes, Edges, Quellen oder Evidenzen fachlich
 gelöscht. Das vollständige Wachstumskonzept steht in
 [`architecture-0.4.md`](architecture-0.4.md).
+
+## Praxisbeispiel: einen kleinen Graphen in den Tabellen lesen
+
+Für
+
+```text
+Feuer ──ERZEUGT──> Wärme <──ERZEUGT── Heizung
+```
+
+könnten die fachlich wichtigsten Zeilen vereinfacht so aussehen:
+
+| Tabelle | Beispielzeile |
+|---|---|
+| `nodes` | `1, concept, Feuer, feuer` |
+| `nodes` | `2, concept, Wärme, wärme` |
+| `nodes` | `3, concept, Heizung, heizung` |
+| `edges` | `1, source=1, target=2, ERZEUGT, weight=1.0, confidence=0.9` |
+| `edges` | `2, source=3, target=2, ERZEUGT, weight=0.8, confidence=0.95` |
+
+Eine direkte Kontrollabfrage in SQLite lautet:
+
+```sql
+SELECT e.id,
+       source.name AS source,
+       e.relation,
+       target.name AS target,
+       e.weight,
+       e.confidence
+FROM edges AS e
+JOIN nodes AS source ON source.id = e.source_node_id
+JOIN nodes AS target ON target.id = e.target_node_id
+ORDER BY e.id;
+```
+
+Beispielergebnis:
+
+```text
+1|Feuer|ERZEUGT|Wärme|1.0|0.9
+2|Heizung|ERZEUGT|Wärme|0.8|0.95
+```
+
+Diese Tabellenansicht zeigt auch, warum keine Identität entsteht: Es existieren drei
+Node-IDs und zwei gerichtete Edges, aber keine Edge `Heizung IST Feuer`. Multi-Hop-
+Ergebnisse werden zur Laufzeit berechnet und erscheinen nicht als zusätzliche Zeile.
+
+Weitere nützliche, rein lesende Prüfungen:
+
+```sql
+PRAGMA user_version;
+PRAGMA foreign_key_check;
+SELECT COUNT(*) FROM nodes;
+SELECT COUNT(*) FROM edges;
+SELECT COUNT(*) FROM edge_evidence;
+```
+
+Für normale Administration sind die Core-Befehle `database version`,
+`database check` und `database stats` vorzuziehen, weil sie das unterstützte Schema
+und die Ausgabeformate kapseln.

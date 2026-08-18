@@ -117,3 +117,26 @@ danach wird der Quell-Node innerhalb derselben Transaktion gelöscht.
 - Semantische Ähnlichkeit und automatische Synonymerkennung sind nicht Bestandteil
   von 0.8.
 - Zeitabhängige Identitäten und kontextabhängige Aliasräume folgen erst nach 1.0.
+
+## Praxisbeispiel: Schreibweise wiederfinden, Identität nicht erraten
+
+```powershell
+.\scripts\neurofs.ps1 node get-or-create concept "Wärme"
+.\scripts\neurofs.ps1 node get-or-create concept "  WÄRME  "
+```
+
+Beide Befehle liefern denselben Node und behalten `Wärme` als Anzeigenamen. Ein
+Synonym wird dagegen nur nach einer ausdrücklichen Zuordnung aufgelöst:
+
+```powershell
+.\scripts\neurofs.ps1 node alias add 2 Hitzeenergie --kind synonym
+.\scripts\neurofs.ps1 node resolve Hitzeenergie --type concept
+```
+
+```text
+status=resolved  id=2  type=concept  name=Wärme  matched_by=alias
+```
+
+`Heizung` und `Feuer` werden auch dann nicht zusammengeführt, wenn beide mit Wärme
+verbunden sind. Nur `node merge QUELLE ZIEL --commit` darf eine zuvor geprüfte,
+manuell bestätigte Identitätsentscheidung ausführen.

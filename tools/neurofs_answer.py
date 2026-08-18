@@ -259,6 +259,24 @@ def _provenance(run_core: RunCore, edge_ids: set[int], maximum_edges: int = 24) 
     return result
 
 
+def _evidence_view(details: list[dict[str, Any]]) -> dict[str, Any]:
+    support = [detail for detail in details if detail.get("stance") == "support"]
+    contradictions = [
+        detail for detail in details if detail.get("stance") == "contradict"
+    ]
+    independence_groups = {
+        str(detail.get("independence_key") or f"source:{detail.get('source_id')}")
+        for detail in details
+    }
+    return {
+        "support_count": len(support),
+        "contradiction_count": len(contradictions),
+        "independence_groups": len(independence_groups),
+        "support_evidence": support,
+        "contradicting_evidence": contradictions,
+    }
+
+
 def answer_question(
     question: str,
     *,
@@ -291,6 +309,7 @@ def answer_question(
     matches = graph.resolve(subject, node_type)
     if not matches:
         return {
+            "protocol": "neurofs-answer/1",
             "status": "unknown",
             "question": question,
             "subject": subject,
@@ -301,6 +320,7 @@ def answer_question(
         candidates = [{"id": node["id"], "type": node["type"], "name": node["name"]} for node in matches]
         types = ", ".join(sorted({node["type"] for node in matches}))
         return {
+            "protocol": "neurofs-answer/1",
             "status": "ambiguous",
             "question": question,
             "subject": subject,
@@ -363,10 +383,16 @@ def answer_question(
             "path_edge_ids": path_edge_ids,
             "path": path,
             "path_evidence": {str(edge_id): evidence.get(edge_id, []) for edge_id in path_edge_ids},
+            "path_evidence_summary": {
+                str(edge_id): _evidence_view(evidence.get(edge_id, []))
+                for edge_id in path_edge_ids
+            },
             "activation_path": item.get("path", []),
         }
         if entry["depth"] == 1:
             edge = edges.get(int(item["edge_id"]))
+            edge_evidence = evidence.get(int(item["edge_id"]), [])
+            evidence_view = _evidence_view(edge_evidence)
             entry.update(
                 {
                     "edge_id": int(item["edge_id"]),
@@ -377,7 +403,14 @@ def answer_question(
                     "relation_family": item.get("relation_family", "custom"),
                     "modality": item.get("modality", "asserted"),
                     "statement": _statement(edge, graph.nodes) if edge else path,
-                    "evidence": evidence.get(int(item["edge_id"]), []),
+                    "evidence": edge_evidence,
+                    "evidence_summary": {
+                        "support_count": evidence_view["support_count"],
+                        "contradiction_count": evidence_view["contradiction_count"],
+                        "independence_groups": evidence_view["independence_groups"],
+                    },
+                    "support_evidence": evidence_view["support_evidence"],
+                    "contradicting_evidence": evidence_view["contradicting_evidence"],
                 }
             )
             direct.append(entry)
@@ -390,7 +423,16 @@ def answer_question(
     ]
     if direct:
         lines.append("Direkte Aussagen:")
-        lines.extend(f"- {entry['statement']} (Score {entry['score']:.3f})" for entry in direct)
+        for entry in direct:
+            contradiction_note = ""
+            if entry["evidence_summary"]["contradiction_count"]:
+                contradiction_note = (
+                    f", Widersprüche: {entry['evidence_summary']['contradiction_count']}"
+                )
+            lines.append(
+                f"- {entry['statement']} (Confidence {entry['confidence']:.3f}, "
+                f"Score {entry['score']:.3f}{contradiction_note})"
+            )
     if indirect:
         lines.append("Indirekte Assoziationen; sie sind keine Identitätsaussagen:")
         lines.extend(
@@ -418,6 +460,7 @@ def answer_question(
                 }
             )
     context_package = {
+        "protocol": "neurofs-context/1",
         "focus": focus,
         "query_profile": profile,
         "activation": {
@@ -433,6 +476,11 @@ def answer_question(
                 "score": entry["score"],
                 "relation": entry["relation"],
                 "modality": entry["modality"],
+                "confidence": entry["confidence"],
+                "weight": entry["weight"],
+                "evidence_summary": entry["evidence_summary"],
+                "support_evidence": entry["support_evidence"],
+                "contradicting_evidence": entry["contradicting_evidence"],
             }
             for entry in direct
         ],
@@ -442,10 +490,22 @@ def answer_question(
                 "score": entry["score"],
                 "path": entry["path"],
                 "path_edge_ids": entry["path_edge_ids"],
+                "activation_path": entry["activation_path"],
+                "path_evidence_summary": entry["path_evidence_summary"],
             }
             for entry in indirect
         ],
         "sources": sources,
+        "contradictions": [
+            {
+                "edge_id": entry["edge_id"],
+                "statement": entry["statement"],
+                "confidence": entry["confidence"],
+                "evidence": entry["contradicting_evidence"],
+            }
+            for entry in direct
+            if entry["contradicting_evidence"]
+        ],
         "constraints": {
             "identity_inferred": False,
             "indirect_paths_are_facts": False,
@@ -455,6 +515,7 @@ def answer_question(
     }
 
     return {
+        "protocol": "neurofs-answer/1",
         "status": "ok",
         "question": question,
         "subject": subject,

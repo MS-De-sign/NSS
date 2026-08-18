@@ -73,3 +73,28 @@ Zugriffsmetadaten werden weiterhin ausschließlich nach den Regeln des aufgerufe
   semantische Wahrheit.
 - Bei mehr als 5000 aufgezeichneten Kanten bleibt die Zusammenfassung vollständig,
   während die visuelle Einzelspur begrenzt wird.
+
+## Praxisbeispiel: CLI-Traversierung sichtbar machen
+
+Direkte CLI-Aufrufe erhalten nur mit `--trace` eine Aktivitätsspur:
+
+```powershell
+.\scripts\neurofs.ps1 activate 1 --depth 2 --budget 100 `
+  --trace .\build\activity-example.jsonl
+```
+
+Eine Zeile der Datei sieht beispielsweise so aus:
+
+```json
+{"edge_id":4,"from_node_id":1,"to_node_id":2,"depth":1,"score":0.9,"accepted":true}
+```
+
+Der normale Visualizer-Start lautet:
+
+```powershell
+.\scripts\start-visualizer.ps1
+```
+
+Anfragen über MCP füllen `current.json` und `latest.json` automatisch. Im Modus
+**Letzte Anfrage** wird die fertige Spur angezeigt; **Live** spielt dieselben
+Ereignisse während beziehungsweise unmittelbar nach dem Lauf in Reihenfolge ab.
