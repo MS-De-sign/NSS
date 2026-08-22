@@ -1,4 +1,4 @@
-# NSS 1.1 – CLI-Befehle mit Beispielen
+# NSS 1.2 – CLI-Befehle mit Beispielen
 
 Dieses Dokument erklärt die öffentlichen Befehle des C++-Cores und die mitgelieferten
 Starter. Ausgaben sind repräsentativ und teilweise gekürzt. IDs, Scores, Zeitstempel
@@ -388,34 +388,67 @@ Nach Prüfung übernehmen:
 .\scripts\analyze.ps1 file .\wissen.txt --commit
 ```
 
-Freie Texte durch das lokal laufende Ollama-Modell analysieren, weiterhin zunächst
-nur als Vorschau:
+Freie Texte durch das lokal laufende Ollama-Modell analysieren und alle Kandidaten
+für eine manuelle Entscheidung vormerken:
 
 ```powershell
 .\scripts\analyze.ps1 file .\wissen.txt `
   --analyzer ollama `
-  --ollama-model qwen3.5:9b
+  --ollama-model qwen3.5:9b `
+  --review
 ```
 
-Beispielausgabe:
+Beispielausgabe, gekürzt:
 
 ```text
-NSS-Ingestion preview: 3 Aussagen Vorschau
-  0001: preview (3 Aussagen)
-    Feuer --ERZEUGT--> Wärme
-    Heizung --ERZEUGT--> Wärme
-    Feuer --BENOETIGT--> Sauerstoff
+NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
+  Prüfliste: ...\ingestion\<job-id>.review.json
 ```
 
-Erst diese Form speichert die validierten Claims samt Quelle und Evidenz. Die
-Quellenzuverlässigkeit ist bei Ollama-Commits Pflicht und darf nicht vom Modell
-selbst geschätzt werden:
+Offene Aufträge werden aufgelistet und im Menü fortgesetzt:
 
 ```powershell
-.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama `
-  --source-reliability 0.85 `
-  --commit
+.\scripts\analyze.ps1 review list
+.\scripts\analyze.ps1 review
 ```
+
+```text
+NSS 1.2 – manuelle Lernprüfung
+
+[1] C:\wissen\feuer.txt · 3 offen / 3 gesamt
+Auftrag auswählen oder Q:
+```
+
+Im Auftrag stehen je nach Kandidat diese Möglichkeiten zur Verfügung:
+
+```text
+[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
+```
+
+Unbekannte Relationen können einer vorhandenen Relation zugeordnet werden. Eine
+wirklich neue Relation benötigt eine eigene globale Bestätigung. Das Erlauben der
+Relation ändert sofort den Relationskatalog, lernt aber noch nicht den dazugehörigen
+Claim. Alle übrigen Entscheidungen liegen nur in der Prüfliste. Sobald alle Punkte
+entschieden sind, fragt NSS nach Quellenzuverlässigkeit und dem atomaren Lernabschluss.
+
+Für Skripte sind dieselben Schritte nichtinteraktiv und als JSON verfügbar:
+
+```powershell
+.\scripts\analyze.ps1 review show <job-id> --json
+.\scripts\analyze.ps1 review decide <job-id> c0001-claim-0001 `
+  --action accept --json
+.\scripts\analyze.ps1 review decide <job-id> c0001-relation-0001 `
+  --action map --relation VERURSACHT --json
+.\scripts\analyze.ps1 review decide <job-id> c0001-rejected-0001 `
+  --action reject --reason "nicht ausreichend belegt" --json
+.\scripts\analyze.ps1 review commit <job-id> `
+  --source-reliability 0.85 --json
+```
+
+`edit` akzeptiert gezielte Änderungen über `--subject-name`, `--relation`,
+`--object-name`, `--stance` und `--confidence`. `approve-new` benötigt zusätzlich
+`--family`, `--base` und `--description`. `review list --all` zeigt auch
+abgeschlossene Aufträge. Ein wiederholtes `review commit` ist idempotent.
 
 Verfügbare Ollama-Optionen:
 
@@ -425,6 +458,8 @@ Verfügbare Ollama-Optionen:
 --ollama-timeout SEKUNDEN Standard: 180 je Abschnitt
 --chunk-size ZEICHEN      Standard: 3500
 --source-reliability 0..1 Pflicht bei Ollama plus --commit
+--review                  alle Kandidaten zur manuellen Prüfung vormerken
+--commit                  vollständig validierten Batch direkt speichern
 ```
 
 Bei unbekannten Relationen oder abgelehnten Claims lautet der Status
@@ -432,10 +467,15 @@ Bei unbekannten Relationen oder abgelehnten Claims lautet der Status
 Commit-Versuch endet mit Exitcode `2` und schreibt eine kompakte `.review.json`-Datei
 in das NSS-Ingestion-Verzeichnis.
 
+Der direkte Aufruf mit `--commit` bleibt für bestehende Automationen kompatibel.
+Sobald eine Prüfung nötig wird, blockiert er weiterhin den gesamten Batch. Für
+menschlich beaufsichtigtes Lernen ist `--review` der empfohlene Weg.
+
 Die entsprechenden Umgebungsvariablen heißen `NSS_OLLAMA_URL`,
 `NSS_OLLAMA_MODEL` und `NSS_OLLAMA_TIMEOUT`. Einrichtung, Datenschutz,
 Identitätsschutz und Fehlerbilder beschreibt
-[`architecture-1.1.md`](architecture-1.1.md).
+[`architecture-1.1.md`](architecture-1.1.md). Der vollständige Prüfablauf steht in
+[`architecture-1.2.md`](architecture-1.2.md).
 
 Antwort aus vorhandenem Wissen:
 

@@ -1,4 +1,4 @@
-# Installation und erste Schritte mit NSS 1.1
+# Installation und erste Schritte mit NSS 1.2
 
 Diese Anleitung baut NSS, legt ein kleines getrenntes Wissensnetz an, fragt es
 ab und startet den Visualizer. Die Beispiele verwenden eine eigene Testdatenbank,
@@ -41,7 +41,7 @@ Am Ende eines erfolgreichen Windows-Builds erscheint beispielsweise:
 
 ```text
 All NSS tests passed.
-NSS 1.1 release end-to-end test passed.
+NSS 1.2 release end-to-end test passed.
 NSS core built: ...\build\Release\nss.exe
 ```
 
@@ -108,7 +108,7 @@ Budgetierte Aktivierung:
 .\scripts\nss.ps1 activate 1 --depth 2 --budget 100 --limit 10
 ```
 
-## Text analysieren und erst nach Vorschau lernen
+## Text analysieren und manuell zum Lernen freigeben
 
 ```powershell
 .\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff."
@@ -123,14 +123,22 @@ Feuer --ERZEUGT--> Licht
 Feuer --BENÖTIGT--> Sauerstoff
 ```
 
-Erst der bestätigte Aufruf speichert:
+Für einen bewusst beaufsichtigten Import wird stattdessen ein fortsetzbarer
+Prüfauftrag angelegt:
 
 ```powershell
-.\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff." --commit
+.\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff." --review
+.\scripts\analyze.ps1 review
 ```
 
-Ohne weitere Auswahl verwendet dieser Befehl den mitgelieferten Analyzer, der
-absichtlich nur einfache Satzmuster versteht.
+Das Menü zeigt jede Aussage einzeln. `Erlauben` übernimmt sie in den späteren
+Lernbatch, `Bearbeiten` korrigiert Felder, `Ablehnen` hält sie nur im Prüfprotokoll,
+und `Später` lässt sie offen. Entscheidungen bleiben nach dem Beenden erhalten.
+Erst die abschließende Frage `Jetzt atomar lernen?` kann die Wissensdatenbank ändern.
+
+Ohne weitere Auswahl verwendet der Befehl den mitgelieferten Analyzer, der
+absichtlich nur einfache Satzmuster versteht. Der direkte `--commit`-Weg bleibt für
+kompatible Automationen erhalten, ist aber nicht der empfohlene menschliche Ablauf.
 
 ### Vollständige Texte mit Ollama analysieren
 
@@ -144,32 +152,40 @@ Nun kann eine vollständige `.txt`-Datei automatisch in Abschnitte geteilt und
 analysiert werden:
 
 ```powershell
-.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
 ```
 
 Beispielausgabe:
 
 ```text
-NSS-Ingestion preview: 3 Aussagen Vorschau
+NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
   0001: preview (3 Aussagen)
     Feuer --ERZEUGT--> Wärme
     Heizung --ERZEUGT--> Wärme
     Feuer --BENOETIGT--> Sauerstoff
+  Prüfliste: ...\ingestion\<job-id>.review.json
 ```
 
-Auch diese Ausführung ist nur eine Vorschau. Erst nach Prüfung wird gespeichert:
+Auch diese Ausführung verändert die Wissensdatenbank nicht. Anschließend wird der
+Auftrag im Auswahlmenü geprüft:
 
 ```powershell
-.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama `
-  --source-reliability 0.85 `
-  --commit
+.\scripts\analyze.ps1 review
 ```
 
-Die Zuverlässigkeit stammt vom Benutzer beziehungsweise vom Importprozess, nicht
-vom Sprachmodell. NSS verlangt diese Angabe bei jedem Ollama-Commit ausdrücklich.
-Eine unbekannte Relation oder ein unsicherer Claim blockiert den gesamten Import
-und erzeugt stattdessen eine Prüfliste; bereits sichere Claims werden dabei nicht
-teilweise gespeichert.
+Beispielausgabe, gekürzt:
+
+```text
+Entscheidung 1 von 3 · c0001-claim-0001
+Beleg: „Feuer erzeugt Wärme.“
+Feuer --ERZEUGT--> Wärme
+[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
+```
+
+Die Quellenzuverlässigkeit stammt vom Benutzer beziehungsweise vom Importprozess,
+nicht vom Sprachmodell. Sie wird beim abschließenden Lernen abgefragt. Eine
+unbekannte Relation erhält zusätzliche Auswahlmöglichkeiten: vorhandener Relation
+zuordnen, neue globale Relation erlauben, bearbeiten, ablehnen oder zurückstellen.
 
 Ollama läuft standardmäßig lokal unter `http://127.0.0.1:11434`. Eine gemeinsame
 Verbindung zu `Wärme` erzeugt niemals eine Identität zwischen `Feuer` und `Heizung`.
@@ -230,6 +246,7 @@ gestartet und zeigt nicht selbst eine Chat-Oberfläche.
 
 - [Alle CLI-Befehle und Beispielausgaben](cli-1.0.md)
 - [Lokale Ollama-Textanalyse](architecture-1.1.md)
+- [Manuelle Lernprüfung](architecture-1.2.md)
 - [Text-Ingestion und externe Analyzer](architecture-0.5.md)
 - [MCP- und Lernprotokolle](api-1.0.md)
 - [Datenbank prüfen, sichern und wiederherstellen](architecture-1.0.md)

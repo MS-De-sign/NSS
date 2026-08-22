@@ -1,6 +1,6 @@
 # NSS – Neural Storage System
 
-**Aktueller Stand: 1.1.0**
+**Aktueller Stand: 1.2.0**
 
 > Eine assoziative Speicherarchitektur, die von neuronalen Netzwerken inspiriert
 > ist, speichert Daten nicht über feste Speicheradressen, sondern über deren Inhalt
@@ -22,12 +22,18 @@ Dass `Feuer` und `Heizung` beide Wärme erzeugen, macht sie nicht identisch. Und
 neuer Bereich über Bäume benötigt keinerlei Verbindung zu Feuer. NSS folgt damit
 einem offenen Weltmodell: neue Themen und neue Konzepte sind jederzeit zulässig.
 
-Das Projekt hieß bis Version 1.0 **NeuroFS**. NSS 1.1 übernimmt vorhandene
+Das Projekt hieß bis Version 1.0 **NeuroFS**. NSS 1.2 übernimmt vorhandene
 NeuroFS-Datenbanken und hält die alten Starter, Umgebungsvariablen und stabilen
 1.0-Protokollkennungen als Kompatibilitätsbrücke verfügbar.
 
-## Was Version 1.1 enthält
+## Was Version 1.2 enthält
 
+- manuelle Lernprüfung als leicht bedienbares Auswahlmenü im Terminal,
+- getrennte Entscheidungen für jeden vorgeschlagenen Wissenssatz,
+- Erlauben, Bearbeiten, Zuordnen, Ablehnen und Zurückstellen,
+- fortsetzbare Prüfaufträge ohne Änderung der Wissensdatenbank,
+- abschließendes atomares Lernen aller freigegebenen Aussagen,
+- maschinenlesbare Befehle für Skripte und andere Programme,
 - lokaler Ollama-Analyzer für vollständige `.txt`-Dateien,
 - automatische, deterministische Aufteilung langer Texte,
 - exaktes Quellzitat zu jedem Ollama-Claim,
@@ -67,7 +73,7 @@ sh scripts/build.sh --tests
 sh scripts/nss.sh database version
 ```
 
-Beispielausgabe:
+Beispielausgabe, gekürzt:
 
 ```text
 schema_version=1 supported_schema_version=1
@@ -104,33 +110,49 @@ Das empfohlene lokale Modell wird einmalig mit Ollama geladen:
 ollama pull qwen3.5:9b
 ```
 
-Anschließend wird eine Textdatei zunächst nur geprüft:
+Anschließend wird eine Textdatei für die manuelle Prüfung vorbereitet:
 
 ```powershell
-.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
 ```
 
-Ein vollständig sicherer Abschnitt erscheint beispielsweise so:
+Beispielausgabe, gekürzt:
 
 ```text
-NSS-Ingestion preview: 3 Aussagen Vorschau
-  0001: preview (3 Aussagen)
-    Feuer --ERZEUGT--> Wärme
-    Heizung --ERZEUGT--> Wärme
-    Feuer --BENOETIGT--> Sauerstoff
+NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
+  Prüfliste: ...\ingestion\<job-id>.review.json
 ```
 
-Erst der bestätigte Aufruf schreibt:
+Das Auswahlmenü zeigt danach jede Aussage einzeln:
 
 ```powershell
-.\scripts\analyze.ps1 file .\wissen.txt `
-  --analyzer ollama `
-  --source-reliability 0.85 `
-  --commit
+.\scripts\analyze.ps1 review
 ```
 
-Taucht eine unbekannte Relation oder ein kontextloser Claim auf, speichert NSS
-nichts und erzeugt eine Prüfliste:
+```text
+Entscheidung 1 von 3 · c0001-claim-0001
+Beleg: „Feuer erzeugt Wärme.“
+Feuer --ERZEUGT--> Wärme
+[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
+```
+
+NSS speichert Entscheidungen sofort in der Prüfliste, aber noch nicht als Wissen.
+Der Auftrag kann daher beendet und später fortgesetzt werden. Erst nachdem alle
+Kandidaten entschieden wurden, fragt das Menü nach Quellenzuverlässigkeit und einer
+abschließenden Bestätigung. Die freigegebenen Aussagen werden dann gemeinsam in
+einer Transaktion gelernt.
+
+Taucht eine unbekannte Relation auf, kann sie einer vorhandenen Relation zugeordnet,
+bearbeitet, abgelehnt oder nach einer zusätzlichen globalen Bestätigung in den
+Relationskatalog aufgenommen werden. Eine unbestätigte Identitätsbehauptung wie
+`Heizung IST Feuer` bleibt auch im Menü technisch gesperrt.
+
+Für bestehende automatisierte Abläufe bleibt `--commit` kompatibel. Dieser direkte
+Pfad speichert ausschließlich vollständig validierte Batches und blockiert den
+gesamten Import, sobald eine Prüfung nötig ist. Für menschlich beaufsichtigtes
+Lernen ist `--review` der empfohlene Weg.
+
+Ein blockierter direkter Import sieht beispielsweise so aus:
 
 ```text
 NSS-Ingestion review_required: 0 Aussagen nicht gespeichert; Prüfung erforderlich
@@ -180,7 +202,7 @@ NEUROFS_BIN, NEUROFS_DB, NEUROFS_PYTHON, NEUROFS_ACTIVITY_DIR
 ```
 
 Die maschinenlesbaren Protokollkennungen `neurofs-learn/1`,
-`neurofs-answer/1` und verwandte 1.0-IDs bleiben in 1.1 absichtlich stabil. Eine
+`neurofs-answer/1` und verwandte 1.0-IDs bleiben in 1.2 absichtlich stabil. Eine
 Umbenennung dieser IDs würde bestehende Clients ohne fachlichen Nutzen brechen.
 
 ## Dokumentation
@@ -190,16 +212,17 @@ Die ausführliche Dokumentation befindet sich unter [`docs/`](docs/):
 - [Dokumentationsübersicht](docs/README.md)
 - [Installation und erste Schritte](docs/getting-started.md)
 - [CLI-Befehle mit Beispielen](docs/cli-1.0.md)
+- [Manuelle Lernprüfung in NSS 1.2](docs/architecture-1.2.md)
 - [Abgesicherte lokale Ollama-Analyse](docs/architecture-1.1.md)
 - [Architektur des stabilen 1.0-Cores](docs/architecture-1.0.md)
 - [Lern- und Abrufschnittstellen](docs/api-1.0.md)
 - [Datenbankschema](docs/database-schema.md)
-- [NSS-1.1-Release](docs/release-1.1.md)
+- [NSS-1.2-Release](docs/release-1.2.md)
 - [Versionsverlauf](docs/version-history.md)
 
 ## Projektstatus
 
-NSS 1.1 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
+NSS 1.2 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
 ein kleiner, schneller und überprüfbarer Wissensspeicher, dessen Quellen, Aussagen,
 Widersprüche und Aktivierungspfade Menschen und Programme nachvollziehen können.
 

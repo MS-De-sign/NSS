@@ -13,6 +13,8 @@ gespeicherte Netz anschließend nachvollziehbar durchsuchen.
 Rohtext (nur beim Analyzer)
         ↓  neurofs-analyzer/1
 typisierte Claims
+        ↓  optional: nss-review/1 und menschliche Entscheidungen
+freigegebene Claims
         ↓  neurofs_learning_plan / learn batch
 schreibgeschützter Lernplan
         ↓  ausdrückliche Bestätigung
@@ -33,12 +35,18 @@ Relations-, Identitäts- und Evidenzregeln wie beim späteren Schreiben.
 | `neurofs-learn/1` | Client → C++-Core | Quelle, Informationseintrag und höchstens 500 Claims |
 | `neurofs-learn-report/1` | C++-Core → Client | Vorschau oder Commit mit Änderungen und Claim-Ergebnissen |
 | `neurofs-ingest-report/1` | Analyzer-Orchestrator → Client | Mehrteiliger Analyseauftrag, Chunkstatus und Lernberichte |
+| `nss-review/1` | lokaler Review-Speicher | Kandidaten, Probleme und menschliche Entscheidungen vor dem Lernen |
 | `neurofs-answer/1` | Antwortschicht → Client | Belegte direkte Fakten und getrennte indirekte Assoziationen |
 | `neurofs-context/1` | Antwortschicht → KI-Client | Kompaktes Kontextpaket mit Confidence, Evidenz und Pfaden |
 
 Neue optionale Felder dürfen innerhalb einer Protokollversion ergänzt werden.
 Bestehende Felder behalten Typ und Bedeutung. Eine inkompatible Änderung benötigt
 eine neue Versionsnummer. Ein unbekanntes Eingabeprotokoll wird abgelehnt.
+
+`nss-review/1` ist kein Core-Wire-Protokoll und wird nicht über MCP übertragen. Es
+ist das lokale, fortsetzbare Dateiformat des NSS-1.2-Prüfmenüs. Erst beim Abschluss
+werden erlaubte Claims in einen unveränderten `neurofs-learn/1`-Batch übersetzt.
+Dadurch bleiben vorhandene Core-Clients kompatibel.
 
 ## Eingebauter Ollama-Adapter in 1.1
 

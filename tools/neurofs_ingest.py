@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NSS 1.1 text ingestion orchestrator.
+"""NSS 1.2 text ingestion and manual review orchestrator.
 
 The C++ core remains unaware of analyzers. This module chunks transient input,
 asks a replaceable analyzer for typed claims, validates them, and stores only
@@ -9,6 +9,7 @@ the resulting source metadata, hashes, concepts, edges, and evidence.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -28,6 +29,7 @@ import relation_semantics
 
 ANALYZER_PROTOCOL = "neurofs-analyzer/1"
 INGEST_REPORT_PROTOCOL = "neurofs-ingest-report/1"
+REVIEW_PROTOCOL = "nss-review/1"
 OLLAMA_PROMPT_VERSION = "nss-ollama-de-v2"
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 DEFAULT_OLLAMA_MODEL = "qwen3.5:9b"
@@ -81,6 +83,11 @@ def _write_line(value: str, *, error: bool = False) -> None:
     stream = sys.stderr if error else sys.stdout
     stream.buffer.write(value.encode("utf-8") + b"\n")
     stream.buffer.flush()
+
+
+def _write_prompt(value: str) -> None:
+    sys.stdout.buffer.write(value.encode("utf-8"))
+    sys.stdout.buffer.flush()
 
 
 def _read_text(path: Path) -> str:
@@ -391,7 +398,7 @@ def _screen_ollama_claims(
             if error:
                 reasons.append(f"{field}: {error}")
         if claim.get("subject_type") != "concept" or claim.get("object_type") != "concept":
-            reasons.append("NSS 1.1 accepts only the stable node type 'concept' from Ollama")
+            reasons.append("NSS 1.2 accepts only the stable node type 'concept' from Ollama")
 
         quote = str(claim.get("evidence_quote", "")).strip()
         if not quote or _normalized_excerpt(quote) not in normalized_source:
@@ -413,9 +420,15 @@ def _screen_ollama_claims(
             proposal_error = _relation_proposal_error(relation)
             proposal = {
                 "index": index,
+                "subject_type": str(claim.get("subject_type", "concept")),
                 "subject_name": str(claim.get("subject_name", "")).strip(),
                 "proposed_relation": relation_semantics.relation_key(relation),
+                "object_type": str(claim.get("object_type", "concept")),
                 "object_name": str(claim.get("object_name", "")).strip(),
+                "stance": str(claim.get("stance", "support")),
+                "extraction_confidence": float(
+                    claim.get("extraction_confidence", 1.0)
+                ),
                 "evidence_quote": quote,
                 "context_name": context,
             }
@@ -432,7 +445,14 @@ def _screen_ollama_claims(
                     "subject_name": str(claim.get("subject_name", "")).strip(),
                     "relation": relation,
                     "object_name": str(claim.get("object_name", "")).strip(),
+                    "subject_type": str(claim.get("subject_type", "concept")),
+                    "object_type": str(claim.get("object_type", "concept")),
+                    "stance": str(claim.get("stance", "support")),
+                    "extraction_confidence": float(
+                        claim.get("extraction_confidence", 1.0)
+                    ),
                     "evidence_quote": quote,
+                    "context_name": context,
                     "reasons": reasons,
                 }
             )
@@ -577,18 +597,21 @@ def validate_claims(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
             semantics = relation_semantics.describe_relation(canonical_relation)
         except ValueError as error:
             raise IngestionError(f"claim {index} has invalid relation") from error
-        validated.append(
-            {
-                "subject_type": str(claim.get("subject_type", "concept")).strip() or "concept",
-                "subject_name": subject,
-                "relation": canonical_relation,
-                "relation_semantics": semantics,
-                "object_type": str(claim.get("object_type", "concept")).strip() or "concept",
-                "object_name": object_name,
-                "stance": stance,
-                "extraction_confidence": confidence,
-            }
-        )
+        validated_claim = {
+            "subject_type": str(claim.get("subject_type", "concept")).strip() or "concept",
+            "subject_name": subject,
+            "relation": canonical_relation,
+            "relation_semantics": semantics,
+            "object_type": str(claim.get("object_type", "concept")).strip() or "concept",
+            "object_name": object_name,
+            "stance": stance,
+            "extraction_confidence": confidence,
+        }
+        if claim.get("evidence_quote"):
+            validated_claim["evidence_quote"] = str(claim["evidence_quote"]).strip()
+        if claim.get("context_name"):
+            validated_claim["context_name"] = str(claim["context_name"]).strip()
+        validated.append(validated_claim)
     return validated
 
 
@@ -628,6 +651,587 @@ def _save_state(path: Path, state: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def _timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _review_path(job_id: str) -> Path:
+    if not re.fullmatch(r"[A-Za-z0-9_-]{6,64}", job_id):
+        raise IngestionError("invalid review job id")
+    return _ingestion_home() / f"{job_id}.review.json"
+
+
+def _candidate_from_proposal(value: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "subject_type": str(value.get("subject_type", "concept")),
+        "subject_name": str(value.get("subject_name", "")).strip(),
+        "relation": str(value.get("proposed_relation", value.get("relation", ""))).strip(),
+        "object_type": str(value.get("object_type", "concept")),
+        "object_name": str(value.get("object_name", "")).strip(),
+        "stance": str(value.get("stance", "support")),
+        "extraction_confidence": float(value.get("extraction_confidence", 1.0)),
+        "evidence_quote": str(value.get("evidence_quote", "")).strip(),
+        "context_name": str(value.get("context_name", "")).strip(),
+    }
+
+
+def _review_items(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for chunk in chunks:
+        chunk_index = int(chunk.get("index", 0))
+        for index, claim in enumerate(chunk.get("claims", []), start=1):
+            items.append(
+                {
+                    "id": f"c{chunk_index:04d}-claim-{index:04d}",
+                    "chunk_index": chunk_index,
+                    "category": "claim",
+                    "candidate": dict(claim),
+                    "issues": [],
+                    "decision": None,
+                }
+            )
+        for index, proposal in enumerate(chunk.get("relation_proposals", []), start=1):
+            items.append(
+                {
+                    "id": f"c{chunk_index:04d}-relation-{index:04d}",
+                    "chunk_index": chunk_index,
+                    "category": "relation_proposal",
+                    "candidate": _candidate_from_proposal(proposal),
+                    "issues": ["relation is not approved"],
+                    "decision": None,
+                }
+            )
+        for index, rejected in enumerate(chunk.get("rejected_claims", []), start=1):
+            reasons = rejected.get("reasons", [rejected.get("reason", "invalid claim")])
+            items.append(
+                {
+                    "id": f"c{chunk_index:04d}-rejected-{index:04d}",
+                    "chunk_index": chunk_index,
+                    "category": "rejected_claim",
+                    "candidate": _candidate_from_proposal(rejected),
+                    "issues": [str(reason) for reason in reasons],
+                    "decision": None,
+                }
+            )
+    return items
+
+
+def _new_review_document(
+    state: dict[str, Any],
+    chunks: list[dict[str, Any]],
+    *,
+    source_name: str | None,
+    independence_key: str | None,
+    source_reliability: float | None,
+) -> dict[str, Any]:
+    return {
+        "review_protocol": REVIEW_PROTOCOL,
+        "job_id": state["job_id"],
+        "status": "pending",
+        "created_at": _timestamp(),
+        "updated_at": _timestamp(),
+        "analyzer_protocol": state.get("analyzer_protocol", ANALYZER_PROTOCOL),
+        "analyzer_id": state.get("analyzer_id", ""),
+        "content_hash": state["content_hash"],
+        "source": {
+            "kind": state["source_kind"],
+            "locator": state["source_locator"],
+            "name": source_name,
+            "independence_key": independence_key,
+            "reliability": source_reliability,
+        },
+        "items": _review_items(chunks),
+        "result": None,
+    }
+
+
+def _normalize_review_document(value: dict[str, Any]) -> dict[str, Any]:
+    if value.get("review_protocol") == REVIEW_PROTOCOL and isinstance(value.get("items"), list):
+        return value
+    if not isinstance(value.get("chunks"), list) or not value.get("job_id"):
+        raise IngestionError("review file has an unsupported format")
+    return _new_review_document(
+        value,
+        value["chunks"],
+        source_name=value.get("source_name"),
+        independence_key=value.get("independence_key"),
+        source_reliability=value.get("source_reliability"),
+    )
+
+
+def _load_review(job_id: str) -> tuple[Path, dict[str, Any]]:
+    path = _review_path(job_id)
+    value = _load_state(path)
+    if not value:
+        raise IngestionError(f"review job does not exist: {job_id}")
+    review = _normalize_review_document(value)
+    if review.get("job_id") != job_id:
+        raise IngestionError("review job id does not match its file name")
+    return path, review
+
+
+def _review_summary(review: dict[str, Any], path: Path | None = None) -> dict[str, Any]:
+    items = review.get("items", [])
+    decided = sum(1 for item in items if item.get("decision"))
+    rejected = sum(
+        1
+        for item in items
+        if isinstance(item.get("decision"), dict)
+        and item["decision"].get("action") == "reject"
+    )
+    return {
+        "job_id": review.get("job_id"),
+        "status": review.get("status", "pending"),
+        "source_locator": review.get("source", {}).get("locator", ""),
+        "item_count": len(items),
+        "decided_count": decided,
+        "pending_count": len(items) - decided,
+        "rejected_count": rejected,
+        "path": str(path) if path else None,
+    }
+
+
+def list_reviews(include_completed: bool = False) -> list[dict[str, Any]]:
+    home = _ingestion_home()
+    if not home.is_dir():
+        return []
+    reviews: list[dict[str, Any]] = []
+    for path in sorted(home.glob("*.review.json"), key=lambda entry: entry.stat().st_mtime_ns, reverse=True):
+        value = _load_state(path)
+        if not value:
+            continue
+        try:
+            review = _normalize_review_document(value)
+        except IngestionError:
+            continue
+        if not include_completed and review.get("status") == "completed":
+            continue
+        reviews.append(_review_summary(review, path))
+    return reviews
+
+
+def _find_review_item(review: dict[str, Any], item_id: str) -> dict[str, Any]:
+    for item in review.get("items", []):
+        if item.get("id") == item_id:
+            return item
+    raise IngestionError(f"review item does not exist: {item_id}")
+
+
+def _review_claim(candidate: dict[str, Any], *, require_approved_relation: bool = True) -> dict[str, Any]:
+    claim = validate_claims([candidate])[0]
+    relation = relation_semantics.relation_key(str(claim["relation"]))
+    if require_approved_relation and relation not in _active_relation_names():
+        raise IngestionError(f"relation is not approved: {relation}")
+    claim["relation"] = relation
+    return claim
+
+
+def _review_decide(
+    job_id: str,
+    item_id: str,
+    action: str,
+    *,
+    relation: str | None = None,
+    subject_name: str | None = None,
+    object_name: str | None = None,
+    subject_type: str | None = None,
+    object_type: str | None = None,
+    stance: str | None = None,
+    confidence: float | None = None,
+    reason: str | None = None,
+    relation_definition: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    path, review = _load_review(job_id)
+    if review.get("status") == "completed":
+        raise IngestionError("review job is already completed")
+    item = _find_review_item(review, item_id)
+    candidate = dict(item.get("candidate", {}))
+
+    if action == "reject":
+        decision = {
+            "action": "reject",
+            "reason": (reason or "manually rejected").strip(),
+            "decided_at": _timestamp(),
+        }
+    elif action == "accept":
+        if item.get("category") != "claim":
+            raise IngestionError("only a prevalidated claim can be accepted unchanged")
+        decision = {
+            "action": "accept",
+            "claim": _review_claim(candidate),
+            "decided_at": _timestamp(),
+        }
+    elif action in {"map", "edit", "approve-new"}:
+        if action == "map":
+            if not relation:
+                raise IngestionError("mapping requires --relation")
+            candidate["relation"] = relation
+        if action == "edit":
+            updates = {
+                "subject_name": subject_name,
+                "object_name": object_name,
+                "subject_type": subject_type,
+                "object_type": object_type,
+                "relation": relation,
+                "stance": stance,
+                "extraction_confidence": confidence,
+            }
+            candidate.update({key: value for key, value in updates.items() if value is not None})
+        if action == "approve-new":
+            definition = relation_definition or {}
+            selected_relation = relation_semantics.relation_key(
+                str(relation or candidate.get("relation", ""))
+            )
+            if not selected_relation:
+                raise IngestionError("new relation requires a name")
+            candidate["relation"] = selected_relation
+            _review_claim(candidate, require_approved_relation=False)
+            if selected_relation not in _active_relation_names():
+                required = ("family", "base", "description")
+                missing = [name for name in required if not str(definition.get(name, "")).strip()]
+                if missing:
+                    raise IngestionError(
+                        "new relation requires " + ", ".join(f"--{name}" for name in missing)
+                    )
+                command = [
+                    "relation", "add", selected_relation,
+                    "--family", str(definition["family"]),
+                    "--base", str(definition["base"]),
+                    "--description", str(definition["description"]),
+                    "--modality", str(definition.get("modality", "asserted")),
+                    "--polarity", str(definition.get("polarity", "positive")),
+                    "--direction", str(definition.get("direction", "directed")),
+                ]
+                if definition.get("inverse"):
+                    command.extend(("--inverse", str(definition["inverse"])))
+                if definition.get("transitive"):
+                    command.append("--transitive")
+                command.append("--commit")
+                bridge._run_core(*command)
+        claim = _review_claim(candidate)
+        decision = {
+            "action": action,
+            "claim": claim,
+            "decided_at": _timestamp(),
+        }
+    elif action == "skip":
+        item["decision"] = None
+        review["updated_at"] = _timestamp()
+        _save_state(path, review)
+        return {"review": _review_summary(review, path), "item": item}
+    else:
+        raise IngestionError(f"unsupported review action: {action}")
+
+    item["decision"] = decision
+    review["updated_at"] = _timestamp()
+    _save_state(path, review)
+    return {"review": _review_summary(review, path), "item": item}
+
+
+def _learn_claim(decision: dict[str, Any]) -> dict[str, Any]:
+    claim = decision["claim"]
+    return {
+        key: claim[key]
+        for key in (
+            "subject_type",
+            "subject_name",
+            "relation",
+            "object_type",
+            "object_name",
+            "stance",
+            "extraction_confidence",
+        )
+    }
+
+
+def commit_review(job_id: str, source_reliability: float | None = None) -> dict[str, Any]:
+    path, review = _load_review(job_id)
+    if review.get("status") == "completed":
+        return {"review": _review_summary(review, path), "result": review.get("result")}
+    pending = [item["id"] for item in review.get("items", []) if not item.get("decision")]
+    if pending:
+        raise IngestionError(
+            f"review has {len(pending)} unresolved item(s): {', '.join(pending[:5])}"
+        )
+    source = review.get("source", {})
+    reliability_value = source_reliability
+    if reliability_value is None:
+        reliability_value = source.get("reliability")
+    if reliability_value is None:
+        raise IngestionError("review commit requires --source-reliability")
+    reliability = float(reliability_value)
+    if not 0 <= reliability <= 1:
+        raise IngestionError("source reliability must be between 0 and 1")
+
+    claims = [
+        _learn_claim(item["decision"])
+        for item in review.get("items", [])
+        if item["decision"].get("action") != "reject"
+    ]
+    if len(claims) > 500:
+        raise IngestionError("one atomic review commit supports at most 500 accepted claims")
+    arguments: dict[str, Any] = {
+        "source_kind": str(source.get("kind", "document")),
+        "source_locator": str(source.get("locator", "review:" + job_id)),
+        "source_reliability": reliability,
+        "external_ref": f"review-{job_id}",
+        "content_hash": str(review["content_hash"]),
+    }
+    if source.get("name"):
+        arguments["source_name"] = str(source["name"])
+    if source.get("independence_key"):
+        arguments["independence_key"] = str(source["independence_key"])
+
+    if claims:
+        bridge._learning_plan({**arguments, "claims": claims})
+        learned = bridge._remember_batch({**arguments, "claims": claims})
+        result: dict[str, Any] = {
+            "committed": True,
+            "claim_count": len(claims),
+            "source_id": learned["source"]["id"],
+            "information_item_id": learned["item"]["id"],
+            "changes": learned["changes"],
+        }
+    else:
+        result = {"committed": True, "claim_count": 0, "changes": {}}
+    review["status"] = "completed"
+    review["updated_at"] = _timestamp()
+    review["completed_at"] = _timestamp()
+    review["source"]["reliability"] = reliability
+    review["result"] = result
+    _save_state(path, review)
+    return {"review": _review_summary(review, path), "result": result}
+
+
+def _prompt(label: str, default: str | None = None) -> str:
+    suffix = f" [{default}]" if default not in (None, "") else ""
+    _write_prompt(f"{label}{suffix}: ")
+    value = sys.stdin.readline()
+    if value == "":
+        raise IngestionError("interactive input ended before the review was completed")
+    value = value.strip()
+    return value if value else str(default or "")
+
+
+def _print_review_item(item: dict[str, Any], position: int, total: int) -> None:
+    candidate = item.get("candidate", {})
+    _write_line("\n" + "─" * 60)
+    _write_line(f"Entscheidung {position} von {total} · {item['id']}")
+    quote = str(candidate.get("evidence_quote", "")).strip()
+    if quote:
+        _write_line(f"Beleg: „{quote}“")
+    _write_line(
+        f"{candidate.get('subject_name', '?')} --{candidate.get('relation', '?')}--> "
+        f"{candidate.get('object_name', '?')}"
+    )
+    for issue in item.get("issues", []):
+        _write_line(f"Problem: {issue}")
+
+
+def _interactive_edit(job_id: str, item: dict[str, Any]) -> dict[str, Any]:
+    candidate = item.get("candidate", {})
+    return _review_decide(
+        job_id,
+        item["id"],
+        "edit",
+        subject_name=_prompt("Subjekt", str(candidate.get("subject_name", ""))),
+        relation=_prompt("Relation", str(candidate.get("relation", ""))),
+        object_name=_prompt("Objekt", str(candidate.get("object_name", ""))),
+        subject_type=_prompt("Subjekttyp", str(candidate.get("subject_type", "concept"))),
+        object_type=_prompt("Objekttyp", str(candidate.get("object_type", "concept"))),
+        stance=_prompt("Stance support/contradict", str(candidate.get("stance", "support"))),
+        confidence=float(
+            _prompt(
+                "Extraktions-Confidence 0..1",
+                str(candidate.get("extraction_confidence", 1.0)),
+            )
+        ),
+    )
+
+
+def _interactive_new_relation(job_id: str, item: dict[str, Any]) -> dict[str, Any]:
+    candidate = item.get("candidate", {})
+    relation = _prompt("Name der neuen Relation", str(candidate.get("relation", "")))
+    family = _prompt("Relationsfamilie", "custom")
+    base = _prompt("Basisrelation", relation)
+    description = _prompt("Kurze Beschreibung")
+    direction = _prompt("Richtung directed/symmetric", "directed")
+    inverse = _prompt("Gegenrelation (optional)")
+    confirm = _prompt("Neue globale Relation wirklich erlauben? j/N", "N").casefold()
+    if confirm not in {"j", "ja", "y", "yes"}:
+        return {"cancelled": True}
+    return _review_decide(
+        job_id,
+        item["id"],
+        "approve-new",
+        relation=relation,
+        relation_definition={
+            "family": family,
+            "base": base,
+            "description": description,
+            "direction": direction,
+            "inverse": inverse,
+        },
+    )
+
+
+def interactive_review(job_id: str | None = None) -> dict[str, Any]:
+    if not job_id:
+        reviews = list_reviews()
+        if not reviews:
+            _write_line("Keine offenen NSS-Prüfaufträge.")
+            return {"status": "empty", "reviews": []}
+        _write_line("NSS 1.2 – manuelle Lernprüfung\n")
+        for index, review in enumerate(reviews, start=1):
+            _write_line(
+                f"[{index}] {review['source_locator']} · "
+                f"{review['pending_count']} offen / {review['item_count']} gesamt"
+            )
+        choice = _prompt("Auftrag auswählen oder Q")
+        if choice.casefold() == "q":
+            return {"status": "cancelled"}
+        try:
+            job_id = str(reviews[int(choice) - 1]["job_id"])
+        except (ValueError, IndexError) as error:
+            raise IngestionError("invalid review selection") from error
+
+    path, review = _load_review(job_id)
+    if review.get("status") == "completed":
+        _write_line("Dieser Prüfauftrag ist bereits abgeschlossen.")
+        return {"review": _review_summary(review, path), "result": review.get("result")}
+    items = review.get("items", [])
+    for position, item in enumerate(items, start=1):
+        if item.get("decision"):
+            continue
+        while not item.get("decision"):
+            _print_review_item(item, position, len(items))
+            category = item.get("category")
+            if category == "claim":
+                _write_line("[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden")
+                choice = _prompt("Auswahl").casefold()
+                if choice == "1":
+                    _review_decide(job_id, item["id"], "accept")
+                elif choice == "2":
+                    _interactive_edit(job_id, item)
+                elif choice == "3":
+                    _review_decide(
+                        job_id, item["id"], "reject", reason=_prompt("Ablehnungsgrund")
+                    )
+                elif choice == "4":
+                    break
+                elif choice == "q":
+                    return {"review": _review_summary(_load_review(job_id)[1], path)}
+                else:
+                    _write_line("Ungültige Auswahl.")
+            elif category == "relation_proposal":
+                _write_line(
+                    "[1] Bestehender Relation zuordnen  [2] Neue Relation erlauben\n"
+                    "[3] Bearbeiten  [4] Ablehnen  [5] Später  [Q] Beenden"
+                )
+                choice = _prompt("Auswahl").casefold()
+                if choice == "1":
+                    _review_decide(
+                        job_id,
+                        item["id"],
+                        "map",
+                        relation=_prompt("Vorhandene Relation"),
+                    )
+                elif choice == "2":
+                    _interactive_new_relation(job_id, item)
+                elif choice == "3":
+                    _interactive_edit(job_id, item)
+                elif choice == "4":
+                    _review_decide(
+                        job_id, item["id"], "reject", reason=_prompt("Ablehnungsgrund")
+                    )
+                elif choice == "5":
+                    break
+                elif choice == "q":
+                    return {"review": _review_summary(_load_review(job_id)[1], path)}
+                else:
+                    _write_line("Ungültige Auswahl.")
+            else:
+                _write_line("[1] Bearbeiten  [2] Ablehnen  [3] Später  [Q] Beenden")
+                choice = _prompt("Auswahl").casefold()
+                if choice == "1":
+                    _interactive_edit(job_id, item)
+                elif choice == "2":
+                    _review_decide(
+                        job_id, item["id"], "reject", reason=_prompt("Ablehnungsgrund")
+                    )
+                elif choice == "3":
+                    break
+                elif choice == "q":
+                    return {"review": _review_summary(_load_review(job_id)[1], path)}
+                else:
+                    _write_line("Ungültige Auswahl.")
+            _, review = _load_review(job_id)
+            item = _find_review_item(review, item["id"])
+
+    path, review = _load_review(job_id)
+    summary = _review_summary(review, path)
+    if summary["pending_count"]:
+        _write_line(f"\nEntscheidungen gespeichert. Noch offen: {summary['pending_count']}")
+        return {"review": summary}
+    _write_line("\nAlle Kandidaten wurden entschieden.")
+    if _prompt("Jetzt atomar lernen? j/N", "N").casefold() not in {"j", "ja", "y", "yes"}:
+        return {"review": summary}
+    stored_reliability = review.get("source", {}).get("reliability")
+    reliability = float(
+        _prompt(
+            "Zuverlässigkeit der Quelle (0 bis 1)",
+            str(stored_reliability if stored_reliability is not None else ""),
+        )
+    )
+    result = commit_review(job_id, reliability)
+    _write_line(
+        f"Gespeichert: {result['result']['claim_count']} freigegebene Aussagen."
+    )
+    return result
+
+
+def _review_command(arguments: argparse.Namespace) -> dict[str, Any] | list[dict[str, Any]]:
+    action = arguments.review_action or "interactive"
+    if action == "interactive":
+        return interactive_review(arguments.job_id)
+    if action == "list":
+        return list_reviews(arguments.include_completed)
+    if not arguments.job_id:
+        raise IngestionError(f"review {action} requires a job id")
+    if action == "show":
+        path, review = _load_review(arguments.job_id)
+        return {"review": _review_summary(review, path), "source": review["source"], "items": review["items"]}
+    if action == "commit":
+        return commit_review(arguments.job_id, arguments.source_reliability)
+    if action == "decide":
+        if not arguments.item_id or not arguments.decision_action:
+            raise IngestionError("review decide requires item id and --action")
+        return _review_decide(
+            arguments.job_id,
+            arguments.item_id,
+            arguments.decision_action,
+            relation=arguments.relation,
+            subject_name=arguments.subject_name,
+            object_name=arguments.object_name,
+            subject_type=arguments.subject_type,
+            object_type=arguments.object_type,
+            stance=arguments.stance,
+            confidence=arguments.confidence,
+            reason=arguments.reason,
+            relation_definition={
+                "family": arguments.family,
+                "base": arguments.base,
+                "description": arguments.description,
+                "modality": arguments.modality,
+                "polarity": arguments.polarity,
+                "direction": arguments.relation_direction,
+                "inverse": arguments.inverse,
+                "transitive": arguments.transitive,
+            },
+        )
+    raise IngestionError(f"unsupported review command: {action}")
+
+
 def ingest(
     text: str,
     *,
@@ -635,14 +1239,15 @@ def ingest(
     source_locator: str,
     source_name: str | None,
     independence_key: str | None,
-    source_reliability: float,
+    source_reliability: float | None,
     analyzer: Callable[[dict[str, Any]], Any],
     analyzer_id: str,
     maximum_chunk_size: int,
     commit: bool,
     force: bool = False,
+    review_all: bool = False,
 ) -> dict[str, Any]:
-    if not 0 <= source_reliability <= 1:
+    if source_reliability is not None and not 0 <= source_reliability <= 1:
         raise IngestionError("source reliability must be between 0 and 1")
     chunks = chunk_text(text, maximum_chunk_size)
     content_hash = _hash_text(text)
@@ -672,6 +1277,9 @@ def ingest(
         "status": "running" if commit else "preview",
         "source_kind": source_kind,
         "source_locator": source_locator,
+        "source_name": source_name,
+        "independence_key": independence_key,
+        "source_reliability": source_reliability,
         "content_hash": content_hash,
         "analyzer_id": analyzer_id,
         "chunk_count": len(chunks),
@@ -732,20 +1340,27 @@ def ingest(
         prepared_chunks.append((chunk, chunk_result))
         output_chunks.append(chunk_result)
 
-    review_required = relation_proposal_count > 0 or rejected_claim_count > 0
+    review_required = review_all or relation_proposal_count > 0 or rejected_claim_count > 0
     if review_required:
         state["status"] = "review_required"
         review_path: Path | None = None
-        if commit:
+        if commit or review_all:
             review_path = _ingestion_home() / f"{job_id}.review.json"
+            existing_review = _load_state(review_path)
+            review_document = (
+                _normalize_review_document(existing_review)
+                if existing_review and not force
+                else _new_review_document(
+                    state,
+                    output_chunks,
+                    source_name=source_name,
+                    independence_key=independence_key,
+                    source_reliability=source_reliability,
+                )
+            )
             _save_state(
                 review_path,
-                {
-                    **state,
-                    "relation_proposal_count": relation_proposal_count,
-                    "rejected_claim_count": rejected_claim_count,
-                    "chunks": output_chunks,
-                },
+                review_document,
             )
         return {
             **state,
@@ -819,6 +1434,44 @@ def _parser() -> argparse.ArgumentParser:
     text_parser.add_argument("content")
     file_parser = subparsers.add_parser("file", help="Analyze a local .txt file")
     file_parser.add_argument("path", type=Path)
+    review_parser = subparsers.add_parser(
+        "review", help="Interactively review and commit staged analyzer candidates"
+    )
+    review_parser.add_argument(
+        "review_action",
+        nargs="?",
+        choices=("interactive", "list", "show", "decide", "commit"),
+    )
+    review_parser.add_argument("job_id", nargs="?")
+    review_parser.add_argument("item_id", nargs="?")
+    review_parser.add_argument(
+        "--action",
+        dest="decision_action",
+        choices=("accept", "map", "edit", "approve-new", "reject", "skip"),
+    )
+    review_parser.add_argument("--relation")
+    review_parser.add_argument("--subject-name")
+    review_parser.add_argument("--object-name")
+    review_parser.add_argument("--subject-type")
+    review_parser.add_argument("--object-type")
+    review_parser.add_argument("--stance", choices=("support", "contradict"))
+    review_parser.add_argument("--confidence", type=float)
+    review_parser.add_argument("--reason")
+    review_parser.add_argument("--family")
+    review_parser.add_argument("--base")
+    review_parser.add_argument("--description")
+    review_parser.add_argument("--modality", default="asserted")
+    review_parser.add_argument("--polarity", default="positive")
+    review_parser.add_argument(
+        "--relation-direction",
+        choices=("directed", "symmetric"),
+        default="directed",
+    )
+    review_parser.add_argument("--inverse")
+    review_parser.add_argument("--transitive", action="store_true")
+    review_parser.add_argument("--source-reliability", type=float)
+    review_parser.add_argument("--all", dest="include_completed", action="store_true")
+    review_parser.add_argument("--json", action="store_true")
 
     for command in (text_parser, file_parser):
         command.add_argument("--source-locator")
@@ -856,6 +1509,11 @@ def _parser() -> argparse.ArgumentParser:
             help="Seconds allowed for each chunk (default: 180)",
         )
         command.add_argument("--commit", action="store_true", help="Store validated claims; otherwise preview only")
+        command.add_argument(
+            "--review",
+            action="store_true",
+            help="Stage every candidate for manual review instead of changing knowledge.db",
+        )
         command.add_argument("--force", action="store_true", help="Re-run an already completed ingestion job")
         command.add_argument("--json", action="store_true")
     return parser
@@ -865,6 +1523,48 @@ def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     arguments = parser.parse_args(argv)
     try:
+        if arguments.input_mode == "review":
+            result = _review_command(arguments)
+            if arguments.json:
+                _write_json(result)
+            elif arguments.review_action == "list":
+                if not result:
+                    _write_line("Keine offenen NSS-Prüfaufträge.")
+                else:
+                    for entry in result:
+                        _write_line(
+                            f"{entry['job_id']}  {entry['status']}  "
+                            f"offen={entry['pending_count']}  "
+                            f"quelle={entry['source_locator']}"
+                        )
+            elif arguments.review_action == "show":
+                summary = result["review"]
+                _write_line(
+                    f"Review {summary['job_id']}: {summary['pending_count']} offen / "
+                    f"{summary['item_count']} gesamt"
+                )
+                for item in result["items"]:
+                    decision = item.get("decision")
+                    candidate = item.get("candidate", {})
+                    _write_line(
+                        f"  {item['id']}  {decision.get('action') if decision else 'offen'}  "
+                        f"{candidate.get('subject_name', '?')} --{candidate.get('relation', '?')}--> "
+                        f"{candidate.get('object_name', '?')}"
+                    )
+            elif arguments.review_action in {"decide", "commit"}:
+                summary = result["review"]
+                _write_line(
+                    f"Review {summary['job_id']}: {summary['pending_count']} offen / "
+                    f"{summary['item_count']} gesamt"
+                )
+                if arguments.review_action == "commit":
+                    _write_line(
+                        f"Gespeichert: {result['result']['claim_count']} freigegebene Aussagen."
+                    )
+            return 0
+
+        if arguments.review and arguments.commit:
+            raise IngestionError("--review and --commit cannot be used together")
         if arguments.input_mode == "file":
             path = arguments.path.expanduser().resolve()
             if path.suffix.casefold() != ".txt":
@@ -921,7 +1621,9 @@ def main(argv: list[str] | None = None) -> int:
             source_name=source_name,
             independence_key=arguments.independence_key,
             source_reliability=(
-                arguments.source_reliability
+                None
+                if arguments.review and arguments.source_reliability is None
+                else arguments.source_reliability
                 if arguments.source_reliability is not None
                 else 1.0
             ),
@@ -930,6 +1632,7 @@ def main(argv: list[str] | None = None) -> int:
             maximum_chunk_size=arguments.chunk_size,
             commit=arguments.commit,
             force=arguments.force,
+            review_all=arguments.review,
         )
         if arguments.json:
             _write_json(result)

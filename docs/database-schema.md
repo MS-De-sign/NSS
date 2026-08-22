@@ -1,9 +1,9 @@
 # NSS-Datenbankschema
 
 Das erste, damals noch NeuroFS genannte 1.0-Arbeitspaket führte die explizite
-Schema-Version `1` ein. NSS 1.1 ändert diese Schemaversion nicht: Der Ollama-Adapter schreibt über den
-vorhandenen Lernvertrag in dieselben Quellen-, Informations-, Node-, Edge- und
-Evidenztabellen.
+Schema-Version `1` ein. NSS 1.2 ändert diese Schemaversion nicht: Analyzer und
+manuelle Lernprüfung schreiben über den vorhandenen Lernvertrag in dieselben
+Quellen-, Informations-, Node-, Edge- und Evidenztabellen.
 SQLite speichert sie sowohl in `PRAGMA user_version` als auch nachvollziehbar in
 `schema_migrations`. Bestehende NeuroFS-Datenbanken ohne Versionskennzeichnung
 haben Version `0` und werden beim ersten Öffnen innerhalb einer Transaktion auf
@@ -18,9 +18,13 @@ bestehender Auflösungsschlüssel und eine garantiert gültige UTF-8-JSON-Ausgab
 NeuroFS 0.8 ergänzte aliasfähige Konzeptauflösung und kontrollierte Datenhygiene.
 NeuroFS 0.7 ergänzte den Relationskatalog `relation_definitions`. Bestehende Kanten
 werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
-`%LOCALAPPDATA%\NeuroFS\ingestion` (Windows) beziehungsweise
-`${XDG_DATA_HOME:-~/.local/share}/neurofs/ingestion` (Linux) und enthält keine Rohtexte. Die
-analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
+`%LOCALAPPDATA%\NSS\ingestion` (Windows) beziehungsweise
+`${XDG_DATA_HOME:-~/.local/share}/nss/ingestion` (Linux). Existiert nur der alte
+NeuroFS-Pfad, wird er aus Kompatibilitätsgründen weiterverwendet. Die Auftragsdateien
+enthalten keine vollständigen Rohtexte. NSS 1.2 ergänzt versionierte
+`*.review.json`-Dateien mit Kandidaten, kurzen Belegzitaten und menschlichen
+Entscheidungen. Erst der abschließende Review-Commit übergibt freigegebene Claims
+atomar an das Wissensschema. Die analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
 Quellen-, Informationsobjekt- und Evidenztabellen. Die Antwort- und
 Aktivierungsschichten lesen diese Tabellen und verändern lediglich die dokumentierten
 Recall-/Activation-Zugriffsmetadaten.
@@ -44,7 +48,7 @@ Version `1` ist die stabile Ausgangsbasis für die weiteren 1.0-Arbeitspakete.
 die nachvollziehbare Historie. Beide Werte werden erst unmittelbar vor dem Commit
 der Migration gesetzt.
 
-Auch nach einem 1.1-Start lautet die Ausgabe daher:
+Auch nach einem 1.2-Start lautet die Ausgabe daher:
 
 ```powershell
 .\scripts\nss.ps1 database version

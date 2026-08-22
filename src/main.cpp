@@ -61,7 +61,7 @@ std::string manifest_text(sqlite3_stmt* statement, int column) {
 }
 
 void usage(std::ostream& output) {
-    output << R"(NSS - Neural Storage System 1.1.0
+    output << R"(NSS - Neural Storage System 1.2.0
 
 Usage:
   nss [--db PATH] [--json] node create <type> <name>

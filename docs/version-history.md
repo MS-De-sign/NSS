@@ -4,6 +4,28 @@ Diese Datei hält die Entwicklungsschritte fest. Die GitHub-Startseite zeigt nur
 aktuellen Stand, damit neue Leser nicht zuerst durch historische Details navigieren
 müssen.
 
+## 1.2.0 – Manuelle Lernprüfung vor dem Speichern
+
+- neues Terminalmenü für die Prüfung jedes Analyzer-Kandidaten,
+- Entscheidungen `Erlauben`, `Bearbeiten`, `Zuordnen`, `Ablehnen` und `Später`,
+- fortsetzbare, versionierte Prüflisten außerhalb der Wissensdatenbank,
+- zusätzliche globale Bestätigung vor dem Freigeben eines neuen Relationstyps,
+- Identitätsschutz bleibt auch bei manueller Bearbeitung aktiv,
+- atomarer Abschluss für höchstens 500 freigegebene Claims,
+- nichtinteraktive JSON-Befehle für Skripte und Integrationen,
+- unverändertes SQLite-Schema und kompatible 1.0-Protokolle.
+
+Beispiel:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
+.\scripts\analyze.ps1 review
+```
+
+```text
+[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
+```
+
 ## 1.1.0 – NSS-Rebranding und gehärteter lokaler Ollama-Analyzer
 
 - öffentlicher Name **NSS – Neural Storage System** mit kompatiblen NeuroFS-Aliassen,

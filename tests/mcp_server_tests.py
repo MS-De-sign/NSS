@@ -69,7 +69,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"] == {"name": "nss", "version": "1.1.0"}
+        assert initialized["serverInfo"] == {"name": "nss", "version": "1.2.0"}
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]

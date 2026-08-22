@@ -152,6 +152,127 @@ def main() -> int:
             )
             return json.loads(completed.stdout.decode("utf-8"))
 
+        review_database = temporary_path / "review-knowledge.db"
+        review_home = temporary_path / "review-jobs"
+        review_environment = environment.copy()
+        review_environment["NSS_DB"] = str(review_database)
+        review_environment["NSS_INGEST_HOME"] = str(review_home)
+
+        def run_review_cli(*extra: str, expected: tuple[int, ...] = (0,)) -> dict:
+            completed = subprocess.run(
+                [sys.executable, str(tools / "nss_ingest.py"), *extra, "--json"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=review_environment,
+            )
+            assert completed.returncode in expected, completed.stderr.decode(
+                "utf-8", errors="replace"
+            )
+            stream = completed.stdout if completed.returncode == 0 else completed.stderr
+            return json.loads(stream.decode("utf-8"))
+
+        staged_review = run_review_cli(
+            "text",
+            "Feuer erzeugt Wärme. Eine Heizung führt zu Wärme.",
+            "--source-locator",
+            "test:manual-review",
+            "--review",
+        )
+        assert staged_review["status"] == "review_required"
+        assert staged_review["review_required"] is True
+        assert not review_database.exists(), "staging a review must not create knowledge.db"
+        review_job = staged_review["job_id"]
+        reviews = run_review_cli("review", "list")
+        assert reviews[0]["job_id"] == review_job
+        assert reviews[0]["pending_count"] == 2
+        shown = run_review_cli("review", "show", review_job)
+        assert shown["source"]["locator"] == "test:manual-review"
+        assert shown["source"]["reliability"] is None
+        assert shown["review"]["pending_count"] == 2
+        first_item, second_item = (entry["id"] for entry in shown["items"])
+        unresolved = run_review_cli(
+            "review",
+            "commit",
+            review_job,
+            "--source-reliability",
+            "0.8",
+            expected=(1,),
+        )
+        assert "unresolved item" in unresolved["error"]
+        accepted = run_review_cli(
+            "review", "decide", review_job, first_item, "--action", "accept"
+        )
+        assert accepted["review"]["pending_count"] == 1
+        identity_error = run_review_cli(
+            "review",
+            "decide",
+            review_job,
+            second_item,
+            "--action",
+            "edit",
+            "--relation",
+            "IST",
+            expected=(1,),
+        )
+        assert "identity relation" in identity_error["error"]
+        rejected = run_review_cli(
+            "review",
+            "decide",
+            review_job,
+            second_item,
+            "--action",
+            "reject",
+            "--reason",
+            "manual test rejection",
+        )
+        assert rejected["review"]["pending_count"] == 0
+        reviewed_commit = run_review_cli(
+            "review",
+            "commit",
+            review_job,
+            "--source-reliability",
+            "0.8",
+        )
+        assert reviewed_commit["result"]["committed"] is True
+        assert reviewed_commit["result"]["claim_count"] == 1
+        assert run_review_cli("review", "list") == []
+        all_reviews = run_review_cli("review", "list", "--all")
+        assert all_reviews[0]["status"] == "completed"
+        repeated_review_commit = run_review_cli(
+            "review", "commit", review_job, "--source-reliability", "0.8"
+        )
+        assert repeated_review_commit["review"]["status"] == "completed"
+
+        interactive_stage = run_review_cli(
+            "text",
+            "Kerze erzeugt Licht.",
+            "--source-locator",
+            "test:interactive-review",
+            "--review",
+        )
+        interactive_process = subprocess.run(
+            [
+                sys.executable,
+                str(tools / "nss_ingest.py"),
+                "review",
+                "interactive",
+                interactive_stage["job_id"],
+            ],
+            input="1\nj\n0.7\n",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=review_environment,
+            text=True,
+            encoding="utf-8",
+        )
+        assert interactive_process.returncode == 0, interactive_process.stderr
+        assert "[1] Erlauben" in interactive_process.stdout
+        assert "Gespeichert: 1 freigegebene Aussagen." in interactive_process.stdout
+        interactive_result = run_review_cli(
+            "review", "show", interactive_stage["job_id"]
+        )
+        assert interactive_result["review"]["status"] == "completed"
+
         preview = run_ingest(
             "text",
             "Feuer erzeugt Wärme. Eine Heizung führt zu Wärme.",
@@ -434,32 +555,56 @@ def main() -> int:
                 "review-required commit must be atomic and read-only"
             )
 
-            approved = subprocess.run(
-                [
-                    str(Path(arguments.neurofs).resolve()),
-                    "--db",
-                    str(database),
-                    "--json",
-                    "relation",
-                    "add",
-                    "BESTAEUBT",
-                    "--family",
-                    "biological",
-                    "--base",
-                    "BESTAEUBT",
-                    "--inverse",
-                    "WIRD_BESTAEUBT_VON",
-                    "--description",
-                    "Überträgt Pollen auf eine Blüte",
-                    "--commit",
-                ],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                env=environment,
-                text=True,
-                encoding="utf-8",
+            relation_job = blocked_commit["job_id"]
+            relation_items = run_ingest("review", "show", relation_job)["items"]
+            assert relation_items[0]["category"] == "relation_proposal"
+            mapped = run_ingest(
+                "review",
+                "decide",
+                relation_job,
+                relation_items[0]["id"],
+                "--action",
+                "map",
+                "--relation",
+                "ERZEUGT",
             )
-            assert approved.returncode == 0, approved.stderr
+            assert mapped["item"]["decision"]["claim"]["relation"] == "ERZEUGT"
+            reopened = run_ingest(
+                "review",
+                "decide",
+                relation_job,
+                relation_items[0]["id"],
+                "--action",
+                "skip",
+            )
+            assert reopened["review"]["pending_count"] == 1
+            approved = run_ingest(
+                "review",
+                "decide",
+                relation_job,
+                relation_items[0]["id"],
+                "--action",
+                "approve-new",
+                "--relation",
+                "BESTAEUBT",
+                "--family",
+                "biological",
+                "--base",
+                "BESTAEUBT",
+                "--inverse",
+                "WIRD_BESTAEUBT_VON",
+                "--description",
+                "Überträgt Pollen auf eine Blüte",
+            )
+            assert approved["review"]["pending_count"] == 0
+            reviewed_relation_commit = run_ingest(
+                "review",
+                "commit",
+                relation_job,
+                "--source-reliability",
+                "0.8",
+            )
+            assert reviewed_relation_commit["result"]["claim_count"] == 1
             approved_preview = run_ingest(
                 "text",
                 "Biene bestäubt Blüte.",

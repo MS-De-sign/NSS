@@ -93,7 +93,7 @@ if ($Tests) {
         & $python (Join-Path $repo 'tests\benchmark_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Benchmark tests failed.' }
         & $python (Join-Path $repo 'tests\release_e2e_tests.py') --neurofs (Join-Path $build 'nss.exe')
-        if ($LASTEXITCODE -ne 0) { throw '1.1 release end-to-end test failed.' }
+        if ($LASTEXITCODE -ne 0) { throw '1.2 release end-to-end test failed.' }
         & $python (Join-Path $repo 'tests\package_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw '1.0 package test failed.' }
         & $python (Join-Path $repo 'tests\migration_08_tests.py') --neurofs (Join-Path $build 'nss.exe')
