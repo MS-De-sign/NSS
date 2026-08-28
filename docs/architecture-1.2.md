@@ -1,6 +1,6 @@
-# NSS 1.2 – manuelle Lernprüfung
+# NSS 1.2.1 – manuelle Lernprüfung
 
-NSS 1.2 setzt zwischen Analyzer und Wissensdatenbank eine menschliche
+NSS 1.2.1 setzt zwischen Analyzer und Wissensdatenbank eine menschliche
 Entscheidungsschicht. Ein lokales Sprachmodell darf weiterhin Kandidaten erzeugen,
 entscheidet aber nicht selbst, welche davon gelernt werden. Das Terminalmenü macht
 diesen Zwischenschritt ohne manuelles Bearbeiten von JSON-Dateien benutzbar.
@@ -34,7 +34,7 @@ Prüfdatei im Ingestion-Verzeichnis ab und gibt deren Pfad sowie die Job-ID aus.
 gekürzte Ausgabe sieht so aus:
 
 ```text
-NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
+NSS-Ingestion review_required: 3 Kandidaten nicht gespeichert; Prüfung erforderlich
   Prüfliste: .../ingestion/<job-id>.review.json
 ```
 
@@ -70,6 +70,21 @@ Feuer --ERZEUGT--> Wärme
 
 Ein offener Auftrag kann beliebig oft fortgesetzt werden. Erst wenn jeder Kandidat
 entschieden ist, bietet das Menü den atomaren Lernabschluss an.
+
+NSS 1.2.1 zeigt neben dem exakten Beleg einen begrenzten umgebenden Quellenausschnitt.
+Bei unbekannten oder gesperrten Relationsnamen erscheinen außerdem ähnliche bereits
+vorhandene Relationen. Das erleichtert eine korrekte Zuordnung, ersetzt aber keine
+fachliche Entscheidung.
+
+Große Aufträge können nach Kategorie bearbeitet werden:
+
+```powershell
+.\scripts\analyze.ps1 review interactive <job-id> --category claim
+.\scripts\analyze.ps1 review interactive <job-id> --category relation_proposal
+.\scripts\analyze.ps1 review interactive <job-id> --category rejected_claim
+```
+
+Die Kategorien heißen `claim`, `relation_proposal` und `rejected_claim`.
 
 ## Unbekannte Relationen
 
@@ -130,6 +145,41 @@ Ein Auftrag mit ausschließlich abgelehnten Kandidaten kann ebenfalls abgeschlos
 werden; dabei wird `knowledge.db` nicht verändert. Ein wiederholter Commit eines
 bereits abgeschlossenen Auftrags liefert dasselbe Ergebnis und lernt nicht doppelt.
 
+Technisch gesperrte Kandidaten können nach einer sichtbaren Bestätigung gemeinsam
+abgelehnt werden. Nichtinteraktiv lautet derselbe Schritt:
+
+```powershell
+.\scripts\analyze.ps1 review reject-blocked <job-id>
+```
+
+Ein überholter Auftrag wird kontrolliert verworfen, ohne seine Audit-Daten zu löschen:
+
+```powershell
+.\scripts\analyze.ps1 review discard <job-id> --reason "Quelle wird neu importiert"
+```
+
+Der Status lautet anschließend `discarded`; `review list --all` zeigt ihn weiterhin.
+
+## Zusätzliche Analyzer-Schutzschicht in 1.2.1
+
+Lange Abschnitte mit Zeilenlisten werden nicht mehr an einer beliebigen Zeichenzahl
+zerschnitten. NSS gruppiert vollständige Zeilen bis zur Chunk-Grenze und verwendet
+standardmäßig 2400 statt 3500 Zeichen. Dadurch bleiben Listenhierarchie und exakte
+Belegstellen häufiger erhalten.
+
+Vorvalidierte Ollama-Claims müssen außerdem folgende Bedingungen erfüllen:
+
+- Subjekt und Objekt sind im exakten Beleg sprachlich verankert.
+- Positive Kausalität darf keiner ausdrücklichen Negation widersprechen.
+- `VERHINDERT` benötigt ein wirkliches Verhinderungs- oder Unmöglichkeitssignal.
+- `BESCHREIBT`, `BEEINFLUSST`, `ERZEUGT`, `ERSCHWERT`, `KLASSIFIZIERT`, `MISST`,
+  `ERFASST`, `UNTERSUCHT` und `VERSTOESST_GEGEN` benötigen passende Wörter im Beleg.
+- Bildunterschriften, Navigationszeilen und bloße Listenfragmente sollen nicht als
+  eigenständige Fakten behandelt werden.
+
+Diese Regeln dürfen einen guten Claim vorsichtshalber zur manuellen Bearbeitung
+verschieben. Sie dürfen niemals einen technisch gesperrten Claim automatisch lernen.
+
 ## Nichtinteraktive Steuerung
 
 Die Menüschritte stehen für Skripte auch einzeln bereit:
@@ -161,13 +211,14 @@ Linux:   ${XDG_DATA_HOME:-$HOME/.local/share}/nss/ingestion/<job-id>.review.json
 
 `NSS_INGEST_HOME` kann den Pfad überschreiben. Alte
 `NEUROFS_INGEST_HOME`-Konfigurationen bleiben kompatibel. Die Review-Datei enthält
-strukturierte Kandidaten, kurze Belegzitate und Entscheidungen, aber nicht den
-vollständigen analysierten Rohtext. Sie besitzt die Kennung `nss-review/1` und wird
+strukturierte Kandidaten, kurze Belegzitate, auf 600 Zeichen begrenzte
+Kontextausschnitte und Entscheidungen, aber nicht den vollständigen analysierten
+Rohtext. Sie besitzt die Kennung `nss-review/1` und wird
 bei jeder Entscheidung atomar ersetzt.
 
 ## Verhältnis zum direkten Commit
 
-NSS 1.2 hält den 1.1-Aufruf mit `--commit` für bestehende Automationen kompatibel.
+NSS 1.2.1 hält den 1.1-Aufruf mit `--commit` für bestehende Automationen kompatibel.
 Dieser Weg speichert nur einen vollständig sicheren Batch; unbekannte Relationen
 oder abgelehnte Claims blockieren weiterhin alles. Er besitzt jedoch keine
 Einzelauswahl. Wer mit NSS schrittweise Wissen aufbauen und jede Aussage selbst

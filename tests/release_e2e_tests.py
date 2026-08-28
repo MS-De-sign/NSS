@@ -213,7 +213,7 @@ def main() -> int:
         assert restored_heat["confidence"] == heat["confidence"]
         assert core_json("database", "check", "--full")["ok"] is True
 
-    print("NSS 1.2 release end-to-end test passed.")
+    print("NSS 1.3.1 release end-to-end test passed.")
     return 0
 
 

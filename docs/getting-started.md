@@ -1,4 +1,4 @@
-# Installation und erste Schritte mit NSS 1.2
+# Installation und erste Schritte mit NSS 1.3.1
 
 Diese Anleitung baut NSS, legt ein kleines getrenntes Wissensnetz an, fragt es
 ab und startet den Visualizer. Die Beispiele verwenden eine eigene Testdatenbank,
@@ -41,7 +41,7 @@ Am Ende eines erfolgreichen Windows-Builds erscheint beispielsweise:
 
 ```text
 All NSS tests passed.
-NSS 1.2 release end-to-end test passed.
+NSS 1.3.1 release end-to-end test passed.
 NSS core built: ...\build\Release\nss.exe
 ```
 
@@ -155,10 +155,33 @@ analysiert werden:
 .\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
 ```
 
+Bei vielen Kandidaten kann die lokale automatische Vorprüfung die eindeutigen Fälle
+vorab entscheiden:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt `
+  --analyzer ollama `
+  --ollama-model qwen3:14b `
+  --ollama-timeout 900 `
+  --chunk-size 1600 `
+  --auto-review `
+  --review
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+0001: preview (12 Kandidaten, 8 auto-bestätigt, 2 auto-abgelehnt, 2 offen)
+Lokale Auto-Prüfung: 8 bestätigt, 2 abgelehnt, 2 offen
+```
+
+Nur die offenen Fälle müssen im folgenden Menü noch entschieden werden. Auch dieser
+Aufruf speichert erst beim später bestätigten Review-Abschluss Wissen.
+
 Beispielausgabe:
 
 ```text
-NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
+NSS-Ingestion review_required: 3 Kandidaten nicht gespeichert; Prüfung erforderlich
   0001: preview (3 Aussagen)
     Feuer --ERZEUGT--> Wärme
     Heizung --ERZEUGT--> Wärme
@@ -247,6 +270,7 @@ gestartet und zeigt nicht selbst eine Chat-Oberfläche.
 - [Alle CLI-Befehle und Beispielausgaben](cli-1.0.md)
 - [Lokale Ollama-Textanalyse](architecture-1.1.md)
 - [Manuelle Lernprüfung](architecture-1.2.md)
+- [Lokale automatische Vorprüfung](architecture-1.3.md)
 - [Text-Ingestion und externe Analyzer](architecture-0.5.md)
 - [MCP- und Lernprotokolle](api-1.0.md)
 - [Datenbank prüfen, sichern und wiederherstellen](architecture-1.0.md)

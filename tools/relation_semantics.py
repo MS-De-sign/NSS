@@ -51,6 +51,23 @@ CATALOG: dict[str, dict[str, Any]] = {
     "KANN_ERHOEHEN": _definition("influence", "ERHOEHT", modality="possible"),
     "VERRINGERT": _definition("influence", "VERRINGERT"),
     "KANN_VERRINGERN": _definition("influence", "VERRINGERT", modality="possible"),
+    "BEEINFLUSST": _definition("influence", "BEEINFLUSST"),
+    "KANN_BEEINFLUSSEN": _definition(
+        "influence", "BEEINFLUSST", modality="possible"
+    ),
+    "ERSCHWERT": _definition("influence", "ERSCHWERT"),
+    "BESTIMMT": _definition(
+        "influence", "BESTIMMT", inverse_relation="WIRD_BESTIMMT_VON"
+    ),
+    "WIRD_BESTIMMT_VON": _definition(
+        "influence", "BESTIMMT", inverse_relation="BESTIMMT"
+    ),
+    "PRAEGT": _definition(
+        "influence", "PRAEGT", inverse_relation="WIRD_GEPRAEGT_VON"
+    ),
+    "WIRD_GEPRAEGT_VON": _definition(
+        "influence", "PRAEGT", inverse_relation="PRAEGT"
+    ),
     "BENOETIGT": _definition("dependency", "BENOETIGT", modality="necessary", inverse_relation="WIRD_BENOETIGT_VON"),
     "HAENGT_AB_VON": _definition("dependency", "HAENGT_AB_VON"),
     "ERMOEGLICHT": _definition("dependency", "ERMOEGLICHT"),
@@ -63,12 +80,24 @@ CATALOG: dict[str, dict[str, Any]] = {
         "classification", "UNTERART_VON", inverse_relation="HAT_UNTERART", transitive=True
     ),
     "INSTANZ_VON": _definition("classification", "INSTANZ_VON"),
+    "KLASSIFIZIERT": _definition("classification", "KLASSIFIZIERT"),
     "GIBT_AB": _definition("transfer", "GIBT_AB", inverse_relation="NIMMT_AUF"),
     "NIMMT_AUF": _definition("transfer", "NIMMT_AUF", inverse_relation="GIBT_AB"),
     "SETZT_FREI": _definition("transfer", "SETZT_FREI"),
     "WANDELT_UM_IN": _definition("transformation", "WANDELT_UM_IN"),
     "DIENT_ZU": _definition("function", "DIENT_ZU"),
     "WIRD_VERWENDET_FUER": _definition("function", "WIRD_VERWENDET_FUER"),
+    "MISST": _definition(
+        "measurement", "MISST", inverse_relation="WIRD_GEMESSEN_MIT"
+    ),
+    "WIRD_GEMESSEN_MIT": _definition(
+        "measurement", "MISST", inverse_relation="MISST"
+    ),
+    "ERFASST": _definition("measurement", "ERFASST"),
+    "UNTERSUCHT": _definition("research", "UNTERSUCHT"),
+    "BESCHREIBT": _definition("descriptive", "BESCHREIBT"),
+    "TRITT_AUF_IN": _definition("spatial", "TRITT_AUF_IN"),
+    "VERSTOESST_GEGEN": _definition("normative", "VERSTOESST_GEGEN"),
     "SICHERER_ALS": _definition("comparison", "SICHERER_ALS"),
     "STAERKER_ALS": _definition("comparison", "STAERKER_ALS"),
     "AEHNELT": _definition("comparison", "AEHNELT", directionality="symmetric", inverse_relation="AEHNELT"),
@@ -95,6 +124,16 @@ ALIASES = {
     "KOENNEN_VERHINDERN": "KANN_VERHINDERN",
     "KOENNEN_ERHOEHEN": "KANN_ERHOEHEN",
     "KOENNEN_VERRINGERN": "KANN_VERRINGERN",
+    "KOENNEN_BEEINFLUSSEN": "KANN_BEEINFLUSSEN",
+    "BEEINFLUSSEN": "BEEINFLUSST",
+    "ERSCHWEREN": "ERSCHWERT",
+    "BESTIMMEN": "BESTIMMT",
+    "PRAEGEN": "PRAEGT",
+    "KLASSIFIZIEREN": "KLASSIFIZIERT",
+    "MESSEN": "MISST",
+    "ERFASSEN": "ERFASST",
+    "UNTERSUCHEN": "UNTERSUCHT",
+    "BESCHREIBEN": "BESCHREIBT",
     "VERURSACHEN": "VERURSACHT",
     "ERZEUGEN": "ERZEUGT",
     "VERHINDERN": "VERHINDERT",

@@ -1,6 +1,6 @@
 # NSS – Neural Storage System
 
-**Aktueller Stand: 1.2.0**
+**Aktueller Stand: 1.3.1**
 
 > Eine assoziative Speicherarchitektur, die von neuronalen Netzwerken inspiriert
 > ist, speichert Daten nicht über feste Speicheradressen, sondern über deren Inhalt
@@ -22,12 +22,36 @@ Dass `Feuer` und `Heizung` beide Wärme erzeugen, macht sie nicht identisch. Und
 neuer Bereich über Bäume benötigt keinerlei Verbindung zu Feuer. NSS folgt damit
 einem offenen Weltmodell: neue Themen und neue Konzepte sind jederzeit zulässig.
 
-Das Projekt hieß bis Version 1.0 **NeuroFS**. NSS 1.2 übernimmt vorhandene
+Das Projekt hieß bis Version 1.0 **NeuroFS**. NSS 1.3.1 übernimmt vorhandene
 NeuroFS-Datenbanken und hält die alten Starter, Umgebungsvariablen und stabilen
 1.0-Protokollkennungen als Kompatibilitätsbrücke verfügbar.
 
-## Was Version 1.2 enthält
+## Was Version 1.3.1 enthält
 
+- beschleunigte Auto-Prüfung ausschließlich vorvalidierter Aussagen,
+- kompakte Prüfantworten in Paketen von höchstens acht Kandidaten,
+- begrenzte Ollama-Ausgabelänge gegen endlose strukturierte Antworten,
+- automatische einmalige Wiederholung unvollständiger JSON-Antworten,
+- automatische Unterteilung eines zu ausgabereichen Textabschnitts,
+- textlängenabhängige Obergrenze für die Zahl extrahierter Claims,
+- fortsetzbarer Zwischenstand nach jedem vollständig analysierten Abschnitt,
+- sichtbarer Fortschritt für Extraktion und Zweitprüfung je Textabschnitt,
+- optionale lokale Zweitprüfung vorvalidierter Ollama-Kandidaten,
+- automatische Freigabe nur bei unverändertem Wissenssatz, vollständigem Beleg und
+  sehr hoher Prüfsicherheit,
+- deterministische Richtungs- und Rollenprüfung für besonders fehleranfällige
+  Relationen wie Ortsangabe, Empfehlung und Zweck,
+- Sperren für vage Verweise, ungeteilte Listen und eingebettete Beispiele,
+- konservative Singular-/Plural-Erkennung für doppelte Kandidaten desselben Imports,
+- automatische Ablehnung eindeutig falscher oder doppelter Kandidaten,
+- manuelle Auswahl nur noch für unsichere, widersprüchliche oder zu ändernde Aussagen,
+- getrennt wählbares Ollama-Modell für Extraktion und Prüfung,
+- listen- und zeilenbewusste Aufteilung langer Quellen,
+- zusätzlicher Bedeutungs-, Negations- und Beleganker-Schutz,
+- sichtbarer Quellkontext und Vorschläge aus dem vorhandenen Relationskatalog,
+- Filter sowie Sammelablehnung bereits technisch gesperrter Kandidaten,
+- nachvollziehbar verworfene Review-Aufträge ohne Dateilöschung,
+- korrekte Kandidatenzahlen getrennt nach Review-Kategorie,
 - manuelle Lernprüfung als leicht bedienbares Auswahlmenü im Terminal,
 - getrennte Entscheidungen für jeden vorgeschlagenen Wissenssatz,
 - Erlauben, Bearbeiten, Zuordnen, Ablehnen und Zurückstellen,
@@ -116,10 +140,22 @@ Anschließend wird eine Textdatei für die manuelle Prüfung vorbereitet:
 .\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
 ```
 
+Für große Textmengen kann NSS die eindeutigen Fälle vorher lokal aussortieren:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt `
+  --analyzer ollama `
+  --ollama-model qwen3:14b `
+  --ollama-timeout 900 `
+  --chunk-size 1600 `
+  --auto-review `
+  --review
+```
+
 Beispielausgabe, gekürzt:
 
 ```text
-NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
+NSS-Ingestion review_required: 3 Kandidaten nicht gespeichert; Prüfung erforderlich
   Prüfliste: ...\ingestion\<job-id>.review.json
 ```
 
@@ -136,7 +172,9 @@ Feuer --ERZEUGT--> Wärme
 [1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
 ```
 
-NSS speichert Entscheidungen sofort in der Prüfliste, aber noch nicht als Wissen.
+Bei `--auto-review` sind sichere Kandidaten in der Prüfliste bereits entschieden;
+das Menü zeigt nur die verbleibenden Zweifelsfälle. NSS speichert Entscheidungen
+sofort in der Prüfliste, aber noch nicht als Wissen.
 Der Auftrag kann daher beendet und später fortgesetzt werden. Erst nachdem alle
 Kandidaten entschieden wurden, fragt das Menü nach Quellenzuverlässigkeit und einer
 abschließenden Bestätigung. Die freigegebenen Aussagen werden dann gemeinsam in
@@ -155,8 +193,8 @@ Lernen ist `--review` der empfohlene Weg.
 Ein blockierter direkter Import sieht beispielsweise so aus:
 
 ```text
-NSS-Ingestion review_required: 0 Aussagen nicht gespeichert; Prüfung erforderlich
-  0001: review_required (0 Aussagen)
+NSS-Ingestion review_required: 1 Kandidat nicht gespeichert; Prüfung erforderlich
+  0001: review_required (1 Kandidat, 0 vorvalidiert)
     RELATIONSVORSCHLAG: Biene --BESTAEUBT--> Blüte
   Prüfliste: ...\ingestion\<job-id>.review.json
 ```
@@ -202,7 +240,7 @@ NEUROFS_BIN, NEUROFS_DB, NEUROFS_PYTHON, NEUROFS_ACTIVITY_DIR
 ```
 
 Die maschinenlesbaren Protokollkennungen `neurofs-learn/1`,
-`neurofs-answer/1` und verwandte 1.0-IDs bleiben in 1.2 absichtlich stabil. Eine
+`neurofs-answer/1` und verwandte 1.0-IDs bleiben in 1.3 absichtlich stabil. Eine
 Umbenennung dieser IDs würde bestehende Clients ohne fachlichen Nutzen brechen.
 
 ## Dokumentation
@@ -212,17 +250,20 @@ Die ausführliche Dokumentation befindet sich unter [`docs/`](docs/):
 - [Dokumentationsübersicht](docs/README.md)
 - [Installation und erste Schritte](docs/getting-started.md)
 - [CLI-Befehle mit Beispielen](docs/cli-1.0.md)
-- [Manuelle Lernprüfung in NSS 1.2](docs/architecture-1.2.md)
+- [Lokale automatische Vorprüfung in NSS 1.3.1](docs/architecture-1.3.md)
+- [Manuelle Lernprüfung in NSS 1.2.1](docs/architecture-1.2.md)
 - [Abgesicherte lokale Ollama-Analyse](docs/architecture-1.1.md)
 - [Architektur des stabilen 1.0-Cores](docs/architecture-1.0.md)
 - [Lern- und Abrufschnittstellen](docs/api-1.0.md)
 - [Datenbankschema](docs/database-schema.md)
-- [NSS-1.2-Release](docs/release-1.2.md)
+- [NSS-1.2.1-Release](docs/release-1.2.1.md)
+- [NSS-1.3-Release](docs/release-1.3.md)
+- [NSS-1.3.1-Release](docs/release-1.3.1.md)
 - [Versionsverlauf](docs/version-history.md)
 
 ## Projektstatus
 
-NSS 1.2 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
+NSS 1.3.1 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
 ein kleiner, schneller und überprüfbarer Wissensspeicher, dessen Quellen, Aussagen,
 Widersprüche und Aktivierungspfade Menschen und Programme nachvollziehen können.
 

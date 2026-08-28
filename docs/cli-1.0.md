@@ -1,4 +1,4 @@
-# NSS 1.2 – CLI-Befehle mit Beispielen
+# NSS 1.3.1 – CLI-Befehle mit Beispielen
 
 Dieses Dokument erklärt die öffentlichen Befehle des C++-Cores und die mitgelieferten
 Starter. Ausgaben sind repräsentativ und teilweise gekürzt. IDs, Scores, Zeitstempel
@@ -401,9 +401,39 @@ für eine manuelle Entscheidung vormerken:
 Beispielausgabe, gekürzt:
 
 ```text
-NSS-Ingestion review_required: 3 Aussagen nicht gespeichert; Prüfung erforderlich
+NSS-Ingestion review_required: 3 Kandidaten nicht gespeichert; Prüfung erforderlich
   Prüfliste: ...\ingestion\<job-id>.review.json
 ```
+
+Eindeutige Kandidaten mit einem zweiten lokalen Ollama-Durchlauf vorentscheiden:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt `
+  --analyzer ollama `
+  --ollama-model qwen3:14b `
+  --ollama-timeout 900 `
+  --chunk-size 1600 `
+  --auto-review `
+  --review
+```
+
+Beispielausgabe, gekürzt:
+
+```text
+0001: preview (12 Kandidaten, 8 auto-bestätigt, 2 auto-abgelehnt, 2 offen)
+Lokale Auto-Prüfung: 8 bestätigt, 2 abgelehnt, 2 offen
+```
+
+Nur die offenen Kandidaten erscheinen anschließend im interaktiven Menü. Die
+automatischen Entscheidungen sind in der Prüfliste sichtbar, ändern aber noch nicht
+die Wissensdatenbank.
+
+NSS 1.3.1 sendet dabei nur vorvalidierte Aussagen in Paketen von höchstens acht an
+die Zweitprüfung. Technisch gesperrte Kandidaten werden protokolliert automatisch
+abgelehnt, neue Relationen bleiben offen. Im Terminal wird der Fortschritt je
+Abschnitt angezeigt. Nach einem Abbruch kann derselbe Befehl erneut gestartet werden;
+bereits vollständig analysierte Abschnitte werden aus dem lokalen Zwischenstand
+übernommen. `--force` beginnt bewusst wieder am Anfang.
 
 Offene Aufträge werden aufgelistet und im Menü fortgesetzt:
 
@@ -413,7 +443,7 @@ Offene Aufträge werden aufgelistet und im Menü fortgesetzt:
 ```
 
 ```text
-NSS 1.2 – manuelle Lernprüfung
+NSS 1.3.1 – lokale Vorprüfung und manuelle Lernkontrolle
 
 [1] C:\wissen\feuer.txt · 3 offen / 3 gesamt
 Auftrag auswählen oder Q:
@@ -450,13 +480,38 @@ Für Skripte sind dieselben Schritte nichtinteraktiv und als JSON verfügbar:
 `--family`, `--base` und `--description`. `review list --all` zeigt auch
 abgeschlossene Aufträge. Ein wiederholtes `review commit` ist idempotent.
 
+Technisch bereits gesperrte Kandidaten lassen sich gesammelt ablehnen. Die
+Einzelentscheidungen bleiben dabei erhalten und können mit `skip` wieder geöffnet
+werden:
+
+```powershell
+.\scripts\analyze.ps1 review reject-blocked <job-id>
+```
+
+Review-Aufträge werden beim Verwerfen nicht gelöscht, sondern nachvollziehbar als
+`discarded` markiert:
+
+```powershell
+.\scripts\analyze.ps1 review discard <job-id> --reason "Quelle wird neu importiert"
+```
+
+Anzeige und interaktives Menü können auf eine Kategorie begrenzt werden:
+
+```powershell
+.\scripts\analyze.ps1 review show <job-id> --category claim
+.\scripts\analyze.ps1 review interactive <job-id> --category relation_proposal
+```
+
 Verfügbare Ollama-Optionen:
 
 ```text
 --ollama-url URL          Standard: http://127.0.0.1:11434
 --ollama-model NAME       Standard: qwen3.5:9b
+--ollama-review-model NAME optionales Modell für den zweiten Prüfdurchlauf
 --ollama-timeout SEKUNDEN Standard: 180 je Abschnitt
---chunk-size ZEICHEN      Standard: 3500
+--auto-review             eindeutige Fälle lokal vorentscheiden; benötigt --review
+--auto-review-threshold N Mindest-Prüfsicherheit; Standard: 0.98
+--chunk-size ZEICHEN      Standard: 2400; Listen bleiben zeilenweise intakt
 --source-reliability 0..1 Pflicht bei Ollama plus --commit
 --review                  alle Kandidaten zur manuellen Prüfung vormerken
 --commit                  vollständig validierten Batch direkt speichern
@@ -472,10 +527,13 @@ Sobald eine Prüfung nötig wird, blockiert er weiterhin den gesamten Batch. Fü
 menschlich beaufsichtigtes Lernen ist `--review` der empfohlene Weg.
 
 Die entsprechenden Umgebungsvariablen heißen `NSS_OLLAMA_URL`,
-`NSS_OLLAMA_MODEL` und `NSS_OLLAMA_TIMEOUT`. Einrichtung, Datenschutz,
+`NSS_OLLAMA_MODEL`, `NSS_OLLAMA_REVIEW_MODEL`, `NSS_OLLAMA_TIMEOUT` und
+`NSS_AUTO_REVIEW_THRESHOLD`. Einrichtung, Datenschutz,
 Identitätsschutz und Fehlerbilder beschreibt
 [`architecture-1.1.md`](architecture-1.1.md). Der vollständige Prüfablauf steht in
 [`architecture-1.2.md`](architecture-1.2.md).
+Die automatische Vorprüfung ist in
+[`architecture-1.3.md`](architecture-1.3.md) vollständig beschrieben.
 
 Antwort aus vorhandenem Wissen:
 

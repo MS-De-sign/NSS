@@ -23,7 +23,7 @@ class VisualizerTests(unittest.TestCase):
         self.assertIn("const MAX_ZOOM = 25", application)
         self.assertIn("function setZoom", application)
         self.assertIn("Scrollen zum Zoomen (bis 25×)", page)
-        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.2.0")
+        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.3.1")
 
     def test_database_text_supports_utf8_and_legacy_windows_umlauts(self):
         self.assertEqual(visualizer.decode_database_text("Wärme".encode("utf-8")), "Wärme")

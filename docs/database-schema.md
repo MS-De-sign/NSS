@@ -1,7 +1,7 @@
 # NSS-Datenbankschema
 
 Das erste, damals noch NeuroFS genannte 1.0-Arbeitspaket führte die explizite
-Schema-Version `1` ein. NSS 1.2 ändert diese Schemaversion nicht: Analyzer und
+Schema-Version `1` ein. NSS 1.3.1 ändert diese Schemaversion nicht: Analyzer und
 manuelle Lernprüfung schreiben über den vorhandenen Lernvertrag in dieselben
 Quellen-, Informations-, Node-, Edge- und Evidenztabellen.
 SQLite speichert sie sowohl in `PRAGMA user_version` als auch nachvollziehbar in
@@ -21,7 +21,7 @@ werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
 `%LOCALAPPDATA%\NSS\ingestion` (Windows) beziehungsweise
 `${XDG_DATA_HOME:-~/.local/share}/nss/ingestion` (Linux). Existiert nur der alte
 NeuroFS-Pfad, wird er aus Kompatibilitätsgründen weiterverwendet. Die Auftragsdateien
-enthalten keine vollständigen Rohtexte. NSS 1.2 ergänzt versionierte
+enthalten keine vollständigen Rohtexte. NSS 1.3.1 verwendet versionierte
 `*.review.json`-Dateien mit Kandidaten, kurzen Belegzitaten und menschlichen
 Entscheidungen. Erst der abschließende Review-Commit übergibt freigegebene Claims
 atomar an das Wissensschema. Die analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen

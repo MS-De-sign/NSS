@@ -36,6 +36,7 @@ Relations-, Identitäts- und Evidenzregeln wie beim späteren Schreiben.
 | `neurofs-learn-report/1` | C++-Core → Client | Vorschau oder Commit mit Änderungen und Claim-Ergebnissen |
 | `neurofs-ingest-report/1` | Analyzer-Orchestrator → Client | Mehrteiliger Analyseauftrag, Chunkstatus und Lernberichte |
 | `nss-review/1` | lokaler Review-Speicher | Kandidaten, Probleme und menschliche Entscheidungen vor dem Lernen |
+| `nss-review-progress/1` | temporärer lokaler Speicher | fertige Analyseabschnitte bis zur vollständigen Prüfliste |
 | `neurofs-answer/1` | Antwortschicht → Client | Belegte direkte Fakten und getrennte indirekte Assoziationen |
 | `neurofs-context/1` | Antwortschicht → KI-Client | Kompaktes Kontextpaket mit Confidence, Evidenz und Pfaden |
 
@@ -47,6 +48,12 @@ eine neue Versionsnummer. Ein unbekanntes Eingabeprotokoll wird abgelehnt.
 ist das lokale, fortsetzbare Dateiformat des NSS-1.2-Prüfmenüs. Erst beim Abschluss
 werden erlaubte Claims in einen unveränderten `neurofs-learn/1`-Batch übersetzt.
 Dadurch bleiben vorhandene Core-Clients kompatibel.
+
+`nss-review-progress/1` ist ein interner, an Job-ID, Inhaltshash, Analyzer-ID und
+Abschnittszahl gebundener Zwischenstand. Er enthält die bereits normalisierten
+Ergebnisse fertiger Hauptabschnitte, aber keinen vollständigen Rohtext. Nach dem
+erfolgreichen Schreiben von `nss-review/1` wird er entfernt. Clients müssen dieses
+temporäre Format nicht selbst erzeugen.
 
 ## Eingebauter Ollama-Adapter in 1.1
 
@@ -64,7 +71,7 @@ Gekürzte Beispielausgabe:
 {
   "protocol": "neurofs-ingest-report/1",
   "status": "preview",
-  "analyzer_id": "ollama:neurofs-ollama-de-v1:http://127.0.0.1:11434:qwen3.5:9b",
+  "analyzer_id": "ollama:nss-ollama-de-v5:http://127.0.0.1:11434:qwen3.5:9b",
   "proposed_claims": 3
 }
 ```
@@ -72,6 +79,41 @@ Gekürzte Beispielausgabe:
 Es entsteht kein neues Protokoll und keine neue Schreibberechtigung. Ohne
 `--commit` bleibt die Datenbank unverändert. Details stehen in
 [`architecture-1.1.md`](architecture-1.1.md).
+
+## Automatische Vorprüfung in 1.3.1
+
+`--auto-review` ergänzt dieselben stabilen Dateien und Berichte um optionale
+Zähler und Metadaten. Es führt kein neues Core-Protokoll und keine neue
+Schreibberechtigung ein.
+
+Seit 1.3.1 erhält das Prüfmodell ausschließlich vorvalidierte Claims in Paketen von
+höchstens acht. Sein schemaerzwungenes Ergebnis enthält nur `candidate_id`,
+`decision`, `evidence_quote`, `review_confidence` und `reason`. Technisch gesperrte
+Kandidaten sowie unbekannte Relationen umgehen diesen Modellaufruf.
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt `
+  --analyzer ollama --auto-review --review --json
+```
+
+Gekürzte Beispielausgabe:
+
+```json
+{
+  "protocol": "neurofs-ingest-report/1",
+  "status": "review_required",
+  "auto_accepted_count": 8,
+  "auto_rejected_count": 2,
+  "manual_review_count": 2,
+  "review_item_count": 12
+}
+```
+
+In `nss-review/1` besitzen automatisch entschiedene Items ein vorhandenes
+`decision`-Objekt mit `automatic: true`. Die Kandidaten-Metadaten enthalten Modell,
+Promptversion, Prüfsicherheit, Begründung und Kandidaten-ID. Nicht verstandene
+optionale Felder dürfen ältere Clients ignorieren. Einzelheiten stehen in
+[`architecture-1.3.md`](architecture-1.3.md).
 
 ## Lernmanifest
 

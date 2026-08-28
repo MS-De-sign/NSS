@@ -4,6 +4,62 @@ Diese Datei hält die Entwicklungsschritte fest. Die GitHub-Startseite zeigt nur
 aktuellen Stand, damit neue Leser nicht zuerst durch historische Details navigieren
 müssen.
 
+## 1.3.1 – Schnellere und begrenzte Auto-Prüfung
+
+- Zweitprüfung nur für deterministisch vorvalidierte Aussagen,
+- technisch gesperrte Kandidaten werden auditierbar automatisch abgelehnt,
+- unbekannte Relationen bleiben direkt manuell,
+- kompakte Prüfantworten in Paketen von höchstens acht Aussagen,
+- begrenzte Ausgabelänge für Extraktion und Prüfung,
+- automatische einmalige Wiederholung ungültiger Ollama-JSON-Antworten,
+- automatische Unterteilung einzelner zu ausgabereicher Textabschnitte,
+- dynamische Claim-Obergrenzen für kurze Modellanfragen,
+- fortsetzbare Review-Analyse mit Zwischenstand je Hauptabschnitt,
+- deterministische Richtungsprüfung für Orts-, Empfehlungs- und Zweckrelationen,
+- feste Richtung für explizite Unterartformulierungen,
+- Sperren für vage Begriffe, Listen, Alternativen und eingebettete Beispiele,
+- importlokale Duplikaterkennung für konservative Singular-/Pluralvarianten ohne
+  Identitätsaussage oder Zusammenführung von Knoten,
+- sichtbarer Abschnitts- und Prüffortschritt im Terminal,
+- realer `qwen3:14b`-Vergleich am ersten Abschnitt von `wissen.txt`.
+
+## 1.3.0 – Lokale automatische Vorprüfung
+
+- optionaler zweiter Ollama-Durchlauf zur Kontrolle am Originaltext,
+- automatische Freigabe nur bei mindestens `0.98` Prüfsicherheit, unveränderter
+  Semantik und erneut bestandenen deterministischen Regeln,
+- automatische Ablehnung eindeutig falscher oder doppelter Kandidaten,
+- semantische Änderungen, Widersprüche, Kontext und neue Relationen bleiben manuell,
+- getrennt wählbares Extraktions- und Prüfmodell,
+- sichtbare Auto-Entscheidungen in der fortsetzbaren Prüfliste,
+- keine automatische Datenbankänderung; der atomare Review-Abschluss bleibt erhalten.
+
+Beispiel:
+
+```powershell
+.\scripts\analyze.ps1 file .\wissen.txt `
+  --analyzer ollama --ollama-model qwen3.5:27b `
+  --auto-review --review
+```
+
+## 1.2.1 – Review-Härtung aus dem Wetter-Praxistest
+
+- zeilenbewusste Aufteilung langer Listen mit kleineren Standard-Chunks,
+- Quellenkontext und vorhandene Relationsvorschläge im Review-Menü,
+- Kategorie-Filter, Sammelablehnung und auditierbares Verwerfen,
+- korrekte Gesamt- und Kategoriezahlen für Review-Kandidaten,
+- Platzhalterschutz für Quellenname und Unabhängigkeitsschlüssel,
+- lexikalische Prüfung von Relationsbedeutung, Negation und Belegverankerung,
+- feinere Standardrelationen für Einfluss, Messung, Forschung und Beschreibung,
+- realer Wetter-Vergleich mit lokaler Ollama-Instanz und ohne Datenbankänderung.
+
+Beispiel:
+
+```powershell
+.\scripts\analyze.ps1 review reject-blocked <job-id>
+.\scripts\analyze.ps1 review interactive <job-id> --category relation_proposal
+```
+
 ## 1.2.0 – Manuelle Lernprüfung vor dem Speichern
 
 - neues Terminalmenü für die Prüfung jedes Analyzer-Kandidaten,
