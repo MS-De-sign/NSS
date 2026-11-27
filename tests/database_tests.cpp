@@ -459,6 +459,42 @@ void test_controlled_merge_preserves_edges_and_evidence() {
           "merge refuses nodes of different types without an explicit type decision");
 }
 
+void test_cross_type_duplicate_audit_and_explicit_merge() {
+    neurofs::Database db(":memory:");
+    const auto concept = db.create_node("concept", "Feuer");
+    const auto process = db.create_node("Prozess", "feuer");
+    const auto unrelated = db.create_node("word", "Brand");
+
+    const auto duplicates = db.audit_node_duplicates();
+    check(duplicates.size() == 1 && duplicates[0].nodes.size() == 2 &&
+              duplicates[0].resolution_key == "feuer",
+          "duplicate audit reports exact names that exist under multiple types");
+
+    const auto blocked = db.merge_nodes(process.id, concept.id, false);
+    check(blocked.cross_type && !blocked.cross_type_allowed && !blocked.can_commit,
+          "cross-type merge stays blocked without explicit opt-in");
+
+    const auto preview = db.merge_nodes(process.id, concept.id, false, true);
+    check(preview.cross_type && preview.cross_type_allowed && preview.can_commit &&
+              !preview.committed,
+          "exact cross-type duplicate can be previewed with explicit opt-in");
+    check(db.database_stats().node_count == 3,
+          "cross-type merge preview leaves all nodes untouched");
+
+    const auto mismatch = db.merge_nodes(unrelated.id, concept.id, false, true);
+    check(!mismatch.can_commit,
+          "cross-type opt-in never merges different canonical names");
+
+    const auto committed = db.merge_nodes(process.id, concept.id, true, true);
+    check(committed.committed && db.database_stats().node_count == 2,
+          "explicit cross-type commit removes only the reviewed source node");
+    const auto retained = db.find_node("concept", "Feuer");
+    check(retained && retained->id == concept.id,
+          "cross-type merge keeps the selected target identity and type");
+    check(db.audit_node_duplicates().empty(),
+          "duplicate audit is clean after the explicit merge");
+}
+
 void test_bounded_recall_and_database_operations() {
     neurofs::Database db(":memory:");
     const auto root = db.create_node("concept", "Root");
@@ -805,6 +841,51 @@ void test_atomic_learn_batch_and_change_report() {
           "independent contradicting evidence is reported as weakened");
 }
 
+void test_learning_reuses_unique_typed_nodes_and_rejects_ambiguity() {
+    neurofs::Database db(":memory:");
+    const auto water = db.create_node("substance", "Wasser");
+
+    neurofs::LearnBatchRequest request;
+    request.source_kind = "document";
+    request.source_locator = "example:typed-memory";
+    request.external_ref = "paragraph-1";
+    request.content_hash = "sha256:typed-memory";
+    request.claims = {
+        {"concept", "Wasser", "ERMOEGLICHT", "concept", "Leben",
+         neurofs::EvidenceStance::Support, 0.9},
+    };
+
+    const auto learned = db.learn_batch(request, true);
+    check(learned.new_nodes == 1 && learned.claims.size() == 1 &&
+              learned.claims[0].subject.id == water.id &&
+              learned.claims[0].subject.type == "substance",
+          "generic learning reuses one exact existing specifically typed node");
+    check(!db.find_node("concept", "Wasser"),
+          "generic learning does not create a duplicate concept node");
+
+    const auto oxygen_substance = db.create_node("substance", "Sauerstoff");
+    const auto oxygen_element = db.create_node("element", "Sauerstoff");
+    (void)oxygen_substance;
+    (void)oxygen_element;
+    neurofs::LearnBatchRequest ambiguous = request;
+    ambiguous.source_locator = "example:ambiguous-memory";
+    ambiguous.external_ref = "paragraph-2";
+    ambiguous.content_hash = "sha256:ambiguous-memory";
+    ambiguous.claims = {
+        {"concept", "Sauerstoff", "ERMOEGLICHT", "concept", "Atmung",
+         neurofs::EvidenceStance::Support, 0.9},
+    };
+    const auto before = db.database_stats();
+    check_throws<std::invalid_argument>(
+        [&] { db.learn_batch(ambiguous, true); },
+        "generic learning rejects multiple exact cross-type node candidates");
+    const auto after = db.database_stats();
+    check(after.node_count == before.node_count && after.edge_count == before.edge_count &&
+              after.source_count == before.source_count &&
+              after.information_item_count == before.information_item_count,
+          "ambiguous generic learning rolls back its entire batch");
+}
+
 void test_learn_batch_failure_rolls_back_everything() {
     neurofs::Database db(":memory:");
     neurofs::LearnBatchRequest request;
@@ -828,6 +909,86 @@ void test_learn_batch_failure_rolls_back_everything() {
           "a failed learn batch leaves no partial source, nodes, edges, or evidence");
 }
 
+void test_atomic_learning_rollback() {
+    neurofs::Database db(":memory:");
+    neurofs::LearnBatchRequest baseline;
+    baseline.source_kind = "document";
+    baseline.source_locator = "example:baseline";
+    baseline.source_reliability = 0.9;
+    baseline.external_ref = "paragraph-1";
+    baseline.content_hash = "sha256:baseline";
+    baseline.claims = {
+        {"concept", "A", "ERZEUGT", "concept", "B",
+         neurofs::EvidenceStance::Support, 0.9},
+    };
+    const auto stored_baseline = db.learn_batch(baseline, true);
+
+    db.add_relation_definition(neurofs::RelationDefinition{
+        "BESTAEUBT", "biological", "BESTAEUBT", "asserted", "positive",
+        "directed", "", false, "Uebertraegt Pollen auf Blueten"});
+
+    neurofs::LearnBatchRequest imported = baseline;
+    imported.source_locator = "example:review-import";
+    imported.external_ref = "review-job";
+    imported.content_hash = "sha256:review-import";
+    imported.claims = {
+        {"concept", "A", "ERZEUGT", "concept", "B",
+         neurofs::EvidenceStance::Support, 0.8},
+        {"concept", "A", "BESTAEUBT", "concept", "C",
+         neurofs::EvidenceStance::Support, 0.95},
+    };
+    const auto stored_import = db.learn_batch(imported, true);
+    check(stored_import.new_nodes == 1 && stored_import.new_edges == 1 &&
+              stored_import.new_evidence == 2 && stored_import.strengthened == 1,
+          "rollback fixture contains one new and one strengthened association");
+
+    const auto before = db.database_stats();
+    check_throws<std::invalid_argument>(
+        [&] {
+            db.rollback_learning_item(
+                stored_import.item.id, stored_import.source.id, 2, 2, 1, true,
+                {"BESTAEUBT", "ERZEUGT"}, false);
+        },
+        "rollback refuses a learning report whose expected edge count does not match");
+    const auto after_failed_validation = db.database_stats();
+    check(after_failed_validation.node_count == before.node_count &&
+              after_failed_validation.edge_count == before.edge_count &&
+              after_failed_validation.evidence_count == before.evidence_count,
+          "failed rollback validation leaves the graph unchanged");
+
+    const auto preview = db.rollback_learning_item(
+        stored_import.item.id, stored_import.source.id, 2, 1, 1, true,
+        {"BESTAEUBT", "ERZEUGT"}, false);
+    check(!preview.committed && preview.can_commit && preview.evidence_removed == 2 &&
+              preview.edges_removed == 1 && preview.edges_recomputed == 1 &&
+              preview.nodes_removed == 1 && preview.source_removed &&
+              preview.relations_removed.size() == 1 &&
+              preview.relations_retained == std::vector<std::string>{"ERZEUGT"},
+          "learning rollback preview reports the exact reversible change set");
+    const auto after_preview = db.database_stats();
+    check(after_preview.node_count == before.node_count &&
+              after_preview.edge_count == before.edge_count &&
+              after_preview.evidence_count == before.evidence_count &&
+              db.find_relation_definition("BESTAEUBT").has_value(),
+          "learning rollback preview writes nothing");
+
+    const auto committed = db.rollback_learning_item(
+        stored_import.item.id, stored_import.source.id, 2, 1, 1, true,
+        {"BESTAEUBT", "ERZEUGT"}, true);
+    check(committed.committed && committed.source_removed &&
+              committed.relations_removed == std::vector<std::string>{"BESTAEUBT"},
+          "learning rollback removes its source and unused reviewed relation");
+    const auto after = db.database_stats();
+    check(after.node_count == 2 && after.edge_count == 1 && after.source_count == 1 &&
+              after.information_item_count == 1 && after.evidence_count == 1,
+          "learning rollback restores the pre-import graph counts");
+    check(!db.find_node("concept", "C") && !db.find_relation_definition("BESTAEUBT"),
+          "learning rollback removes only its newly orphaned node and relation");
+    const auto summary = db.evidence_summary(stored_baseline.claims[0].observation.edge.id);
+    check(summary.support_count == 1,
+          "learning rollback recomputes an association from its remaining evidence");
+}
+
 void test_relation_semantics_and_alias_normalization() {
     neurofs::Database db(":memory:");
     const auto cause = db.create_node("hazard", "Defektes Kabel");
@@ -839,6 +1000,55 @@ void test_relation_semantics_and_alias_normalization() {
           "asserted causation keeps its canonical relation");
     check(possible.relation == "KANN_VERURSACHEN",
           "plural modal causation is canonicalized without losing modality");
+    const auto influenced = db.create_link(cause.id, effect.id, "BEEINFLUSST_VON");
+    check(influenced.relation == "WIRD_BEEINFLUSST_VON",
+          "short passive influence alias resolves to the directed canonical relation");
+    const auto developed = db.create_link(cause.id, effect.id, "ENTWICKELTE");
+    check(developed.relation == "ENTWICKELT",
+          "past-tense development resolves to the stable canonical relation");
+    const auto used = db.create_link(cause.id, effect.id, "NUTZT");
+    check(used.relation == "VERWENDET",
+          "usage wording resolves to the stable canonical relation");
+    const auto represents = db.create_link(cause.id, effect.id, "STEHT_FUER");
+    check(represents.relation == "STELLT_DAR",
+          "stands-for wording resolves to the stable descriptive relation");
+    const auto shaped = db.create_link(cause.id, effect.id, "GEPRAEGT_DURCH");
+    check(shaped.relation == "WIRD_GEPRAEGT_VON",
+          "shaping wording resolves to the directed passive relation");
+    const auto reduced = db.create_link(cause.id, effect.id, "VERMINDERN");
+    check(reduced.relation == "VERRINGERT",
+          "infinitive reduction wording resolves to the stable relation");
+    const auto based = db.create_link(cause.id, effect.id, "BERUHT_AUF");
+    check(based.relation == "BASIERT_AUF",
+          "surface wording for a basis resolves to the stable relation");
+    const auto adjacent = db.create_link(cause.id, effect.id, "SCHLIESST_SICH_AN");
+    check(adjacent.relation == "GRENZT_AN",
+          "surface wording for adjacency resolves to the stable spatial relation");
+    const auto outside = db.create_link(cause.id, effect.id, "LIEGT_AUSSERHALB_VON");
+    check(outside.relation == "BEFINDET_SICH_AUSSERHALB_VON",
+          "outside-location wording resolves to the stable spatial relation");
+    const auto distributed = db.create_link(cause.id, effect.id, "VERBREITET_IN");
+    check(distributed.relation == "TRITT_AUF_IN",
+          "distribution wording resolves to the stable occurrence relation");
+    const auto radiated = db.create_link(cause.id, effect.id, "ABSTRAHLT");
+    check(radiated.relation == "STRAHLT_AUS",
+          "radiation wording resolves to the stable transfer relation");
+    const auto scattered = db.create_link(cause.id, effect.id, "WIRD_GESTREUT_VON");
+    check(scattered.relation == "WIRD_GESTREUT_DURCH",
+          "optical scattering remains distinct from control wording");
+    const auto contains = db.create_link(cause.id, effect.id, "BEINHALTET");
+    check(contains.relation == "ENTHAELT",
+          "beinhaltet resolves to the stable structural relation");
+    const auto penetrates = db.create_link(cause.id, effect.id, "DRINGT_IN_EIN");
+    check(penetrates.relation == "DRINGT_EIN_IN",
+          "separable penetration wording resolves to the stable spatial relation");
+    const auto extends = db.create_link(cause.id, effect.id, "REICHT_HIN_IN");
+    check(extends.relation == "ERSTRECKT_SICH_IN",
+          "spatial extent wording resolves to the stable relation");
+    const auto triggered_effect = db.create_node("event", "Panik");
+    const auto triggers = db.create_link(cause.id, triggered_effect.id, "LOEST_AUS");
+    check(triggers.relation == "VERURSACHT",
+          "literal triggering resolves to the stable causal relation");
     check(asserted.id != possible.id,
           "asserted and possible causation remain separate edges");
     check_throws<std::runtime_error>(
@@ -857,6 +1067,19 @@ void test_relation_semantics_and_alias_normalization() {
     const auto subtype = db.find_relation_definition("UNTERART_VON");
     check(subtype && subtype->transitive && subtype->inverse_relation == "HAT_UNTERART",
           "relation catalog exposes transitivity and inverse metadata");
+    const auto damage = db.find_relation_definition("KANN_SCHAEDIGEN");
+    check(damage && damage->family == "influence" &&
+              damage->base_relation == "SCHAEDIGT" &&
+              damage->modality == "possible",
+          "the extended reusable relation catalog retains possible influence semantics");
+    const auto boundary = db.find_relation_definition("GRENZT_AN");
+    check(boundary && boundary->directionality == "symmetric" &&
+              boundary->inverse_relation == "GRENZT_AN",
+          "spatial adjacency is represented as a symmetric relation");
+    const auto scattering = db.find_relation_definition("WIRD_GESTREUT_DURCH");
+    check(scattering && scattering->family == "optical" &&
+              scattering->inverse_relation == "STREUT",
+          "optical scattering has a dedicated directed catalog relation");
     check(!db.find_relation_definition("CUSTOM_RELATION"),
           "unknown custom relations remain valid but are not invented in the catalog");
 
@@ -875,6 +1098,70 @@ void test_relation_semantics_and_alias_normalization() {
     check_throws<std::invalid_argument>(
         [&] { db.add_relation_definition(invalid); },
         "relation approval rejects sentence fragments and concrete values");
+    invalid = proposed;
+    invalid.name = "TESTET";
+    invalid.base_relation = "TESTET";
+    invalid.description = "T";
+    check_throws<std::invalid_argument>(
+        [&] { db.add_relation_definition(invalid); },
+        "relation approval rejects meaningless short descriptions");
+    invalid.description = "Verneint einen unbekannten Zusammenhang";
+    invalid.polarity = "negative";
+    check_throws<std::invalid_argument>(
+        [&] { db.add_relation_definition(invalid); },
+        "negative relation approval requires a separate positive base relation");
+    const auto negative = db.add_relation_definition(neurofs::RelationDefinition{
+        "BEEINFLUSST_NICHT", "influence", "BEEINFLUSST", "asserted", "negative",
+        "directed", "", false, "Verneint einen allgemeinen Einfluss"});
+    check(negative.polarity == "negative" && negative.base_relation == "BEEINFLUSST",
+          "negative custom relation retains its explicit positive base relation");
+}
+
+void test_builtin_relation_catalog_refresh_on_current_schema() {
+    const auto directory = unique_test_directory("relation-catalog-refresh");
+    const auto database_path = directory / "knowledge.db";
+    {
+        neurofs::Database db(database_path.string());
+        check(db.find_relation_definition("WIRD_ENTWICKELT_VON").has_value(),
+              "new databases contain the current built-in relation catalog");
+    }
+
+    sqlite3* raw = nullptr;
+    check(sqlite3_open(database_path.string().c_str(), &raw) == SQLITE_OK,
+          "current-schema database opens for catalog refresh fixture");
+    if (raw) {
+        sqlite3_exec(raw,
+                     "DELETE FROM relation_definitions "
+                     "WHERE name IN ('WIRD_ENTWICKELT_VON', 'WIRD_GESTREUT_DURCH', "
+                     "'BETRAEGT', 'ERHOEHT_SICH_UM');"
+                     "UPDATE relation_definitions SET inverse_relation = '' "
+                     "WHERE name = 'BEEINFLUSST';",
+                     nullptr, nullptr, nullptr);
+        sqlite3_close(raw);
+    }
+
+    {
+        neurofs::Database reopened(database_path.string());
+        const auto passive = reopened.find_relation_definition("WURDE_ENTWICKELT_VON");
+        const auto influence = reopened.find_relation_definition("BEEINFLUSST");
+        const auto scattering = reopened.find_relation_definition("WIRD_GESTREUT_VON");
+        const auto value = reopened.find_relation_definition("BETRAEGT");
+        const auto change = reopened.find_relation_definition("ERHOEHT_SICH_UM");
+        check(passive && passive->name == "WIRD_ENTWICKELT_VON" &&
+                  passive->inverse_relation == "ENTWICKELT",
+              "opening an existing current-schema database restores new built-in relations");
+        check(influence && influence->inverse_relation == "WIRD_BEEINFLUSST_VON",
+              "opening an existing database refreshes missing built-in inverse metadata");
+        check(scattering && scattering->name == "WIRD_GESTREUT_DURCH" &&
+                  scattering->family == "optical",
+              "opening an existing database restores optical relations");
+        check(value && value->family == "measurement" && change &&
+                  change->family == "change",
+              "opening an existing database restores 1.4.26 value and change relations");
+    }
+
+    std::error_code cleanup_error;
+    std::filesystem::remove_all(directory, cleanup_error);
 }
 
 }  // namespace
@@ -885,6 +1172,7 @@ int main() {
     test_encoding_repair_preview_and_commit();
     test_legacy_windows_1252_resolution_and_repair();
     test_controlled_merge_preserves_edges_and_evidence();
+    test_cross_type_duplicate_audit_and_explicit_merge();
     test_create_link();
     test_multi_hop_scores_and_sorting();
     test_cycle_avoidance_and_best_path();
@@ -900,8 +1188,11 @@ int main() {
     test_traversal_observers_report_evaluated_edges();
     test_evidence_details_include_provenance();
     test_atomic_learn_batch_and_change_report();
+    test_learning_reuses_unique_typed_nodes_and_rejects_ambiguity();
     test_learn_batch_failure_rolls_back_everything();
+    test_atomic_learning_rollback();
     test_relation_semantics_and_alias_normalization();
+    test_builtin_relation_catalog_refresh_on_current_schema();
 
     if (failures == 0) {
         std::cout << "All NSS tests passed.\n";

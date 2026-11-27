@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -213,7 +214,68 @@ def main() -> int:
         assert restored_heat["confidence"] == heat["confidence"]
         assert core_json("database", "check", "--full")["ok"] is True
 
-    print("NSS 1.3.1 release end-to-end test passed.")
+        specific_water = core_json(
+            "node", "get-or-create", "substance", "Testwasser"
+        )
+        generic_water = core_json(
+            "node", "get-or-create", "concept", "Testwasser"
+        )
+        duplicate_groups = core_json("node", "duplicate", "list")
+        water_group = next(
+            group
+            for group in duplicate_groups
+            if group["resolution_key"] == "testwasser"
+        )
+        assert {node["id"] for node in water_group["nodes"]} == {
+            specific_water["id"],
+            generic_water["id"],
+        }
+        blocked_merge = core_json(
+            "node", "merge", str(generic_water["id"]), str(specific_water["id"])
+        )
+        assert blocked_merge["cross_type"] is True
+        assert blocked_merge["can_commit"] is False
+        merge_preview = core_json(
+            "node",
+            "merge",
+            str(generic_water["id"]),
+            str(specific_water["id"]),
+            "--allow-cross-type",
+        )
+        assert merge_preview["cross_type_allowed"] is True
+        assert merge_preview["can_commit"] is True
+        assert merge_preview["committed"] is False
+
+        if os.name == "nt":
+            umlaut_node = core_json(
+                "node", "get-or-create", "concept", "Wärmekapazität"
+            )
+            powershell = shutil.which("powershell") or shutil.which("pwsh")
+            assert powershell, "PowerShell is required for the Windows UTF-8 test"
+            wrapper_environment = environment.copy()
+            wrapper_environment["NSS_DB"] = str(database)
+            wrapper_result = subprocess.run(
+                [
+                    powershell,
+                    "-NoProfile",
+                    "-File",
+                    str(repo / "scripts" / "nss.ps1"),
+                    "node",
+                    "find",
+                    "concept",
+                    "Wärmekapazität",
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=wrapper_environment,
+            )
+            assert wrapper_result.returncode == 0, wrapper_result.stderr.decode(
+                "utf-8", errors="replace"
+            )
+            wrapper_output = wrapper_result.stdout.decode("utf-8")
+            assert f"node {umlaut_node['id']} [concept] Wärmekapazität" in wrapper_output
+
+    print("NSS 1.4.28 release end-to-end test passed.")
     return 0
 
 

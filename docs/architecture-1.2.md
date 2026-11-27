@@ -1,4 +1,4 @@
-# NSS 1.2.1 – manuelle Lernprüfung
+# NSS 1.2.1 bis 1.4.28 – manuelle Lernprüfung
 
 NSS 1.2.1 setzt zwischen Analyzer und Wissensdatenbank eine menschliche
 Entscheidungsschicht. Ein lokales Sprachmodell darf weiterhin Kandidaten erzeugen,
@@ -59,22 +59,36 @@ Für eine vorab validierte Aussage sieht das Menü beispielsweise so aus:
 Entscheidung 1 von 3 · c0001-claim-0001
 Beleg: „Feuer erzeugt Wärme.“
 Feuer --ERZEUGT--> Wärme
-[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
+Relationsbedeutung: POSITIV; GERICHTET; Modalität=asserted; Basis=ERZEUGT
+Prüffrage: Sagt der Beleg genau das angezeigte Tripel?
+[1] Ja, belegt – vorläufig übernehmen
+[2] Unklar/Fachwissen nötig – nicht lernen
+[3] Bearbeiten  [4] Falsch oder verdreht – ablehnen
+[5] Später  [Q] Beenden
 ```
 
-- **Erlauben** übernimmt den Kandidaten unverändert in den späteren Lernbatch.
+- **Ja, belegt** übernimmt den Kandidaten unverändert in den späteren Lernbatch.
+- **Unklar/Fachwissen nötig** lernt den Kandidaten vorsorglich nicht.
 - **Bearbeiten** lässt Subjekt, Relation, Objekt, Typen, Stance und Confidence ändern.
-- **Ablehnen** speichert nur Entscheidung und Grund im Review-Protokoll.
+- **Falsch oder verdreht** speichert nur Entscheidung und Grund im Review-Protokoll.
 - **Später** lässt den Punkt offen und fährt mit dem nächsten fort.
 - **Beenden** speichert bisherige Entscheidungen und verlässt den Auftrag.
+
+Seit 1.4.3 ist der Prüfmaßstab ausdrücklich quellengebunden. Der Benutzer muss nicht
+beurteilen, ob die Aussage allgemein wahr ist. Er prüft nur, ob der sichtbare
+Quellausschnitt das gerichtete Tripel wirklich ausdrückt. NSS speichert eine
+Freigabe als Unterstützung durch diese Quelle. Erst Quellenzuverlässigkeit und
+weitere unabhängige Bestätigung oder Widersprüche verändern die Stärke. Wenn die
+Quelltreue nicht ohne Fachwissen erkennbar ist, darf nicht geraten werden.
 
 Ein offener Auftrag kann beliebig oft fortgesetzt werden. Erst wenn jeder Kandidat
 entschieden ist, bietet das Menü den atomaren Lernabschluss an.
 
-NSS 1.2.1 zeigt neben dem exakten Beleg einen begrenzten umgebenden Quellenausschnitt.
-Bei unbekannten oder gesperrten Relationsnamen erscheinen außerdem ähnliche bereits
-vorhandene Relationen. Das erleichtert eine korrekte Zuordnung, ersetzt aber keine
-fachliche Entscheidung.
+NSS zeigt neben dem exakten Beleg einen begrenzten umgebenden Quellenausschnitt.
+Bei unbekannten oder gesperrten Relationsnamen erscheinen außerdem ähnlich
+geschriebene vorhandene Relationen. Seit 1.4.3 sind sie ausdrücklich als rein
+lexikalische Treffer gekennzeichnet, besitzen keinen Standardwert und ersetzen
+keine semantische Entscheidung.
 
 Große Aufträge können nach Kategorie bearbeitet werden:
 
@@ -97,7 +111,10 @@ Eine unbekannte Relationsbezeichnung wird nicht automatisch gelernt. Das Menü b
 
 Beim Zuordnen wird beispielsweise `MACHT_WARM` auf die bereits definierte Relation
 `ERZEUGT` abgebildet. Eine neue Relation benötigt Name, Familie, Basisrelation,
-kurze Beschreibung und eine separate Bestätigung. Diese Bestätigung ist global:
+klare Beschreibung, Polarität, Modalität, Richtung und eine separate Bestätigung.
+`positive` bedeutet, dass eine Beziehung ausgesagt wird; `negative` verneint eine
+vorhandene positive Basisrelation. `directed` gilt nur vom Subjekt zum Objekt,
+`symmetric` in beide Richtungen. Diese Bestätigung ist global:
 Sie erweitert sofort den Relationskatalog für spätere Importe. Der konkrete Claim
 wird dadurch noch nicht in `knowledge.db` gelernt.
 

@@ -4,6 +4,21 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# NSS writes UTF-8. Older Windows console code pages otherwise display valid
+# UTF-8 bytes as mojibake such as "W├ñrme". Configure both PowerShell's native
+# process encoding and the attached Windows console before starting the core.
+if ($env:OS -eq 'Windows_NT') {
+    $codePageTool = Get-Command 'chcp.com' -ErrorAction SilentlyContinue
+    if ($codePageTool) {
+        & $codePageTool.Source 65001 | Out-Null
+    }
+}
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = $utf8
+[Console]::InputEncoding = $utf8
+[Console]::OutputEncoding = $utf8
+
 $repo = Split-Path -Parent $PSScriptRoot
 $candidates = @(
     (Join-Path $repo 'build\Release\nss.exe'),

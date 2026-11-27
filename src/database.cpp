@@ -528,14 +528,25 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"KOENNEN_BEEINFLUSSEN", "KANN_BEEINFLUSSEN"},
         {"BEEINFLUSST", "BEEINFLUSST"},
         {"BEEINFLUSSEN", "BEEINFLUSST"},
+        {"IST_EINFLUSSFAKTOR_FUER", "BEEINFLUSST"},
+        {"WIRD_BEEINFLUSST_VON", "WIRD_BEEINFLUSST_VON"},
+        {"BEEINFLUSST_VON", "WIRD_BEEINFLUSST_VON"},
         {"ERSCHWERT", "ERSCHWERT"},
         {"ERSCHWEREN", "ERSCHWERT"},
+        {"SCHAEDIGEN", "SCHAEDIGT"},
+        {"FOERDERN", "FOERDERT"},
+        {"VERDRAENGEN", "VERDRAENGT"},
+        {"DESTABILISIEREN", "DESTABILISIERT"},
         {"BESTIMMT", "BESTIMMT"},
         {"BESTIMMEN", "BESTIMMT"},
         {"WIRD_BESTIMMT_VON", "WIRD_BESTIMMT_VON"},
         {"PRAEGT", "PRAEGT"},
         {"PRAEGEN", "PRAEGT"},
         {"WIRD_GEPRAEGT_VON", "WIRD_GEPRAEGT_VON"},
+        {"WIRD_VON_GEPRAEGT", "WIRD_GEPRAEGT_VON"},
+        {"GEPRAEGT_DURCH", "WIRD_GEPRAEGT_VON"},
+        {"GEPRAEGT_VON", "WIRD_GEPRAEGT_VON"},
+        {"WIRD_DURCH_GEPRAEGT", "WIRD_GEPRAEGT_VON"},
         {"FUEHRT_ZU", "FUEHRT_ZU"},
         {"BENOETIGT", "BENOETIGT"},
         {"BENOETIGEN", "BENOETIGT"},
@@ -543,25 +554,56 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"BRAUCHEN", "BENOETIGT"},
         {"ENTHAELT", "ENTHAELT"},
         {"ENTHALTEN", "ENTHAELT"},
+        {"BEINHALTET", "ENTHAELT"},
+        {"BEINHALTEN", "ENTHAELT"},
+        {"UMFASST", "ENTHAELT"},
+        {"ENTHAELT_VON", "ENTHAELT"},
         {"HAENGT_AB_VON", "HAENGT_AB_VON"},
         {"HAENGEN_AB_VON", "HAENGT_AB_VON"},
         {"VERURSACHT", "VERURSACHT"},
         {"VERURSACHEN", "VERURSACHT"},
+        {"LOEST_AUS", "VERURSACHT"},
+        {"LOESEN_AUS", "VERURSACHT"},
         {"ERZEUGT", "ERZEUGT"},
         {"ERZEUGEN", "ERZEUGT"},
         {"VERHINDERT", "VERHINDERT"},
         {"VERHINDERN", "VERHINDERT"},
         {"ERHOEHT", "ERHOEHT"},
         {"ERHOEHEN", "ERHOEHT"},
+        {"ERHOEHT_SICH_UM", "ERHOEHT_SICH_UM"},
+        {"ERHOEHTE_SICH_UM", "ERHOEHT_SICH_UM"},
         {"VERRINGERT", "VERRINGERT"},
         {"VERRINGERN", "VERRINGERT"},
+        {"VERMINDERT", "VERRINGERT"},
+        {"VERMINDERN", "VERRINGERT"},
         {"BESTEHT_AUS", "BESTEHT_AUS"},
         {"GIBT_AB", "GIBT_AB"},
         {"SETZT_FREI", "SETZT_FREI"},
+        {"FREISETZT", "SETZT_FREI"},
+        {"FREISETZEN", "SETZT_FREI"},
+        {"STRAHLT_AUS", "STRAHLT_AUS"},
+        {"STRAHLT", "STRAHLT_AUS"},
+        {"STRAHLEN_AUS", "STRAHLT_AUS"},
+        {"STRAHLT_AB", "STRAHLT_AUS"},
+        {"ABSTRAHLT", "STRAHLT_AUS"},
+        {"EMITTIERT", "STRAHLT_AUS"},
+        {"ABSORBIERT", "ABSORBIERT"},
+        {"ABSORBIEREN", "ABSORBIERT"},
+        {"ABSORBIERTE", "ABSORBIERT"},
+        {"STREUT", "STREUT"},
+        {"STREUEN", "STREUT"},
+        {"STREUTE", "STREUT"},
+        {"WIRD_GESTREUT_DURCH", "WIRD_GESTREUT_DURCH"},
+        {"WIRD_GESTREUT_VON", "WIRD_GESTREUT_DURCH"},
         {"VERBUNDEN_MIT", "VERBUNDEN_MIT"},
         {"ERMOEGLICHT", "ERMOEGLICHT"},
         {"BEDINGT", "BEDINGT"},
+        {"WIRD_BEDINGT_DURCH", "WIRD_BEDINGT_DURCH"},
+        {"BEDINGT_DURCH", "WIRD_BEDINGT_DURCH"},
+        {"ERFOLGT_DURCH", "WIRD_BEDINGT_DURCH"},
+        {"TRAEGT_BEI_ZU", "TRAEGT_BEI_ZU"},
         {"TEIL_VON", "TEIL_VON"},
+        {"IST_TEIL_VON", "TEIL_VON"},
         {"HAT_UNTERART", "HAT_UNTERART"},
         {"UNTERART_VON", "UNTERART_VON"},
         {"INSTANZ_VON", "INSTANZ_VON"},
@@ -570,7 +612,97 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"NIMMT_AUF", "NIMMT_AUF"},
         {"WANDELT_UM_IN", "WANDELT_UM_IN"},
         {"DIENT_ZU", "DIENT_ZU"},
+        {"DIENT_ALS", "DIENT_ALS"},
+        {"FUNGIERT_ALS", "DIENT_ALS"},
+        {"FUNKTIONIERT_ALS", "DIENT_ALS"},
+        {"GEHOERT_ZU", "IST_ZUGEORDNET_ZU"},
+        {"GEHOEREN_ZU", "IST_ZUGEORDNET_ZU"},
+        {"BASIERT_AUF", "BASIERT_AUF"},
+        {"GRUENDET_SICH_AUF", "BASIERT_AUF"},
+        {"BERUHT_AUF", "BASIERT_AUF"},
+        {"ERGIBT_SICH_DURCH", "WIRD_BEDINGT_DURCH"},
+        {"HILFT_BEI", "TRAEGT_BEI_ZU"},
+        {"SCHLIESST_SICH_AN", "GRENZT_AN"},
+        {"LIEGT_AUSSERHALB_VON", "BEFINDET_SICH_AUSSERHALB_VON"},
+        {"BEFINDET_SICH_AUSSERHALB", "BEFINDET_SICH_AUSSERHALB_VON"},
+        {"LIEGT_IN", "BEFINDET_SICH_IN"},
+        {"ERFUHRT_VEREHRUNG_IN", "WIRD_VEREHRT_IN"},
+        {"BEZEUGT", "WEIST_HIN_AUF"},
+        {"VERBREITET_IN", "TRITT_AUF_IN"},
+        {"IST_VERBREITET_IN", "TRITT_AUF_IN"},
         {"WIRD_VERWENDET_FUER", "WIRD_VERWENDET_FUER"},
+        {"WIRD_HERANGEZOGEN_FUER", "WIRD_VERWENDET_FUER"},
+        {"WIRD_AUSGEWERTET_FUER", "WIRD_VERWENDET_FUER"},
+        {"WIRD_EINGESETZT_FUER", "WIRD_VERWENDET_FUER"},
+        {"WIRD_GENUTZT_FUER", "WIRD_VERWENDET_FUER"},
+        {"VERWENDET", "VERWENDET"},
+        {"VERWENDEN", "VERWENDET"},
+        {"VERWENDETE", "VERWENDET"},
+        {"VERWENDETEN", "VERWENDET"},
+        {"NUTZT", "VERWENDET"},
+        {"NUTZEN", "VERWENDET"},
+        {"NUTZTE", "VERWENDET"},
+        {"NUTZTEN", "VERWENDET"},
+        {"ENTWICKELT", "ENTWICKELT"},
+        {"ENTWICKELTE", "ENTWICKELT"},
+        {"ENTWICKELTEN", "ENTWICKELT"},
+        {"BERECHNETE", "BERECHNET"},
+        {"BERECHNETEN", "BERECHNET"},
+        {"BEZWEIFELTE", "BEZWEIFELT"},
+        {"BEZWEIFELTEN", "BEZWEIFELT"},
+        {"VOLLENDETE", "VOLLENDET"},
+        {"VOLLENDETEN", "VOLLENDET"},
+        {"VOLLENDET", "VOLLENDET"},
+        {"ZERLEGT", "ZERLEGT"},
+        {"ZERLEGEN", "ZERLEGT"},
+        {"ZERLEGTE", "ZERLEGT"},
+        {"BETRAEGT", "BETRAEGT"},
+        {"BETRAGT", "BETRAEGT"},
+        {"BILDET_ZENTRUM_VON", "BILDET_ZENTRUM_VON"},
+        {"BILDET_DAS_ZENTRUM_VON", "BILDET_ZENTRUM_VON"},
+        {"LIEGT_OBERHALB_VON", "LIEGT_OBERHALB_VON"},
+        {"ERREICHT", "ERREICHT"},
+        {"ERREICHEN", "ERREICHT"},
+        {"ERSTRECKT_SICH_IN", "ERSTRECKT_SICH_IN"},
+        {"REICHT_HIN_IN", "ERSTRECKT_SICH_IN"},
+        {"DRINGT_EIN_IN", "DRINGT_EIN_IN"},
+        {"DRINGT_IN_EIN", "DRINGT_EIN_IN"},
+        {"DOMINIERT", "DOMINIERT"},
+        {"DOMINIEREN", "DOMINIERT"},
+        {"VEROEFFENTLICHEN", "VEROEFFENTLICHT"},
+        {"WIRD_ENTWICKELT_VON", "WIRD_ENTWICKELT_VON"},
+        {"WURDE_ENTWICKELT_VON", "WIRD_ENTWICKELT_VON"},
+        {"ENTWICKELT_VON", "WIRD_ENTWICKELT_VON"},
+        {"ENTWICKELT_UNTER_ANDEREM", "ENTWICKELT"},
+        {"FUEHRT_AUS", "FUEHRT_AUS"},
+        {"FUEHRT_DURCH", "FUEHRT_AUS"},
+        {"FUEHREN_AUS", "FUEHRT_AUS"},
+        {"FUEHRTE_AUS", "FUEHRT_AUS"},
+        {"VERARBEITET", "VERARBEITET"},
+        {"VERARBEITEN", "VERARBEITET"},
+        {"VERARBEITETE", "VERARBEITET"},
+        {"SPEICHERT", "SPEICHERT"},
+        {"SPEICHERN", "SPEICHERT"},
+        {"SPEICHERTE", "SPEICHERT"},
+        {"STEUERT", "STEUERT"},
+        {"STEUERN", "STEUERT"},
+        {"STEUERTE", "STEUERT"},
+        {"WIRD_GESTEUERT_VON", "WIRD_GESTEUERT_VON"},
+        {"WIRD_GESTEUERT_DURCH", "WIRD_GESTEUERT_DURCH"},
+        {"WIRD_GESTEUERT_MIT", "WIRD_GESTEUERT_DURCH"},
+        {"KOMBINIERT", "KOMBINIERT"},
+        {"KOMBINIEREN", "KOMBINIERT"},
+        {"KOMBINIERTE", "KOMBINIERT"},
+        {"STELLT_DAR", "STELLT_DAR"},
+        {"STELLEN_DAR", "STELLT_DAR"},
+        {"STELLTE_DAR", "STELLT_DAR"},
+        {"STEHT_FUER", "STELLT_DAR"},
+        {"STEHEN_FUER", "STELLT_DAR"},
+        {"WIRD_BEZEICHNET_ALS", "WIRD_BEZEICHNET_ALS"},
+        {"WIRD_BESCHRIEBEN_ALS", "WIRD_BEZEICHNET_ALS"},
+        {"BEZEICHNET_ALS", "WIRD_BEZEICHNET_ALS"},
+        {"WIRD_GENANNT", "WIRD_BEZEICHNET_ALS"},
+        {"WIRD_EINFACH_GENANNT", "WIRD_BEZEICHNET_ALS"},
         {"MISST", "MISST"},
         {"MESSEN", "MISST"},
         {"WIRD_GEMESSEN_MIT", "WIRD_GEMESSEN_MIT"},
@@ -580,7 +712,11 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"UNTERSUCHEN", "UNTERSUCHT"},
         {"BESCHREIBT", "BESCHREIBT"},
         {"BESCHREIBEN", "BESCHREIBT"},
+        {"IST_ZUGEORDNET_ZU", "IST_ZUGEORDNET_ZU"},
+        {"KORRELIERT_MIT", "KORRELIERT_MIT"},
         {"TRITT_AUF_IN", "TRITT_AUF_IN"},
+        {"ABLAUFT_IN", "TRITT_AUF_IN"},
+        {"ABLAEUFT_IN", "TRITT_AUF_IN"},
         {"VERSTOESST_GEGEN", "VERSTOESST_GEGEN"},
         {"SICHERER_ALS", "SICHERER_ALS"},
         {"STAERKER_ALS", "STAERKER_ALS"},
@@ -588,6 +724,9 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"BEFINDET_SICH_IN", "BEFINDET_SICH_IN"},
         {"NAHE_BEI", "NAHE_BEI"},
         {"FOLGT_AUF", "FOLGT_AUF"},
+        {"DAUERT", "DAUERT"},
+        {"DAUERTE", "DAUERT"},
+        {"DURTE_VON", "DAUERT"},
         {"WEIST_HIN_AUF", "WEIST_HIN_AUF"},
         {"WIRD_GELOESCHT_MIT", "WIRD_GELOESCHT_MIT"},
         {"DARF_NICHT_GELOESCHT_WERDEN_MIT", "DARF_NICHT_GELOESCHT_WERDEN_MIT"},
@@ -659,6 +798,132 @@ double sigmoid(double value) {
     return exponential / (1.0 + exponential);
 }
 
+void ensure_application_relation_catalog(sqlite3* db) {
+    execute(db, R"sql(
+        INSERT OR IGNORE INTO relation_definitions
+            (name, family, base_relation, modality, polarity, directionality,
+             inverse_relation, transitive, description)
+        VALUES
+            ('WIRD_BEEINFLUSST_VON', 'influence', 'BEEINFLUSST', 'asserted', 'positive',
+             'directed', 'BEEINFLUSST', 0,
+             'Wird durch einen allgemeinen Einfluss beeinflusst'),
+            ('WIRD_BEDINGT_DURCH', 'dependency', 'BEDINGT', 'asserted', 'positive',
+             'directed', 'BEDINGT', 0, 'Wird durch eine Bedingung bestimmt'),
+            ('STRAHLT_AUS', 'transfer', 'STRAHLT_AUS', 'asserted', 'positive',
+             'directed', '', 0, 'Strahlt Energie, Licht oder andere Strahlung aus'),
+            ('ABSORBIERT', 'transfer', 'ABSORBIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Absorbiert einen Stoff oder Strahlung'),
+            ('STREUT', 'optical', 'STREUT', 'asserted', 'positive',
+             'directed', 'WIRD_GESTREUT_DURCH', 0, 'Streut Licht oder andere Strahlung'),
+            ('WIRD_GESTREUT_DURCH', 'optical', 'STREUT', 'asserted', 'positive',
+             'directed', 'STREUT', 0, 'Wird durch ein Medium oder Objekt gestreut'),
+            ('TRAEGT_BEI_ZU', 'causal', 'TRAEGT_BEI_ZU', 'asserted', 'positive',
+             'directed', '', 0, 'Leistet einen ausdruecklichen Beitrag zu einer Folge'),
+            ('DIENT_ALS', 'function', 'DIENT_ALS', 'asserted', 'positive',
+             'directed', '', 0, 'Rolle oder Verwendung als etwas'),
+            ('BASIERT_AUF', 'dependency', 'BASIERT_AUF', 'asserted', 'positive',
+             'directed', '', 0, 'Beruht auf einer ausdruecklichen Grundlage'),
+            ('VERWENDET', 'function', 'VERWENDET', 'asserted', 'positive',
+             'directed', '', 0, 'Verwendet ein Werkzeug, Material oder Verfahren'),
+            ('ENTWICKELT', 'creation', 'ENTWICKELT', 'asserted', 'positive',
+             'directed', 'WIRD_ENTWICKELT_VON', 0,
+             'Entwickelt ein technisches oder gedankliches Ergebnis'),
+            ('WIRD_ENTWICKELT_VON', 'creation', 'ENTWICKELT', 'asserted', 'positive',
+             'directed', 'ENTWICKELT', 0, 'Wird von einem Entwickler entwickelt'),
+            ('FUEHRT_AUS', 'processing', 'FUEHRT_AUS', 'asserted', 'positive',
+             'directed', '', 0, 'Fuehrt einen Befehl, Vorgang oder eine Operation aus'),
+            ('VERARBEITET', 'processing', 'VERARBEITET', 'asserted', 'positive',
+             'directed', '', 0, 'Verarbeitet Daten, Signale oder Material'),
+            ('SPEICHERT', 'storage', 'SPEICHERT', 'asserted', 'positive',
+             'directed', '', 0, 'Speichert Daten oder andere Informationen'),
+            ('STEUERT', 'control', 'STEUERT', 'asserted', 'positive',
+             'directed', 'WIRD_GESTEUERT_VON', 0, 'Steuert einen Vorgang oder ein System'),
+            ('WIRD_GESTEUERT_VON', 'control', 'STEUERT', 'asserted', 'positive',
+             'directed', 'STEUERT', 0, 'Wird durch einen Akteur oder ein System gesteuert'),
+            ('WIRD_GESTEUERT_DURCH', 'control', 'WIRD_GESTEUERT_DURCH', 'asserted',
+             'positive', 'directed', '', 0, 'Wird durch ein Mittel oder Verfahren gesteuert'),
+            ('KOMBINIERT', 'structural', 'KOMBINIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Kombiniert mehrere ausdruecklich genannte Bestandteile'),
+            ('STELLT_DAR', 'descriptive', 'STELLT_DAR', 'asserted', 'positive',
+             'directed', '', 0, 'Stellt einen Inhalt oder Sachverhalt dar'),
+            ('WIRD_BEZEICHNET_ALS', 'descriptive', 'WIRD_BEZEICHNET_ALS', 'asserted',
+             'positive', 'directed', '', 0, 'Wird mit einer ausdruecklichen Bezeichnung benannt'),
+            ('IST_ZUGEORDNET_ZU', 'classification', 'IST_ZUGEORDNET_ZU', 'asserted',
+             'positive', 'directed', '', 0, 'Ist einer Kategorie oder einem Bereich zugeordnet'),
+            ('KORRELIERT_MIT', 'association', 'KORRELIERT_MIT', 'asserted', 'positive',
+             'symmetric', 'KORRELIERT_MIT', 0, 'Belegte Korrelation ohne Kausalitaet'),
+            ('DAUERT', 'temporal', 'DAUERT', 'asserted', 'positive',
+             'directed', '', 0, 'Ausdruecklich genannte Dauer'),
+            ('SCHAEDIGT', 'influence', 'SCHAEDIGT', 'asserted', 'positive',
+             'directed', '', 0, 'Schaedigt ein ausdruecklich genanntes Ziel'),
+            ('KANN_SCHAEDIGEN', 'influence', 'SCHAEDIGT', 'possible', 'positive',
+             'directed', '', 0, 'Kann ein ausdruecklich genanntes Ziel schaedigen'),
+            ('FOERDERT', 'influence', 'FOERDERT', 'asserted', 'positive',
+             'directed', '', 0, 'Foerdert einen Vorgang oder Zustand'),
+            ('KANN_FOERDERN', 'influence', 'FOERDERT', 'possible', 'positive',
+             'directed', '', 0, 'Kann einen Vorgang oder Zustand foerdern'),
+            ('VERDRAENGT', 'influence', 'VERDRAENGT', 'asserted', 'positive',
+             'directed', '', 0, 'Verdraengt etwas aus einem Bestand oder Bereich'),
+            ('KANN_VERDRAENGEN', 'influence', 'VERDRAENGT', 'possible', 'positive',
+             'directed', '', 0, 'Kann etwas aus einem Bestand oder Bereich verdraengen'),
+            ('DESTABILISIERT', 'influence', 'DESTABILISIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Destabilisiert einen Zustand oder Bestand'),
+            ('KANN_DESTABILISIEREN', 'influence', 'DESTABILISIERT', 'possible', 'positive',
+             'directed', '', 0, 'Kann einen Zustand oder Bestand destabilisieren'),
+            ('BINDET', 'storage', 'BINDET', 'asserted', 'positive',
+             'directed', '', 0, 'Bindet einen Stoff oder eine Ressource'),
+            ('BEWAESSERT', 'transfer', 'BEWAESSERT', 'asserted', 'positive',
+             'directed', '', 0, 'Versorgt ein Ziel mit Wasser'),
+            ('GEKENNZEICHNET_DURCH', 'descriptive', 'GEKENNZEICHNET_DURCH',
+             'asserted', 'positive', 'directed', '', 0,
+             'Ist durch ein ausdruecklich genanntes Merkmal gekennzeichnet'),
+            ('WIRD_ERSTELLT_MIT', 'creation', 'WIRD_ERSTELLT_MIT', 'asserted',
+             'positive', 'directed', '', 0, 'Wird mit einem Mittel oder Verfahren erstellt'),
+            ('VEROEFFENTLICHT', 'publication', 'VEROEFFENTLICHT', 'asserted',
+             'positive', 'directed', '', 0, 'Veroeffentlicht Daten oder Informationen'),
+            ('WIRD_UNTERGLIEDERT_NACH', 'classification', 'WIRD_UNTERGLIEDERT_NACH',
+             'asserted', 'positive', 'directed', '', 0,
+             'Wird nach einem ausdruecklich genannten Kriterium untergliedert'),
+            ('BEFINDET_SICH_AUSSERHALB_VON', 'spatial',
+             'BEFINDET_SICH_AUSSERHALB_VON', 'asserted', 'positive', 'directed', '', 0,
+             'Befindet sich ausserhalb eines Bereichs'),
+            ('GRENZT_AN', 'spatial', 'GRENZT_AN', 'asserted', 'positive',
+             'symmetric', 'GRENZT_AN', 0, 'Grenzt raeumlich an etwas an'),
+            ('HAT_VORRANG_VOR', 'normative', 'HAT_VORRANG_VOR', 'asserted',
+             'positive', 'directed', '', 0, 'Hat ausdruecklich Vorrang vor etwas'),
+            ('WIRD_VEREHRT_IN', 'cultural', 'WIRD_VEREHRT_IN', 'asserted',
+             'positive', 'directed', '', 0, 'Wird in einem kulturellen Kontext verehrt'),
+            ('BETRAEGT', 'measurement', 'BETRAEGT', 'asserted', 'positive',
+             'directed', '', 0, 'Besitzt einen ausdruecklich genannten Wert'),
+            ('ERHOEHT_SICH_UM', 'change', 'ERHOEHT_SICH_UM', 'asserted', 'positive',
+             'directed', '', 0, 'Erhoeht sich um einen ausdruecklich genannten Betrag'),
+            ('BILDET_ZENTRUM_VON', 'spatial', 'BILDET_ZENTRUM_VON', 'asserted',
+             'positive', 'directed', '', 0, 'Bildet das Zentrum eines Systems'),
+            ('LIEGT_OBERHALB_VON', 'spatial', 'LIEGT_OBERHALB_VON', 'asserted',
+             'positive', 'directed', '', 0, 'Liegt raeumlich oberhalb von etwas'),
+            ('ERREICHT', 'spatial', 'ERREICHT', 'asserted', 'positive',
+             'directed', '', 0, 'Erreicht ein ausdruecklich genanntes Ziel'),
+            ('ERSTRECKT_SICH_IN', 'spatial', 'ERSTRECKT_SICH_IN', 'asserted',
+             'positive', 'directed', '', 0, 'Erstreckt sich in einen Bereich hinein'),
+            ('DRINGT_EIN_IN', 'spatial', 'DRINGT_EIN_IN', 'asserted', 'positive',
+             'directed', '', 0, 'Dringt in einen Bereich oder eine Struktur ein'),
+            ('ZERLEGT', 'transformation', 'ZERLEGT', 'asserted', 'positive',
+             'directed', '', 0, 'Zerlegt etwas in getrennte Bestandteile'),
+            ('VOLLENDET', 'creation', 'VOLLENDET', 'asserted', 'positive',
+             'directed', '', 0, 'Vollendet ein Werk oder Ergebnis'),
+            ('DOMINIERT', 'influence', 'DOMINIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Dominiert einen ausdruecklich genannten Zusammenhang');
+
+        UPDATE relation_definitions
+        SET inverse_relation = 'WIRD_BEEINFLUSST_VON'
+        WHERE name = 'BEEINFLUSST' AND inverse_relation = '';
+
+        UPDATE relation_definitions
+        SET inverse_relation = 'WIRD_BEDINGT_DURCH'
+        WHERE name = 'BEDINGT' AND inverse_relation = '';
+    )sql");
+}
+
 }  // namespace
 
 std::string ensure_utf8(const std::string& value) {
@@ -728,6 +993,14 @@ void Database::initialize_schema() {
             throw std::runtime_error(
                 "database declares the current schema version but required NSS tables "
                 "or migration records are missing");
+        }
+        execute(db_, "BEGIN IMMEDIATE;");
+        try {
+            ensure_application_relation_catalog(db_);
+            execute(db_, "COMMIT;");
+        } catch (...) {
+            sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+            throw;
         }
         return;
     }
@@ -871,7 +1144,9 @@ void Database::initialize_schema() {
             ('KANN_VERRINGERN', 'influence', 'VERRINGERT', 'possible', 'positive',
              'directed', '', 0, 'Kann einen Wert oder ein Risiko verringern'),
             ('BEEINFLUSST', 'influence', 'BEEINFLUSST', 'asserted', 'positive',
-             'directed', '', 0, 'Allgemeiner belegter Einfluss ohne Identitaet'),
+             'directed', 'WIRD_BEEINFLUSST_VON', 0, 'Allgemeiner belegter Einfluss ohne Identitaet'),
+            ('WIRD_BEEINFLUSST_VON', 'influence', 'BEEINFLUSST', 'asserted', 'positive',
+             'directed', 'BEEINFLUSST', 0, 'Wird durch einen allgemeinen Einfluss beeinflusst'),
             ('KANN_BEEINFLUSSEN', 'influence', 'BEEINFLUSST', 'possible', 'positive',
              'directed', '', 0, 'Moeglicher allgemeiner Einfluss'),
             ('ERSCHWERT', 'influence', 'ERSCHWERT', 'asserted', 'positive',
@@ -891,7 +1166,11 @@ void Database::initialize_schema() {
             ('ERMOEGLICHT', 'dependency', 'ERMOEGLICHT', 'asserted', 'positive',
              'directed', '', 0, 'Ermoeglicht einen Vorgang'),
             ('BEDINGT', 'dependency', 'BEDINGT', 'asserted', 'positive',
-             'directed', '', 0, 'Ist Bedingung fuer einen Zusammenhang'),
+             'directed', 'WIRD_BEDINGT_DURCH', 0, 'Ist Bedingung fuer einen Zusammenhang'),
+            ('WIRD_BEDINGT_DURCH', 'dependency', 'BEDINGT', 'asserted', 'positive',
+             'directed', 'BEDINGT', 0, 'Wird durch eine Bedingung bestimmt'),
+            ('TRAEGT_BEI_ZU', 'causal', 'TRAEGT_BEI_ZU', 'asserted', 'positive',
+             'directed', '', 0, 'Leistet einen ausdruecklichen Beitrag zu einer Folge'),
             ('BESTEHT_AUS', 'structural', 'BESTEHT_AUS', 'asserted', 'positive',
              'directed', 'TEIL_VON', 0, 'Zusammensetzung'),
             ('ENTHAELT', 'structural', 'ENTHAELT', 'asserted', 'positive',
@@ -912,12 +1191,49 @@ void Database::initialize_schema() {
              'directed', 'GIBT_AB', 0, 'Aufnahme eines Stoffes oder einer Energie'),
             ('SETZT_FREI', 'transfer', 'SETZT_FREI', 'asserted', 'positive',
              'directed', '', 0, 'Freisetzung eines Stoffes oder einer Energie'),
+            ('STRAHLT_AUS', 'transfer', 'STRAHLT_AUS', 'asserted', 'positive',
+             'directed', '', 0, 'Strahlt Energie, Licht oder andere Strahlung aus'),
+            ('ABSORBIERT', 'transfer', 'ABSORBIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Absorbiert einen Stoff oder Strahlung'),
+            ('STREUT', 'optical', 'STREUT', 'asserted', 'positive',
+             'directed', 'WIRD_GESTREUT_DURCH', 0, 'Streut Licht oder andere Strahlung'),
+            ('WIRD_GESTREUT_DURCH', 'optical', 'STREUT', 'asserted', 'positive',
+             'directed', 'STREUT', 0, 'Wird durch ein Medium oder Objekt gestreut'),
             ('WANDELT_UM_IN', 'transformation', 'WANDELT_UM_IN', 'asserted', 'positive',
              'directed', '', 0, 'Umwandlung in ein Ergebnis'),
             ('DIENT_ZU', 'function', 'DIENT_ZU', 'asserted', 'positive',
              'directed', '', 0, 'Funktion oder Zweck'),
+            ('DIENT_ALS', 'function', 'DIENT_ALS', 'asserted', 'positive',
+             'directed', '', 0, 'Rolle oder Verwendung als etwas'),
+            ('BASIERT_AUF', 'dependency', 'BASIERT_AUF', 'asserted', 'positive',
+             'directed', '', 0, 'Beruht auf einer ausdruecklichen Grundlage'),
             ('WIRD_VERWENDET_FUER', 'function', 'WIRD_VERWENDET_FUER', 'asserted',
              'positive', 'directed', '', 0, 'Verwendungszweck'),
+            ('VERWENDET', 'function', 'VERWENDET', 'asserted', 'positive',
+             'directed', '', 0, 'Verwendet ein Werkzeug, Material oder Verfahren'),
+            ('ENTWICKELT', 'creation', 'ENTWICKELT', 'asserted', 'positive',
+             'directed', 'WIRD_ENTWICKELT_VON', 0,
+             'Entwickelt ein technisches oder gedankliches Ergebnis'),
+            ('WIRD_ENTWICKELT_VON', 'creation', 'ENTWICKELT', 'asserted', 'positive',
+             'directed', 'ENTWICKELT', 0, 'Wird von einem Entwickler entwickelt'),
+            ('FUEHRT_AUS', 'processing', 'FUEHRT_AUS', 'asserted', 'positive',
+             'directed', '', 0, 'Fuehrt einen Befehl, Vorgang oder eine Operation aus'),
+            ('VERARBEITET', 'processing', 'VERARBEITET', 'asserted', 'positive',
+             'directed', '', 0, 'Verarbeitet Daten, Signale oder Material'),
+            ('SPEICHERT', 'storage', 'SPEICHERT', 'asserted', 'positive',
+             'directed', '', 0, 'Speichert Daten oder andere Informationen'),
+            ('STEUERT', 'control', 'STEUERT', 'asserted', 'positive',
+             'directed', 'WIRD_GESTEUERT_VON', 0, 'Steuert einen Vorgang oder ein System'),
+            ('WIRD_GESTEUERT_VON', 'control', 'STEUERT', 'asserted', 'positive',
+             'directed', 'STEUERT', 0, 'Wird durch einen Akteur oder ein System gesteuert'),
+            ('WIRD_GESTEUERT_DURCH', 'control', 'WIRD_GESTEUERT_DURCH', 'asserted',
+             'positive', 'directed', '', 0, 'Wird durch ein Mittel oder Verfahren gesteuert'),
+            ('KOMBINIERT', 'structural', 'KOMBINIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Kombiniert mehrere ausdruecklich genannte Bestandteile'),
+            ('STELLT_DAR', 'descriptive', 'STELLT_DAR', 'asserted', 'positive',
+             'directed', '', 0, 'Stellt einen Inhalt oder Sachverhalt dar'),
+            ('WIRD_BEZEICHNET_ALS', 'descriptive', 'WIRD_BEZEICHNET_ALS', 'asserted',
+             'positive', 'directed', '', 0, 'Wird mit einer ausdruecklichen Bezeichnung benannt'),
             ('MISST', 'measurement', 'MISST', 'asserted', 'positive',
              'directed', 'WIRD_GEMESSEN_MIT', 0, 'Messinstrument misst eine Groesse'),
             ('WIRD_GEMESSEN_MIT', 'measurement', 'MISST', 'asserted', 'positive',
@@ -928,6 +1244,10 @@ void Database::initialize_schema() {
              'directed', '', 0, 'Untersucht einen Gegenstand fachlich'),
             ('BESCHREIBT', 'descriptive', 'BESCHREIBT', 'asserted', 'positive',
              'directed', '', 0, 'Beschreibt einen Gegenstand oder Zustand'),
+            ('IST_ZUGEORDNET_ZU', 'classification', 'IST_ZUGEORDNET_ZU', 'asserted',
+             'positive', 'directed', '', 0, 'Ist einer Kategorie oder einem Bereich zugeordnet'),
+            ('KORRELIERT_MIT', 'association', 'KORRELIERT_MIT', 'asserted', 'positive',
+             'symmetric', 'KORRELIERT_MIT', 0, 'Belegte Korrelation ohne Kausalitaet'),
             ('TRITT_AUF_IN', 'spatial', 'TRITT_AUF_IN', 'asserted', 'positive',
              'directed', '', 0, 'Tritt in einem Gebiet oder Kontext auf'),
             ('VERSTOESST_GEGEN', 'normative', 'VERSTOESST_GEGEN', 'asserted', 'positive',
@@ -944,6 +1264,8 @@ void Database::initialize_schema() {
              'symmetric', 'NAHE_BEI', 0, 'Raeumliche Naehe'),
             ('FOLGT_AUF', 'temporal', 'FOLGT_AUF', 'asserted', 'positive',
              'directed', 'GEHT_VORAUS', 0, 'Zeitliche Folge'),
+            ('DAUERT', 'temporal', 'DAUERT', 'asserted', 'positive',
+             'directed', '', 0, 'Ausdruecklich genannte Dauer'),
             ('WEIST_HIN_AUF', 'evidential', 'WEIST_HIN_AUF', 'possible', 'positive',
              'directed', '', 0, 'Indikator ohne Identitaetsbehauptung'),
             ('WIRD_GELOESCHT_MIT', 'safety', 'WIRD_GELOESCHT_MIT', 'asserted', 'positive',
@@ -957,7 +1279,27 @@ void Database::initialize_schema() {
              'Sichtbarer Ausdruck eines Vorgangs'),
             ('WIRD_CHEMISCH_BESCHRIEBEN_ALS', 'classification',
              'WIRD_CHEMISCH_BESCHRIEBEN_ALS', 'asserted', 'positive', 'directed', '', 0,
-             'Fachspezifische Beschreibung');
+             'Fachspezifische Beschreibung'),
+            ('BETRAEGT', 'measurement', 'BETRAEGT', 'asserted', 'positive',
+             'directed', '', 0, 'Besitzt einen ausdruecklich genannten Wert'),
+            ('ERHOEHT_SICH_UM', 'change', 'ERHOEHT_SICH_UM', 'asserted', 'positive',
+             'directed', '', 0, 'Erhoeht sich um einen ausdruecklich genannten Betrag'),
+            ('BILDET_ZENTRUM_VON', 'spatial', 'BILDET_ZENTRUM_VON', 'asserted',
+             'positive', 'directed', '', 0, 'Bildet das Zentrum eines Systems'),
+            ('LIEGT_OBERHALB_VON', 'spatial', 'LIEGT_OBERHALB_VON', 'asserted',
+             'positive', 'directed', '', 0, 'Liegt raeumlich oberhalb von etwas'),
+            ('ERREICHT', 'spatial', 'ERREICHT', 'asserted', 'positive',
+             'directed', '', 0, 'Erreicht ein ausdruecklich genanntes Ziel'),
+            ('ERSTRECKT_SICH_IN', 'spatial', 'ERSTRECKT_SICH_IN', 'asserted',
+             'positive', 'directed', '', 0, 'Erstreckt sich in einen Bereich hinein'),
+            ('DRINGT_EIN_IN', 'spatial', 'DRINGT_EIN_IN', 'asserted', 'positive',
+             'directed', '', 0, 'Dringt in einen Bereich oder eine Struktur ein'),
+            ('ZERLEGT', 'transformation', 'ZERLEGT', 'asserted', 'positive',
+             'directed', '', 0, 'Zerlegt etwas in getrennte Bestandteile'),
+            ('VOLLENDET', 'creation', 'VOLLENDET', 'asserted', 'positive',
+             'directed', '', 0, 'Vollendet ein Werk oder Ergebnis'),
+            ('DOMINIERT', 'influence', 'DOMINIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Dominiert einen ausdruecklich genannten Zusammenhang');
         )sql");
 
     if (!table_has_column(db_, "nodes", "normalized_name")) {
@@ -1031,6 +1373,7 @@ void Database::initialize_schema() {
             "existing nodes contain duplicate type/name concepts after normalization");
     }
 
+        ensure_application_relation_catalog(db_);
         execute(db_, R"sql(
             INSERT OR IGNORE INTO schema_migrations(version, application_version)
             VALUES (1, '1.0');
@@ -1274,7 +1617,8 @@ std::vector<NodeResolution> Database::resolve_nodes(
 
 NodeMergePlan Database::merge_nodes(NodeId source_node_id,
                                     NodeId target_node_id,
-                                    bool commit) {
+                                    bool commit,
+                                    bool allow_cross_type) {
     if (source_node_id == target_node_id) {
         throw std::invalid_argument("source and target node must differ");
     }
@@ -1337,18 +1681,28 @@ NodeMergePlan Database::merge_nodes(NodeId source_node_id,
         }
     }
 
+    const bool cross_type = source.type != target.type;
+    const bool exact_cross_type_name =
+        normalize_resolution_key(source.name) == normalize_resolution_key(target.name);
     NodeMergePlan plan{source,
                        target,
                        static_cast<std::int64_t>(incident.size()),
                        duplicate_edges,
                        self_links,
                        evidence_conflicts,
+                       cross_type,
+                       allow_cross_type,
                        true,
                        false,
                        {}};
-    if (source.type != target.type) {
+    if (cross_type && !allow_cross_type) {
         plan.can_commit = false;
-        plan.reason = "node types differ; add an alias or resolve the type conflict first";
+        plan.reason =
+            "node types differ; inspect the duplicate and pass --allow-cross-type explicitly";
+    } else if (cross_type && !exact_cross_type_name) {
+        plan.can_commit = false;
+        plan.reason =
+            "cross-type merge requires identical normalized canonical names";
     } else if (self_links != 0) {
         plan.can_commit = false;
         plan.reason = "merge would turn an explicit relation into a self-link";
@@ -1464,6 +1818,30 @@ NodeMergePlan Database::merge_nodes(NodeId source_node_id,
     }
     plan.committed = true;
     return plan;
+}
+
+std::vector<NodeDuplicateGroup> Database::audit_node_duplicates() const {
+    Statement select(db_, R"sql(
+        SELECT resolution_key, id, type, name, normalized_name
+        FROM nodes
+        WHERE resolution_key IN (
+            SELECT resolution_key
+            FROM nodes
+            GROUP BY resolution_key
+            HAVING COUNT(DISTINCT type) > 1
+        )
+        ORDER BY resolution_key, type, id;
+    )sql");
+
+    std::vector<NodeDuplicateGroup> groups;
+    while (select.step_row()) {
+        const std::string resolution_key = text_column(select.get(), 0);
+        if (groups.empty() || groups.back().resolution_key != resolution_key) {
+            groups.push_back(NodeDuplicateGroup{resolution_key, {}});
+        }
+        groups.back().nodes.push_back(read_node(select.get(), 1));
+    }
+    return groups;
 }
 
 std::vector<NodeRepairPlan> Database::audit_node_repairs() {
@@ -1657,6 +2035,21 @@ RelationDefinition Database::add_relation_definition(const RelationDefinition& d
                                              ? std::string{}
                                              : relation_lookup_key(definition.inverse_relation);
     const std::string description = require_trimmed(definition.description, "description");
+    if (description.size() < 12 || description.find_first_of(" \t") == std::string::npos) {
+        throw std::invalid_argument(
+            "relation description must contain at least 12 characters and two words");
+    }
+    if (polarity == "negative") {
+        if (base_relation == name) {
+            throw std::invalid_argument(
+                "a negative relation requires an existing positive base relation");
+        }
+        const auto base_definition = find_relation_definition(base_relation);
+        if (!base_definition || base_definition->polarity != "positive") {
+            throw std::invalid_argument(
+                "a negative relation must reference an existing positive base relation");
+        }
+    }
 
     Statement insert(db_, R"sql(
         INSERT INTO relation_definitions
@@ -2073,9 +2466,42 @@ LearnBatchReport Database::learn_batch(const LearnBatchRequest& request, bool co
         std::int64_t weakened = 0;
         std::int64_t unchanged = 0;
 
+        const auto get_or_create_learning_node = [&](const std::string& type,
+                                                     const std::string& name) {
+            const std::string stored_type = require_trimmed(type, "type");
+            if (stored_type != "concept") {
+                return get_or_create_node(stored_type, name);
+            }
+
+            if (const auto existing = find_node(stored_type, name)) {
+                return *existing;
+            }
+
+            const auto resolutions = resolve_nodes(name);
+            std::vector<Node> canonical_nodes;
+            std::unordered_set<NodeId> seen;
+            for (const auto& resolution : resolutions) {
+                if (resolution.match_kind != "alias" &&
+                    seen.insert(resolution.node.id).second) {
+                    canonical_nodes.push_back(resolution.node);
+                }
+            }
+            if (canonical_nodes.size() == 1) {
+                return canonical_nodes.front();
+            }
+            if (canonical_nodes.size() > 1) {
+                throw std::invalid_argument(
+                    "generic concept name resolves to multiple exact nodes across types; "
+                    "choose a specific type or inspect node duplicate list");
+            }
+            return get_or_create_node(stored_type, name);
+        };
+
         for (const LearnClaim& claim : request.claims) {
-            const Node subject = get_or_create_node(claim.subject_type, claim.subject_name);
-            const Node object = get_or_create_node(claim.object_type, claim.object_name);
+            const Node subject =
+                get_or_create_learning_node(claim.subject_type, claim.subject_name);
+            const Node object =
+                get_or_create_learning_node(claim.object_type, claim.object_name);
             const std::string relation = canonicalize_relation(claim.relation);
 
             std::optional<Edge> previous_edge;
@@ -2149,6 +2575,223 @@ LearnBatchReport Database::learn_batch(const LearnBatchRequest& request, bool co
             weakened,
             unchanged,
             std::move(results),
+        };
+        execute(db_, commit ? "COMMIT;" : "ROLLBACK;");
+        return report;
+    } catch (...) {
+        sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
+}
+
+LearnRollbackReport Database::rollback_learning_item(
+    InformationItemId information_item_id,
+    SourceId expected_source_id,
+    std::int64_t expected_evidence,
+    std::int64_t expected_new_edges,
+    std::int64_t expected_new_nodes,
+    bool remove_source_if_unused,
+    const std::vector<std::string>& removable_relations,
+    bool commit) {
+    if (expected_source_id <= 0 || expected_evidence < 0 || expected_new_edges < 0 ||
+        expected_new_nodes < 0) {
+        throw std::invalid_argument("rollback expectations must be non-negative");
+    }
+
+    execute(db_, "BEGIN IMMEDIATE;");
+    try {
+        SourceId source_id = 0;
+        {
+            Statement item(db_, "SELECT source_id FROM information_items WHERE id = ?;");
+            item.bind(1, information_item_id);
+            if (!item.step_row()) {
+                throw std::invalid_argument("information item does not exist");
+            }
+            source_id = sqlite3_column_int64(item.get(), 0);
+        }
+        if (source_id != expected_source_id) {
+            throw std::invalid_argument("information item belongs to a different source");
+        }
+
+        struct AffectedEdge {
+            EdgeId id;
+            NodeId source_node_id;
+            NodeId target_node_id;
+            bool created_by_learning;
+        };
+        std::vector<AffectedEdge> affected_edges;
+        std::unordered_set<NodeId> candidate_nodes;
+        std::int64_t evidence_count = 0;
+        std::int64_t inferred_new_edges = 0;
+        {
+            Statement select(db_, R"sql(
+                SELECT e.id, e.source_node_id, e.target_node_id,
+                       e.base_weight, e.base_confidence, COUNT(all_evidence.id)
+                FROM edges e
+                JOIN edge_evidence selected
+                  ON selected.edge_id = e.id AND selected.information_item_id = ?
+                LEFT JOIN edge_evidence all_evidence ON all_evidence.edge_id = e.id
+                GROUP BY e.id, e.source_node_id, e.target_node_id,
+                         e.base_weight, e.base_confidence
+                ORDER BY e.id;
+            )sql");
+            select.bind(1, information_item_id);
+            while (select.step_row()) {
+                const auto total_evidence = sqlite3_column_int64(select.get(), 5);
+                const bool created_by_learning =
+                    total_evidence == 1 &&
+                    std::abs(sqlite3_column_double(select.get(), 3)) <= 1e-12 &&
+                    std::abs(sqlite3_column_double(select.get(), 4) - 0.5) <= 1e-12;
+                const AffectedEdge edge{
+                    sqlite3_column_int64(select.get(), 0),
+                    sqlite3_column_int64(select.get(), 1),
+                    sqlite3_column_int64(select.get(), 2),
+                    created_by_learning,
+                };
+                affected_edges.push_back(edge);
+                ++evidence_count;
+                if (created_by_learning) {
+                    ++inferred_new_edges;
+                    candidate_nodes.insert(edge.source_node_id);
+                    candidate_nodes.insert(edge.target_node_id);
+                }
+            }
+        }
+        if (evidence_count != expected_evidence) {
+            throw std::invalid_argument(
+                "rollback stopped: evidence count no longer matches the learning report");
+        }
+        if (inferred_new_edges != expected_new_edges) {
+            throw std::invalid_argument(
+                "rollback stopped: new-edge count no longer matches the learning report");
+        }
+
+        {
+            Statement remove_item(db_, "DELETE FROM information_items WHERE id = ?;");
+            remove_item.bind(1, information_item_id);
+            remove_item.step_done();
+            if (sqlite3_changes(db_) != 1) {
+                throw std::runtime_error("learning item could not be removed");
+            }
+        }
+
+        std::int64_t removed_edges = 0;
+        std::int64_t recomputed_edges = 0;
+        for (const auto& edge : affected_edges) {
+            if (edge.created_by_learning) {
+                Statement remove_edge(db_, "DELETE FROM edges WHERE id = ?;");
+                remove_edge.bind(1, edge.id);
+                remove_edge.step_done();
+                removed_edges += sqlite3_changes(db_);
+            } else {
+                recompute_edge(edge.id);
+                ++recomputed_edges;
+            }
+        }
+
+        std::int64_t removed_nodes = 0;
+        for (const NodeId node_id : candidate_nodes) {
+            Statement remove_node(db_, R"sql(
+                DELETE FROM nodes
+                WHERE id = ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM edges
+                      WHERE source_node_id = ? OR target_node_id = ?
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM node_aliases WHERE node_id = ?
+                  );
+            )sql");
+            remove_node.bind(1, node_id);
+            remove_node.bind(2, node_id);
+            remove_node.bind(3, node_id);
+            remove_node.bind(4, node_id);
+            remove_node.step_done();
+            removed_nodes += sqlite3_changes(db_);
+        }
+        if (removed_nodes != expected_new_nodes) {
+            throw std::invalid_argument(
+                "rollback stopped: removable-node count no longer matches the learning report");
+        }
+
+        bool source_removed = false;
+        if (remove_source_if_unused) {
+            Statement remove_source(db_, R"sql(
+                DELETE FROM information_sources
+                WHERE id = ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM information_items WHERE source_id = ?
+                  );
+            )sql");
+            remove_source.bind(1, source_id);
+            remove_source.bind(2, source_id);
+            remove_source.step_done();
+            source_removed = sqlite3_changes(db_) == 1;
+            if (!source_removed) {
+                throw std::invalid_argument(
+                    "rollback stopped: source is still used by another information item");
+            }
+        }
+
+        std::vector<std::string> relations_removed;
+        std::vector<std::string> relations_retained;
+        std::unordered_set<std::string> seen_relations;
+        for (const std::string& relation_value : removable_relations) {
+            const std::string relation = canonicalize_relation(relation_value);
+            if (!seen_relations.insert(relation).second) {
+                continue;
+            }
+            const bool built_in = std::any_of(
+                relation_aliases().begin(), relation_aliases().end(),
+                [&](const auto& alias) { return alias.second == relation; });
+            if (built_in) {
+                relations_retained.push_back(relation);
+                continue;
+            }
+            bool removable = false;
+            {
+                Statement definition(db_, R"sql(
+                    SELECT 1
+                    FROM relation_definitions definition
+                    WHERE definition.name = ?
+                      AND NOT EXISTS (
+                          SELECT 1 FROM edges WHERE relation = definition.name
+                      )
+                      AND NOT EXISTS (
+                          SELECT 1 FROM relation_definitions other
+                          WHERE other.name <> definition.name
+                            AND (other.base_relation = definition.name OR
+                                 other.inverse_relation = definition.name)
+                      );
+                )sql");
+                definition.bind(1, relation);
+                removable = definition.step_row();
+            }
+            if (removable) {
+                Statement remove_relation(
+                    db_, "DELETE FROM relation_definitions WHERE name = ?;");
+                remove_relation.bind(1, relation);
+                remove_relation.step_done();
+                relations_removed.push_back(relation);
+            } else {
+                relations_retained.push_back(relation);
+            }
+        }
+
+        LearnRollbackReport report{
+            information_item_id,
+            source_id,
+            true,
+            commit,
+            evidence_count,
+            removed_edges,
+            recomputed_edges,
+            removed_nodes,
+            source_removed,
+            std::move(relations_removed),
+            std::move(relations_retained),
+            commit ? "learning item rolled back atomically"
+                   : "rollback validated; no changes written",
         };
         execute(db_, commit ? "COMMIT;" : "ROLLBACK;");
         return report;

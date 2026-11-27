@@ -64,9 +64,16 @@ struct NodeMergePlan {
     std::int64_t duplicate_edges;
     std::int64_t self_links;
     std::int64_t evidence_conflicts;
+    bool cross_type;
+    bool cross_type_allowed;
     bool can_commit;
     bool committed;
     std::string reason;
+};
+
+struct NodeDuplicateGroup {
+    std::string resolution_key;
+    std::vector<Node> nodes;
 };
 
 struct NodeRepairPlan {
@@ -181,6 +188,21 @@ struct LearnBatchReport {
     std::int64_t weakened;
     std::int64_t unchanged;
     std::vector<LearnClaimResult> claims;
+};
+
+struct LearnRollbackReport {
+    InformationItemId information_item_id;
+    SourceId source_id;
+    bool can_commit;
+    bool committed;
+    std::int64_t evidence_removed;
+    std::int64_t edges_removed;
+    std::int64_t edges_recomputed;
+    std::int64_t nodes_removed;
+    bool source_removed;
+    std::vector<std::string> relations_removed;
+    std::vector<std::string> relations_retained;
+    std::string reason;
 };
 
 struct EvidenceDetail {
@@ -315,7 +337,9 @@ public:
         const std::optional<std::string>& type = std::nullopt) const;
     NodeMergePlan merge_nodes(NodeId source_node_id,
                               NodeId target_node_id,
-                              bool commit = false);
+                              bool commit = false,
+                              bool allow_cross_type = false);
+    std::vector<NodeDuplicateGroup> audit_node_duplicates() const;
     std::vector<NodeRepairPlan> audit_node_repairs();
     NodeRepairPlan repair_node(NodeId node_id, bool commit = false);
     Edge create_link(NodeId source_node_id,
@@ -343,6 +367,15 @@ public:
                               EvidenceStance stance,
                               double extraction_confidence = 1.0);
     LearnBatchReport learn_batch(const LearnBatchRequest& request, bool commit = false);
+    LearnRollbackReport rollback_learning_item(
+        InformationItemId information_item_id,
+        SourceId expected_source_id,
+        std::int64_t expected_evidence,
+        std::int64_t expected_new_edges,
+        std::int64_t expected_new_nodes,
+        bool remove_source_if_unused,
+        const std::vector<std::string>& removable_relations = {},
+        bool commit = false);
     EvidenceSummary evidence_summary(EdgeId edge_id) const;
     std::vector<Evidence> list_evidence(EdgeId edge_id) const;
     std::vector<EvidenceDetail> list_evidence_details(EdgeId edge_id) const;

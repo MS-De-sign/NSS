@@ -1,7 +1,7 @@
 # NSS-Datenbankschema
 
 Das erste, damals noch NeuroFS genannte 1.0-Arbeitspaket führte die explizite
-Schema-Version `1` ein. NSS 1.3.1 ändert diese Schemaversion nicht: Analyzer und
+Schema-Version `1` ein. NSS 1.4 ändert diese Schemaversion nicht: Analyzer und
 manuelle Lernprüfung schreiben über den vorhandenen Lernvertrag in dieselben
 Quellen-, Informations-, Node-, Edge- und Evidenztabellen.
 SQLite speichert sie sowohl in `PRAGMA user_version` als auch nachvollziehbar in
@@ -21,10 +21,12 @@ werden dabei nicht umgeschrieben. Ingestion-Auftragsstatus liegt getrennt unter
 `%LOCALAPPDATA%\NSS\ingestion` (Windows) beziehungsweise
 `${XDG_DATA_HOME:-~/.local/share}/nss/ingestion` (Linux). Existiert nur der alte
 NeuroFS-Pfad, wird er aus Kompatibilitätsgründen weiterverwendet. Die Auftragsdateien
-enthalten keine vollständigen Rohtexte. NSS 1.3.1 verwendet versionierte
+enthalten keine vollständigen Rohtexte. NSS 1.4 verwendet versionierte
 `*.review.json`-Dateien mit Kandidaten, kurzen Belegzitaten und menschlichen
 Entscheidungen. Erst der abschließende Review-Commit übergibt freigegebene Claims
-atomar an das Wissensschema. Die analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
+atomar an das Wissensschema. NSS 1.4.3 kann genau ein solches Informationsobjekt
+anhand seines ursprünglichen Änderungsberichts wieder atomar entfernen. Vor dem
+Rückroll-Commit wird eine SQLite-Sicherung angelegt. Die analysierten Aussagen verwenden weiterhin ausschließlich die unten beschriebenen
 Quellen-, Informationsobjekt- und Evidenztabellen. Die Antwort- und
 Aktivierungsschichten lesen diese Tabellen und verändern lediglich die dokumentierten
 Recall-/Activation-Zugriffsmetadaten.
@@ -77,6 +79,14 @@ klingende Begriffe gleichzusetzen.
 Beim Öffnen einer 0.1-Datenbank wird `normalized_name` ergänzt und befüllt. Enthält
 die alte Datenbank bereits dadurch kollidierende Nodes, wird die Migration mit einer
 klaren Fehlermeldung abgebrochen, statt Nodes und Edges still zusammenzuführen.
+
+Die Eindeutigkeit bleibt absichtlich auf `(type, normalized_name)` begrenzt, weil
+gleich geschriebene Begriffe unterschiedlicher fachlicher Typen tatsächlich
+verschiedene Identitäten sein können. NSS 1.4.27 ergänzt daher keinen globalen
+Unique-Index. Stattdessen verwendet der Lernpfad für einen generischen
+`concept`-Claim genau einen vorhandenen exakten Spezialknoten wieder. Mehrere
+typübergreifende Treffer führen zu einem atomaren Abbruch. Bereits vorhandene
+Gruppen zeigt `node duplicate list`; dieser Befehl schreibt nichts.
 
 ## `node_aliases`
 
@@ -133,7 +143,7 @@ automatisch neue Kanten abzuleiten.
 | `family` | Gröbere Familie wie `causal`, `dependency` oder `structural` |
 | `base_relation` | Gemeinsamer Bedeutungskern, z. B. `VERURSACHT` |
 | `modality` | `asserted`, `possible`, `probable`, `necessary`, `recommended`, `prohibited` oder `permitted` |
-| `polarity` | Positive oder negative Aussage |
+| `polarity` | `positive`: Beziehung wird ausgesagt; `negative`: die positive Basisbeziehung wird verneint |
 | `directionality` | Gerichtete oder symmetrische Semantik |
 | `inverse_relation` | Fachliche Gegenrichtung, sofern bekannt |
 | `transitive` | Kennzeichnet fachlich transitive Relationsarten wie `UNTERART_VON` |
@@ -144,6 +154,114 @@ zur selben Basisrelation. Rein grammatische Varianten werden normalisiert:
 `KÖNNEN_VERURSACHEN`, `koennen verursachen` und `KANN_VERURSACHEN` ergeben alle
 `KANN_VERURSACHEN`. Metadaten wie `inverse_relation` oder `transitive` dienen in 0.7
 nur der Interpretation und Anzeige. Sie erzeugen keine unbelegten Fakten.
+
+Bei einer neuen negativen Custom-Relation muss `base_relation` eine bereits
+vorhandene positive Relation benennen. Beispiel:
+
+```text
+BEEINFLUSST_NICHT
+  polarity      = negative
+  base_relation = BEEINFLUSST
+  direction     = directed
+```
+
+`positive` bedeutet dabei keine positive Bewertung. Es bedeutet lediglich, dass
+die benannte Beziehung gilt. `directionality=directed` speichert nur Subjekt →
+Objekt; `symmetric` gilt fachlich in beide Richtungen. Neue Beschreibungen müssen
+mindestens zwölf Zeichen und zwei Wörter enthalten, damit ein einzelner Buchstabe
+nicht als globale Relationsdefinition gespeichert werden kann.
+
+NSS 1.4.4 ergänzt den vorhandenen Katalog beim Öffnen idempotent um allgemeine
+technische Prädikate wie `ENTWICKELT`, `WIRD_ENTWICKELT_VON`, `VERWENDET`,
+`FUEHRT_AUS`, `VERARBEITET`, `SPEICHERT`, `STEUERT`,
+`WIRD_GESTEUERT_VON`, `WIRD_GESTEUERT_DURCH`,
+`KOMBINIERT`, `STELLT_DAR` und `WIRD_BEZEICHNET_ALS`. Dabei ändert sich die
+Schemaversion nicht und keine vorhandene Kante wird umbenannt. Erst neu angelegte
+Kanten verwenden die kanonische Form; beispielsweise wird `ENTWICKELTE` als
+`ENTWICKELT` gespeichert.
+
+NSS 1.4.12 erweitert denselben Katalog idempotent um wiederverwendbare Wirkungs-,
+Orts- und Beschreibungsrelationen, darunter `SCHAEDIGT`, `KANN_SCHAEDIGEN`,
+`FOERDERT`, `KANN_FOERDERN`, `VERDRAENGT`, `KANN_VERDRAENGEN`,
+`DESTABILISIERT`, `KANN_DESTABILISIEREN`, `BINDET`, `BEWAESSERT`, `GRENZT_AN`,
+`BEFINDET_SICH_AUSSERHALB_VON`, `GEKENNZEICHNET_DURCH`,
+`WIRD_ERSTELLT_MIT`, `WIRD_UNTERGLIEDERT_NACH`, `HAT_VORRANG_VOR` und
+`WIRD_VEREHRT_IN`. Die Ergänzung geschieht auch bei einer neu angelegten Datenbank
+und ändert weder Schema-Version 1 noch vorhandene Kanten.
+
+NSS 1.4.13 ergänzt keine Tabelle. Die Oberflächenformen `VERBREITET_IN` und
+`IST_VERBREITET_IN` werden beim Anlegen neuer Kanten auf die vorhandene Relation
+`TRITT_AUF_IN` kanonisiert. Damit beschreiben „kommt in“, „tritt in auf“ und
+„ist in verbreitet“ dieselbe gerichtete Bedeutung, statt drei Relationsnamen zu
+erzeugen. Vorhandene Kanten werden nicht nachträglich umbenannt.
+
+NSS 1.4.14 ändert weder Tabellen noch Relationskatalog. Die strengere Erkennung
+unvollständiger Subjekte und Genitivobjekte, die bessere Belegpositionierung sowie
+die einmalige Konsistenzprüfung der lokalen KI arbeiten ausschließlich im
+flüchtigen Analyse- und Review-Schritt. Die SQLite-Schemaversion bleibt `1` und
+vorhandene Datenbanken werden nicht migriert.
+
+NSS 1.4.15 ergänzt ausschließlich die beiden Oberflächenformen `STEHT_FUER` und
+`STEHEN_FUER`. Neue Kanten werden damit als vorhandenes `STELLT_DAR` gespeichert.
+Es entsteht weder eine neue Relation noch eine neue Tabelle; Schema-Version `1`
+und vorhandene Kanten bleiben unverändert.
+
+NSS 1.4.17 ergänzt den Katalog idempotent um `STRAHLT_AUS`, `ABSORBIERT`,
+`STREUT` und `WIRD_GESTREUT_DURCH`. Die beiden Streurelationen sind als gerichtete
+Gegenrichtungen miteinander verknüpft und ausdrücklich unabhängig von den
+Steuerungsrelationen `STEUERT` und `WIRD_GESTEUERT_DURCH`. Auch diese Ergänzung
+verändert weder Schema-Version `1` noch vorhandene Kanten.
+
+NSS 1.4.18 ändert keine Tabelle und keine Relation. Die passive
+Absorptionsrichtung, die Prüfung relativer Benennungen und die Kontrolle der
+Knotengrammatik wirken ausschließlich vor einem Lern-Commit. Schema-Version `1`
+und bestehende Datenbanken bleiben unverändert.
+
+NSS 1.4.19 ändert das Schema ebenfalls nicht. `BEINHALTET` und `LOEST_AUS` sind
+lediglich neue Oberflächenformen für `ENTHAELT` und `VERURSACHT`; vorhandene und
+neue Datenbanken verwenden weiterhin Schema-Version `1`.
+
+NSS 1.4.20 ändert weder Tabellen noch Relationen. Die genauere Bindung von
+Nominalphrasen und anaphorischen Begriffen sowie der gezielte Rollen-Nachlauf
+finden vollständig vor dem Lern-Commit statt. Schema-Version `1` bleibt erhalten.
+
+NSS 1.4.21 ändert das Schema ebenfalls nicht. Gemeinsame Pluralpräfixe einer
+Aufzählung werden vor dem Lern-Commit aus einzelnen Knotennamen entfernt;
+beispielsweise wird `Instrumente EVE` als vorhandener Listenpunkt `EVE` behandelt.
+
+NSS 1.4.22 ändert weder Tabellen noch Relationskatalog. Die Prüfung
+zusammenhängender Quellphrasen, der Knotengrammatik und der sicheren
+Aufzählungsgruppe findet vor dem Lern-Commit statt. Schema-Version `1` bleibt
+erhalten.
+
+NSS 1.4.25 ändert das Schema ebenfalls nicht. Qualifizierte Begriffe wie
+`Ionisationsgrad von Wasserstoff` und wiederverwendbare Mechanismen wie
+`Rayleigh-Streuung` werden als normale kanonische Nodes gespeichert. Die
+Normalisierungsherkunft bleibt Teil des Review-Berichts und benötigt keine neue
+Datenbankspalte.
+
+NSS 1.4.26 behält ebenfalls Schemaversion 1. Beim Öffnen einer bestehenden
+Datenbank ergänzt der eingebaute Relationskatalog fehlende Definitionen für
+`BETRAEGT`, `ERHOEHT_SICH_UM`, `BILDET_ZENTRUM_VON`,
+`LIEGT_OBERHALB_VON`, `ERREICHT`, `ERSTRECKT_SICH_IN`,
+`DRINGT_EIN_IN`, `ZERLEGT`, `VOLLENDET` und `DOMINIERT`. Es werden dabei
+keine Wissenskanten erzeugt und keine bestehenden Aussagen umgeschrieben.
+
+NSS 1.4.27 behält ebenfalls Schemaversion 1. Typübergreifende Auflösung,
+Dublettenprüfung und der zusätzliche Merge-Schutz arbeiten mit den vorhandenen
+Spalten `type`, `normalized_name` und `resolution_key`. Es werden weder neue
+Tabellen noch automatische Datenmigrationen benötigt. Vorhandene Dubletten bleiben
+unverändert, bis ein Benutzer einen konkreten Merge ausdrücklich bestätigt.
+
+NSS 1.4.24 änderte das Schema ebenfalls nicht. Die neue Rollenprüfung verhindert
+falsch gerichtete Kanten, und `über ... bestimmt` wird vor dem Schreiben auf die
+bereits vorhandene Relation `WIRD_GEMESSEN_MIT` abgebildet. `UNTERSUCHT` und
+`WIRD_BEZEICHNET_ALS` bleiben normale gerichtete Relationswerte.
+
+NSS 1.4.23 änderte das Schema ebenfalls nicht. `ANALYSIERT` und passive
+Untersuchungsformen werden auf die bereits vorhandene Relation `UNTERSUCHT`
+abgebildet. Klammer-, Deklinations- und Freigabeprüfungen laufen vor dem
+Lern-Commit; Schema-Version `1` bleibt erhalten.
 
 ## `information_sources`
 
@@ -157,6 +275,14 @@ keine Quellentypen fest; `kind` kann beispielsweise `document`, `conversation`,
 | `display_name` | Optionaler Anzeigename |
 | `independence_key` | Gruppe potenziell voneinander abhängiger oder kopierter Quellen |
 | `reliability` | Gewicht der Quelle zwischen 0 und 1 |
+
+`reliability` bewertet die Herkunft als Ganzes, nicht die Sicherheit eines
+einzelnen extrahierten Claims. Praktische Richtwerte sind `1.00` für direkt
+geprüfte Primärquellen oder offizielle Messdaten, `0.90–0.95` für sehr zuverlässige
+Fachquellen, `0.80–0.89` für seriöse Sekundärquellen beziehungsweise redigierte
+Enzyklopädien, `0.60–0.79` für nur begrenzt geprüfte Quellen und niedrigere Werte
+für unklare oder unzuverlässige Herkunft. Eine Enzyklopädie-Seite kann
+beispielsweise mit `0.85` eingeordnet werden.
 
 ## `information_items`
 
@@ -182,6 +308,15 @@ transaktional zusammen: `information_sources`, `information_items`, `nodes`, `ed
 und `edge_evidence` eines Batches werden gemeinsam bestätigt oder gemeinsam
 zurückgerollt. Der Änderungsbericht wird aus den Zählerständen und Edge-Werten vor
 und nach der Transaktion berechnet und selbst nicht als Fachdatum gespeichert.
+
+Beim Review-Rückbau entfernt NSS zuerst das konkrete `information_item` und damit
+über den Fremdschlüssel nur dessen `edge_evidence`. Kanten, die bereits vor dem
+Import existierten, werden anschließend aus ihrer verbleibenden Evidenz neu
+berechnet. Ausschließlich durch den Import erzeugte Kanten mit Lern-Priors
+`base_weight=0` und `base_confidence=0.5` dürfen gelöscht werden. Nur dadurch neu
+verwaiste Knoten werden entfernt. Quellen und freigegebene Relationsdefinitionen
+verschwinden nur, wenn sie danach unbenutzt sind. Alle Schritte liegen in einer
+einzigen Core-Transaktion; eine abweichende erwartete Anzahl bricht alles ab.
 
 Selbstbezüge sind ausgeschlossen. Die Kombination aus Ausgangsknoten, Zielknoten und
 Relation ist eindeutig; verschiedene Relationstypen zwischen demselben geordneten

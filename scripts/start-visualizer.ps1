@@ -28,5 +28,5 @@ if ($NoBrowser) {
     $arguments += '--no-browser'
 }
 
-& python @arguments
+& python -X utf8 -u @arguments
 exit $LASTEXITCODE

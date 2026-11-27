@@ -27,11 +27,33 @@ unbekannten Kandidaten als vollständige Wissenssätze wiederholen.
   Neigungswinkel zu einer Ebene befindet sich dadurch nicht in dieser Ebene.
 - Explizite Unterartformulierungen werden gerichtet geprüft: `X ist eine Art von Y`
   darf nur als `X --UNTERART_VON--> Y` weiterlaufen.
+- Mögliche oder bedingte Aussagen können nicht mehr als sichere Kausalitäts- oder
+  Einflusskante automatisch freigegeben werden.
+- Modalformen einschließlich `können`, `konnten`, `möglich` und `unter Umständen`
+  werden erkannt und sichere Relationsvarianten vor der Zweitprüfung in `KANN_*`
+  überführt.
+- Modellzitate werden anhand identischer normalisierter Wortfolgen ausgerichtet und
+  anschließend als exakter Originalsatz weiterverarbeitet.
+- Eindeutige Substantivlisten werden konservativ in atomare Kandidaten zerlegt;
+  koordinierte Modifikatoren und verschachtelte Listen bleiben geschützt.
+- Widerspricht eine Modellentscheidung ihrer eigenen Begründung, bleibt der Fall
+  manuell statt automatisch angenommen oder abgelehnt zu werden.
+- Kausalität, räumliche Nähe und chemische Beschreibung verlangen nun einen jeweils
+  ausdrücklichen lexikalischen Beleg.
+- `geprägt`/`bestimmt` und `dient als`/`dient zu` bleiben semantisch getrennt.
+- `DIENT_ALS`, `DAUERT`, `KORRELIERT_MIT`, `BASIERT_AUF`, `IST_ZUGEORDNET_ZU`,
+  `WIRD_BEEINFLUSST_VON`, `WIRD_BEDINGT_DURCH` und `TRAEGT_BEI_ZU` sind kontrollierte
+  Katalogrelationen; Korrelation wird nicht als Ursache behandelt.
+- Sichere Schreib- und Wortstellungsvarianten vorhandener Relationen werden
+  normalisiert; katalognahe Tippfehler, Richtungshybride und nichtkanonische
+  Plural-/Infinitivformen werden technisch gesperrt.
 - Vage Kontextverweise, ungeteilte Listen, Alternativen und eingebettete Beispiele
   können nicht automatisch freigegeben werden.
 - Einfache Singular-/Pluralvarianten unterdrücken doppelte Aussagen innerhalb eines
   Imports. Sie erzeugen keine Identitätskante und führen keine Datenbankknoten zusammen.
 - Der Terminalbetrieb zeigt Abschnitt, Extraktionsergebnis und Prüfpaket an.
+- Das Ergebnis enthält `runtime_seconds` und `runtime_display`; im Terminal steht
+  die Gesamtlaufzeit als letzte Zeile des Analyse- oder Local-Review-Laufs.
 - Das SQLite-Schema und die stabilen Protokolle bleiben unverändert.
 
 ## Gemessener Fehlerfall

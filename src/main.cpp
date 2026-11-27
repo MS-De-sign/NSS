@@ -61,7 +61,7 @@ std::string manifest_text(sqlite3_stmt* statement, int column) {
 }
 
 void usage(std::ostream& output) {
-    output << R"(NSS - Neural Storage System 1.3.1
+    output << R"(NSS - Neural Storage System 1.4.28
 
 Usage:
   nss [--db PATH] [--json] node create <type> <name>
@@ -70,7 +70,8 @@ Usage:
   nss [--db PATH] [--json] node resolve <name> [--type TYPE]
   nss [--db PATH] [--json] node alias add <node-id> <alias> [--kind KIND]
   nss [--db PATH] [--json] node alias list <node-id>
-  nss [--db PATH] [--json] node merge <source-id> <target-id> [--commit]
+  nss [--db PATH] [--json] node duplicate list
+  nss [--db PATH] [--json] node merge <source-id> <target-id> [--allow-cross-type] [--commit]
   nss [--db PATH] [--json] node repair list
   nss [--db PATH] [--json] node repair <node-id> [--commit]
   nss [--db PATH] [--json] relation list
@@ -86,6 +87,9 @@ Usage:
   nss [--db PATH] evidence list <edge-id>
   nss [--db PATH] evidence explain <edge-id>
   nss [--db PATH] learn batch <manifest.json> [--commit]
+  nss [--db PATH] learn rollback <item-id> --source-id ID
+      --expected-evidence N --expected-new-edges N --expected-new-nodes N
+      [--remove-source] [--remove-relation NAME]... [--commit]
   nss [--db PATH] recall <node-id> [--depth N] [--limit N] [--min-score N] [--trace PATH]
   nss [--db PATH] activate <node-id> [--depth N] [--limit N]
           [--min-score N] [--budget N] [--family FAMILY]
@@ -151,6 +155,20 @@ std::string utf8_argument(const wchar_t* value) {
     }
     result.pop_back();
     return result;
+}
+
+std::int64_t parse_nonnegative_integer(const std::string& value, const char* label) {
+    std::size_t consumed = 0;
+    long long parsed = 0;
+    try {
+        parsed = std::stoll(value, &consumed);
+    } catch (const std::exception&) {
+        throw std::invalid_argument(std::string(label) + " must be a non-negative integer");
+    }
+    if (consumed != value.size() || parsed < 0) {
+        throw std::invalid_argument(std::string(label) + " must be a non-negative integer");
+    }
+    return static_cast<std::int64_t>(parsed);
 }
 
 std::vector<std::string> arguments(int argc, wchar_t* argv[]) {
@@ -417,9 +435,28 @@ void print_merge_json(const neurofs::NodeMergePlan& plan) {
               << ",\"duplicate_edges\":" << plan.duplicate_edges
               << ",\"self_links\":" << plan.self_links
               << ",\"evidence_conflicts\":" << plan.evidence_conflicts
+              << ",\"cross_type\":" << (plan.cross_type ? "true" : "false")
+              << ",\"cross_type_allowed\":"
+              << (plan.cross_type_allowed ? "true" : "false")
               << ",\"can_commit\":" << (plan.can_commit ? "true" : "false")
               << ",\"committed\":" << (plan.committed ? "true" : "false")
               << ",\"reason\":" << json_string(plan.reason) << '}';
+}
+
+void print_duplicate_group_json(const neurofs::NodeDuplicateGroup& group) {
+    std::cout << "{\"resolution_key\":" << json_string(group.resolution_key)
+              << ",\"nodes\":[";
+    for (std::size_t index = 0; index < group.nodes.size(); ++index) {
+        if (index != 0) {
+            std::cout << ',';
+        }
+        const auto& node = group.nodes[index];
+        std::cout << "{\"id\":" << node.id << ",\"type\":" << json_string(node.type)
+                  << ",\"name\":" << json_string(node.name)
+                  << ",\"normalized_name\":" << json_string(node.normalized_name)
+                  << '}';
+    }
+    std::cout << "]}";
 }
 
 void print_repair_json(const neurofs::NodeRepairPlan& plan) {
@@ -585,6 +622,35 @@ void print_learn_report_json(const neurofs::LearnBatchReport& report) {
     std::cout << "],\"identity_merged\":false}\n";
 }
 
+void print_learn_rollback_json(const neurofs::LearnRollbackReport& report) {
+    std::cout << "{\"protocol\":\"nss-learn-rollback-report/1\""
+              << ",\"information_item_id\":" << report.information_item_id
+              << ",\"source_id\":" << report.source_id
+              << ",\"can_commit\":" << (report.can_commit ? "true" : "false")
+              << ",\"committed\":" << (report.committed ? "true" : "false")
+              << ",\"evidence_removed\":" << report.evidence_removed
+              << ",\"edges_removed\":" << report.edges_removed
+              << ",\"edges_recomputed\":" << report.edges_recomputed
+              << ",\"nodes_removed\":" << report.nodes_removed
+              << ",\"source_removed\":"
+              << (report.source_removed ? "true" : "false")
+              << ",\"relations_removed\":[";
+    for (std::size_t index = 0; index < report.relations_removed.size(); ++index) {
+        if (index != 0) {
+            std::cout << ',';
+        }
+        std::cout << json_string(report.relations_removed[index]);
+    }
+    std::cout << "],\"relations_retained\":[";
+    for (std::size_t index = 0; index < report.relations_retained.size(); ++index) {
+        if (index != 0) {
+            std::cout << ',';
+        }
+        std::cout << json_string(report.relations_retained[index]);
+    }
+    std::cout << "],\"reason\":" << json_string(report.reason) << "}\n";
+}
+
 }  // namespace
 
 #ifdef _WIN32
@@ -594,6 +660,13 @@ int main(int argc, char* argv[]) {
 #endif
     bool json_output = false;
     try {
+#ifdef _WIN32
+        // Node names and relations are stored and emitted as UTF-8. Make a
+        // direct nss.exe invocation render them correctly in Windows consoles,
+        // even when the surrounding shell started with an OEM code page.
+        SetConsoleCP(CP_UTF8);
+        SetConsoleOutputCP(CP_UTF8);
+#endif
         auto args = arguments(argc, argv);
         std::string database_path = "nss.db";
         while (!args.empty()) {
@@ -633,6 +706,7 @@ int main(int argc, char* argv[]) {
                     std::cout << relation.name << '\t' << relation.family << '\t'
                               << "base=" << relation.base_relation << '\t'
                               << "modality=" << relation.modality << '\t'
+                              << "polarity=" << relation.polarity << '\t'
                               << relation.directionality << '\n';
                 }
             }
@@ -642,7 +716,7 @@ int main(int argc, char* argv[]) {
         if (args.size() == 3 && args[0] == "relation" && args[1] == "describe") {
             const auto relation = database.find_relation_definition(args[2]);
             if (!relation) {
-                throw std::invalid_argument("relation is not in the built-in catalog");
+                throw std::invalid_argument("relation is not in the catalog");
             }
             if (json_output) {
                 print_relation_json(*relation);
@@ -655,6 +729,7 @@ int main(int argc, char* argv[]) {
                           << " direction=" << relation->directionality
                           << " inverse=" << relation->inverse_relation
                           << " transitive=" << (relation->transitive ? "yes" : "no")
+                          << " description=" << relation->description
                           << '\n';
             }
             return EXIT_SUCCESS;
@@ -829,15 +904,57 @@ int main(int argc, char* argv[]) {
             return EXIT_SUCCESS;
         }
 
-        if ((args.size() == 4 || args.size() == 5) && args[0] == "node" &&
+        if (args.size() == 3 && args[0] == "node" && args[1] == "duplicate" &&
+            args[2] == "list") {
+            const auto groups = database.audit_node_duplicates();
+            if (json_output) {
+                std::cout << '[';
+                for (std::size_t index = 0; index < groups.size(); ++index) {
+                    if (index != 0) {
+                        std::cout << ',';
+                    }
+                    print_duplicate_group_json(groups[index]);
+                }
+                std::cout << "]\n";
+            } else if (groups.empty()) {
+                std::cout << "no cross-type duplicate names\n";
+            } else {
+                for (const auto& group : groups) {
+                    std::cout << group.resolution_key;
+                    for (const auto& node : group.nodes) {
+                        std::cout << '\t' << node.id << '[' << node.type << "] "
+                                  << node.name;
+                    }
+                    std::cout << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() >= 4 && args.size() <= 6 && args[0] == "node" &&
             args[1] == "merge") {
-            const bool commit = args.size() == 5 && args[4] == "--commit";
-            if (args.size() == 5 && !commit) {
-                throw std::invalid_argument("unknown option: " + args[4]);
+            bool commit = false;
+            bool allow_cross_type = false;
+            for (std::size_t index = 4; index < args.size(); ++index) {
+                if (args[index] == "--commit") {
+                    if (commit) {
+                        throw std::invalid_argument("duplicate option: --commit");
+                    }
+                    commit = true;
+                } else if (args[index] == "--allow-cross-type") {
+                    if (allow_cross_type) {
+                        throw std::invalid_argument(
+                            "duplicate option: --allow-cross-type");
+                    }
+                    allow_cross_type = true;
+                } else {
+                    throw std::invalid_argument("unknown option: " + args[index]);
+                }
             }
             const auto plan = database.merge_nodes(parse_id(args[2], "source-id"),
                                                    parse_id(args[3], "target-id"),
-                                                   commit);
+                                                   commit,
+                                                   allow_cross_type);
             if (json_output) {
                 print_merge_json(plan);
                 std::cout << '\n';
@@ -846,6 +963,9 @@ int main(int argc, char* argv[]) {
                           << " source=" << plan.source.id << " target=" << plan.target.id
                           << " edges=" << plan.incident_edges
                           << " duplicates=" << plan.duplicate_edges
+                          << " cross_type=" << (plan.cross_type ? "yes" : "no")
+                          << " cross_type_allowed="
+                          << (plan.cross_type_allowed ? "yes" : "no")
                           << " can_commit=" << (plan.can_commit ? "yes" : "no");
                 if (!plan.reason.empty()) {
                     std::cout << " reason=" << plan.reason;
@@ -1130,6 +1250,76 @@ int main(int argc, char* argv[]) {
                     std::cout << result.subject.name << ' ' << result.observation.edge.relation
                               << ' ' << result.object.name << " -> " << result.change
                               << " confidence=" << result.observation.edge.confidence << '\n';
+                }
+            }
+            return EXIT_SUCCESS;
+        }
+
+        if (args.size() >= 3 && args[0] == "learn" && args[1] == "rollback") {
+            const auto item_id = parse_id(args[2], "item-id");
+            neurofs::SourceId source_id = 0;
+            std::int64_t expected_evidence = -1;
+            std::int64_t expected_new_edges = -1;
+            std::int64_t expected_new_nodes = -1;
+            bool remove_source = false;
+            bool commit = false;
+            std::vector<std::string> removable_relations;
+            for (std::size_t index = 3; index < args.size();) {
+                const std::string& option = args[index];
+                if (option == "--commit") {
+                    commit = true;
+                    ++index;
+                    continue;
+                }
+                if (option == "--remove-source") {
+                    remove_source = true;
+                    ++index;
+                    continue;
+                }
+                if (index + 1 >= args.size()) {
+                    throw std::invalid_argument("missing value for " + option);
+                }
+                const std::string& value = args[index + 1];
+                if (option == "--source-id") {
+                    source_id = parse_id(value, "source-id");
+                } else if (option == "--expected-evidence") {
+                    expected_evidence =
+                        parse_nonnegative_integer(value, "expected-evidence");
+                } else if (option == "--expected-new-edges") {
+                    expected_new_edges =
+                        parse_nonnegative_integer(value, "expected-new-edges");
+                } else if (option == "--expected-new-nodes") {
+                    expected_new_nodes =
+                        parse_nonnegative_integer(value, "expected-new-nodes");
+                } else if (option == "--remove-relation") {
+                    removable_relations.push_back(value);
+                } else {
+                    throw std::invalid_argument("unknown option: " + option);
+                }
+                index += 2;
+            }
+            if (source_id <= 0 || expected_evidence < 0 || expected_new_edges < 0 ||
+                expected_new_nodes < 0) {
+                throw std::invalid_argument(
+                    "learn rollback requires --source-id, --expected-evidence, "
+                    "--expected-new-edges, and --expected-new-nodes");
+            }
+            const auto report = database.rollback_learning_item(
+                item_id, source_id, expected_evidence, expected_new_edges,
+                expected_new_nodes, remove_source, removable_relations, commit);
+            if (json_output) {
+                print_learn_rollback_json(report);
+            } else {
+                std::cout << (report.committed ? "learning rollback committed"
+                                               : "learning rollback preview")
+                          << ": evidence=" << report.evidence_removed
+                          << " edges_removed=" << report.edges_removed
+                          << " edges_recomputed=" << report.edges_recomputed
+                          << " nodes_removed=" << report.nodes_removed
+                          << " source_removed=" << (report.source_removed ? "yes" : "no")
+                          << '\n';
+                if (!report.committed) {
+                    std::cout << "no changes written; repeat with --commit to roll back\n";
                 }
             }
             return EXIT_SUCCESS;

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+import errno
 import json
 import mimetypes
 import os
@@ -15,7 +16,9 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
+from urllib.request import urlopen
 
 
 UI_ROOT = Path(__file__).resolve().parent
@@ -238,7 +241,7 @@ class VisualizerHandler(BaseHTTPRequestHandler):
     server_version = f"NSSVisualizer/{NSS_VERSION}"
 
     def log_message(self, format: str, *args) -> None:
-        if self.path.startswith("/api/activity"):
+        if self.path.startswith(("/api/activity", "/api/health")):
             return
         sys.stdout.write("[%s] %s\n" % (self.log_date_time_string(), format % args))
 
@@ -256,6 +259,8 @@ class VisualizerHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/health":
             self.send_json({
                 "ok": True,
+                "service": "nss-visualizer",
+                "version": NSS_VERSION,
                 "database": str(self.server.database),
                 "activityDirectory": str(self.server.activity_dir),
             })
@@ -307,6 +312,65 @@ class VisualizerServer(ThreadingHTTPServer):
         self.activity_dir = activity_dir or database.parent / "activity"
 
 
+def normalized_path(value: str | Path) -> str:
+    return os.path.normcase(str(Path(value).expanduser().resolve()))
+
+
+def running_visualizer(
+    host: str, port: int, database: Path, activity_dir: Path
+) -> bool:
+    """Return true only when this port serves the requested NSS visualizer."""
+    try:
+        with urlopen(f"http://{host}:{port}/api/health", timeout=0.5) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        looks_like_visualizer = payload.get("service") == "nss-visualizer" or (
+            payload.get("ok") is True
+            and "database" in payload
+            and "activityDirectory" in payload
+        )
+        return bool(
+            looks_like_visualizer
+            and normalized_path(payload["database"]) == normalized_path(database)
+            and normalized_path(payload["activityDirectory"])
+            == normalized_path(activity_dir)
+        )
+    except HTTPError as error:
+        error.close()
+        return False
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError):
+        return False
+
+
+def create_visualizer_server(
+    host: str,
+    requested_port: int,
+    database: Path,
+    activity_dir: Path,
+    attempts: int = 50,
+) -> tuple[VisualizerServer | None, str, int]:
+    """Reuse a matching instance or bind the first available local port."""
+    if requested_port == 0:
+        server = VisualizerServer((host, 0), database, activity_dir)
+        return server, "started", server.server_port
+
+    for candidate in range(requested_port, min(65536, requested_port + attempts)):
+        if running_visualizer(host, candidate, database, activity_dir):
+            return None, "existing", candidate
+        try:
+            server = VisualizerServer((host, candidate), database, activity_dir)
+            return server, "started", server.server_port
+        except OSError as error:
+            address_in_use = error.errno in (errno.EADDRINUSE, 10048) or getattr(
+                error, "winerror", None
+            ) == 10048
+            if not address_in_use:
+                raise
+    raise OSError(
+        errno.EADDRINUSE,
+        f"Kein freier Port zwischen {requested_port} und {requested_port + attempts - 1}",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Start the local NSS 3D visualizer")
     parser.add_argument("--db", type=Path, default=Path(os.environ.get("NSS_DB", os.environ.get("NEUROFS_DB", DEFAULT_DB))))
@@ -322,8 +386,18 @@ def main() -> int:
         if args.activity_dir
         else Path(os.environ.get("NSS_ACTIVITY_DIR", os.environ.get("NEUROFS_ACTIVITY_DIR", database.parent / "activity"))).resolve()
     )
-    server = VisualizerServer((args.host, args.port), database, activity_dir)
-    url = f"http://{args.host}:{server.server_port}/"
+    server, state, selected_port = create_visualizer_server(
+        args.host, args.port, database, activity_dir
+    )
+    url = f"http://{args.host}:{selected_port}/"
+    if state == "existing":
+        print(f"NSS 3D läuft bereits auf {url}")
+        print("Die vorhandene Instanz wird verwendet.")
+        if not args.no_browser:
+            webbrowser.open(url)
+        return 0
+    if selected_port != args.port and args.port != 0:
+        print(f"Port {args.port} ist bereits belegt; verwende stattdessen Port {selected_port}.")
     print(f"NSS 3D läuft auf {url}")
     print(f"Datenbank: {server.database}")
     print(f"Aktivität: {server.activity_dir}")

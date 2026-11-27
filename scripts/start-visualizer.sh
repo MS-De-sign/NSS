@@ -7,4 +7,4 @@ command -v "$python" >/dev/null 2>&1 || {
   echo "Python 3 was not found. Set NSS_PYTHON to its executable." >&2
   exit 1
 }
-exec "$python" "$repo_dir/ui/server.py" "$@"
+exec "$python" -X utf8 -u "$repo_dir/ui/server.py" "$@"

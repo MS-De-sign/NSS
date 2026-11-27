@@ -2,8 +2,10 @@ import importlib.util
 import json
 import sqlite3
 import tempfile
+import threading
 import unittest
 from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
@@ -14,6 +16,52 @@ SPEC.loader.exec_module(visualizer)
 
 
 class VisualizerTests(unittest.TestCase):
+    def test_foreign_listener_uses_next_available_port(self):
+        class ForeignHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_error(404)
+
+            def log_message(self, format, *args):
+                pass
+
+        foreign = ThreadingHTTPServer(("127.0.0.1", 0), ForeignHandler)
+        thread = threading.Thread(target=foreign.serve_forever, daemon=True)
+        thread.start()
+        started = None
+        try:
+            database = Path("foreign-port-test.db").resolve()
+            activity = database.parent / "activity"
+            started, state, port = visualizer.create_visualizer_server(
+                "127.0.0.1", foreign.server_port, database, activity, attempts=5
+            )
+            self.assertEqual(state, "started")
+            self.assertNotEqual(port, foreign.server_port)
+        finally:
+            if started is not None:
+                started.server_close()
+            foreign.shutdown()
+            foreign.server_close()
+
+    def test_matching_visualizer_is_reused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "knowledge.db"
+            activity = Path(directory) / "activity"
+            running = visualizer.VisualizerServer(
+                ("127.0.0.1", 0), database, activity
+            )
+            thread = threading.Thread(target=running.serve_forever, daemon=True)
+            thread.start()
+            try:
+                server, state, port = visualizer.create_visualizer_server(
+                    "127.0.0.1", running.server_port, database, activity
+                )
+                self.assertIsNone(server)
+                self.assertEqual(state, "existing")
+                self.assertEqual(port, running.server_port)
+            finally:
+                running.shutdown()
+                running.server_close()
+
     def test_091_assets_include_bulk_filter_toggle_and_deep_zoom(self):
         application = (REPO / "ui" / "app.js").read_text(encoding="utf-8")
         page = (REPO / "ui" / "index.html").read_text(encoding="utf-8")
@@ -23,7 +71,7 @@ class VisualizerTests(unittest.TestCase):
         self.assertIn("const MAX_ZOOM = 25", application)
         self.assertIn("function setZoom", application)
         self.assertIn("Scrollen zum Zoomen (bis 25×)", page)
-        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.3.1")
+        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.4.28")
 
     def test_database_text_supports_utf8_and_legacy_windows_umlauts(self):
         self.assertEqual(visualizer.decode_database_text("Wärme".encode("utf-8")), "Wärme")

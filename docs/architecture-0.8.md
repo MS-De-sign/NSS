@@ -99,7 +99,10 @@ Kodierungsreparatur geplant werden:
 Der erste Aufruf zeigt betroffene Kanten, Dubletten, Selbstkanten und
 Evidenzkonflikte. Ein Commit ist nur zulässig, wenn:
 
-- beide Nodes denselben Typ haben,
+- beide Nodes denselben Typ haben oder ein typübergreifender Merge mit
+  `--allow-cross-type` ausdrücklich freigegeben wurde,
+- ein typübergreifender Merge exakt denselben normalisierten kanonischen Namen
+  besitzt,
 - keine vorhandene Relation zwischen ihnen zu einer verbotenen Selbstkante würde,
 - doppelte Kanten keine unvereinbare Evidenz desselben Informationsobjekts tragen.
 
@@ -107,6 +110,24 @@ Beim Commit werden ausgehende und eingehende Kanten auf den Ziel-Node umgebogen.
 Gleiche Kanten werden konsolidiert; ihre unabhängigen Evidenzdatensätze bleiben
 erhalten. Der alte Anzeigename und vorhandene Aliasse wechseln zum Ziel-Node. Erst
 danach wird der Quell-Node innerhalb derselben Transaktion gelöscht.
+
+NSS 1.4.27 ergänzt dafür zunächst eine schreibgeschützte Bestandsaufnahme:
+
+```powershell
+.\scripts\nss.ps1 node duplicate list
+```
+
+Eine typübergreifende Zusammenführung benötigt zwei getrennte ausdrückliche
+Entscheidungen:
+
+```powershell
+.\scripts\nss.ps1 node merge 604 1 --allow-cross-type
+.\scripts\nss.ps1 node merge 604 1 --allow-cross-type --commit
+```
+
+Die erste Zeile ist weiterhin nur eine Vorschau. Der Ziel-Node `1` und dessen Typ
+bleiben beim Commit erhalten. NSS führt die Treffer der Dublettenliste niemals
+selbständig zusammen.
 
 ## Grenzen
 
@@ -138,5 +159,6 @@ status=resolved  id=2  type=concept  name=Wärme  matched_by=alias
 ```
 
 `Heizung` und `Feuer` werden auch dann nicht zusammengeführt, wenn beide mit Wärme
-verbunden sind. Nur `node merge QUELLE ZIEL --commit` darf eine zuvor geprüfte,
+verbunden sind. Nur `node merge QUELLE ZIEL --commit` beziehungsweise bei
+verschiedenen Typen zusätzlich `--allow-cross-type` darf eine zuvor geprüfte,
 manuell bestätigte Identitätsentscheidung ausführen.

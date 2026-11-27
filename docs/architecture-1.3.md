@@ -52,6 +52,54 @@ nicht aufgeteilte Listen und Begriffe mit eingebetteten Beispielen werden gesper
 Auch Taxonomierichtungen sind fest: `Buche ist eine Art von Laubbaum` ergibt
 `Buche --UNTERART_VON--> Laubbaum`, niemals die umgekehrte Unterartrelation.
 
+Modalität wird ebenfalls deterministisch bewahrt. Belege mit `kann`, `können`,
+`konnte`, `konnten`, `könnte`, `würde`, `wenn`, `falls`, `möglich`,
+`möglicherweise`, `potenziell`, `unter Umständen` oder `ist in der Lage`
+dürfen keine sichere Variante von `VERURSACHT`, `FUEHRT_ZU`, `ERZEUGT`,
+`VERHINDERT`, `ERHOEHT`, `VERRINGERT` oder `BEEINFLUSST` freigeben. Existiert eine
+passende `KANN_*`-Relation, normalisiert NSS den Kandidaten vor der Zweitprüfung auf
+diese Relation. Aus `Hochwasser --FUEHRT_ZU--> Überschwemmungen` mit dem Beleg
+`führen können` wird so `KANN_FUEHREN_ZU`.
+
+Die Belegprüfung hält außerdem nahe Bedeutungen auseinander. `geprägt` belegt
+`PRAEGT` beziehungsweise `WIRD_GEPRAEGT_VON`, aber nicht `BESTIMMT` oder
+`WIRD_BESTIMMT_VON`. `dient als` beschreibt eine Rolle und wird als `DIENT_ALS`
+gespeichert; `DIENT_ZU` bleibt einem Zweck oder einer Eignung vorbehalten. Liefert
+das Modell dafür trotzdem `DIENT_ZU`, normalisiert NSS den Kandidaten vor der
+Zweitprüfung auf die katalogisierte Rollenrelation.
+
+Der Belegabgleich verlangt weiterhin dieselbe Wortfolge wie die Quelle, ist aber
+nicht mehr von Groß-/Kleinschreibung, Leerraum oder typografischer Interpunktion
+abhängig. Nach erfolgreicher Ausrichtung ersetzt NSS das Modellzitat durch den
+exakten vollständigen Originalsatz. Eine Paraphrase oder eine geänderte Wortfolge
+bleibt gesperrt. Begriffe werden gegen diesen Originalsatz einschließlich
+konservativer deutscher Flexionsformen verankert.
+
+Eindeutige Substantivlisten werden vor der Prüfung in atomare Kandidaten zerlegt.
+`Atmosphäre besteht aus Stickstoff und Sauerstoff` erzeugt deshalb zwei getrennte
+Aussagen. Koordinierte Adjektive wie `physikalische und chemische Abläufe`, Namen wie
+`Nord- und Ostseeküste`, Alternativen und verschachtelte Klammerlisten werden nicht
+blind getrennt. Sie bleiben bei fehlender Eindeutigkeit gesperrt.
+
+Widerspricht die Entscheidung des lokalen Prüfmodells ihrer eigenen Begründung,
+trifft NSS keine automatische Entscheidung. Ein `reject` mit der Begründung
+`source explicitly states ... match exactly` oder ein `accept`, dessen Begründung
+die Aussage als unbelegt bezeichnet, wird zur manuellen Prüfung herabgestuft.
+
+Unbekannte Relationsnamen durchlaufen vor dem manuellen Review eine lokale
+Formprüfung. Eindeutige Varianten wie `HANGT_AB_VON`, `BEBEFINDET_SICH_IN`,
+`BEEINFLUSSEN_KOENNEN` und `ENTHAELT_UNTER_ANDEREM` werden auf vorhandene
+Katalogrelationen normalisiert. Katalognahe Schreibfehler, widersprüchliche Formen
+wie `HAT_UNTERART_VON` sowie Plural-/Infinitivprädikate wie `ZEIGEN_VON` werden
+gesperrt. Eine wirklich neue, korrekt geformte Relation bleibt weiterhin offen und
+muss ausdrücklich genehmigt werden.
+
+Häufige, klar abgrenzbare Bedeutungen besitzen nun feste Katalogeinträge:
+`DIENT_ALS`, `DAUERT`, `KORRELIERT_MIT`, `BASIERT_AUF`, `IST_ZUGEORDNET_ZU`,
+`WIRD_BEEINFLUSST_VON`, `WIRD_BEDINGT_DURCH` und `TRAEGT_BEI_ZU`. Dadurch entstehen
+keine frei formulierten Varianten für dieselbe Bedeutung. Korrelation bleibt dabei
+ausdrücklich von Kausalität getrennt.
+
 Für die Duplikaterkennung eines einzelnen Importauftrags berücksichtigt NSS wenige
 konservative Flexionsvarianten. Dadurch kann beispielsweise dieselbe Aussage mit
 `Makroklima` und `Makroklimate` nur einmal freigegeben werden. Diese Prüfung gilt nur
@@ -92,7 +140,14 @@ NSS-Ingestion review_required: 12 Kandidaten nicht gespeichert; Prüfung erforde
   0001: preview (12 Kandidaten, 8 auto-bestätigt, 2 auto-abgelehnt, 2 offen)
   Lokale Auto-Prüfung: 8 bestätigt, 2 abgelehnt, 2 offen
   Prüfliste: ...\ingestion\<job-id>.review.json
+  Laufzeit gesamt: 00:14:37.482 (877.482 Sekunden)
 ```
+
+Die Laufzeit wird mit einer monotonen Uhr über den aktuellen Analyseprozess
+gemessen. JSON-Ausgaben enthalten `runtime_seconds` als Dezimalzahl und
+`runtime_display` im Format `HH:MM:SS.mmm`. Bei einem fortgesetzten Auftrag bezieht
+sich die Zeit nur auf den aktuellen Aufruf; übernommene Zwischenstände werden nicht
+rückwirkend zur Laufzeit addiert.
 
 Das anschließende Menü zeigt nur die zwei noch offenen Fälle:
 
@@ -104,7 +159,11 @@ Das anschließende Menü zeigt nur die zwei noch offenen Fälle:
 Entscheidung 1 von 2 · c0001-claim-0002
 Beleg: „...“
 Feuer --ERZEUGT--> Wärme
-[1] Erlauben  [2] Bearbeiten  [3] Ablehnen  [4] Später  [Q] Beenden
+Prüffrage: Sagt der Beleg genau das angezeigte Tripel?
+[1] Ja, belegt – vorläufig übernehmen
+[2] Unklar/Fachwissen nötig – nicht lernen
+[3] Bearbeiten  [4] Falsch oder verdreht – ablehnen
+[5] Später  [Q] Beenden
 ```
 
 Die Zahlen im Beispiel sind keine Qualitätsgarantie und hängen von Text und Modell
@@ -139,7 +198,8 @@ sind:
 - der zweite Durchlauf entscheidet `accept`;
 - seine Prüfsicherheit erreicht standardmäßig mindestens `0.98`;
 - Subjekt, Relation, Objekt und Aussagehaltung bleiben semantisch unverändert;
-- das vollständige Belegzitat kommt exakt im Quellabschnitt vor;
+- das Belegzitat besitzt dieselbe normalisierte Wortfolge im Quellabschnitt und wird
+  anschließend durch den exakten Originalsatz ersetzt;
 - die deterministischen NSS-Regeln akzeptieren Begriffe, Richtung, Relation,
   Modalität und Beleganker erneut;
 - die Aussage ist positiv belegt, ohne Widerspruch und ohne zusätzlichen Kontext;
@@ -156,6 +216,7 @@ Folgende Fälle bleiben immer manuell:
 - widersprechende Aussagen;
 - historische, theoretische, zugeschriebene oder anderweitig begrenzte Aussagen;
 - Entscheidungen unterhalb des Sicherheitsgrenzwerts.
+- in sich widersprüchliche Entscheidungen und Begründungen des Prüfmodells.
 
 Die letzte Zeile bedeutet in 1.3.1: technisch ungültige Kandidaten werden
 automatisch abgelehnt und bleiben im Prüfprotokoll sichtbar. Sie erscheinen nicht
