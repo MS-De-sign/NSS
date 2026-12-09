@@ -99,10 +99,10 @@ def main() -> int:
                 "SELECT COUNT(*) FROM sqlite_master "
                 "WHERE type = 'table' AND name = 'node_aliases'"
             ).fetchone()[0] == 1
-            assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
+            assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
             assert connection.execute(
                 "SELECT version, application_version FROM schema_migrations"
-            ).fetchall() == [(1, "1.0")]
+            ).fetchall() == [(1, "1.0"), (2, "1.4.29")]
         connection.close()
 
     print("NeuroFS 0.8.1 migration and legacy encoding test passed.")

@@ -11,7 +11,7 @@ struct sqlite3;
 
 namespace neurofs {
 
-inline constexpr int kCurrentSchemaVersion = 1;
+inline constexpr int kCurrentSchemaVersion = 2;
 
 using NodeId = std::int64_t;
 using EdgeId = std::int64_t;
@@ -39,6 +39,7 @@ struct Edge {
     std::int64_t access_count;
     double base_weight;
     double base_confidence;
+    std::string qualifiers = "{}";
 };
 
 struct NodeAlias {
@@ -153,6 +154,7 @@ struct LearnClaim {
     std::string object_name;
     EvidenceStance stance = EvidenceStance::Support;
     double extraction_confidence = 1.0;
+    std::string qualifiers = "{}";
 };
 
 struct LearnBatchRequest {
@@ -365,7 +367,8 @@ public:
                               NodeId target_node_id,
                               const std::string& relation,
                               EvidenceStance stance,
-                              double extraction_confidence = 1.0);
+                              double extraction_confidence = 1.0,
+                              const std::string& qualifiers = "{}");
     LearnBatchReport learn_batch(const LearnBatchRequest& request, bool commit = false);
     LearnRollbackReport rollback_learning_item(
         InformationItemId information_item_id,

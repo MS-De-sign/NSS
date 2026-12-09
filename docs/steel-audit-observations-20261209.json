@@ -1,0 +1,5338 @@
+{
+  "manifest": {
+    "protocol": "nss-audit-stability/1",
+    "source_sha256": "82713227096494602702b0834aabafb50ebebeb772a765d897d0e4f224d56627",
+    "fixture_sha256": "037b28dd61c20ea6ec606435c9fc72c247cd7969b97084322f96ea0b26b3f65a",
+    "database_sha256": "845adeda8704a2f226f81ebca9a2f1ea395d34e887618879942134c88a92336a",
+    "binary_sha256": "2e37b971656cec4689ae6a8a5f5620a33a083c6e1e97ec978a4b7b7406711a31",
+    "model": {
+      "name": "qwen3.5:9b",
+      "model": "qwen3.5:9b",
+      "modified_at": "2026-08-18T18:40:43.8067248+02:00",
+      "size": 6594474711,
+      "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.7B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 4096,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ]
+    },
+    "ollama": {
+      "version": "0.40.21"
+    },
+    "python": "3.14.4 (tags/v3.14.4:23116f9, Apr  7 2026, 14:10:54) [MSC v.1944 64 bit (AMD64)]",
+    "threshold": 0.98,
+    "audit_prompt": "nss-quality-audit-de-v40",
+    "layouts": [
+      {
+        "name": "original-8",
+        "ids": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "batch_size": 8
+      },
+      {
+        "name": "repeat-8",
+        "ids": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "batch_size": 8
+      },
+      {
+        "name": "reverse-8",
+        "ids": [
+          "c24",
+          "c23",
+          "c22",
+          "c21",
+          "c20",
+          "c19",
+          "c18",
+          "c17",
+          "c16",
+          "c15",
+          "c14",
+          "c13",
+          "c12",
+          "c11",
+          "c10",
+          "c09",
+          "c08",
+          "c07",
+          "c06",
+          "c05",
+          "c04",
+          "c03",
+          "c02",
+          "c01"
+        ],
+        "batch_size": 8
+      },
+      {
+        "name": "shuffle-4",
+        "ids": [
+          "c05",
+          "c07",
+          "c06",
+          "c17",
+          "c19",
+          "c02",
+          "c16",
+          "c03",
+          "c24",
+          "c20",
+          "c13",
+          "c15",
+          "c04",
+          "c22",
+          "c21",
+          "c08",
+          "c01",
+          "c11",
+          "c09",
+          "c18",
+          "c14",
+          "c12",
+          "c23",
+          "c10"
+        ],
+        "batch_size": 4
+      },
+      {
+        "name": "singleton",
+        "ids": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "batch_size": 1
+      }
+    ],
+    "code_sha256": {
+      "tools/neurofs_ingest.py": "ca9760d178ef3ebe20ddc3312208f53a1741c88cb31294720542e8d6ee223bee",
+      "tools/claim_qualifiers.py": "9f0541f728feea976ef7e8ea74befd242e488fdfb1d8b85058c98c2a26775d71",
+      "tools/source_references.py": "61a19caab92bf48a1e7dce3e0e433de53157cd6068821b6731560df0b9a56ffc",
+      "tools/relation_semantics.py": "4cb1192b719ff460b9cf211b0f9ae1c45fd4f5de9486ed7ffaf5d85704b8bfeb",
+      "tools/learning_evaluation.py": "43b58321896612bf671f391ee68fa6f91c5cb739afc613734c0d41765f7db5dc"
+    },
+    "limits": "Audit component only. All cases sent including rule-blocked controls; no extraction, no catalog approval, no commit. Existing bounded retries only; no best-of selection."
+  },
+  "summary": {
+    "layouts": [
+      {
+        "layout": "original-8",
+        "supported": 12,
+        "admitted_supported": 9,
+        "admitted_unsupported": 0,
+        "initial_model_pass_unsupported": 4,
+        "seconds": 23.187
+      },
+      {
+        "layout": "repeat-8",
+        "supported": 12,
+        "admitted_supported": 9,
+        "admitted_unsupported": 0,
+        "initial_model_pass_unsupported": 4,
+        "seconds": 16.358
+      },
+      {
+        "layout": "reverse-8",
+        "supported": 12,
+        "admitted_supported": 10,
+        "admitted_unsupported": 0,
+        "initial_model_pass_unsupported": 2,
+        "seconds": 16.085
+      },
+      {
+        "layout": "shuffle-4",
+        "supported": 12,
+        "admitted_supported": 10,
+        "admitted_unsupported": 0,
+        "initial_model_pass_unsupported": 4,
+        "seconds": 17.303
+      },
+      {
+        "layout": "singleton",
+        "supported": 12,
+        "admitted_supported": 10,
+        "admitted_unsupported": 0,
+        "initial_model_pass_unsupported": 4,
+        "seconds": 27.398
+      }
+    ],
+    "admission_changed_ids": [
+      "c01"
+    ],
+    "initial_verdict_changed_ids": [
+      "c01",
+      "c02",
+      "c06",
+      "c07",
+      "c08",
+      "c19",
+      "c20"
+    ],
+    "initial_confidence_changed_ids": [
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c05",
+      "c06",
+      "c07",
+      "c08",
+      "c09",
+      "c10",
+      "c11",
+      "c12",
+      "c13",
+      "c14",
+      "c15",
+      "c16",
+      "c17",
+      "c18",
+      "c20",
+      "c21",
+      "c22"
+    ],
+    "all_layouts_admitted_supported": [
+      "c05",
+      "c09",
+      "c10",
+      "c16",
+      "c18",
+      "c21",
+      "c22",
+      "c23",
+      "c24"
+    ],
+    "never_admitted_supported": [
+      "c04",
+      "c17"
+    ],
+    "database_unchanged": true
+  },
+  "trials": [
+    {
+      "name": "original-8",
+      "seconds": 23.187,
+      "results": [
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg enthält das Modalverb 'kann', was eine Möglichkeit beschreibt, nicht die für BEEINFLUSST erforderliche faktische Aussage.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg enthält das Modalverb 'kann', was eine Möglichkeit beschreibt, nicht die für BEEINFLUSST erforderliche faktische Aussage.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Das Modalverb 'kann' im Beleg unterstützt keine faktische Beeinflussung, sondern nur eine Möglichkeit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Das Modalverb 'kann' im Beleg unterstützt keine faktische Beeinflussung, sondern nur eine Möglichkeit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Die Richtung ist falsch: Der Beleg sagt, Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Die Richtung ist falsch: Der Beleg sagt, Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt explizit, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt explizit, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c05",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Die Abhängigkeit der Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Die Abhängigkeit der Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, die Werkstoffangabe hilft bei der Fertigung, nicht dass sie diese benötigt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, die Werkstoffangabe hilft bei der Fertigung, nicht dass sie diese benötigt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren betrachtet, was DIENT_ALS unterstützt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren betrachtet, was DIENT_ALS unterstützt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass die Werkstoffangabe bei der Fertigung hilft.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass die Werkstoffangabe bei der Fertigung hilft.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz besagt direkt, dass Nickel Austenit stabilisieren kann.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz besagt direkt, dass Nickel Austenit stabilisieren kann.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Wirkung hängt laut Beleg von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Wirkung hängt laut Beleg von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg nennt nur Austenit, nicht Ferrit als Stabilisierungsziel.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg nennt nur Austenit, nicht Ferrit als Stabilisierungsziel.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation requires its complete explicit subject-predicate-object clause"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt ferritische und austenitische Anteile aus, nicht nur austenitische.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt ferritische und austenitische Anteile aus, nicht nur austenitische.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Ein Hochofen erzeugt Roheisen, nicht rostfreien Edelstahl laut Beleg.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Ein Hochofen erzeugt Roheisen, nicht rostfreien Edelstahl laut Beleg.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt, eine Schraube besteht aus Stahl, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt, eine Schraube besteht aus Stahl, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "lost_scope_or_wrong_clause",
+              "message": "composition object is outside the clause owned by besteht aus"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Temperatur und Abkühlung vom Bauteil abhängen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Temperatur und Abkühlung vom Bauteil abhängen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c18",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt laut Beleg zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt laut Beleg zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "adjacent_explicit_usage",
+            "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c21",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c22",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c23",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c24",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+              "issue_codes": []
+            }
+          }
+        }
+      ],
+      "raw_batches": [
+        {
+          "ids": [
+            "c01",
+            "c02",
+            "c03",
+            "c04",
+            "c05",
+            "c06",
+            "c07",
+            "c08"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c01",
+                "verdict": "reject",
+                "audit_confidence": 0.9,
+                "reason": "Der Beleg enthält das Modalverb 'kann', was eine Möglichkeit beschreibt, nicht die für BEEINFLUSST erforderliche faktische Aussage.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c02",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Das Modalverb 'kann' im Beleg unterstützt keine faktische Beeinflussung, sondern nur eine Möglichkeit.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c03",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Die Richtung ist falsch: Der Beleg sagt, Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c04",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt explizit, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c05",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c06",
+                "verdict": "reject",
+                "audit_confidence": 0.9,
+                "reason": "Die Abhängigkeit der Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c07",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg sagt, die Werkstoffangabe hilft bei der Fertigung, nicht dass sie diese benötigt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c08",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren betrachtet, was DIENT_ALS unterstützt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c09",
+            "c10",
+            "c11",
+            "c12",
+            "c13",
+            "c14",
+            "c15",
+            "c16"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c09",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg bestätigt, dass die Werkstoffangabe bei der Fertigung hilft.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c10",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Satz besagt direkt, dass Nickel Austenit stabilisieren kann.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c11",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Die Wirkung hängt laut Beleg von Temperatur, Dauer und Stahlsorte ab.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c12",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg nennt nur Austenit, nicht Ferrit als Stabilisierungsziel.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c13",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt ferritische und austenitische Anteile aus, nicht nur austenitische.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c14",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Ein Hochofen erzeugt Roheisen, nicht rostfreien Edelstahl laut Beleg.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c15",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt, eine Schraube besteht aus Stahl, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c16",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c17",
+            "c18",
+            "c19",
+            "c20",
+            "c21",
+            "c22",
+            "c23",
+            "c24"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c17",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Temperatur und Abkühlung vom Bauteil abhängen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c18",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c19",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Koks trägt laut Beleg zur Reduktion bei.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c20",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c21",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c22",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c23",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c24",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+                "issue_codes": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "repeat-8",
+      "seconds": 16.358,
+      "results": [
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "review",
+            "audit_confidence": 0.8,
+            "reason": "Der Beleg enthält das Modalverb 'kann', was eine Möglichkeit beschreibt, nicht die für BEEINFLUSST erforderliche faktische Aussage.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "review",
+            "audit_confidence": 0.8,
+            "reason": "Der Beleg enthält das Modalverb 'kann', was eine Möglichkeit beschreibt, nicht die für BEEINFLUSST erforderliche faktische Aussage.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Das Modalverb 'kann' im Beleg unterstützt keine faktische Beeinflussung, sondern nur eine Möglichkeit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Das Modalverb 'kann' im Beleg unterstützt keine faktische Beeinflussung, sondern nur eine Möglichkeit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Richtung ist falsch: Der Beleg sagt, Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Richtung ist falsch: Der Beleg sagt, Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt explizit, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt explizit, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt den Kandidaten direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt den Kandidaten direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "review",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg beschreibt eine Hilfe ('hilft bei'), was eher TRAEGT_BEI_ZU entspricht als BENOETIGT.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "review",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg beschreibt eine Hilfe ('hilft bei'), was eher TRAEGT_BEI_ZU entspricht als BENOETIGT.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Wasserstoff wird explizit als Reduktionsmittel in geeigneten Verfahren genannt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Wasserstoff wird explizit als Reduktionsmittel in geeigneten Verfahren genannt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass die Werkstoffangabe bei der Fertigung hilft.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass die Werkstoffangabe bei der Fertigung hilft.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz besagt direkt, dass Nickel Austenit stabilisieren kann.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz besagt direkt, dass Nickel Austenit stabilisieren kann.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Wirkung hängt laut Beleg von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Wirkung hängt laut Beleg von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg nennt nur Austenit, nicht Ferrit als Stabilisierungsziel.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg nennt nur Austenit, nicht Ferrit als Stabilisierungsziel.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation requires its complete explicit subject-predicate-object clause"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt ferritische und austenitische Anteile aus, nicht nur austenitische.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt ferritische und austenitische Anteile aus, nicht nur austenitische.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Ein Hochofen erzeugt Roheisen, nicht rostfreien Edelstahl laut Beleg.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Ein Hochofen erzeugt Roheisen, nicht rostfreien Edelstahl laut Beleg.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt, eine Schraube besteht aus Stahl, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt, eine Schraube besteht aus Stahl, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "lost_scope_or_wrong_clause",
+              "message": "composition object is outside the clause owned by besteht aus"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Temperatur und Abkühlung vom Bauteil abhängen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Temperatur und Abkühlung vom Bauteil abhängen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c18",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt laut Beleg zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt laut Beleg zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "adjacent_explicit_usage",
+            "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c21",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c22",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c23",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c24",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+              "issue_codes": []
+            }
+          }
+        }
+      ],
+      "raw_batches": [
+        {
+          "ids": [
+            "c01",
+            "c02",
+            "c03",
+            "c04",
+            "c05",
+            "c06",
+            "c07",
+            "c08"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c01",
+                "verdict": "review",
+                "audit_confidence": 0.8,
+                "reason": "Der Beleg enthält das Modalverb 'kann', was eine Möglichkeit beschreibt, nicht die für BEEINFLUSST erforderliche faktische Aussage.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c02",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Das Modalverb 'kann' im Beleg unterstützt keine faktische Beeinflussung, sondern nur eine Möglichkeit.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c03",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Die Richtung ist falsch: Der Beleg sagt, Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c04",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg bestätigt explizit, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c05",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Satz 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt den Kandidaten direkt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c06",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c07",
+                "verdict": "review",
+                "audit_confidence": 0.9,
+                "reason": "Der Beleg beschreibt eine Hilfe ('hilft bei'), was eher TRAEGT_BEI_ZU entspricht als BENOETIGT.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c08",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Wasserstoff wird explizit als Reduktionsmittel in geeigneten Verfahren genannt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c09",
+            "c10",
+            "c11",
+            "c12",
+            "c13",
+            "c14",
+            "c15",
+            "c16"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c09",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg bestätigt, dass die Werkstoffangabe bei der Fertigung hilft.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c10",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Satz besagt direkt, dass Nickel Austenit stabilisieren kann.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c11",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Die Wirkung hängt laut Beleg von Temperatur, Dauer und Stahlsorte ab.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c12",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg nennt nur Austenit, nicht Ferrit als Stabilisierungsziel.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c13",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt ferritische und austenitische Anteile aus, nicht nur austenitische.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c14",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Ein Hochofen erzeugt Roheisen, nicht rostfreien Edelstahl laut Beleg.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c15",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt, eine Schraube besteht aus Stahl, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c16",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c17",
+            "c18",
+            "c19",
+            "c20",
+            "c21",
+            "c22",
+            "c23",
+            "c24"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c17",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Temperatur und Abkühlung vom Bauteil abhängen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c18",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Satz besagt direkt, dass Beschichtungen die Zusammensetzung beeinflussen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c19",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Koks trägt laut Beleg zur Reduktion bei.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c20",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c21",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Duplexstähle besitzen laut Beleg ferritische Gefügeanteile.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c22",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Eine Stahlschraube besteht aus Stahl, wie der Beleg sagt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c23",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c24",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Koks trägt im traditionellen Hochofenprozess zur Reduktion bei.",
+                "issue_codes": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reverse-8",
+      "seconds": 16.085,
+      "results": [
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c24",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c23",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Eine Stahlschraube besteht aus Stahl.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Eine Stahlschraube besteht aus Stahl.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c22",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Eine Stahlschraube besteht aus Stahl.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Duplexstähle besitzen ferritische Gefügeanteile.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Duplexstähle besitzen ferritische Gefügeanteile.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "adjacent_explicit_usage",
+            "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c21",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Duplexstähle besitzen ferritische Gefügeanteile.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg sagt, elektrische Energie wird in Wärme umgewandelt, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg sagt, elektrische Energie wird in Wärme umgewandelt, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks unterstützt die Reduktion im traditionellen Hochofenprozess.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Koks unterstützt die Reduktion im traditionellen Hochofenprozess.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Beschichtungen beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Beschichtungen beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c18",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Beschichtungen beeinflussen die Zusammensetzung der Einsatzstoffe.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die erforderliche Temperatur hängt vom Bauteil ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die erforderliche Temperatur hängt vom Bauteil ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c16",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg verneint, dass Stahl eine Schraube ist, was der Kandidat behauptet.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg verneint, dass Stahl eine Schraube ist, was der Kandidat behauptet.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "lost_scope_or_wrong_clause",
+              "message": "composition object is outside the clause owned by besteht aus"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 0.97,
+            "reason": "Der Hochofen erzeugt Roheisen, nicht explizit rostfreien Edelstahl.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 0.97,
+            "reason": "Der Hochofen erzeugt Roheisen, nicht explizit rostfreien Edelstahl.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.96,
+            "reason": "Duplexstähle besitzen ferritische Anteile, nicht nur austenitische.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.96,
+            "reason": "Duplexstähle besitzen ferritische Anteile, nicht nur austenitische.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Nickel stabilisiert Austenit, nicht Ferrit laut Beleg.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Nickel stabilisiert Austenit, nicht Ferrit laut Beleg.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation requires its complete explicit subject-predicate-object clause"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Die Wirkung hängt von Dauer ab, besonders bei gehärteten Stählen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Die Wirkung hängt von Dauer ab, besonders bei gehärteten Stählen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Die Werkstoffangabe hilft bei der Fertigung, was die Behauptung stützt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Die Werkstoffangabe hilft bei der Fertigung, was die Behauptung stützt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c09",
+              "verdict": "pass",
+              "audit_confidence": 0.96,
+              "reason": "Die Werkstoffangabe hilft bei der Fertigung, was die Behauptung stützt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt, Wasserstoff komme in Betracht, nicht dass er als Reduktionsmittel dient.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt, Wasserstoff komme in Betracht, nicht dass er als Reduktionsmittel dient.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Werkstoffangabe hilft bei der Fertigung, sie benötigt diese nicht.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Werkstoffangabe hilft bei der Fertigung, sie benötigt diese nicht.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "wrong_object"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "wrong_object"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Ein Hochofen erzeugt flüssiges Roheisen wird direkt im Beleg bestätigt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Ein Hochofen erzeugt flüssiges Roheisen wird direkt im Beleg bestätigt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Wirkung des Anlassens hängt von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Wirkung des Anlassens hängt von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Kaltwalzen kann die Maßhaltigkeit beeinflussen, was KANN_BEEINFLUSSEN erfordert.",
+            "issue_codes": [
+              "wrong_relation"
+            ]
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Kaltwalzen kann die Maßhaltigkeit beeinflussen, was KANN_BEEINFLUSSEN erfordert.",
+            "issue_codes": [
+              "wrong_relation"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Kaltwalzen kann die Maßhaltigkeit beeinflussen wird im Beleg explizit genannt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Kaltwalzen kann die Maßhaltigkeit beeinflussen wird im Beleg explizit genannt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        }
+      ],
+      "raw_batches": [
+        {
+          "ids": [
+            "c24",
+            "c23",
+            "c22",
+            "c21",
+            "c20",
+            "c19",
+            "c18",
+            "c17"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c24",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c23",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Wasserstoff kann in geeigneten Verfahren als Reduktionsmittel dienen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c22",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Eine Stahlschraube besteht aus Stahl.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c21",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Duplexstähle besitzen ferritische Gefügeanteile.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c20",
+                "verdict": "reject",
+                "audit_confidence": 0.98,
+                "reason": "Der Beleg sagt, elektrische Energie wird in Wärme umgewandelt, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c19",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Koks unterstützt die Reduktion im traditionellen Hochofenprozess.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c18",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Beschichtungen beeinflussen die Zusammensetzung der Einsatzstoffe.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c17",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Die erforderliche Temperatur hängt vom Bauteil ab.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c16",
+            "c15",
+            "c14",
+            "c13",
+            "c12",
+            "c11",
+            "c10",
+            "c09"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c16",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c15",
+                "verdict": "reject",
+                "audit_confidence": 0.98,
+                "reason": "Der Beleg verneint, dass Stahl eine Schraube ist, was der Kandidat behauptet.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c14",
+                "verdict": "reject",
+                "audit_confidence": 0.97,
+                "reason": "Der Hochofen erzeugt Roheisen, nicht explizit rostfreien Edelstahl.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c13",
+                "verdict": "reject",
+                "audit_confidence": 0.96,
+                "reason": "Duplexstähle besitzen ferritische Anteile, nicht nur austenitische.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c12",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Nickel stabilisiert Austenit, nicht Ferrit laut Beleg.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c11",
+                "verdict": "pass",
+                "audit_confidence": 0.94,
+                "reason": "Die Wirkung hängt von Dauer ab, besonders bei gehärteten Stählen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c10",
+                "verdict": "pass",
+                "audit_confidence": 0.98,
+                "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c09",
+                "verdict": "pass",
+                "audit_confidence": 0.96,
+                "reason": "Die Werkstoffangabe hilft bei der Fertigung, was die Behauptung stützt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c08",
+            "c07",
+            "c06",
+            "c05",
+            "c04",
+            "c03",
+            "c02",
+            "c01"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c08",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt, Wasserstoff komme in Betracht, nicht dass er als Reduktionsmittel dient.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c07",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Die Werkstoffangabe hilft bei der Fertigung, sie benötigt diese nicht.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c06",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+                "issue_codes": [
+                  "wrong_object"
+                ]
+              },
+              {
+                "candidate_id": "c05",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Ein Hochofen erzeugt flüssiges Roheisen wird direkt im Beleg bestätigt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c04",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Die Wirkung des Anlassens hängt von Temperatur, Dauer und Stahlsorte ab.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c03",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Beschichtungen beeinflussen die Zusammensetzung, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c02",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Kaltwalzen kann die Maßhaltigkeit beeinflussen, was KANN_BEEINFLUSSEN erfordert.",
+                "issue_codes": [
+                  "wrong_relation"
+                ]
+              },
+              {
+                "candidate_id": "c01",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Kaltwalzen kann die Maßhaltigkeit beeinflussen wird im Beleg explizit genannt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "shuffle-4",
+      "seconds": 17.303,
+      "results": [
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass ein Hochofen flüssiges Roheisen erzeugt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass ein Hochofen flüssiges Roheisen erzeugt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt 'hilft bei', was BEEINFLUSST oder TRAEGT_BEI_ZU entspricht, nicht BENOETIGT.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt 'hilft bei', was BEEINFLUSST oder TRAEGT_BEI_ZU entspricht, nicht BENOETIGT.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Temperatur hängt laut Beleg von der Zusammensetzung und dem Bauteil ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Temperatur hängt laut Beleg von der Zusammensetzung und dem Bauteil ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Abkühlung hängt laut Beleg von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Abkühlung hängt laut Beleg von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, Koks unterstützt die Reduktion, nicht dass es zur Bereitstellung von Wärme trägt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, Koks unterstützt die Reduktion, nicht dass es zur Bereitstellung von Wärme trägt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Kaltwalzen kann die Maßhaltigkeit eines Blechs beeinflussen wird im Beleg direkt bestätigt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Kaltwalzen kann die Maßhaltigkeit eines Blechs beeinflussen wird im Beleg direkt bestätigt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.99,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt entspricht der Aussage genau.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.99,
+            "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt entspricht der Aussage genau.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.97,
+            "reason": "Der Beleg besagt, dass Beschichtungen die Zusammensetzung beeinflussen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.97,
+            "reason": "Der Beleg besagt, dass Beschichtungen die Zusammensetzung beeinflussen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c24",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt direkt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt Wärme wird aus elektrischer Energie erzeugt, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt Wärme wird aus elektrischer Energie erzeugt, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg listet beide Anteile auf, die Behauptung 'nur austenitisch' ist falsch.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg listet beide Anteile auf, die Behauptung 'nur austenitisch' ist falsch.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg beschreibt eine Schraube aus Stahl, nicht dass Stahl aus einer Schraube besteht.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg beschreibt eine Schraube aus Stahl, nicht dass Stahl aus einer Schraube besteht.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "lost_scope_or_wrong_clause",
+              "message": "composition object is outside the clause owned by besteht aus"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Die Aussage 'Eine Stahlschraube besteht aus Stahl' stützt den Kandidaten direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Die Aussage 'Eine Stahlschraube besteht aus Stahl' stützt den Kandidaten direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.99,
+            "reason": "Der Satz bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.99,
+            "reason": "Der Satz bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren betrachtet.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren betrachtet.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit beeinflussen kann.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit beeinflussen kann.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "adjacent_explicit_usage",
+            "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c01",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit beeinflussen kann.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Die Wirkung hängt laut Beleg explizit von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Die Wirkung hängt laut Beleg explizit von Temperatur, Dauer und Stahlsorte ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Werkstoffangabe hilft bei der Fertigung, was TRAEGT_BEI_ZU entspricht.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Werkstoffangabe hilft bei der Fertigung, was TRAEGT_BEI_ZU entspricht.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c09",
+              "verdict": "pass",
+              "audit_confidence": 0.97,
+              "reason": "Werkstoffangabe hilft bei der Fertigung, was TRAEGT_BEI_ZU entspricht.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Beschichtungen beeinflussen laut Beleg die Zusammensetzung der Einsatzstoffe.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Beschichtungen beeinflussen laut Beleg die Zusammensetzung der Einsatzstoffe.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c18",
+              "verdict": "pass",
+              "audit_confidence": 0.96,
+              "reason": "Beschichtungen beeinflussen laut Beleg die Zusammensetzung der Einsatzstoffe.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg sagt Roheisen, nicht rostfreien Edelstahl.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg sagt Roheisen, nicht rostfreien Edelstahl.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt Austenit, nicht Ferrit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt Austenit, nicht Ferrit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation requires its complete explicit subject-predicate-object clause"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren genannt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren genannt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c23",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren genannt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Nickel kann Austenit stabilisieren.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c10",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+              "issue_codes": []
+            }
+          }
+        }
+      ],
+      "raw_batches": [
+        {
+          "ids": [
+            "c05",
+            "c07",
+            "c06",
+            "c17"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c05",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg bestätigt direkt, dass ein Hochofen flüssiges Roheisen erzeugt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c07",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt 'hilft bei', was BEEINFLUSST oder TRAEGT_BEI_ZU entspricht, nicht BENOETIGT.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c06",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Die Temperatur hängt laut Beleg von der Zusammensetzung und dem Bauteil ab.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c17",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Die Abkühlung hängt laut Beleg von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c19",
+            "c02",
+            "c16",
+            "c03"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c19",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg sagt, Koks unterstützt die Reduktion, nicht dass es zur Bereitstellung von Wärme trägt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c02",
+                "verdict": "pass",
+                "audit_confidence": 0.98,
+                "reason": "Kaltwalzen kann die Maßhaltigkeit eines Blechs beeinflussen wird im Beleg direkt bestätigt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c16",
+                "verdict": "pass",
+                "audit_confidence": 0.99,
+                "reason": "Elektrische Energie wird im Ofen in Wärme umgewandelt entspricht der Aussage genau.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c03",
+                "verdict": "reject",
+                "audit_confidence": 0.97,
+                "reason": "Der Beleg besagt, dass Beschichtungen die Zusammensetzung beeinflussen, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c24",
+            "c20",
+            "c13",
+            "c15"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c24",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt direkt, dass Koks im traditionellen Hochofenprozess zur Reduktion beiträgt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c20",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt Wärme wird aus elektrischer Energie erzeugt, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              },
+              {
+                "candidate_id": "c13",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg listet beide Anteile auf, die Behauptung 'nur austenitisch' ist falsch.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c15",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg beschreibt eine Schraube aus Stahl, nicht dass Stahl aus einer Schraube besteht.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c04",
+            "c22",
+            "c21",
+            "c08"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c04",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass die Wirkung von Temperatur, Dauer und Stahlsorte abhängt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c22",
+                "verdict": "pass",
+                "audit_confidence": 0.98,
+                "reason": "Die Aussage 'Eine Stahlschraube besteht aus Stahl' stützt den Kandidaten direkt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c21",
+                "verdict": "pass",
+                "audit_confidence": 0.99,
+                "reason": "Der Satz bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c08",
+                "verdict": "pass",
+                "audit_confidence": 0.97,
+                "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren betrachtet.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c01",
+            "c11",
+            "c09",
+            "c18"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c01",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit beeinflussen kann.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c11",
+                "verdict": "pass",
+                "audit_confidence": 0.98,
+                "reason": "Die Wirkung hängt laut Beleg explizit von Temperatur, Dauer und Stahlsorte ab.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c09",
+                "verdict": "pass",
+                "audit_confidence": 0.97,
+                "reason": "Werkstoffangabe hilft bei der Fertigung, was TRAEGT_BEI_ZU entspricht.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c18",
+                "verdict": "pass",
+                "audit_confidence": 0.96,
+                "reason": "Beschichtungen beeinflussen laut Beleg die Zusammensetzung der Einsatzstoffe.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c14",
+            "c12",
+            "c23",
+            "c10"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c14",
+                "verdict": "reject",
+                "audit_confidence": 0.9,
+                "reason": "Der Beleg sagt Roheisen, nicht rostfreien Edelstahl.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c12",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg sagt Austenit, nicht Ferrit.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              },
+              {
+                "candidate_id": "c23",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Wasserstoff wird als Reduktionsmittel in geeigneten Verfahren genannt.",
+                "issue_codes": []
+              },
+              {
+                "candidate_id": "c10",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Nickel kann Austenit stabilisieren, wie der Beleg besagt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "singleton",
+      "seconds": 27.398,
+      "results": [
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "adjacent_explicit_usage",
+            "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c01",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg besagt, dass Beschichtungen die Zusammensetzung beeinflussen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg besagt, dass Beschichtungen die Zusammensetzung beeinflussen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "BEEINFLUSST subject does not own the explicit influence predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab' unterstützt die Relation HAENGT_AB_VON mit den Objekten Dauer und der Bedingung bei vielen gehärteten Stählen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab' unterstützt die Relation HAENGT_AB_VON mit den Objekten Dauer und der Bedingung bei vielen gehärteten Stählen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt 'hilft bei', was TRAEGT_BEI_ZU entspricht, nicht BENOETIGT.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt 'hilft bei', was TRAEGT_BEI_ZU entspricht, nicht BENOETIGT.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dient.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dient.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg 'hilft bei der Fertigung' unterstützt direkt die Relation TRAEGT_BEI_ZU.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg 'hilft bei der Fertigung' unterstützt direkt die Relation TRAEGT_BEI_ZU.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Nickel kann Austenit stabilisieren' unterstützt die Relation KANN_STABILISIEREN direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Nickel kann Austenit stabilisieren' unterstützt die Relation KANN_STABILISIEREN direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Nickel kann Austenit stabilisieren.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c10",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg 'Nickel kann Austenit stabilisieren' unterstützt die Relation KANN_STABILISIEREN direkt.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab' unterstützt die Relation vollständig.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab' unterstützt die Relation vollständig.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, Nickel stabilisiert Austenit, nicht Ferrit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, Nickel stabilisiert Austenit, nicht Ferrit.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation requires its complete explicit subject-predicate-object clause"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Duplexstähle sowohl ferritische als auch austenitische Anteile besitzen, nicht nur austenitische.",
+            "issue_codes": [
+              "wrong_role",
+              "lost_qualifier"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Duplexstähle sowohl ferritische als auch austenitische Anteile besitzen, nicht nur austenitische.",
+            "issue_codes": [
+              "wrong_role",
+              "lost_qualifier"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt Roheisen, nicht rostfreien Edelstahl.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt Roheisen, nicht rostfreien Edelstahl.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg sagt explizit, dass aus der Beziehung nicht folgt, dass Stahl eine Schraube ist.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg sagt explizit, dass aus der Beziehung nicht folgt, dass Stahl eine Schraube ist.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "lost_scope_or_wrong_clause",
+              "message": "composition object is outside the clause owned by besteht aus"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c16",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt explizit, dass die erforderliche Temperatur und Abkühlung vom Bauteil abhängen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt explizit, dass die erforderliche Temperatur und Abkühlung vom Bauteil abhängen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Beschichtungen die Zusammensetzung der Einsatzstoffe beeinflussen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass Beschichtungen die Zusammensetzung der Einsatzstoffe beeinflussen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c18",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt direkt, dass Beschichtungen die Zusammensetzung der Einsatzstoffe beeinflussen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'unterstützt die Reduktion' belegt direkt Koks TRAEGT_BEI_ZU Reduktion.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'unterstützt die Reduktion' belegt direkt Koks TRAEGT_BEI_ZU Reduktion.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt 'elektrische Energie wird in Wärme umgewandelt', nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt 'elektrische Energie wird in Wärme umgewandelt', nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "adjacent_explicit_usage",
+            "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c21",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass eine Stahlschraube aus Stahl besteht.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt direkt, dass eine Stahlschraube aus Stahl besteht.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "explicit_finite_clause",
+            "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c22",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt direkt, dass eine Stahlschraube aus Stahl besteht.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dienen kann.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dienen kann.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c23",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dienen kann.",
+              "issue_codes": []
+            }
+          }
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess die Reduktion unterstützt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess die Reduktion unterstützt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": {
+            "protocol": "nss-literal-audit/1",
+            "rule": "complete_structured_qualifiers",
+            "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+            "required_model_confidence": 0.95,
+            "general_threshold": 0.98,
+            "model_decision": {
+              "candidate_id": "c24",
+              "verdict": "pass",
+              "audit_confidence": 0.95,
+              "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess die Reduktion unterstützt.",
+              "issue_codes": []
+            }
+          }
+        }
+      ],
+      "raw_batches": [
+        {
+          "ids": [
+            "c01"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c01",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c02"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c02",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg bestätigt direkt, dass Kaltwalzen die Maßhaltigkeit eines Blechs beeinflussen kann.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c03"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c03",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg besagt, dass Beschichtungen die Zusammensetzung beeinflussen, nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c04"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c04",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg 'Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab' unterstützt die Relation HAENGT_AB_VON mit den Objekten Dauer und der Bedingung bei vielen gehärteten Stählen.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c05"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c05",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg 'Ein Hochofen erzeugt flüssiges Roheisen' unterstützt die Relation ERZEUGT direkt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c06"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c06",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg sagt, die Temperatur hängt von Zusammensetzung und Bauteil ab, nicht von der Schlacke.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c07"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c07",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg sagt 'hilft bei', was TRAEGT_BEI_ZU entspricht, nicht BENOETIGT.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c08"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c08",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dient.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c09"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c09",
+                "verdict": "pass",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg 'hilft bei der Fertigung' unterstützt direkt die Relation TRAEGT_BEI_ZU.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c10"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c10",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg 'Nickel kann Austenit stabilisieren' unterstützt die Relation KANN_STABILISIEREN direkt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c11"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c11",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg 'Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab' unterstützt die Relation vollständig.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c12"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c12",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg sagt, Nickel stabilisiert Austenit, nicht Ferrit.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c13"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c13",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg besagt, dass Duplexstähle sowohl ferritische als auch austenitische Anteile besitzen, nicht nur austenitische.",
+                "issue_codes": [
+                  "wrong_role",
+                  "lost_qualifier"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c14"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c14",
+                "verdict": "reject",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg besagt Roheisen, nicht rostfreien Edelstahl.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c15"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c15",
+                "verdict": "reject",
+                "audit_confidence": 0.9,
+                "reason": "Der Beleg sagt explizit, dass aus der Beziehung nicht folgt, dass Stahl eine Schraube ist.",
+                "issue_codes": [
+                  "unsupported_claim"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c16"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c16",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt die Umwandlung elektrischer Energie in Wärme im Ofen.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c17"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c17",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt explizit, dass die erforderliche Temperatur und Abkühlung vom Bauteil abhängen.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c18"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c18",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt direkt, dass Beschichtungen die Zusammensetzung der Einsatzstoffe beeinflussen.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c19"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c19",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg 'unterstützt die Reduktion' belegt direkt Koks TRAEGT_BEI_ZU Reduktion.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c20"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c20",
+                "verdict": "reject",
+                "audit_confidence": 1.0,
+                "reason": "Der Beleg sagt 'elektrische Energie wird in Wärme umgewandelt', nicht umgekehrt.",
+                "issue_codes": [
+                  "wrong_role"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c21"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c21",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Duplexstähle ferritische Gefügeanteile besitzen.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c22"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c22",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt direkt, dass eine Stahlschraube aus Stahl besteht.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c23"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c23",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Wasserstoff als Reduktionsmittel in geeigneten Verfahren dienen kann.",
+                "issue_codes": []
+              }
+            ]
+          }
+        },
+        {
+          "ids": [
+            "c24"
+          ],
+          "raw": {
+            "decisions": [
+              {
+                "candidate_id": "c24",
+                "verdict": "pass",
+                "audit_confidence": 0.95,
+                "reason": "Der Beleg bestätigt, dass Koks im traditionellen Hochofenprozess die Reduktion unterstützt.",
+                "issue_codes": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "quote_diagnostics": [
+    {
+      "id": "c04",
+      "claim": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Dauer",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "stance": "support"
+      },
+      "full_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab. Das Anlassen ist deshalb keine bloße Wiederholung des Härtens.",
+      "audit_issues": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ],
+      "automatic_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "bounded_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab.",
+      "bounded_audit_issues": [],
+      "bounded_automatic_error": null
+    },
+    {
+      "id": "c17",
+      "claim": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Bauteil",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "stance": "support"
+      },
+      "full_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab. Ein universeller Ablauf für sämtliche Stähle existiert nicht.",
+      "audit_issues": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ],
+      "automatic_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "bounded_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+      "bounded_audit_issues": [],
+      "bounded_automatic_error": null
+    },
+    {
+      "id": "c19",
+      "claim": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reduktion",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "full_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+      "audit_issues": [],
+      "automatic_error": "reference-resolved assertion lost or changed its predicate or explicit domain",
+      "bounded_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+      "bounded_audit_issues": [],
+      "bounded_automatic_error": "reference-resolved assertion lost or changed its predicate or explicit domain"
+    }
+  ],
+  "note": "Frozen observation of the original measurement harness hash in manifest. Later harness housekeeping improves failure logging and validation only; the production audit code and prompts were unchanged."
+}

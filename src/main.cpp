@@ -61,7 +61,7 @@ std::string manifest_text(sqlite3_stmt* statement, int column) {
 }
 
 void usage(std::ostream& output) {
-    output << R"(NSS - Neural Storage System 1.4.28
+    output << R"(NSS - Neural Storage System 1.4.29
 
 Usage:
   nss [--db PATH] [--json] node create <type> <name>
@@ -245,8 +245,9 @@ neurofs::LearnBatchRequest read_learn_manifest(const std::string& path) {
     if (!header.step()) {
         throw std::invalid_argument("learn manifest has no root object");
     }
-    if (manifest_text(header.get(), 0) != "neurofs-learn/1") {
-        throw std::invalid_argument("learn manifest protocol must be neurofs-learn/1");
+    const std::string protocol = manifest_text(header.get(), 0);
+    if (protocol != "neurofs-learn/1" && protocol != "nss-learn/2") {
+        throw std::invalid_argument("learn manifest protocol must be neurofs-learn/1 or nss-learn/2");
     }
     if (manifest_text(header.get(), 8) != "array") {
         throw std::invalid_argument("learn manifest claims must be an array");
@@ -268,12 +269,19 @@ neurofs::LearnBatchRequest read_learn_manifest(const std::string& path) {
                COALESCE(json_extract(value, '$.object_type'), 'concept'),
                json_extract(value, '$.object_name'),
                COALESCE(json_extract(value, '$.stance'), 'support'),
-               COALESCE(json_extract(value, '$.extraction_confidence'), 1.0)
+               COALESCE(json_extract(value, '$.extraction_confidence'), 1.0),
+               COALESCE(json_extract(value, '$.qualifiers'), '{}'),
+               COALESCE(json_type(value, '$.qualifiers'), '')
         FROM json_each(json_extract(?1, '$.claims'))
         ORDER BY CAST(key AS INTEGER);
     )sql");
     claims.bind_json(json);
     while (claims.step()) {
+        const std::string qualifier_type = manifest_text(claims.get(), 8);
+        if ((!qualifier_type.empty() && protocol != "nss-learn/2") ||
+            (!qualifier_type.empty() && qualifier_type != "object")) {
+            throw std::invalid_argument("qualifiers require an object and protocol nss-learn/2");
+        }
         request.claims.push_back(neurofs::LearnClaim{
             manifest_text(claims.get(), 0),
             manifest_text(claims.get(), 1),
@@ -282,6 +290,7 @@ neurofs::LearnBatchRequest read_learn_manifest(const std::string& path) {
             manifest_text(claims.get(), 4),
             parse_stance(manifest_text(claims.get(), 5)),
             sqlite3_column_double(claims.get(), 6),
+            manifest_text(claims.get(), 7),
         });
     }
     return request;
@@ -373,6 +382,7 @@ public:
                 << ",\"source_node_id\":" << event.edge.source_node_id
                 << ",\"target_node_id\":" << event.edge.target_node_id
                 << ",\"relation\":" << json_string(event.edge.relation)
+                  << ",\"qualifiers\":" << event.edge.qualifiers
                 << ",\"weight\":" << event.edge.weight
                 << ",\"confidence\":" << event.edge.confidence
                 << ",\"score\":" << event.score
@@ -592,6 +602,7 @@ void print_learn_report_json(const neurofs::LearnBatchReport& report) {
         std::cout << ",\"object\":";
         print_node_json(result.object);
         std::cout << ",\"relation\":" << json_string(result.observation.edge.relation)
+                  << ",\"qualifiers\":" << result.observation.edge.qualifiers
                   << ",\"stance\":"
                   << json_string(stance_name(result.observation.evidence.stance))
                   << ",\"change\":" << json_string(result.change)
@@ -1047,6 +1058,7 @@ int main(int argc, char* argv[]) {
                           << ",\"source_node_id\":" << edge.source_node_id
                           << ",\"target_node_id\":" << edge.target_node_id
                           << ",\"relation\":" << json_string(edge.relation)
+                  << ",\"qualifiers\":" << edge.qualifiers
                           << ",\"weight\":" << edge.weight
                           << ",\"confidence\":" << edge.confidence << "}\n";
             } else {
@@ -1248,7 +1260,7 @@ int main(int argc, char* argv[]) {
                 }
                 for (const auto& result : report.claims) {
                     std::cout << result.subject.name << ' ' << result.observation.edge.relation
-                              << ' ' << result.object.name << " -> " << result.change
+                              << ' ' << result.object.name << " qualifiers=" << result.observation.edge.qualifiers << " -> " << result.change
                               << " confidence=" << result.observation.edge.confidence << '\n';
                 }
             }
@@ -1383,6 +1395,7 @@ int main(int argc, char* argv[]) {
                               << ",\"name\":" << json_string(result.node.name)
                               << ",\"edge_id\":" << result.edge.id
                               << ",\"relation\":" << json_string(result.edge.relation)
+                  << ",\"qualifiers\":" << result.edge.qualifiers
                               << ",\"direction\":" << json_string(outgoing ? "out" : "in")
                               << ",\"weight\":" << result.edge.weight
                               << ",\"confidence\":" << result.edge.confidence
@@ -1408,7 +1421,7 @@ int main(int argc, char* argv[]) {
                               << '\t' << "confidence=" << result.edge.confidence << '\t'
                               << "access_count=" << result.edge.access_count << '\t'
                               << "score=" << result.association_score << '\t'
-                              << "depth=" << result.depth << '\n';
+                              << "depth=" << result.depth << " qualifiers=" << result.edge.qualifiers << '\n';
                 }
             }
             return EXIT_SUCCESS;
@@ -1488,6 +1501,7 @@ int main(int argc, char* argv[]) {
                               << ",\"name\":" << json_string(result.node.name)
                               << ",\"edge_id\":" << terminal.edge.id
                               << ",\"relation\":" << json_string(terminal.edge.relation)
+                  << ",\"qualifiers\":" << terminal.edge.qualifiers
                               << ",\"direction\":"
                               << json_string(terminal.outgoing ? "out" : "in")
                               << ",\"weight\":" << terminal.edge.weight
@@ -1516,6 +1530,7 @@ int main(int argc, char* argv[]) {
                                   << ",\"source_node_id\":" << step.edge.source_node_id
                                   << ",\"target_node_id\":" << step.edge.target_node_id
                                   << ",\"relation\":" << json_string(step.edge.relation)
+                  << ",\"qualifiers\":" << step.edge.qualifiers
                                   << ",\"direction\":"
                                   << json_string(step.outgoing ? "out" : "in")
                                   << ",\"weight\":" << step.edge.weight
@@ -1548,7 +1563,7 @@ int main(int argc, char* argv[]) {
                               << "family=" << terminal.relation_family << '\t'
                               << "modality=" << terminal.modality << '\t'
                               << "score=" << result.activation_score << '\t'
-                              << "depth=" << result.depth << '\n';
+                              << "depth=" << result.depth << " qualifiers=" << terminal.edge.qualifiers << '\n';
                 }
             }
             return EXIT_SUCCESS;

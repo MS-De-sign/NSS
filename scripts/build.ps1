@@ -25,8 +25,20 @@ if ($env:NSS_ZIG) { $zigCandidates += $env:NSS_ZIG }
 if ($env:NEUROFS_ZIG) { $zigCandidates += $env:NEUROFS_ZIG }
 $zigCommand = Get-Command zig -ErrorAction SilentlyContinue
 if ($zigCommand) { $zigCandidates += $zigCommand.Source }
+$zigCandidates += (Join-Path $repo 'build\toolchain\zig\ziglang\zig.exe')
 $zigCandidates += (Join-Path $repo '..\zig\ziglang\zig.exe')
-$zig = $zigCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+$zig = $null
+foreach ($candidate in $zigCandidates) {
+    try {
+        if (Test-Path -LiteralPath $candidate) {
+            $zig = $candidate
+            break
+        }
+    } catch {
+        # An inaccessible legacy compiler path must not hide a later usable one.
+        continue
+    }
+}
 if (-not $zig) {
     throw 'No CMake or Zig compiler found. Install CMake with a C++17 compiler, or set NSS_ZIG.'
 }
@@ -80,6 +92,10 @@ if ($Tests) {
         if ($LASTEXITCODE -ne 0) { throw 'MCP server tests failed.' }
         & $python (Join-Path $repo 'tests\mcp_launcher_tests.py') --neurofs (Join-Path $build 'nss.exe') --launcher (Join-Path $repo 'scripts\start-mcp.ps1')
         if ($LASTEXITCODE -ne 0) { throw 'MCP launcher tests failed.' }
+        & $python (Join-Path $repo 'tests\qualifier_tests.py') --neurofs (Join-Path $build 'nss.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Qualified assertion tests failed.' }
+        & $python (Join-Path $repo 'tests\learning_evaluation_tests.py')
+        if ($LASTEXITCODE -ne 0) { throw 'Learning evaluation tests failed.' }
         & $python (Join-Path $repo 'tests\ingest_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Ingestion tests failed.' }
         & $python (Join-Path $repo 'tests\answer_tests.py') --neurofs (Join-Path $build 'nss.exe')
@@ -93,7 +109,7 @@ if ($Tests) {
         & $python (Join-Path $repo 'tests\benchmark_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Benchmark tests failed.' }
         & $python (Join-Path $repo 'tests\release_e2e_tests.py') --neurofs (Join-Path $build 'nss.exe')
-        if ($LASTEXITCODE -ne 0) { throw '1.4.28 release end-to-end test failed.' }
+        if ($LASTEXITCODE -ne 0) { throw '1.4.29 release end-to-end test failed.' }
         & $python (Join-Path $repo 'tests\package_tests.py') --neurofs (Join-Path $build 'nss.exe')
         if ($LASTEXITCODE -ne 0) { throw '1.0 package test failed.' }
         & $python (Join-Path $repo 'tests\migration_08_tests.py') --neurofs (Join-Path $build 'nss.exe')

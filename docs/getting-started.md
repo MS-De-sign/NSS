@@ -1,4 +1,4 @@
-# Installation und erste Schritte mit NSS 1.4.28
+# Installation und erste Schritte mit NSS 1.4.29
 
 Diese Anleitung baut NSS, legt ein kleines getrenntes Wissensnetz an, fragt es
 ab und startet den Visualizer. Die Beispiele verwenden eine eigene Testdatenbank,
@@ -41,7 +41,7 @@ Am Ende eines erfolgreichen Windows-Builds erscheint beispielsweise:
 
 ```text
 All NSS tests passed.
-NSS 1.4.28 release end-to-end test passed.
+NSS 1.4.29 release end-to-end test passed.
 NSS core built: ...\build\Release\nss.exe
 ```
 

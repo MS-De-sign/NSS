@@ -34,6 +34,12 @@ def _definition(
 
 
 CATALOG: dict[str, dict[str, Any]] = {
+    "LIEFERT": _definition("functional", "LIEFERT"),
+    "BEWERTET": _definition("functional", "BEWERTET"),
+    "ERGAENZT": _definition("functional", "ERGAENZT"),
+    "SCHUETZT": _definition("functional", "SCHUETZT"),
+    "STABILISIERT": _definition("influence", "STABILISIERT"),
+    "KANN_STABILISIEREN": _definition("influence", "STABILISIERT", modality="possible"),
     "VERBUNDEN_MIT": _definition(
         "association", "VERBUNDEN_MIT", directionality="symmetric", inverse_relation="VERBUNDEN_MIT"
     ),
@@ -49,6 +55,7 @@ CATALOG: dict[str, dict[str, Any]] = {
     "KANN_VERHINDERN": _definition("causal", "VERHINDERT", modality="possible"),
     "ERHOEHT": _definition("influence", "ERHOEHT"),
     "ERHOEHT_SICH_UM": _definition("change", "ERHOEHT_SICH_UM"),
+    "VERAENDERT": _definition("change", "VERAENDERT"),
     "KANN_ERHOEHEN": _definition("influence", "ERHOEHT", modality="possible"),
     "VERRINGERT": _definition("influence", "VERRINGERT"),
     "KANN_VERRINGERN": _definition("influence", "VERRINGERT", modality="possible"),
@@ -62,6 +69,7 @@ CATALOG: dict[str, dict[str, Any]] = {
         "influence", "BEEINFLUSST", modality="possible"
     ),
     "ERSCHWERT": _definition("influence", "ERSCHWERT"),
+    "KANN_ERSCHWEREN": _definition("influence", "ERSCHWERT", modality="possible"),
     "SCHAEDIGT": _definition("influence", "SCHAEDIGT"),
     "KANN_SCHAEDIGEN": _definition(
         "influence", "SCHAEDIGT", modality="possible"
@@ -126,6 +134,10 @@ CATALOG: dict[str, dict[str, Any]] = {
     "ZERLEGT": _definition("transformation", "ZERLEGT"),
     "DIENT_ZU": _definition("function", "DIENT_ZU"),
     "DIENT_ALS": _definition("function", "DIENT_ALS"),
+    "KANN_DIENEN_ALS": _definition("function", "DIENT_ALS", modality="possible"),
+    "BESITZT": _definition("descriptive", "BESITZT"),
+    "ENTSPRICHT": _definition("measurement", "ENTSPRICHT", directionality="symmetric"),
+    "REGULIERT": _definition("control", "REGULIERT"),
     "BASIERT_AUF": _definition("dependency", "BASIERT_AUF"),
     "WIRD_VERWENDET_FUER": _definition("function", "WIRD_VERWENDET_FUER"),
     "VERWENDET": _definition("function", "VERWENDET"),
@@ -184,6 +196,7 @@ CATALOG: dict[str, dict[str, Any]] = {
     "ERREICHT": _definition("spatial", "ERREICHT"),
     "ERSTRECKT_SICH_IN": _definition("spatial", "ERSTRECKT_SICH_IN"),
     "DRINGT_EIN_IN": _definition("spatial", "DRINGT_EIN_IN"),
+    "BEWEGT": _definition("spatial", "BEWEGT"),
     "BEFINDET_SICH_AUSSERHALB_VON": _definition(
         "spatial", "BEFINDET_SICH_AUSSERHALB_VON"
     ),
@@ -208,6 +221,12 @@ CATALOG: dict[str, dict[str, Any]] = {
 
 
 ALIASES = {
+    "KOENNEN_DIENEN_ALS": "KANN_DIENEN_ALS",
+    "KANN_VERWENDET_WERDEN_ALS": "KANN_DIENEN_ALS",
+    "KANN_EINGESETZT_WERDEN_ALS": "KANN_DIENEN_ALS",
+    "BESITZEN": "BESITZT",
+    "ENTSPRECHEN": "ENTSPRICHT",
+    "REGULIEREN": "REGULIERT",
     "IST_MIT_VERBUNDEN": "VERBUNDEN_MIT",
     "SIND_MIT_VERBUNDEN": "VERBUNDEN_MIT",
     "KOENNEN_VERURSACHEN": "KANN_VERURSACHEN",
@@ -220,6 +239,7 @@ ALIASES = {
     "BEEINFLUSSEN": "BEEINFLUSST",
     "BEEINFLUSST_VON": "WIRD_BEEINFLUSST_VON",
     "ERSCHWEREN": "ERSCHWERT",
+    "KOENNEN_ERSCHWEREN": "KANN_ERSCHWEREN",
     "SCHAEDIGEN": "SCHAEDIGT",
     "FOERDERN": "FOERDERT",
     "VERDRAENGEN": "VERDRAENGT",
@@ -263,6 +283,7 @@ ALIASES = {
     "BILDET_DAS_ZENTRUM_VON": "BILDET_ZENTRUM_VON",
     "REICHT_HIN_IN": "ERSTRECKT_SICH_IN",
     "DRINGT_IN_EIN": "DRINGT_EIN_IN",
+    "BEWEGEN": "BEWEGT",
     "DURTE_VON": "DAUERT",
     "DAUERTE": "DAUERT",
     "WIRD_VON_GEPRAEGT": "WIRD_GEPRAEGT_VON",
@@ -294,6 +315,7 @@ ALIASES = {
     "LIEGT_IN": "BEFINDET_SICH_IN",
     "ERFUHRT_VEREHRUNG_IN": "WIRD_VEREHRT_IN",
     "BEZEUGT": "WEIST_HIN_AUF",
+    "GIBT_HIN_AUF": "WEIST_HIN_AUF",
     "FUNGIERT_ALS": "DIENT_ALS",
     "FUNKTIONIERT_ALS": "DIENT_ALS",
     "GEHOERT_ZU": "IST_ZUGEORDNET_ZU",

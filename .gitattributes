@@ -1,1 +1,4 @@
 *.sh text eol=lf
+# Frozen evaluation inputs use byte hashes on Windows and Linux.
+tests/data/*.json text eol=lf
+tests/data/*.txt text eol=lf

@@ -1,0 +1,730 @@
+{
+  "protocol": "nss-source-reference/1",
+  "source": "tests/data/stahl-lerntext-de.txt",
+  "source_sha256": "82713227096494602702b0834aabafb50ebebeb772a765d897d0e4f224d56627",
+  "provenance": "Von Codex aus dem unveränderten Quelltext formulierte Stichprobe, vor der Zuordnung zu Ergebnis-IDs eingefroren. Vorherige Ergebnisse waren dem Autor bekannt; keine verblindete oder externe fachliche Begutachtung. Keine vollständige Inventur aller Aussagen im Text.",
+  "unit_rule": "Eine Einheit ist erst vollständig abgedeckt, wenn alle in expected genannten Rollen, Mengen, Bedingungen und Teilbeziehungen erhalten sind. Teilweise Abdeckung zählt nicht als vollständig. Die drei Einheiten je Abschnitt sind gleich gewichtet, unabhängig von der Anzahl erforderlicher Graphkanten.",
+  "units": [
+    {
+      "id": "S01-1",
+      "section": 1,
+      "paragraph": 1,
+      "expected": "Stahl bezeichnet eine Familie von Eisenlegierungen; Eisen ist ihr Hauptbestandteil.",
+      "feature": "reference",
+      "evidence_quote": "Stahl begegnet uns in Gebäuden, Fahrzeugen, Werkzeugen und Verpackungen. Stahl bezeichnet eine große Familie von Eisenlegierungen. Eisen bildet ihren Hauptbestandteil. Kohlenstoff und weitere Elemente beeinflussen das Verhalten der jeweiligen Sorte. Die Zusammensetzung allein beschreibt einen fertigen Stahl noch nicht vollständig, denn auch die Herstellung und die anschließende Behandlung wirken auf seine Eigenschaften ein."
+    },
+    {
+      "id": "S01-2",
+      "section": 1,
+      "paragraph": 1,
+      "expected": "Herstellung und anschließende Behandlung beeinflussen die Eigenschaften eines Stahls; Zusammensetzung allein beschreibt ihn nicht vollständig.",
+      "feature": "joint_scope",
+      "evidence_quote": "Stahl begegnet uns in Gebäuden, Fahrzeugen, Werkzeugen und Verpackungen. Stahl bezeichnet eine große Familie von Eisenlegierungen. Eisen bildet ihren Hauptbestandteil. Kohlenstoff und weitere Elemente beeinflussen das Verhalten der jeweiligen Sorte. Die Zusammensetzung allein beschreibt einen fertigen Stahl noch nicht vollständig, denn auch die Herstellung und die anschließende Behandlung wirken auf seine Eigenschaften ein."
+    },
+    {
+      "id": "S01-3",
+      "section": 1,
+      "paragraph": 2,
+      "expected": "Als allgemeine Orientierung liegt der Kohlenstoffgehalt von Stahl unter ungefähr zwei Massenprozent; das ist keine universelle Regel für alle Eisenlegierungen.",
+      "feature": "quantity",
+      "evidence_quote": "Als allgemeine Orientierung liegt der Kohlenstoffgehalt von Stahl unter ungefähr zwei Massenprozent. Die Abgrenzung zu Gusseisen besitzt technische Besonderheiten und sollte nicht mit einer universellen Aussage über sämtliche Eisenlegierungen verwechselt werden. Bei einer konkreten Bestellung zählen deshalb die genaue Werkstoffbezeichnung und die vereinbarten Anforderungen. Ein Handelsname ersetzt diese Angaben nicht."
+    },
+    {
+      "id": "S02-1",
+      "section": 2,
+      "paragraph": 1,
+      "expected": "Eine Stahlschraube besteht aus Stahl; dies ist eine Materialbeziehung und keine Identität von Stahl und Schraube.",
+      "feature": "identity",
+      "evidence_quote": "Eine Schraube ist ein Gegenstand, während Stahl ein Werkstoff ist. Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist. Ebenso kann ein Träger aus Stahl hergestellt sein, ohne mit dem Begriff Stahl gleichgesetzt zu werden. Die Form, die Funktion und der Werkstoff beschreiben verschiedene Seiten desselben Bauteils."
+    },
+    {
+      "id": "S02-2",
+      "section": 2,
+      "paragraph": 2,
+      "expected": "Ein verzinktes Stahlblech besitzt sowohl Stahlgrundwerkstoff als auch Zinkschicht.",
+      "feature": "conjunction",
+      "evidence_quote": "Auch eine Beschichtung verändert diese Unterscheidung nicht. Ein verzinktes Stahlblech besitzt einen Stahlgrundwerkstoff und eine Zinkschicht. Die Zinkschicht macht das Blech nicht zu einem massiven Zinkbauteil. Bei der Beschreibung eines Verbundsystems müssen die einzelnen Bestandteile und ihre Aufgaben getrennt bleiben. Das gilt ebenfalls für Stahlbeton: Stahlbewehrung und Beton arbeiten zusammen, sind aber unterschiedliche Werkstoffe."
+    },
+    {
+      "id": "S02-3",
+      "section": 2,
+      "paragraph": 3,
+      "expected": "Die Werkstoffangabe hilft bei Fertigung, Reparaturen und späterer Wiederverwendung.",
+      "feature": "conjunction",
+      "evidence_quote": "Im Alltag werden solche Unterschiede häufig verkürzt ausgedrückt. Eine Werkstatt spricht vielleicht von einem Stück Eisen, obwohl eine bestimmte Stahlsorte gemeint ist. Für eine technische Dokumentation ist diese Vereinfachung oft zu ungenau. Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung. Sie sollte mit dem tatsächlichen Bauteil verknüpft sein und während seiner Nutzung erhalten bleiben."
+    },
+    {
+      "id": "S03-1",
+      "section": 3,
+      "paragraph": 1,
+      "expected": "Zur Gewinnung metallischen Eisens aus den beschriebenen Eisenoxiden muss gebundener Sauerstoff entfernt werden; diese Entfernung ist Reduktion.",
+      "feature": "reference",
+      "evidence_quote": "Eisen kommt in vielen Erzen chemisch gebunden vor. Bei wichtigen Eisenerzen liegen Eisenoxide vor. Zur Gewinnung von metallischem Eisen muss der gebundene Sauerstoff entfernt werden. Diese Entfernung ist eine Reduktion. Sie unterscheidet sich vom bloßen Schmelzen: Ein Stoff kann flüssig werden, ohne dass seine chemische Zusammensetzung dadurch grundsätzlich geändert wird."
+    },
+    {
+      "id": "S03-2",
+      "section": 3,
+      "paragraph": 1,
+      "expected": "Reduktion ist von bloßem Schmelzen zu unterscheiden: Flüssigwerden erfordert nicht grundsätzlich eine Änderung der chemischen Zusammensetzung.",
+      "feature": "negation",
+      "evidence_quote": "Eisen kommt in vielen Erzen chemisch gebunden vor. Bei wichtigen Eisenerzen liegen Eisenoxide vor. Zur Gewinnung von metallischem Eisen muss der gebundene Sauerstoff entfernt werden. Diese Entfernung ist eine Reduktion. Sie unterscheidet sich vom bloßen Schmelzen: Ein Stoff kann flüssig werden, ohne dass seine chemische Zusammensetzung dadurch grundsätzlich geändert wird."
+    },
+    {
+      "id": "S03-3",
+      "section": 3,
+      "paragraph": 2,
+      "expected": "Korngröße, Zusammensetzung und mechanische Beständigkeit der Einsatzstoffe beeinflussen deren Verhalten im Prozess.",
+      "feature": "joint_scope",
+      "evidence_quote": "Die Vorbereitung des Erzes erleichtert einen gleichmäßigen Anlagenbetrieb. Korngröße, Zusammensetzung und mechanische Beständigkeit der Einsatzstoffe beeinflussen, wie sie sich im Prozess verhalten. Das Material muss transportiert, gelagert und dosiert werden. Dabei entstehen Aufgaben für Fördertechnik, Staubabscheidung und Qualitätskontrolle. Ein Stahlwerk besteht deshalb aus weit mehr als einem Ofen."
+    },
+    {
+      "id": "S04-1",
+      "section": 4,
+      "paragraph": 1,
+      "expected": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen.",
+      "feature": "roles",
+      "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen. Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung. Kohlenmonoxid kann Sauerstoff aus Eisenoxiden aufnehmen. Dabei wird das Eisenoxid reduziert und Kohlenstoffdioxid gebildet."
+    },
+    {
+      "id": "S04-2",
+      "section": 4,
+      "paragraph": 1,
+      "expected": "Im traditionellen Hochofenprozess trägt Koks zur Bereitstellung von Wärme bei und unterstützt die Reduktion.",
+      "feature": "reference",
+      "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen. Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung. Kohlenmonoxid kann Sauerstoff aus Eisenoxiden aufnehmen. Dabei wird das Eisenoxid reduziert und Kohlenstoffdioxid gebildet."
+    },
+    {
+      "id": "S04-3",
+      "section": 4,
+      "paragraph": 2,
+      "expected": "Das entstehende Roheisen enthält deutlich mehr Kohlenstoff als viele gebräuchliche Stähle.",
+      "feature": "comparison",
+      "evidence_quote": "Das entstehende Roheisen enthält deutlich mehr Kohlenstoff als viele gebräuchliche Stähle. Es ist deshalb ein Zwischenprodukt für die weitere Stahlerzeugung. Schlacke bildet eine zweite wichtige Stoffphase. Ihre Zusammensetzung beeinflusst, welche Begleitstoffe aufgenommen werden können. Roheisen und Schlacke werden getrennt behandelt, obwohl beide aus demselben Prozess stammen."
+    },
+    {
+      "id": "S05-1",
+      "section": 5,
+      "paragraph": 1,
+      "expected": "Im Sauerstoffkonverter wird Sauerstoff in das flüssige Metall eingebracht und reagiert unter anderem mit Kohlenstoff.",
+      "feature": "reference",
+      "evidence_quote": "Bei der Stahlerzeugung im Sauerstoffkonverter wird Sauerstoff in das flüssige Metall eingebracht. Er reagiert unter anderem mit Kohlenstoff und weiteren oxidierbaren Bestandteilen. Dadurch lässt sich der Kohlenstoffgehalt gegenüber dem Roheisen vermindern. Der Vorgang wird als Frischen bezeichnet. Die Reaktionen setzen Wärme frei und beeinflussen den Temperaturhaushalt der Schmelze."
+    },
+    {
+      "id": "S05-2",
+      "section": 5,
+      "paragraph": 1,
+      "expected": "Die beschriebenen Reaktionen im Sauerstoffkonverter setzen Wärme frei und beeinflussen den Temperaturhaushalt der Schmelze.",
+      "feature": "reference",
+      "evidence_quote": "Bei der Stahlerzeugung im Sauerstoffkonverter wird Sauerstoff in das flüssige Metall eingebracht. Er reagiert unter anderem mit Kohlenstoff und weiteren oxidierbaren Bestandteilen. Dadurch lässt sich der Kohlenstoffgehalt gegenüber dem Roheisen vermindern. Der Vorgang wird als Frischen bezeichnet. Die Reaktionen setzen Wärme frei und beeinflussen den Temperaturhaushalt der Schmelze."
+    },
+    {
+      "id": "S05-3",
+      "section": 5,
+      "paragraph": 2,
+      "expected": "Schrott kann im beschriebenen Konverterprozess sowohl metallischer Einsatzstoff sein als auch zur Aufnahme von Wärme dienen.",
+      "feature": "possible",
+      "evidence_quote": "Die Zielzusammensetzung hängt von der vorgesehenen Stahlsorte ab. Es wäre deshalb falsch, das Verfahren als vollständige Entfernung aller Begleitelemente zu beschreiben. Manche Elemente sollen begrenzt werden, andere werden später gezielt eingestellt. Schrott kann im Prozess als metallischer Einsatzstoff und zur Aufnahme von Wärme dienen. Seine Menge und Beschaffenheit müssen zum jeweiligen Prozess passen."
+    },
+    {
+      "id": "S06-1",
+      "section": 6,
+      "paragraph": 1,
+      "expected": "Der Elektrolichtbogenofen nutzt elektrische Energie zum Aufschmelzen metallischer Einsatzstoffe.",
+      "feature": "purpose",
+      "evidence_quote": "Ein Elektrolichtbogenofen nutzt elektrische Energie zum Aufschmelzen metallischer Einsatzstoffe. Zwischen Elektroden und Einsatzmaterial beziehungsweise Schmelze entstehen Lichtbögen. Diese übertragen Energie in den Prozess. Schrott ist ein wichtiger Einsatzstoff, aber nicht der einzig mögliche. Auch direktreduziertes Eisen kann eingesetzt werden. Die konkrete Mischung hängt von Anlagenkonzept und Qualitätsziel ab."
+    },
+    {
+      "id": "S06-2",
+      "section": 6,
+      "paragraph": 2,
+      "expected": "Elektrische Energie wird im Ofen in Wärme umgewandelt.",
+      "feature": "condition",
+      "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt. Daraus folgt jedoch nicht, dass der gesamte Herstellungsweg automatisch ohne Treibhausgasemissionen auskommt. Die Herkunft des Stroms, die Herstellung anderer Einsatzstoffe und zusätzliche Prozessschritte beeinflussen die Gesamtbilanz. Eine Aussage über einen einzelnen Ofen muss von einer Aussage über die gesamte Lieferkette getrennt werden."
+    },
+    {
+      "id": "S06-3",
+      "section": 6,
+      "paragraph": 2,
+      "expected": "Stromherkunft, Herstellung anderer Einsatzstoffe und zusätzliche Prozessschritte beeinflussen die Gesamtbilanz des Herstellungswegs.",
+      "feature": "joint_scope",
+      "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt. Daraus folgt jedoch nicht, dass der gesamte Herstellungsweg automatisch ohne Treibhausgasemissionen auskommt. Die Herkunft des Stroms, die Herstellung anderer Einsatzstoffe und zusätzliche Prozessschritte beeinflussen die Gesamtbilanz. Eine Aussage über einen einzelnen Ofen muss von einer Aussage über die gesamte Lieferkette getrennt werden."
+    },
+    {
+      "id": "S07-1",
+      "section": 7,
+      "paragraph": 1,
+      "expected": "Direktreduktion entfernt Sauerstoff aus Eisenoxiden, ohne dass das gesamte Eisen zunächst flüssig sein muss.",
+      "feature": "negation",
+      "evidence_quote": "Bei der Direktreduktion wird Sauerstoff aus Eisenoxiden entfernt, ohne dass das gesamte Eisen zunächst wie im Hochofen flüssig vorliegen muss. Das entstehende direktreduzierte Eisen kann anschließend in einem Elektrolichtbogenofen weiterverarbeitet werden. Reduktion und Einschmelzen bleiben dabei getrennte Aufgaben. Ihre technische Verbindung bildet einen möglichen Weg zur Stahlherstellung."
+    },
+    {
+      "id": "S07-2",
+      "section": 7,
+      "paragraph": 2,
+      "expected": "Kohlenmonoxidhaltige Gase oder Wasserstoff kommen in geeigneten Verfahren als Reduktionsmittel in Betracht.",
+      "feature": "possible",
+      "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht. Wenn Wasserstoff Eisenoxide reduziert, entsteht Wasser. Ob ein solcher Herstellungsweg insgesamt geringe Emissionen erreicht, hängt unter anderem von der Wasserstofferzeugung und der Energieversorgung ab. Die Verwendung des Wortes Wasserstoff allein beantwortet diese Frage nicht."
+    },
+    {
+      "id": "S07-3",
+      "section": 7,
+      "paragraph": 2,
+      "expected": "Wenn Wasserstoff Eisenoxide reduziert, entsteht Wasser.",
+      "feature": "condition",
+      "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht. Wenn Wasserstoff Eisenoxide reduziert, entsteht Wasser. Ob ein solcher Herstellungsweg insgesamt geringe Emissionen erreicht, hängt unter anderem von der Wasserstofferzeugung und der Energieversorgung ab. Die Verwendung des Wortes Wasserstoff allein beantwortet diese Frage nicht."
+    },
+    {
+      "id": "S08-1",
+      "section": 8,
+      "paragraph": 1,
+      "expected": "Sekundärmetallurgie dient nach der eigentlichen Stahlerzeugung zur genaueren Einstellung von Zusammensetzung, Temperatur und Reinheit der Schmelze.",
+      "feature": "reference",
+      "evidence_quote": "Nach der eigentlichen Stahlerzeugung kann die Schmelze außerhalb des Hauptofens weiterbehandelt werden. Diese Sekundärmetallurgie dient unter anderem dazu, Zusammensetzung, Temperatur und Reinheit genauer einzustellen. Legierungsmittel werden dosiert zugegeben. Rühren unterstützt die Durchmischung und kann Unterschiede innerhalb der Schmelze verringern. Die genaue Wirkung hängt vom verwendeten Verfahren ab."
+    },
+    {
+      "id": "S08-2",
+      "section": 8,
+      "paragraph": 1,
+      "expected": "Rühren unterstützt die Durchmischung und kann Unterschiede innerhalb der Schmelze verringern.",
+      "feature": "possible",
+      "evidence_quote": "Nach der eigentlichen Stahlerzeugung kann die Schmelze außerhalb des Hauptofens weiterbehandelt werden. Diese Sekundärmetallurgie dient unter anderem dazu, Zusammensetzung, Temperatur und Reinheit genauer einzustellen. Legierungsmittel werden dosiert zugegeben. Rühren unterstützt die Durchmischung und kann Unterschiede innerhalb der Schmelze verringern. Die genaue Wirkung hängt vom verwendeten Verfahren ab."
+    },
+    {
+      "id": "S08-3",
+      "section": 8,
+      "paragraph": 3,
+      "expected": "Eine dokumentierte Charge ermöglicht die Zuordnung von Messwerten, Proben und Produkten, ersetzt jedoch keine Prüfung.",
+      "feature": "negation",
+      "evidence_quote": "Die Prozessdaten verbinden eine Schmelze mit ihrer weiteren Verarbeitung. Eine dokumentierte Charge ermöglicht es, Messwerte, Proben und Produkte einander zuzuordnen. Diese Zuordnung ist besonders hilfreich, wenn später Auffälligkeiten untersucht werden. Sie stellt einen nachvollziehbaren Zusammenhang her, ersetzt aber keine Prüfung. Ein vollständig ausgefülltes Dokument macht eine fehlerhafte Probe nicht automatisch fehlerfrei; eine fehlende Dokumentation erschwert dagegen die Bewertung eines möglicherweise geeigneten Produkts."
+    },
+    {
+      "id": "S09-1",
+      "section": 9,
+      "paragraph": 1,
+      "expected": "Die örtlichen Abkühlbedingungen beeinflussen den Fortschritt der Erstarrung beim Gießen.",
+      "feature": "reference",
+      "evidence_quote": "Beim Gießen wird flüssiger Stahl in eine Form oder in eine kontinuierlich arbeitende Gießanlage überführt. Während der Erstarrung entsteht ein festes Gefüge. Wärme muss aus dem Metall abgeführt werden. Die örtlichen Abkühlbedingungen beeinflussen, wie die Erstarrung voranschreitet. Eine äußerlich erstarrte Oberfläche bedeutet nicht, dass auch das gesamte Innere bereits fest ist."
+    },
+    {
+      "id": "S09-2",
+      "section": 9,
+      "paragraph": 2,
+      "expected": "Beim Stranggießen entsteht ein fortlaufender Strang, der später in Abschnitte geteilt wird.",
+      "feature": "sequence",
+      "evidence_quote": "Beim Stranggießen entsteht ein fortlaufender Strang, der später in Abschnitte geteilt wird. Brammen dienen beispielsweise als Ausgangsformen für flache Walzprodukte. Andere Querschnitte werden für Langprodukte weiterverarbeitet. Die gegossene Form ist damit ein Zwischenzustand und noch nicht zwangsläufig das fertige Bauteil."
+    },
+    {
+      "id": "S09-3",
+      "section": 9,
+      "paragraph": 2,
+      "expected": "Brammen dienen beispielsweise als Ausgangsformen für flache Walzprodukte.",
+      "feature": "purpose",
+      "evidence_quote": "Beim Stranggießen entsteht ein fortlaufender Strang, der später in Abschnitte geteilt wird. Brammen dienen beispielsweise als Ausgangsformen für flache Walzprodukte. Andere Querschnitte werden für Langprodukte weiterverarbeitet. Die gegossene Form ist damit ein Zwischenzustand und noch nicht zwangsläufig das fertige Bauteil."
+    },
+    {
+      "id": "S10-1",
+      "section": 10,
+      "paragraph": 1,
+      "expected": "Beim Walzen wird Metall zwischen sich drehenden Walzen plastisch verformt.",
+      "feature": "roles",
+      "evidence_quote": "Beim Walzen wird Metall zwischen sich drehenden Walzen plastisch verformt. Seine Abmessungen verändern sich, während das Material im Wesentlichen zusammenhängend bleibt. Warmwalzen erfolgt bei erhöhten Temperaturen. Der Werkstoff lässt sich unter diesen Bedingungen häufig mit geringeren Umformkräften bearbeiten als im kalten Zustand. Die genaue Temperaturführung richtet sich nach Produkt und Stahlsorte."
+    },
+    {
+      "id": "S10-2",
+      "section": 10,
+      "paragraph": 1,
+      "expected": "Beim Warmwalzen lässt sich der Werkstoff bei erhöhten Temperaturen häufig mit geringeren Umformkräften bearbeiten als im kalten Zustand.",
+      "feature": "comparison",
+      "evidence_quote": "Beim Walzen wird Metall zwischen sich drehenden Walzen plastisch verformt. Seine Abmessungen verändern sich, während das Material im Wesentlichen zusammenhängend bleibt. Warmwalzen erfolgt bei erhöhten Temperaturen. Der Werkstoff lässt sich unter diesen Bedingungen häufig mit geringeren Umformkräften bearbeiten als im kalten Zustand. Die genaue Temperaturführung richtet sich nach Produkt und Stahlsorte."
+    },
+    {
+      "id": "S10-3",
+      "section": 10,
+      "paragraph": 3,
+      "expected": "An heißen Stahloberflächen kann Zunder entstehen; dieser besteht aus Oxidationsprodukten und ist nicht die metallische Grundsubstanz.",
+      "feature": "identity",
+      "evidence_quote": "An heißen Stahloberflächen kann sich Zunder bilden. Zunder besteht aus Oxidationsprodukten und ist nicht mit der metallischen Grundsubstanz gleichzusetzen. Seine Entfernung kann für nachfolgende Arbeitsschritte wichtig sein. Ein warmgewalztes Produkt besitzt zudem andere Oberflächenmerkmale als ein später kaltgewalztes Produkt. Diese Unterschiede sind nicht automatisch Fehler, sondern zunächst Merkmale unterschiedlicher Herstellungszustände. Welche Oberfläche geeignet ist, ergibt sich aus der vorgesehenen Verwendung und den vereinbarten Anforderungen."
+    },
+    {
+      "id": "S11-1",
+      "section": 11,
+      "paragraph": 1,
+      "expected": "Bei Kaltumformung findet keine fortlaufende Rekristallisation wie bei entsprechender Warmumformung statt; exakt Raumtemperatur ist nicht notwendig.",
+      "feature": "negation",
+      "evidence_quote": "Bei der Kaltumformung wird Stahl unter Bedingungen verformt, bei denen keine fortlaufende Rekristallisation wie bei einer entsprechenden Warmumformung stattfindet. Das muss im technischen Sprachgebrauch nicht bedeuten, dass das Werkstück exakt Raumtemperatur besitzt. Der Begriff beschreibt den Umformzustand im Verhältnis zum Werkstoffverhalten. Temperaturangaben bleiben deshalb wichtiger als eine rein alltägliche Deutung des Wortes kalt."
+    },
+    {
+      "id": "S11-2",
+      "section": 11,
+      "paragraph": 2,
+      "expected": "Kaltwalzen kann Maßhaltigkeit und Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+      "feature": "possible",
+      "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen. Die Umformung verändert außerdem das Gefüge und führt häufig zu einer Verfestigung. Dabei kann die verbleibende Umformbarkeit abnehmen. Soll das Material anschließend weiter stark verformt werden, kann eine geeignete Wärmebehandlung erforderlich sein. Eine solche Behandlung ist ein eigener Prozessschritt."
+    },
+    {
+      "id": "S11-3",
+      "section": 11,
+      "paragraph": 3,
+      "expected": "Die endgültige Geometrie hängt sowohl von der Werkzeugbewegung während der Belastung als auch vom Verhalten des Werkstücks nach dem Umformen ab.",
+      "feature": "conjunction",
+      "evidence_quote": "Ein kaltverfestigtes Bauteil ist nicht deshalb automatisch für jede hohe Belastung geeignet. Form, Kerben, Belastungsrichtung und Werkstoffzustand müssen gemeinsam betrachtet werden. Auch Rückfederung ist bei der Fertigung zu berücksichtigen. Nach dem Entlasten kann ein Teil der Verformung zurückgehen. Die endgültige Geometrie hängt deshalb nicht nur von der Werkzeugbewegung während der Belastung ab, sondern auch vom Verhalten des Werkstücks nach dem Umformen."
+    },
+    {
+      "id": "S12-1",
+      "section": 12,
+      "paragraph": 2,
+      "expected": "Zementit ist eine Eisenkarbidphase.",
+      "feature": "classification",
+      "evidence_quote": "Ferrit und Austenit sind unterschiedliche Erscheinungsformen des eisenbasierten Kristallgitters. Zementit ist eine Eisenkarbidphase. Perlit beschreibt ein Gefügebestandteil mit lamellenartig angeordnetem Ferrit und Zementit. Diese Begriffe liegen auf unterschiedlichen Beschreibungsebenen. Perlit ist daher nicht einfach ein anderer Name für reines Eisen. Martensit kann bei geeigneter Zusammensetzung und rascher Abkühlung aus Austenit entstehen."
+    },
+    {
+      "id": "S12-2",
+      "section": 12,
+      "paragraph": 2,
+      "expected": "Perlit ist ein Gefügebestandteil mit lamellenartig angeordnetem Ferrit und Zementit.",
+      "feature": "structure",
+      "evidence_quote": "Ferrit und Austenit sind unterschiedliche Erscheinungsformen des eisenbasierten Kristallgitters. Zementit ist eine Eisenkarbidphase. Perlit beschreibt ein Gefügebestandteil mit lamellenartig angeordnetem Ferrit und Zementit. Diese Begriffe liegen auf unterschiedlichen Beschreibungsebenen. Perlit ist daher nicht einfach ein anderer Name für reines Eisen. Martensit kann bei geeigneter Zusammensetzung und rascher Abkühlung aus Austenit entstehen."
+    },
+    {
+      "id": "S12-3",
+      "section": 12,
+      "paragraph": 2,
+      "expected": "Martensit kann bei geeigneter Zusammensetzung und rascher Abkühlung aus Austenit entstehen.",
+      "feature": "condition",
+      "evidence_quote": "Ferrit und Austenit sind unterschiedliche Erscheinungsformen des eisenbasierten Kristallgitters. Zementit ist eine Eisenkarbidphase. Perlit beschreibt ein Gefügebestandteil mit lamellenartig angeordnetem Ferrit und Zementit. Diese Begriffe liegen auf unterschiedlichen Beschreibungsebenen. Perlit ist daher nicht einfach ein anderer Name für reines Eisen. Martensit kann bei geeigneter Zusammensetzung und rascher Abkühlung aus Austenit entstehen."
+    },
+    {
+      "id": "S13-1",
+      "section": 13,
+      "paragraph": 1,
+      "expected": "Beim Härten geeigneter Stähle hängen erforderliche Temperatur und Abkühlung jeweils von der Zusammensetzung und vom Bauteil ab.",
+      "feature": "reference",
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab. Ein universeller Ablauf für sämtliche Stähle existiert nicht."
+    },
+    {
+      "id": "S13-2",
+      "section": 13,
+      "paragraph": 2,
+      "expected": "Das Abschreckmedium beeinflusst die Wärmeabfuhr.",
+      "feature": "roles",
+      "evidence_quote": "Das Abschreckmedium beeinflusst die Wärmeabfuhr. Wasser, Öl oder Gase können in unterschiedlichen technischen Verfahren eingesetzt werden. Diese Nennung bedeutet nicht, dass alle Medien für jedes Werkstück austauschbar sind. Abkühlgeschwindigkeit, Geometrie und Materialzustand müssen zueinander passen. Die Oberfläche und das Innere eines großen Querschnitts können unterschiedlich schnell abkühlen."
+    },
+    {
+      "id": "S13-3",
+      "section": 13,
+      "paragraph": 3,
+      "expected": "Nach dem Härten sind hohe Härte, innere Spannungen, geringe Zähigkeit, Verzug oder Rissbildung möglich, aber nicht garantiert.",
+      "feature": "possible",
+      "evidence_quote": "Nach dem Härten können hohe Härte, innere Spannungen und eine geringe Zähigkeit gemeinsam auftreten. Auch Verzug oder Rissbildung sind mögliche Probleme. Ob sie tatsächlich entstehen, ist eine Frage des konkreten Prozesses. Die gewünschte Eigenschaft darf daher nicht isoliert betrachtet werden. Ein hartes Bauteil kann unter einer bestimmten Beanspruchung ungeeignet sein, wenn es zu spröde reagiert. Härte bezeichnet den Widerstand gegen örtliches Eindringen; sie ist nicht dasselbe wie allgemeine Belastbarkeit."
+    },
+    {
+      "id": "S14-1",
+      "section": 14,
+      "paragraph": 1,
+      "expected": "Bei vielen gehärteten Stählen folgt Anlassen auf Abschrecken.",
+      "feature": "condition",
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab. Das Anlassen ist deshalb keine bloße Wiederholung des Härtens."
+    },
+    {
+      "id": "S14-2",
+      "section": 14,
+      "paragraph": 1,
+      "expected": "Die Wirkung des Anlassens hängt im beschriebenen Kontext vieler gehärteter Stähle von Temperatur, Dauer und Stahlsorte ab.",
+      "feature": "reference",
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab. Das Anlassen ist deshalb keine bloße Wiederholung des Härtens."
+    },
+    {
+      "id": "S14-3",
+      "section": 14,
+      "paragraph": 3,
+      "expected": "Starke lokale Erwärmung beim Fügen kann den zuvor durch Wärmebehandlung eingestellten Zustand verändern.",
+      "feature": "possible",
+      "evidence_quote": "Wärmebehandlungen können auch während einer späteren Fertigung unbeabsichtigt beeinflusst werden. Eine starke lokale Erwärmung beim Fügen verändert möglicherweise den zuvor eingestellten Zustand. Deshalb ist die Reihenfolge der Bearbeitungsschritte wichtig. Ein Werkstoff besitzt nicht unabhängig von seiner gesamten Behandlungsgeschichte immer dieselben Eigenschaften. Bei einer Reparatur zählt auch, was bereits mit dem Bauteil geschehen ist. Die vorhandene Dokumentation hilft dabei, geeignete Maßnahmen zu planen und ungeeignete Kombinationen zu vermeiden."
+    },
+    {
+      "id": "S15-1",
+      "section": 15,
+      "paragraph": 1,
+      "expected": "Die Wirkung von Legierungselementen hängt von Menge, Zusammensetzung und Gefüge ab.",
+      "feature": "joint_scope",
+      "evidence_quote": "Legierungselemente werden gezielt eingesetzt, um bestimmte Eigenschaften zu beeinflussen. Ihre Wirkung lässt sich jedoch nicht unabhängig von Menge, Zusammensetzung und Gefüge beschreiben. Ein Element kann in verschiedenen Stahlsorten unterschiedliche Aufgaben erfüllen. Die Anwesenheit eines Elements allein erlaubt daher keine vollständige Vorhersage des Bauteilverhaltens."
+    },
+    {
+      "id": "S15-2",
+      "section": 15,
+      "paragraph": 2,
+      "expected": "Nickel kann Austenit stabilisieren.",
+      "feature": "possible",
+      "evidence_quote": "Chrom ist für die Passivierung nichtrostender Stähle besonders wichtig. Nickel kann Austenit stabilisieren. Molybdän wird in bestimmten nichtrostenden Stählen eingesetzt, um die Beständigkeit gegen bestimmte Formen örtlicher Korrosion zu verbessern. Diese Aussagen betreffen unterschiedliche Zusammenhänge. Sie bedeuten nicht, dass jedes dieser Elemente in jedem Stahl enthalten sein muss oder dass alle Wirkungen unter sämtlichen Bedingungen auftreten."
+    },
+    {
+      "id": "S15-3",
+      "section": 15,
+      "paragraph": 2,
+      "expected": "Molybdän wird in bestimmten nichtrostenden Stählen zur Verbesserung der Beständigkeit gegen bestimmte Formen örtlicher Korrosion eingesetzt.",
+      "feature": "condition",
+      "evidence_quote": "Chrom ist für die Passivierung nichtrostender Stähle besonders wichtig. Nickel kann Austenit stabilisieren. Molybdän wird in bestimmten nichtrostenden Stählen eingesetzt, um die Beständigkeit gegen bestimmte Formen örtlicher Korrosion zu verbessern. Diese Aussagen betreffen unterschiedliche Zusammenhänge. Sie bedeuten nicht, dass jedes dieser Elemente in jedem Stahl enthalten sein muss oder dass alle Wirkungen unter sämtlichen Bedingungen auftreten."
+    },
+    {
+      "id": "S16-1",
+      "section": 16,
+      "paragraph": 1,
+      "expected": "Nichtrostende Stähle enthalten mindestens 10,5 Massenprozent Chrom.",
+      "feature": "quantity",
+      "evidence_quote": "Nichtrostende Stähle enthalten mindestens 10,5 Massenprozent Chrom. Eine chromreiche Passivschicht auf ihrer Oberfläche trägt zur Korrosionsbeständigkeit bei. Diese dünne Schicht unterscheidet sich von einer nachträglich aufgebrachten Lackschicht. Unter geeigneten Bedingungen kann sie sich nach einer Beschädigung erneut bilden. Dafür sind unter anderem die Umgebung und der Zustand der Oberfläche wichtig."
+    },
+    {
+      "id": "S16-2",
+      "section": 16,
+      "paragraph": 1,
+      "expected": "Die chromreiche Passivschicht auf nichtrostenden Stählen trägt zur Korrosionsbeständigkeit bei und kann sich nach Beschädigung unter geeigneten Bedingungen neu bilden.",
+      "feature": "reference",
+      "evidence_quote": "Nichtrostende Stähle enthalten mindestens 10,5 Massenprozent Chrom. Eine chromreiche Passivschicht auf ihrer Oberfläche trägt zur Korrosionsbeständigkeit bei. Diese dünne Schicht unterscheidet sich von einer nachträglich aufgebrachten Lackschicht. Unter geeigneten Bedingungen kann sie sich nach einer Beschädigung erneut bilden. Dafür sind unter anderem die Umgebung und der Zustand der Oberfläche wichtig."
+    },
+    {
+      "id": "S16-3",
+      "section": 16,
+      "paragraph": 3,
+      "expected": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+      "feature": "conjunction",
+      "evidence_quote": "Austenitische, ferritische, martensitische und Duplexstähle unterscheiden sich in ihrem Gefüge. Duplexstähle besitzen ferritische und austenitische Gefügeanteile. Nicht alle nichtrostenden Stähle zeigen dasselbe magnetische Verhalten. Eine einfache Magnetprobe ersetzt deshalb keine Werkstoffanalyse. Ebenso belegt ein glänzendes Aussehen nicht automatisch eine bestimmte Zusammensetzung. Für die Auswahl eines Werkstoffs sind die konkrete Sorte, der Lieferzustand und die vorgesehenen Einsatzbedingungen maßgeblich. Oberflächenpflege kann wichtig bleiben, obwohl das Material als korrosionsbeständig bezeichnet wird."
+    },
+    {
+      "id": "S17-1",
+      "section": 17,
+      "paragraph": 1,
+      "expected": "Bei vielen gewöhnlichen Stählen begünstigen Wasser und Sauerstoff die Rostbildung.",
+      "feature": "condition",
+      "evidence_quote": "Korrosion beschreibt eine Wechselwirkung zwischen einem Werkstoff und seiner Umgebung, die zu einer Veränderung des Werkstoffs führen kann. Bei vielen gewöhnlichen Stählen begünstigen Wasser und Sauerstoff die Bildung von Rost. Salze können das Verhalten zusätzlich beeinflussen. Trockenheit, Temperatur und die Zusammensetzung des umgebenden Mediums spielen ebenfalls eine Rolle."
+    },
+    {
+      "id": "S17-2",
+      "section": 17,
+      "paragraph": 2,
+      "expected": "Volumen und Haftung der Korrosionsprodukte können die Funktion eines Bauteils beeinträchtigen.",
+      "feature": "reference",
+      "evidence_quote": "Rost ist nicht einfach unverändertes Eisen mit anderer Farbe. Es entstehen Korrosionsprodukte. Deren Volumen und Haftung können die Funktion eines Bauteils beeinträchtigen. An einer beweglichen Verbindung können Ablagerungen beispielsweise die Bewegung erschweren. Bei einem tragenden Querschnitt ist dagegen unter anderem der Verlust von Material relevant. Die Folgen hängen somit auch von der Aufgabe des Bauteils ab."
+    },
+    {
+      "id": "S17-3",
+      "section": 17,
+      "paragraph": 2,
+      "expected": "An einer beweglichen Verbindung können Ablagerungen die Bewegung erschweren.",
+      "feature": "condition",
+      "evidence_quote": "Rost ist nicht einfach unverändertes Eisen mit anderer Farbe. Es entstehen Korrosionsprodukte. Deren Volumen und Haftung können die Funktion eines Bauteils beeinträchtigen. An einer beweglichen Verbindung können Ablagerungen beispielsweise die Bewegung erschweren. Bei einem tragenden Querschnitt ist dagegen unter anderem der Verlust von Material relevant. Die Folgen hängen somit auch von der Aufgabe des Bauteils ab."
+    },
+    {
+      "id": "S18-1",
+      "section": 18,
+      "paragraph": 1,
+      "expected": "Die Wirksamkeit der beschriebenen Lackschicht hängt unter anderem von Untergrundvorbereitung, Schichtaufbau und Beanspruchung ab.",
+      "feature": "reference",
+      "evidence_quote": "Beschichtungen können Stahl von seiner Umgebung trennen. Lacke bilden dabei eine zusätzliche Schicht auf der Oberfläche. Ihre Wirksamkeit hängt unter anderem von Untergrundvorbereitung, Schichtaufbau und Beanspruchung ab. Eine beschädigte Beschichtung schützt an der Schadstelle möglicherweise nicht mehr ausreichend. Deshalb gehören Kontrolle und gegebenenfalls Instandsetzung zum Schutzkonzept."
+    },
+    {
+      "id": "S18-2",
+      "section": 18,
+      "paragraph": 2,
+      "expected": "Die Zinkschicht beim Verzinken bietet neben der Barrierewirkung unter geeigneten Bedingungen elektrochemischen Schutz.",
+      "feature": "reference",
+      "evidence_quote": "Beim Verzinken erhält Stahl eine Zinkschicht. Diese bietet neben einer Barrierewirkung unter geeigneten Bedingungen auch elektrochemischen Schutz. Zink und Stahl bleiben unterschiedliche Werkstoffe. Eine verzinkte Oberfläche ist außerdem nicht mit einer Passivschicht eines nichtrostenden Stahls gleichzusetzen. Beide können Korrosion begrenzen, beruhen aber auf unterschiedlichen Materialsystemen."
+    },
+    {
+      "id": "S18-3",
+      "section": 18,
+      "paragraph": 3,
+      "expected": "Schwer zugängliche Spalten können Wartung und Reinigung erschweren.",
+      "feature": "possible",
+      "evidence_quote": "Konstruktive Gestaltung ergänzt den Oberflächenschutz. Wenn Wasser leicht ablaufen kann, entstehen weniger lang anhaltend feuchte Bereiche. Schwer zugängliche Spalten können Wartung und Reinigung erschweren. Schutz beginnt deshalb bereits bei der Planung der Form und der Verbindungen. Eine zusätzliche Beschichtung allein löst nicht jedes konstruktive Problem. Auch bei einer Reparatur sollten Ursache und Umgebung betrachtet werden, damit eine erneuerte Oberfläche nicht nur kurzfristig gut aussieht, sondern ihre Aufgabe dauerhaft erfüllen kann."
+    },
+    {
+      "id": "S19-1",
+      "section": 19,
+      "paragraph": 1,
+      "expected": "Die Geometrie eines Bauteils beeinflusst seine Verformung unter Belastung.",
+      "feature": "owner",
+      "evidence_quote": "Festigkeit, Steifigkeit, Härte und Zähigkeit beschreiben unterschiedliche Eigenschaften. Festigkeit betrifft den Widerstand gegen bestimmte Formen mechanischer Beanspruchung. Steifigkeit beschreibt, wie stark sich ein Körper unter einer Belastung verformt. Bei einem Bauteil beeinflusst auch die Geometrie diese Verformung. Ein dickerer Querschnitt kann deshalb ein anderes Verhalten zeigen, obwohl dieselbe Stahlsorte verwendet wird."
+    },
+    {
+      "id": "S19-2",
+      "section": 19,
+      "paragraph": 2,
+      "expected": "Zähigkeit beschreibt Energieaufnahme vor einem Bruch; ein hoher Härtewert garantiert keine hohe Zähigkeit.",
+      "feature": "negation",
+      "evidence_quote": "Härte wird mit geeigneten Prüfverfahren durch örtliche Beanspruchung bestimmt. Zähigkeit beschreibt dagegen die Fähigkeit, Energie aufzunehmen, bevor ein Bruch eintritt. Ein hoher Härtewert garantiert keine hohe Zähigkeit. Auch zwei Proben mit ähnlicher Festigkeit können sich unter schlagartiger Belastung unterschiedlich verhalten. Die Eigenschaften dürfen daher nicht als austauschbare Wörter behandelt werden."
+    },
+    {
+      "id": "S19-3",
+      "section": 19,
+      "paragraph": 3,
+      "expected": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen.",
+      "feature": "possible",
+      "evidence_quote": "Im Zugversuch wird eine Probe kontrolliert belastet und ihre Verformung gemessen. Aus dem Verlauf lassen sich charakteristische Kennwerte bestimmen. Diese gelten für definierte Prüfbedingungen und Proben. Der Übertrag auf ein reales Bauteil benötigt zusätzliche Betrachtungen. Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen. Ein einzelner Zahlenwert ist somit eine wichtige Information, aber keine vollständige Beschreibung aller möglichen Einsatzfälle."
+    },
+    {
+      "id": "S20-1",
+      "section": 20,
+      "paragraph": 1,
+      "expected": "Wiederholte Belastung kann ein Bauteil schädigen, obwohl eine einzelne Belastung noch keinen sichtbaren Bruch verursacht.",
+      "feature": "condition",
+      "evidence_quote": "Ein Bauteil kann durch wiederholte Belastung geschädigt werden, obwohl eine einzelne Belastung noch keinen sichtbaren Bruch verursacht. Dieser Zusammenhang wird bei der Werkstoffermüdung betrachtet. Entscheidend sind unter anderem Lastwechsel, Spannungshöhe, Oberflächenzustand und Form. Eine rein statische Betrachtung reicht für solche Einsatzfälle nicht aus."
+    },
+    {
+      "id": "S20-2",
+      "section": 20,
+      "paragraph": 2,
+      "expected": "Kerben oder ungünstige Übergänge können örtliche Spannungen erhöhen; jede Kerbe führt deshalb nicht zwangsläufig sofort zum Bruch.",
+      "feature": "negation",
+      "evidence_quote": "Risse können an besonders beanspruchten Stellen beginnen und weiterwachsen. Kerben oder ungünstige Übergänge können örtliche Spannungen erhöhen. Das bedeutet jedoch nicht, dass jede Kerbe zwangsläufig sofort zu einem Bruch führt. Die Wirkung hängt von Geometrie, Material und Belastung ab. Bei einer Bewertung müssen diese Zusammenhänge gemeinsam untersucht werden."
+    },
+    {
+      "id": "S20-3",
+      "section": 20,
+      "paragraph": 3,
+      "expected": "Ein Prüfverfahren nur für die sichtbare Oberfläche beantwortet nicht automatisch jede Frage über das Innere.",
+      "feature": "negation",
+      "evidence_quote": "Eine regelmäßige Kontrolle kann helfen, Veränderungen rechtzeitig zu erkennen. Sie muss aber zur erwarteten Schadensart passen. Ein Verfahren, das nur die sichtbare Oberfläche erfasst, beantwortet nicht automatisch jede Frage über das Innere. Auch die zeitlichen Abstände der Prüfungen sind Teil des Konzepts. Bei einer Reparatur ist wichtig, die Entstehungsursache zu verstehen. Das bloße Entfernen einer sichtbaren Rissspitze wäre keine allgemeine Lösung für alle Ermüdungsprobleme. Geeignete Maßnahmen ergeben sich aus einer fachlichen Bewertung des gesamten Bauteils."
+    },
+    {
+      "id": "S21-1",
+      "section": 21,
+      "paragraph": 1,
+      "expected": "Stahl leitet Wärme und dehnt sich bei Erwärmung im üblichen technischen Temperaturbereich im Allgemeinen aus.",
+      "feature": "condition",
+      "evidence_quote": "Stahl leitet Wärme und dehnt sich bei Erwärmung im üblichen technischen Temperaturbereich im Allgemeinen aus. Die Größenordnung dieser Effekte hängt von der jeweiligen Sorte und der Temperatur ab. Unterschiedliche Werkstoffe in einer gemeinsamen Konstruktion können sich verschieden stark ausdehnen. Dadurch können zusätzliche Beanspruchungen entstehen, wenn die Bewegung behindert wird."
+    },
+    {
+      "id": "S21-2",
+      "section": 21,
+      "paragraph": 1,
+      "expected": "Unterschiedliche Ausdehnung verschiedener Werkstoffe in einer Konstruktion kann bei behinderter Bewegung zusätzliche Beanspruchungen erzeugen.",
+      "feature": "condition",
+      "evidence_quote": "Stahl leitet Wärme und dehnt sich bei Erwärmung im üblichen technischen Temperaturbereich im Allgemeinen aus. Die Größenordnung dieser Effekte hängt von der jeweiligen Sorte und der Temperatur ab. Unterschiedliche Werkstoffe in einer gemeinsamen Konstruktion können sich verschieden stark ausdehnen. Dadurch können zusätzliche Beanspruchungen entstehen, wenn die Bewegung behindert wird."
+    },
+    {
+      "id": "S21-3",
+      "section": 21,
+      "paragraph": 2,
+      "expected": "Ein Stahlbauteil kann Tragfähigkeit verlieren, bevor es schmilzt.",
+      "feature": "sequence",
+      "evidence_quote": "Bei höheren Temperaturen verändern sich mechanische Eigenschaften. Ein Stahlbauteil kann an Tragfähigkeit verlieren, bevor es schmilzt. Die Aussage, Stahl sei nicht brennbar, genügt deshalb nicht zur Beurteilung einer Konstruktion im Brandfall. Die Wärmebeanspruchung, die Dauer und der Zustand der Konstruktion müssen berücksichtigt werden. Ein Werkstoff und ein vollständiges Bauwerk sind unterschiedliche Betrachtungsebenen."
+    },
+    {
+      "id": "S22-1",
+      "section": 22,
+      "paragraph": 1,
+      "expected": "Schweißen kann Stahlbauteile dauerhaft verbinden.",
+      "feature": "possible",
+      "evidence_quote": "Schweißen kann Stahlbauteile dauerhaft verbinden. Bei vielen Schweißverfahren wird ein Bereich lokal aufgeschmolzen. Die entstehende Schweißnaht und die angrenzende Wärmeeinflusszone können andere Eigenschaften besitzen als der weiter entfernte Grundwerkstoff. Dieser Unterschied entsteht durch den örtlichen Temperaturverlauf und gegebenenfalls durch Zusatzwerkstoffe."
+    },
+    {
+      "id": "S22-2",
+      "section": 22,
+      "paragraph": 2,
+      "expected": "Die Schweißeignung hängt von Stahlsorte, Zustand und vorgesehenen Bedingungen ab.",
+      "feature": "joint_scope",
+      "evidence_quote": "Die Schweißeignung hängt von der Stahlsorte, dem Zustand und den vorgesehenen Bedingungen ab. Eine grundsätzliche Möglichkeit zum Schweißen ist keine Zusage, dass jedes Verfahren ohne Anpassung geeignet ist. Vorbereitung, Wärmeführung und Prüfung müssen zur Aufgabe passen. Auch Verzug und verbleibende Spannungen können bei der Planung eine Rolle spielen."
+    },
+    {
+      "id": "S22-3",
+      "section": 22,
+      "paragraph": 3,
+      "expected": "Eine lösbare Verbindung kann Wartung oder spätere Wiederverwendung erleichtern.",
+      "feature": "possible",
+      "evidence_quote": "Schrauben, Nieten und andere Verbindungsmittel bieten weitere Möglichkeiten. Eine lösbare Verbindung erleichtert unter Umständen Wartung oder spätere Wiederverwendung. Eine geschweißte Verbindung kann dagegen andere konstruktive Vorteile besitzen. Welche Lösung sinnvoll ist, hängt von den Anforderungen ab. Die Entscheidung lässt sich nicht allein aus dem Werkstoffnamen ableiten. Verbindung, Bauteil und Belastung bilden gemeinsam ein System. Eine fehlerfreie Einzelkomponente garantiert noch keine fehlerfreie Gesamtverbindung, wenn beispielsweise die Anordnung oder Montage ungeeignet ist."
+    },
+    {
+      "id": "S23-1",
+      "section": 23,
+      "paragraph": 1,
+      "expected": "Beim Drehen, Fräsen oder Bohren wird Material in Form von Spänen entfernt.",
+      "feature": "roles",
+      "evidence_quote": "Beim Drehen, Fräsen oder Bohren wird Material in Form von Spänen entfernt. Werkzeug und Werkstück werden dabei mechanisch und thermisch beansprucht. Die Bearbeitbarkeit verschiedener Stähle unterscheidet sich. Härte, Gefüge und Zusammensetzung beeinflussen den Prozess, ebenso Werkzeuggeometrie und die gewählten Bearbeitungsbedingungen."
+    },
+    {
+      "id": "S23-2",
+      "section": 23,
+      "paragraph": 2,
+      "expected": "Kühlschmierstoffe können Wärme abführen, Reibung beeinflussen und den Abtransport von Spänen unterstützen.",
+      "feature": "possible",
+      "evidence_quote": "Kühlschmierstoffe können Wärme abführen, Reibung beeinflussen und den Abtransport von Spänen unterstützen. Daraus folgt nicht, dass jede Bearbeitung denselben Kühlschmierstoff benötigt. Verfahren und Werkstoff bestimmen, welche Unterstützung geeignet ist. Auch eine trockene Bearbeitung kann für bestimmte Aufgaben vorgesehen sein. Allgemeine Aussagen müssen deshalb ihren Geltungsbereich behalten."
+    },
+    {
+      "id": "S23-3",
+      "section": 23,
+      "paragraph": 3,
+      "expected": "Messungen ergänzen die Sichtprüfung.",
+      "feature": "roles",
+      "evidence_quote": "Die bearbeitete Oberfläche erfüllt oft eine technische Funktion. Rauheit, Maß und Form können beispielsweise für Dichtungen oder bewegliche Passungen wichtig sein. Eine optisch glatte Fläche ist nicht automatisch innerhalb der erforderlichen Toleranz. Messungen ergänzen die Sichtprüfung. Nach der Bearbeitung können Reinigung und Schutz vor Korrosion notwendig sein. Die Fertigung endet daher nicht immer mit dem letzten Span. Verpackung, Kennzeichnung und geeignete Lagerung helfen, den erreichten Zustand bis zur weiteren Verwendung zu erhalten."
+    },
+    {
+      "id": "S24-1",
+      "section": 24,
+      "paragraph": 1,
+      "expected": "Chemische Analyse untersucht Zusammensetzung, Zugversuch liefert mechanische Kennwerte und Härteprüfung bewertet Widerstand gegen das Eindringen eines Prüfkörpers.",
+      "feature": "conjunction",
+      "evidence_quote": "Werkstoffprüfungen beantworten jeweils bestimmte Fragen. Eine chemische Analyse untersucht die Zusammensetzung. Ein Zugversuch liefert mechanische Kennwerte. Eine Härteprüfung bewertet den Widerstand gegen das Eindringen eines Prüfkörpers. Diese Verfahren ergänzen einander, liefern aber keine identischen Informationen. Ein guter Wert in einer Prüfung ersetzt daher nicht automatisch alle anderen erforderlichen Nachweise."
+    },
+    {
+      "id": "S24-2",
+      "section": 24,
+      "paragraph": 2,
+      "expected": "Die Aussagekraft zerstörungsfreier Prüfung hängt von Geometrie, Zugänglichkeit, Fehlerart und Durchführung ab; kein Verfahren erkennt immer jeden Fehler.",
+      "feature": "negation",
+      "evidence_quote": "Zerstörungsfreie Prüfverfahren können Auffälligkeiten erkennen, ohne das Bauteil für die Prüfung vollständig zu zerstören. Ultraschallprüfung und Oberflächenverfahren haben unterschiedliche Einsatzbereiche und Grenzen. Die Aussagekraft hängt von Geometrie, Zugänglichkeit, Fehlerart und Durchführung ab. Kein Verfahren erkennt unter allen Bedingungen jeden denkbaren Fehler."
+    },
+    {
+      "id": "S24-3",
+      "section": 24,
+      "paragraph": 3,
+      "expected": "Rückverfolgbarkeit verbindet ein Produkt mit seiner dokumentierten Herstellung und Prüfung.",
+      "feature": "roles",
+      "evidence_quote": "Rückverfolgbarkeit verbindet ein Produkt mit seiner dokumentierten Herstellung und Prüfung. Dafür müssen Kennzeichnungen und Unterlagen zusammenpassen. Wenn Materialabschnitte getrennt oder weiterverarbeitet werden, darf diese Zuordnung nicht unbeabsichtigt verloren gehen. Eine dokumentierte Eigenschaft gehört zu einem definierten Produktzustand. Nach einer wesentlichen Veränderung kann eine erneute Bewertung erforderlich sein. Gute Dokumentation unterstützt damit sachliche Entscheidungen über Verwendung, Reparatur und Wiederverwendung. Sie ist eine Informationsgrundlage und kein Ersatz für die tatsächlichen Eigenschaften des Materials."
+    },
+    {
+      "id": "S25-1",
+      "section": 25,
+      "paragraph": 1,
+      "expected": "Stahlprofile und Stahlbleche werden in tragenden Konstruktionen eingesetzt.",
+      "feature": "purpose",
+      "evidence_quote": "Stahlprofile und Stahlbleche werden in tragenden Konstruktionen eingesetzt. Ihre Form ermöglicht unterschiedliche Lastabtragungen. Bei der Planung zählen unter anderem Spannweite, Verbindungen, Stabilität und Gebrauchstauglichkeit. Die Festigkeit des Werkstoffs ist dabei wichtig, aber nicht die einzige Größe. Ein schlankes Bauteil kann durch Instabilität begrenzt sein, bevor seine gesamte Querschnittsfläche die mögliche Werkstofffestigkeit ausnutzt."
+    },
+    {
+      "id": "S25-2",
+      "section": 25,
+      "paragraph": 2,
+      "expected": "In Stahlbeton übernimmt Bewehrungsstahl wichtige Zugkräfte, während Beton unter geeigneten Bedingungen Druckkräfte aufnimmt.",
+      "feature": "condition",
+      "evidence_quote": "In Stahlbeton übernimmt Bewehrungsstahl wichtige Zugkräfte, während Beton unter geeigneten Bedingungen Druckkräfte aufnimmt. Das Zusammenwirken beruht auch auf der Verbindung zwischen beiden Werkstoffen. Stahl und Beton werden dadurch nicht zu identischen Stoffen. Ihre unterschiedlichen Eigenschaften sind gerade ein Grund für die gemeinsame Verwendung."
+    },
+    {
+      "id": "S25-3",
+      "section": 25,
+      "paragraph": 3,
+      "expected": "Entwässerung und Korrosionsschutz beeinflussen die Dauerhaftigkeit der Konstruktion.",
+      "feature": "reference",
+      "evidence_quote": "Eine Konstruktion muss während ihrer Nutzung zugänglich, überprüfbar und gegebenenfalls instandsetzbar bleiben. Entwässerung und Korrosionsschutz beeinflussen ihre Dauerhaftigkeit. Auch der spätere Rückbau kann bereits bei der Planung berücksichtigt werden. Lösbare Verbindungen und erhaltene Werkstoffinformationen können eine Wiederverwendung erleichtern. Ob ein gebrauchtes Bauteil erneut eingesetzt werden darf, hängt jedoch von seinem Zustand und den neuen Anforderungen ab. Eine allgemeine Recyclingfähigkeit ist noch kein Nachweis für die Eignung eines konkreten Trägers."
+    },
+    {
+      "id": "S26-1",
+      "section": 26,
+      "paragraph": 1,
+      "expected": "Eine Welle muss Kräfte und Drehmomente übertragen.",
+      "feature": "necessary",
+      "evidence_quote": "Maschinen enthalten Stähle in Wellen, Zahnrädern, Lagern, Gehäusen und vielen weiteren Bauteilen. Die Beanspruchungen unterscheiden sich erheblich. Eine Welle muss beispielsweise Kräfte und Drehmomente übertragen. Eine Schneide benötigt dagegen Eigenschaften, die zu ihrer Bearbeitungsaufgabe passen. Es gibt deshalb keinen einzigen Werkzeugstahl, der für jedes Werkzeug die beste Wahl wäre."
+    },
+    {
+      "id": "S26-2",
+      "section": 26,
+      "paragraph": 2,
+      "expected": "Härte kann das Verschleißverhalten beeinflussen.",
+      "feature": "possible",
+      "evidence_quote": "Verschleiß beschreibt einen fortschreitenden Materialverlust oder eine Veränderung an beanspruchten Oberflächen. Härte kann das Verschleißverhalten beeinflussen, erklärt es aber nicht vollständig. Kontaktpartner, Bewegung, Schmierung und Umgebung wirken ebenfalls mit. Ein hoher Härtewert allein garantiert keine unbegrenzte Lebensdauer. Auch die Gefahr eines spröden Versagens kann berücksichtigt werden müssen."
+    },
+    {
+      "id": "S26-3",
+      "section": 26,
+      "paragraph": 3,
+      "expected": "Änderungen von Geräuschen, Bewegungen oder Oberflächen können Anlass zur Untersuchung geben, liefern allein aber keine eindeutige Schadensdiagnose.",
+      "feature": "negation",
+      "evidence_quote": "Eine geeignete Instandhaltung beobachtet den tatsächlichen Zustand und die Betriebsbedingungen. Veränderungen an Geräuschen, Bewegungen oder Oberflächen können Anlass für eine Untersuchung geben. Sie liefern aber nicht für sich allein eine eindeutige Schadensdiagnose. Die Zuordnung von Ursache und Wirkung benötigt Belege. Ein verschlissenes Bauteil zeigt, dass eine Veränderung stattgefunden hat; weshalb sie auftrat, muss gegebenenfalls durch Prüfung, Betriebsdaten und die Betrachtung der gesamten Maschine geklärt werden."
+    },
+    {
+      "id": "S27-1",
+      "section": 27,
+      "paragraph": 1,
+      "expected": "Dünne Stahlbleche können durch Umformen zu Behältern oder anderen Hohlkörpern verarbeitet werden.",
+      "feature": "possible",
+      "evidence_quote": "Dünne Stahlbleche können durch Umformen zu Behältern oder anderen Hohlkörpern verarbeitet werden. Dabei müssen Umformbarkeit, Dicke und Oberflächenzustand zur geplanten Form passen. Ein Werkstoff, der als dickes Bauteil geeignet ist, erfüllt nicht automatisch die Anforderungen einer sehr dünnen Verpackungswand. Die Herstellung und die spätere Nutzung stellen unterschiedliche Aufgaben."
+    },
+    {
+      "id": "S27-2",
+      "section": 27,
+      "paragraph": 2,
+      "expected": "Zusätzliche Beschichtungen können je nach Anwendung den Kontakt zwischen Füllgut und Metall begrenzen.",
+      "feature": "condition",
+      "evidence_quote": "Eine metallische Verpackung kann den Inhalt mechanisch schützen. Zusätzliche Beschichtungen können je nach Anwendung den Kontakt zwischen Füllgut und Metall begrenzen. Die Eignung hängt von Füllgut, Lagerung und dem vollständigen Verpackungssystem ab. Aus dem Werkstoffnamen allein lässt sich keine allgemeine Verträglichkeit mit allen Stoffen ableiten."
+    },
+    {
+      "id": "S27-3",
+      "section": 27,
+      "paragraph": 3,
+      "expected": "Nach Sammlung und geeigneter Aufbereitung kann das Metall einer gebrauchten Verpackung wieder als Rohstoff dienen.",
+      "feature": "condition",
+      "evidence_quote": "Bei der Entsorgung ist die Verpackung zunächst ein gebrauchtes Produkt. Nach Sammlung und geeigneter Aufbereitung kann ihr Metall wieder als Rohstoff dienen. Diese Folge beschreibt einen Stoffkreislauf, keine Rückkehr desselben Gegenstands in unveränderter Form. Ein altes Blech kann nach dem Einschmelzen Bestandteil eines anderen Stahlprodukts werden. Welche Qualität daraus hergestellt werden kann, hängt von der gesamten Einsatzmischung und der Prozessführung ab. Die frühere Form des Produkts legt die spätere Verwendung des Metalls nicht vollständig fest."
+    },
+    {
+      "id": "S28-1",
+      "section": 28,
+      "paragraph": 1,
+      "expected": "Wiederverwendung nutzt ein vorhandenes Bauteil erneut ohne vorheriges vollständiges Einschmelzen; Recycling kann die frühere Form ändern.",
+      "feature": "negation",
+      "evidence_quote": "Stahl kann wieder eingeschmolzen und zu neuen Stahlprodukten verarbeitet werden. Beim Recycling wird die Form des früheren Gegenstands verändert. Wiederverwendung bedeutet dagegen, ein vorhandenes Bauteil erneut zu nutzen, ohne seinen Werkstoff zunächst vollständig einzuschmelzen. Beide Wege können Ressourcen schonen, stellen aber unterschiedliche Anforderungen an Zustand, Informationen und Organisation."
+    },
+    {
+      "id": "S28-2",
+      "section": 28,
+      "paragraph": 2,
+      "expected": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+      "feature": "conjunction",
+      "evidence_quote": "Für hochwertiges Recycling ist eine geeignete Sortierung wichtig. Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe. Materialverluste sind trotz grundsätzlicher Recyclingfähigkeit möglich. Die Aussage, ein Material sei recyclingfähig, ist deshalb nicht gleichbedeutend mit der Behauptung, jedes Produkt werde vollständig gesammelt und verlustfrei zurückgeführt."
+    },
+    {
+      "id": "S28-3",
+      "section": 28,
+      "paragraph": 3,
+      "expected": "Ein lange genutztes Stahlbauteil steht während seiner Nutzung nicht als Schrott zur Verfügung.",
+      "feature": "condition",
+      "evidence_quote": "Ein lange genutztes Stahlbauteil steht während seiner Nutzung nicht als Schrott zur Verfügung. Langlebigkeit und sofortige Schrottverfügbarkeit sind somit verschiedene Betrachtungen. Eine wachsende Nachfrage kann außerdem nicht allein durch Material gedeckt werden, das erst in Zukunft aus bestehenden Produkten zurückkehrt. Für eine sachliche Bewertung müssen Stoffbestände, Rücklaufzeiten und Qualitätsanforderungen betrachtet werden. Ein Kreislauf ist ein zeitlicher und technischer Zusammenhang zwischen vielen Produkten, Anlagen und Entscheidungen, nicht die bloße Wiederholung eines einzelnen Schmelzvorgangs."
+    },
+    {
+      "id": "S29-1",
+      "section": 29,
+      "paragraph": 1,
+      "expected": "Vergleiche von Umweltkennzahlen benötigen passende Bezugsgrößen und Systemgrenzen.",
+      "feature": "condition",
+      "evidence_quote": "Die Umweltwirkung eines Stahlprodukts entsteht über mehrere Lebensabschnitte. Rohstoffgewinnung, Herstellung, Transport, Nutzung und Behandlung am Lebensende können jeweils beitragen. Eine Lebenszyklusbetrachtung versucht, diese Abschnitte in einer nachvollziehbaren Systemgrenze zusammenzuführen. Welche Daten und Annahmen verwendet werden, beeinflusst das Ergebnis. Zwei Zahlen sind nur sinnvoll vergleichbar, wenn ihre Bezugsgrößen und Grenzen zusammenpassen."
+    },
+    {
+      "id": "S29-2",
+      "section": 29,
+      "paragraph": 2,
+      "expected": "Eine längere Nutzungsdauer kann Ersatzbedarf verringern.",
+      "feature": "possible",
+      "evidence_quote": "Ein leichteres Bauteil kann Material einsparen. Ob daraus insgesamt eine günstigere Umweltbilanz folgt, hängt jedoch auch von Herstellung, Lebensdauer und Nutzung ab. Eine längere Nutzungsdauer kann Ersatzbedarf verringern. Eine Reparatur kann sinnvoll sein, sofern das Bauteil danach die Anforderungen zuverlässig erfüllt. Solche Möglichkeiten sind keine pauschalen Zusagen für jeden Einzelfall."
+    },
+    {
+      "id": "S29-3",
+      "section": 29,
+      "paragraph": 3,
+      "expected": "Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen.",
+      "feature": "condition",
+      "evidence_quote": "Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen. Verbesserungen können deshalb an verschiedenen Stellen ansetzen. Materialeffizienz, geeignete Wiederverwendung, Recycling und veränderte Herstellungswege ergänzen sich. Eine einzelne Maßnahme ersetzt nicht zwangsläufig alle anderen. Für eine belastbare Bewertung sollten Annahmen sichtbar bleiben, statt in einer allgemeinen Bezeichnung wie umweltfreundlich zu verschwinden. Transparente Informationen ermöglichen es, Fortschritte, Grenzen und Zielkonflikte sachlich zu besprechen und passende Lösungen für konkrete Anwendungen auszuwählen."
+    },
+    {
+      "id": "S30-1",
+      "section": 30,
+      "paragraph": 1,
+      "expected": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente und eine Beschichtung schützt eine Oberfläche.",
+      "feature": "conjunction",
+      "evidence_quote": "Stahl verbindet Rohstoffe, Energie, chemische Reaktionen und technische Anwendungen. Diese Beziehungen besitzen unterschiedliche Bedeutungen. Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion. Werden diese Beziehungen sauber benannt, lässt sich der Weg vom Ausgangsstoff zum fertigen Produkt nachvollziehen."
+    },
+    {
+      "id": "S30-2",
+      "section": 30,
+      "paragraph": 2,
+      "expected": "Schnelle Abkühlung kann bei geeigneten Stählen ein bestimmtes Gefüge erzeugen, garantiert aber nicht jedem Material dasselbe Ergebnis.",
+      "feature": "condition",
+      "evidence_quote": "Dabei bleiben Bedingungen wichtig. Eine schnelle Abkühlung kann bei geeigneten Stählen ein bestimmtes Gefüge erzeugen; sie garantiert nicht für jedes Material dasselbe Ergebnis. Eine Oberfläche kann unter passenden Umgebungsbedingungen geschützt sein; daraus folgt keine Beständigkeit gegen alle Medien. Eine Messung beschreibt eine Probe unter festgelegten Bedingungen und nicht automatisch jeden beliebigen Gegenstand aus derselben Werkstofffamilie."
+    },
+    {
+      "id": "S30-3",
+      "section": 30,
+      "paragraph": 2,
+      "expected": "Eine Messung beschreibt eine Probe unter festgelegten Bedingungen und nicht automatisch jeden Gegenstand derselben Werkstofffamilie.",
+      "feature": "condition",
+      "evidence_quote": "Dabei bleiben Bedingungen wichtig. Eine schnelle Abkühlung kann bei geeigneten Stählen ein bestimmtes Gefüge erzeugen; sie garantiert nicht für jedes Material dasselbe Ergebnis. Eine Oberfläche kann unter passenden Umgebungsbedingungen geschützt sein; daraus folgt keine Beständigkeit gegen alle Medien. Eine Messung beschreibt eine Probe unter festgelegten Bedingungen und nicht automatisch jeden beliebigen Gegenstand aus derselben Werkstofffamilie."
+    }
+  ],
+  "authoring_sha256": "2e34b05ccc06d065dcec13aa975cc4b08d962d48b399773fc54e9a740a571555"
+}

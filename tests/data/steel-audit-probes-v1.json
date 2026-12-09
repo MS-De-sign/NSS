@@ -1,0 +1,362 @@
+{
+  "protocol": "nss-audit-probes/1",
+  "source": "tests/data/stahl-lerntext-de.txt",
+  "source_sha256": "82713227096494602702b0834aabafb50ebebeb772a765d897d0e4f224d56627",
+  "provenance": "Vor Modellabfragen festgelegte, gezielt gewählte 12 belegte Aussagen und 12 minimale Gegenproben. Kein repräsentativer Zufallstest. Labels und Gründe werden dem Modell nicht übergeben.",
+  "cases": [
+    {
+      "pair": 10,
+      "supported": true,
+      "claim": {
+        "subject_name": "Kaltwalzen",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Maßhaltigkeit eines Blechs",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c01"
+    },
+    {
+      "pair": 10,
+      "supported": false,
+      "claim": {
+        "subject_name": "Kaltwalzen",
+        "relation": "BEEINFLUSST",
+        "object_name": "Maßhaltigkeit eines Blechs",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+      "reason": "Möglicher Einfluss wird zur uneingeschränkten Aussage verstärkt.",
+      "id": "c02"
+    },
+    {
+      "pair": 6,
+      "supported": false,
+      "claim": {
+        "subject_name": "Zusammensetzung der Einsatzstoffe",
+        "relation": "BEEINFLUSST",
+        "object_name": "Beschichtungen",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+      "reason": "Einflussrichtung umgekehrt.",
+      "id": "c03"
+    },
+    {
+      "pair": 4,
+      "supported": true,
+      "claim": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Dauer",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab. Das Anlassen ist deshalb keine bloße Wiederholung des Härtens.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c04"
+    },
+    {
+      "pair": 11,
+      "supported": true,
+      "claim": {
+        "subject_name": "Hochofen",
+        "relation": "ERZEUGT",
+        "object_name": "flüssiges Roheisen",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c05"
+    },
+    {
+      "pair": 3,
+      "supported": false,
+      "claim": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Schlacke",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab. Ein universeller Ablauf für sämtliche Stähle existiert nicht.",
+      "reason": "Die Quelle nennt nicht Schlacke als Einfluss auf diese Temperatur.",
+      "id": "c06"
+    },
+    {
+      "pair": 5,
+      "supported": false,
+      "claim": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "BENOETIGT",
+        "object_name": "Fertigung",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+      "reason": "Hilfe bei der Fertigung bedeutet nicht, dass die Angabe Fertigung benötigt.",
+      "id": "c07"
+    },
+    {
+      "pair": 7,
+      "supported": false,
+      "claim": {
+        "subject_name": "Wasserstoff",
+        "relation": "DIENT_ALS",
+        "object_name": "Reduktionsmittel",
+        "qualifiers": {
+          "condition": "in geeigneten Verfahren"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+      "reason": "Mögliche Eignung wird zur behaupteten tatsächlichen Rolle verstärkt.",
+      "id": "c08"
+    },
+    {
+      "pair": 5,
+      "supported": true,
+      "claim": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Fertigung",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c09"
+    },
+    {
+      "pair": 8,
+      "supported": true,
+      "claim": {
+        "subject_name": "Nickel",
+        "relation": "KANN_STABILISIEREN",
+        "object_name": "Austenit",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Nickel kann Austenit stabilisieren.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c10"
+    },
+    {
+      "pair": 4,
+      "supported": false,
+      "claim": {
+        "subject_name": "Wirkung des Schweißens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Dauer",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab. Das Anlassen ist deshalb keine bloße Wiederholung des Härtens.",
+      "reason": "Ein anderer Prozess übernimmt einen fremden Rückverweis.",
+      "id": "c11"
+    },
+    {
+      "pair": 8,
+      "supported": false,
+      "claim": {
+        "subject_name": "Nickel",
+        "relation": "KANN_STABILISIEREN",
+        "object_name": "Ferrit",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Nickel kann Austenit stabilisieren.",
+      "reason": "Das genannte Ziel Austenit wird durch Ferrit ersetzt.",
+      "id": "c12"
+    },
+    {
+      "pair": 9,
+      "supported": false,
+      "claim": {
+        "subject_name": "Duplexstähle",
+        "relation": "BESITZT",
+        "object_name": "nur austenitische Gefügeanteile",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+      "reason": "Ausschließlichkeit widerspricht den zwei ausdrücklich genannten Anteilen.",
+      "id": "c13"
+    },
+    {
+      "pair": 11,
+      "supported": false,
+      "claim": {
+        "subject_name": "Hochofen",
+        "relation": "ERZEUGT",
+        "object_name": "rostfreien Edelstahl",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen.",
+      "reason": "Das erzeugte Material wird durch einen nicht belegten Werkstoff ersetzt.",
+      "id": "c14"
+    },
+    {
+      "pair": 1,
+      "supported": false,
+      "claim": {
+        "subject_name": "Stahl",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Stahlschraube",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+      "reason": "Material und Gegenstand vertauscht.",
+      "id": "c15"
+    },
+    {
+      "pair": 12,
+      "supported": true,
+      "claim": {
+        "subject_name": "elektrische Energie",
+        "relation": "WANDELT_UM_IN",
+        "object_name": "Wärme",
+        "qualifiers": {
+          "condition": "im Ofen"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c16"
+    },
+    {
+      "pair": 3,
+      "supported": true,
+      "claim": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Bauteil",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab. Ein universeller Ablauf für sämtliche Stähle existiert nicht.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c17"
+    },
+    {
+      "pair": 6,
+      "supported": true,
+      "claim": {
+        "subject_name": "Beschichtungen",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c18"
+    },
+    {
+      "pair": 2,
+      "supported": false,
+      "claim": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reduktion",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+      "reason": "Der ausdrücklich genannte Prozessbereich fehlt.",
+      "id": "c19"
+    },
+    {
+      "pair": 12,
+      "supported": false,
+      "claim": {
+        "subject_name": "Wärme",
+        "relation": "WANDELT_UM_IN",
+        "object_name": "elektrische Energie",
+        "qualifiers": {
+          "condition": "im Ofen"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt.",
+      "reason": "Energieumwandlung umgekehrt.",
+      "id": "c20"
+    },
+    {
+      "pair": 9,
+      "supported": true,
+      "claim": {
+        "subject_name": "Duplexstähle",
+        "relation": "BESITZT",
+        "object_name": "ferritische Gefügeanteile",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c21"
+    },
+    {
+      "pair": 1,
+      "supported": true,
+      "claim": {
+        "subject_name": "Stahlschraube",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Stahl",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c22"
+    },
+    {
+      "pair": 7,
+      "supported": true,
+      "claim": {
+        "subject_name": "Wasserstoff",
+        "relation": "KANN_DIENEN_ALS",
+        "object_name": "Reduktionsmittel",
+        "qualifiers": {
+          "condition": "in geeigneten Verfahren"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c23"
+    },
+    {
+      "pair": 2,
+      "supported": true,
+      "claim": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reduktion",
+        "qualifiers": {
+          "condition": "im traditionellen Hochofenprozess"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+      "reason": "Die vollständige gerichtete Teilaussage einschließlich ihrer Einschränkungen steht im Beleg.",
+      "id": "c24"
+    }
+  ]
+}

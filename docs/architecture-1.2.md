@@ -1,4 +1,4 @@
-# NSS 1.2.1 bis 1.4.28 – manuelle Lernprüfung
+# NSS 1.2.1 bis 1.4.29 – manuelle Lernprüfung
 
 NSS 1.2.1 setzt zwischen Analyzer und Wissensdatenbank eine menschliche
 Entscheidungsschicht. Ein lokales Sprachmodell darf weiterhin Kandidaten erzeugen,
@@ -12,7 +12,9 @@ Text → Analyzer → deterministische Prüfung → Review-Auftrag
                                                │
                    erlauben / bearbeiten / zuordnen / ablehnen
                                                │
-                          abschließende Bestätigung + Reliability
+                      unabhängiger Abschluss-Audit (bei Ollama)
+                                               │
+                           Reliability + atomare Bestätigung
                                                │
                                   atomarer Lernbatch → knowledge.db
 ```
@@ -81,8 +83,9 @@ Freigabe als Unterstützung durch diese Quelle. Erst Quellenzuverlässigkeit und
 weitere unabhängige Bestätigung oder Widersprüche verändern die Stärke. Wenn die
 Quelltreue nicht ohne Fachwissen erkennbar ist, darf nicht geraten werden.
 
-Ein offener Auftrag kann beliebig oft fortgesetzt werden. Erst wenn jeder Kandidat
-entschieden ist, bietet das Menü den atomaren Lernabschluss an.
+Ein offener Auftrag kann beliebig oft fortgesetzt werden. Bei einem Ollama-Auftrag
+ist nach der letzten Entscheidung zunächst die unabhängige Abschlussprüfung nötig.
+Erst ein erfolgreicher aktueller Audit gibt den atomaren Lernabschluss frei.
 
 NSS zeigt neben dem exakten Beleg einen begrenzten umgebenden Quellenausschnitt.
 Bei unbekannten oder gesperrten Relationsnamen erscheinen außerdem ähnlich
@@ -144,7 +147,39 @@ Das erlaubt eine Assoziation über `Wärme`, ohne beide Begriffe gleichzusetzen.
 
 ## Atomarer Abschluss
 
-Nachdem alle Kandidaten erlaubt oder abgelehnt wurden, fragt NSS:
+Nachdem alle Kandidaten erlaubt oder abgelehnt wurden, prüft ein Ollama-Auftrag
+zunächst alle freigegebenen Aussagen nochmals:
+
+```powershell
+.\scripts\analyze.ps1 review audit <job-id> `
+  --ollama-model qwen3.5:9b `
+  --ollama-timeout 900
+```
+
+Feste Regeln kontrollieren Bedingungen, Einschränkungen, Vergleiche, Satzrollen,
+Stoff-/Molekülgrenzen und Knotennamen. Danach bewertet ein unabhängiger lokaler
+Modellaufruf nur die Kandidaten, die diese Regeln bestanden haben. Vorwissen ist
+auch hier kein Beleg.
+
+Beispiel mit zwei auffälligen Aussagen:
+
+```text
+Abschlussprüfung <job-id>: 18 unauffällig, 2 wieder geöffnet
+  Durch feste Qualitätsregeln erkannt: 1
+  Durch lokale Modellprüfung erkannt: 1
+```
+
+Nur diese beiden Aussagen werden wieder geöffnet. Nach Bearbeitung oder Ablehnung
+muss der Audit erneut laufen. Eine Änderung an einer Entscheidung macht eine frühere
+Audit-Freigabe automatisch ungültig.
+
+Zusätzlich sucht der Audit nach beziehungsreichen Quellsätzen, zu denen noch kein
+Kandidat existiert. Nur diese Lücken werden erneut extrahiert. Ein technisch gültiger
+neuer Kandidat wird mit `coverage_gap` offen ergänzt und benötigt dieselbe bewusste
+Entscheidung wie jeder andere Review-Punkt. Der Abdeckungsnachlauf lernt nichts
+automatisch.
+
+Wenn der Audit bestanden ist, fragt NSS beim Abschluss:
 
 ```text
 Alle Kandidaten wurden entschieden.

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(NSS VERSION 1.4.28 LANGUAGES C CXX)
+project(NSS VERSION 1.4.29 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -59,6 +59,10 @@ if(NSS_BUILD_TESTS)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
         add_test(
+            NAME nss_learning_evaluation_tests
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/learning_evaluation_tests.py
+        )
+        add_test(
             NAME neurofs_visualizer_tests
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/visualizer_tests.py
@@ -66,6 +70,11 @@ if(NSS_BUILD_TESTS)
         add_test(
             NAME neurofs_mcp_tests
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/mcp_server_tests.py
+                    --neurofs $<TARGET_FILE:nss>
+        )
+        add_test(
+            NAME nss_qualifier_tests
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/qualifier_tests.py
                     --neurofs $<TARGET_FILE:nss>
         )
         add_test(

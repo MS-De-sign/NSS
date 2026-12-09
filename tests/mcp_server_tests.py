@@ -69,7 +69,7 @@ def main() -> int:
                 "clientInfo": {"name": "neurofs-test", "version": "1"},
             },
         )
-        assert initialized["serverInfo"] == {"name": "nss", "version": "1.4.28"}
+        assert initialized["serverInfo"] == {"name": "nss", "version": "1.4.29"}
         assert "never implicit identity" in initialized["instructions"]
 
         tools = request("tools/list")["tools"]
@@ -291,18 +291,18 @@ def main() -> int:
         assert explained["evidence"][0]["source_locator"] == "example-a"
 
         status = call("neurofs_status", {})
-        assert status["schema_version"] == 1
+        assert status["schema_version"] == 2
         assert status["nodes"] == 4
         assert status["edges"] == 3
         assert status["evidence"] == 3
         database_check = call("neurofs_database_check", {"full": True})
         assert database_check["ok"] is True
-        assert database_check["schema_version"] == 1
+        assert database_check["schema_version"] == 2
         mcp_backup_path = Path(temporary) / "mcp-backup.db"
         database_backup = call(
             "neurofs_database_backup", {"path": str(mcp_backup_path)}
         )
-        assert database_backup["schema_version"] == 1
+        assert database_backup["schema_version"] == 2
         assert mcp_backup_path.is_file()
         optimized = call("neurofs_optimize", {"vacuum": False})
         assert optimized["nodes"] == status["nodes"]

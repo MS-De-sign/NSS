@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import claim_qualifiers
 import locale
 import os
 from pathlib import Path
@@ -284,6 +285,7 @@ LEARN_BATCH_INPUT_SCHEMA: dict[str, Any] = {
                     },
                     "object_type": {"type": "string", "default": "concept"},
                     "object_name": {"type": "string"},
+                    "qualifiers": claim_qualifiers.SCHEMA,
                     "stance": {
                         "type": "string",
                         "enum": ["support", "contradict"],
@@ -420,6 +422,7 @@ TOOLS: list[dict[str, Any]] = [
                 "relation": {"type": "string", "description": "Canonical relation or a recognized grammatical alias"},
                 "object_type": {"type": "string", "default": "concept"},
                 "object_name": {"type": "string"},
+                "qualifiers": claim_qualifiers.SCHEMA,
                 "stance": {"type": "string", "enum": ["support", "contradict"], "default": "support"},
                 "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
             },
@@ -606,7 +609,7 @@ def _learn_manifest(arguments: dict[str, Any], claims: list[dict[str, Any]]) -> 
     if arguments.get("independence_key"):
         source["independence_key"] = str(arguments["independence_key"])
     return {
-        "protocol": "neurofs-learn/1",
+        "protocol": "nss-learn/2" if any("qualifiers" in claim for claim in claims) else "neurofs-learn/1",
         "source": source,
         "item": {
             "external_ref": str(_required(arguments, "external_ref")),

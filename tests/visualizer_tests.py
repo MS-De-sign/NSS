@@ -71,7 +71,7 @@ class VisualizerTests(unittest.TestCase):
         self.assertIn("const MAX_ZOOM = 25", application)
         self.assertIn("function setZoom", application)
         self.assertIn("Scrollen zum Zoomen (bis 25×)", page)
-        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.4.28")
+        self.assertEqual(visualizer.VisualizerHandler.server_version, "NSSVisualizer/1.4.29")
 
     def test_database_text_supports_utf8_and_legacy_windows_umlauts(self):
         self.assertEqual(visualizer.decode_database_text("Wärme".encode("utf-8")), "Wärme")
@@ -196,6 +196,14 @@ class VisualizerTests(unittest.TestCase):
             self.assertEqual(graph["edges"][0]["relation"], "ZEIGT")
             self.assertEqual(graph["edges"][0]["supportCount"], 2)
             self.assertEqual(graph["edges"][0]["contradictionCount"], 1)
+            self.assertEqual(graph["edges"][0]["qualifiers"], {})
+            with closing(sqlite3.connect(database)) as connection:
+                connection.execute("ALTER TABLE edges ADD COLUMN qualifiers TEXT NOT NULL DEFAULT '{}'")
+                connection.execute("UPDATE edges SET qualifiers=? WHERE id=7", ('{"count":2}',))
+                connection.commit()
+            qualified_graph = visualizer.read_graph(database)
+            self.assertEqual(qualified_graph["edges"][0]["qualifiers"], {"count": 2})
+            self.assertEqual(qualified_graph["edges"][0]["supportCount"], 2)
 
 
 if __name__ == "__main__":

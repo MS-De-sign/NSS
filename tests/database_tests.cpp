@@ -573,7 +573,7 @@ void test_schema_integrity_backup_and_restore() {
     check(sqlite3_open(future_path.string().c_str(), &future) == SQLITE_OK,
           "future-schema fixture opens");
     if (future) {
-        sqlite3_exec(future, "PRAGMA user_version = 2;", nullptr, nullptr, nullptr);
+        sqlite3_exec(future, "PRAGMA user_version = 3;", nullptr, nullptr, nullptr);
         sqlite3_close(future);
     }
     check_throws<std::runtime_error>(
@@ -1012,6 +1012,9 @@ void test_relation_semantics_and_alias_normalization() {
     const auto represents = db.create_link(cause.id, effect.id, "STEHT_FUER");
     check(represents.relation == "STELLT_DAR",
           "stands-for wording resolves to the stable descriptive relation");
+    const auto indicates = db.create_link(cause.id, effect.id, "GIBT_HIN_AUF");
+    check(indicates.relation == "WEIST_HIN_AUF",
+          "common gives-hints wording resolves to the stable evidential relation");
     const auto shaped = db.create_link(cause.id, effect.id, "GEPRAEGT_DURCH");
     check(shaped.relation == "WIRD_GEPRAEGT_VON",
           "shaping wording resolves to the directed passive relation");
@@ -1065,6 +1068,27 @@ void test_relation_semantics_and_alias_normalization() {
               "relation catalog retains family, base relation, and modality");
     }
     const auto subtype = db.find_relation_definition("UNTERART_VON");
+    const auto motion = db.find_relation_definition("bewegen");
+    check(motion && motion->name == "BEWEGT" && motion->family == "spatial" &&
+              motion->modality == "asserted" && motion->polarity == "positive" &&
+              motion->directionality == "directed" && !motion->transitive &&
+              motion->inverse_relation.empty(),
+          "movement is directed physical action, not equivalence or transitive transport");
+    const auto possible_role = db.find_relation_definition("kann eingesetzt werden als");
+    check(possible_role && possible_role->name == "KANN_DIENEN_ALS" &&
+              possible_role->base_relation == "DIENT_ALS" && possible_role->modality == "possible",
+          "possible uses retain their modality independently of asserted roles");
+    const auto asserted_role_edge = db.create_link(cause.id, effect.id, "DIENT_ALS");
+    const auto possible_role_edge = db.create_link(cause.id, effect.id, "KANN_DIENEN_ALS");
+    check(asserted_role_edge.id != possible_role_edge.id,
+          "asserted and possible roles are separate edges");
+    const auto correspondence = db.find_relation_definition("entsprechen");
+    check(correspondence && correspondence->family == "measurement" &&
+              correspondence->directionality == "symmetric" && !correspondence->transitive,
+          "quantity correspondence is non-transitive and does not assert identity");
+    check(db.find_relation_definition("BESITZT").has_value() &&
+              db.find_relation_definition("REGULIERT").has_value(),
+          "literal possession and regulation have reusable catalog definitions");
     check(subtype && subtype->transitive && subtype->inverse_relation == "HAT_UNTERART",
           "relation catalog exposes transitivity and inverse metadata");
     const auto damage = db.find_relation_definition("KANN_SCHAEDIGEN");
@@ -1133,7 +1157,8 @@ void test_builtin_relation_catalog_refresh_on_current_schema() {
         sqlite3_exec(raw,
                      "DELETE FROM relation_definitions "
                      "WHERE name IN ('WIRD_ENTWICKELT_VON', 'WIRD_GESTREUT_DURCH', "
-                     "'BETRAEGT', 'ERHOEHT_SICH_UM');"
+                     "'BETRAEGT', 'ERHOEHT_SICH_UM', 'KANN_DIENEN_ALS', 'ENTSPRICHT', 'REGULIERT', 'BEWEGT');"
+                     "UPDATE relation_definitions SET modality = 'possible' WHERE name = 'BESITZT';"
                      "UPDATE relation_definitions SET inverse_relation = '' "
                      "WHERE name = 'BEEINFLUSST';",
                      nullptr, nullptr, nullptr);
@@ -1147,6 +1172,14 @@ void test_builtin_relation_catalog_refresh_on_current_schema() {
         const auto scattering = reopened.find_relation_definition("WIRD_GESTREUT_VON");
         const auto value = reopened.find_relation_definition("BETRAEGT");
         const auto change = reopened.find_relation_definition("ERHOEHT_SICH_UM");
+        check(reopened.find_relation_definition("KANN_DIENEN_ALS").has_value() &&
+                  reopened.find_relation_definition("ENTSPRICHT").has_value() &&
+                  reopened.find_relation_definition("REGULIERT").has_value() &&
+                  reopened.find_relation_definition("BEWEGT").has_value(),
+              "current-schema databases receive the bounded learning relations");
+        const auto customized = reopened.find_relation_definition("BESITZT");
+        check(customized && customized->modality == "possible",
+              "catalog refresh must not overwrite a pre-existing custom definition");
         check(passive && passive->name == "WIRD_ENTWICKELT_VON" &&
                   passive->inverse_relation == "ENTWICKELT",
               "opening an existing current-schema database restores new built-in relations");

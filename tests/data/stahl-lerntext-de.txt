@@ -1,0 +1,241 @@
+Stahl
+
+1. Eine Werkstofffamilie
+
+Stahl begegnet uns in Gebäuden, Fahrzeugen, Werkzeugen und Verpackungen. Stahl bezeichnet eine große Familie von Eisenlegierungen. Eisen bildet ihren Hauptbestandteil. Kohlenstoff und weitere Elemente beeinflussen das Verhalten der jeweiligen Sorte. Die Zusammensetzung allein beschreibt einen fertigen Stahl noch nicht vollständig, denn auch die Herstellung und die anschließende Behandlung wirken auf seine Eigenschaften ein.
+
+Als allgemeine Orientierung liegt der Kohlenstoffgehalt von Stahl unter ungefähr zwei Massenprozent. Die Abgrenzung zu Gusseisen besitzt technische Besonderheiten und sollte nicht mit einer universellen Aussage über sämtliche Eisenlegierungen verwechselt werden. Bei einer konkreten Bestellung zählen deshalb die genaue Werkstoffbezeichnung und die vereinbarten Anforderungen. Ein Handelsname ersetzt diese Angaben nicht.
+
+Ein dünnes Verpackungsblech erfüllt andere Aufgaben als eine Eisenbahnschiene. Beide können aus Stahl bestehen, benötigen aber unterschiedliche Eigenschaften. Die gemeinsame Werkstofffamilie bedeutet weder gleiche Zusammensetzung noch gleiche Wärmebehandlung. Wer über Stahl spricht, sollte daher zwischen der Familie, einer bestimmten Sorte und einem einzelnen Bauteil unterscheiden. Erst diese Trennung macht einen Vergleich verständlich und verhindert, dass Eigenschaften einer Spezialanwendung auf jeden Stahl übertragen werden.
+
+2. Werkstoff und Gegenstand
+
+Eine Schraube ist ein Gegenstand, während Stahl ein Werkstoff ist. Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist. Ebenso kann ein Träger aus Stahl hergestellt sein, ohne mit dem Begriff Stahl gleichgesetzt zu werden. Die Form, die Funktion und der Werkstoff beschreiben verschiedene Seiten desselben Bauteils.
+
+Auch eine Beschichtung verändert diese Unterscheidung nicht. Ein verzinktes Stahlblech besitzt einen Stahlgrundwerkstoff und eine Zinkschicht. Die Zinkschicht macht das Blech nicht zu einem massiven Zinkbauteil. Bei der Beschreibung eines Verbundsystems müssen die einzelnen Bestandteile und ihre Aufgaben getrennt bleiben. Das gilt ebenfalls für Stahlbeton: Stahlbewehrung und Beton arbeiten zusammen, sind aber unterschiedliche Werkstoffe.
+
+Im Alltag werden solche Unterschiede häufig verkürzt ausgedrückt. Eine Werkstatt spricht vielleicht von einem Stück Eisen, obwohl eine bestimmte Stahlsorte gemeint ist. Für eine technische Dokumentation ist diese Vereinfachung oft zu ungenau. Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung. Sie sollte mit dem tatsächlichen Bauteil verknüpft sein und während seiner Nutzung erhalten bleiben.
+
+3. Vom Erz zum metallischen Eisen
+
+Eisen kommt in vielen Erzen chemisch gebunden vor. Bei wichtigen Eisenerzen liegen Eisenoxide vor. Zur Gewinnung von metallischem Eisen muss der gebundene Sauerstoff entfernt werden. Diese Entfernung ist eine Reduktion. Sie unterscheidet sich vom bloßen Schmelzen: Ein Stoff kann flüssig werden, ohne dass seine chemische Zusammensetzung dadurch grundsätzlich geändert wird.
+
+Die Vorbereitung des Erzes erleichtert einen gleichmäßigen Anlagenbetrieb. Korngröße, Zusammensetzung und mechanische Beständigkeit der Einsatzstoffe beeinflussen, wie sie sich im Prozess verhalten. Das Material muss transportiert, gelagert und dosiert werden. Dabei entstehen Aufgaben für Fördertechnik, Staubabscheidung und Qualitätskontrolle. Ein Stahlwerk besteht deshalb aus weit mehr als einem Ofen.
+
+Ein Teil der späteren Prozessschritte dient der Trennung erwünschter und unerwünschter Bestandteile. Andere Schritte stellen Temperatur oder Zusammensetzung ein. Eine hohe Temperatur allein garantiert noch keine geeignete Stahlqualität. Für einen verlässlichen Werkstoff müssen chemische Reaktionen, Stoffströme und Messungen aufeinander abgestimmt werden. Die Herkunft der Rohstoffe ist dabei eine Information über den Herstellungsweg, nicht automatisch ein Maß für die Qualität des fertigen Produkts.
+
+4. Der Hochofen
+
+Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen. Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung. Kohlenmonoxid kann Sauerstoff aus Eisenoxiden aufnehmen. Dabei wird das Eisenoxid reduziert und Kohlenstoffdioxid gebildet.
+
+Das entstehende Roheisen enthält deutlich mehr Kohlenstoff als viele gebräuchliche Stähle. Es ist deshalb ein Zwischenprodukt für die weitere Stahlerzeugung. Schlacke bildet eine zweite wichtige Stoffphase. Ihre Zusammensetzung beeinflusst, welche Begleitstoffe aufgenommen werden können. Roheisen und Schlacke werden getrennt behandelt, obwohl beide aus demselben Prozess stammen.
+
+Die Vorgänge im Hochofen sind räumlich und zeitlich miteinander verbunden. Absteigende Feststoffe treffen auf aufsteigende Gase. Ein einzelner Messwert beschreibt diesen Gesamtprozess nur teilweise. Der Betrieb benötigt daher eine fortlaufende Überwachung verschiedener Zustandsgrößen. Aus dem Zusammenhang zwischen Koks und Hochofen folgt keine Gleichsetzung von Kohle, Koks und Stahl. Kohle ist ein Rohstoff für die Kokserzeugung; Koks ist ein Einsatzstoff; Stahl entsteht erst in weiteren Verarbeitungsschritten.
+
+5. Sauerstoffkonverter und Frischen
+
+Bei der Stahlerzeugung im Sauerstoffkonverter wird Sauerstoff in das flüssige Metall eingebracht. Er reagiert unter anderem mit Kohlenstoff und weiteren oxidierbaren Bestandteilen. Dadurch lässt sich der Kohlenstoffgehalt gegenüber dem Roheisen vermindern. Der Vorgang wird als Frischen bezeichnet. Die Reaktionen setzen Wärme frei und beeinflussen den Temperaturhaushalt der Schmelze.
+
+Die Zielzusammensetzung hängt von der vorgesehenen Stahlsorte ab. Es wäre deshalb falsch, das Verfahren als vollständige Entfernung aller Begleitelemente zu beschreiben. Manche Elemente sollen begrenzt werden, andere werden später gezielt eingestellt. Schrott kann im Prozess als metallischer Einsatzstoff und zur Aufnahme von Wärme dienen. Seine Menge und Beschaffenheit müssen zum jeweiligen Prozess passen.
+
+Die Schmelze wird nicht allein nach ihrem äußeren Eindruck beurteilt. Proben und Messungen liefern Informationen über Zusammensetzung und Temperatur. Nach dem Konverter folgen häufig weitere Behandlungsschritte. Erst die gesamte Prozessfolge stellt die geforderte Qualität bereit. Ein Konverter ist somit eine Anlage zur Verarbeitung von Metall; er ist weder der Brennstoff des Vorgangs noch der Name des daraus erzeugten Werkstoffs.
+
+6. Der Elektrolichtbogenofen
+
+Ein Elektrolichtbogenofen nutzt elektrische Energie zum Aufschmelzen metallischer Einsatzstoffe. Zwischen Elektroden und Einsatzmaterial beziehungsweise Schmelze entstehen Lichtbögen. Diese übertragen Energie in den Prozess. Schrott ist ein wichtiger Einsatzstoff, aber nicht der einzig mögliche. Auch direktreduziertes Eisen kann eingesetzt werden. Die konkrete Mischung hängt von Anlagenkonzept und Qualitätsziel ab.
+
+Die elektrische Energie wird im Ofen in Wärme umgewandelt. Daraus folgt jedoch nicht, dass der gesamte Herstellungsweg automatisch ohne Treibhausgasemissionen auskommt. Die Herkunft des Stroms, die Herstellung anderer Einsatzstoffe und zusätzliche Prozessschritte beeinflussen die Gesamtbilanz. Eine Aussage über einen einzelnen Ofen muss von einer Aussage über die gesamte Lieferkette getrennt werden.
+
+Beim Einschmelzen ist die Zusammensetzung des Schrotts von Bedeutung. Unterschiedliche Legierungselemente gelangen mit dem Schrott in die Schmelze. Deshalb sind Sortierung, Materialkenntnis und geeignete Mischungen wichtig. Der Ofen kann Metall aufschmelzen, entfernt aber nicht beliebig jedes unerwünschte Element. Ein geordneter Stoffstrom erleichtert die Herstellung bestimmter Qualitäten. Die Verfügbarkeit von Schrott und die Anforderungen an den Stahl bestimmen gemeinsam, welche Einsatzstrategie sinnvoll ist.
+
+7. Direktreduktion
+
+Bei der Direktreduktion wird Sauerstoff aus Eisenoxiden entfernt, ohne dass das gesamte Eisen zunächst wie im Hochofen flüssig vorliegen muss. Das entstehende direktreduzierte Eisen kann anschließend in einem Elektrolichtbogenofen weiterverarbeitet werden. Reduktion und Einschmelzen bleiben dabei getrennte Aufgaben. Ihre technische Verbindung bildet einen möglichen Weg zur Stahlherstellung.
+
+Als Reduktionsmittel kommen in geeigneten Verfahren kohlenmonoxidhaltige Gase oder Wasserstoff in Betracht. Wenn Wasserstoff Eisenoxide reduziert, entsteht Wasser. Ob ein solcher Herstellungsweg insgesamt geringe Emissionen erreicht, hängt unter anderem von der Wasserstofferzeugung und der Energieversorgung ab. Die Verwendung des Wortes Wasserstoff allein beantwortet diese Frage nicht.
+
+Auch bei neuen Anlagen bleiben Rohstoffqualität und Prozessführung entscheidend. Ein veränderter Energieträger hebt die Anforderungen an das Produkt nicht auf. Chemische Zusammensetzung, Sauberkeit und Weiterverarbeitung müssen weiterhin kontrolliert werden. Unterschiedliche Herstellungswege können am Ende Stähle für ähnliche Anwendungen liefern. Daraus folgt keine Identität der Verfahren. Der Weg beschreibt, wie der Werkstoff entsteht; die Werkstoffprüfung beschreibt, ob er die vereinbarten Anforderungen erfüllt.
+
+8. Behandlung der Schmelze
+
+Nach der eigentlichen Stahlerzeugung kann die Schmelze außerhalb des Hauptofens weiterbehandelt werden. Diese Sekundärmetallurgie dient unter anderem dazu, Zusammensetzung, Temperatur und Reinheit genauer einzustellen. Legierungsmittel werden dosiert zugegeben. Rühren unterstützt die Durchmischung und kann Unterschiede innerhalb der Schmelze verringern. Die genaue Wirkung hängt vom verwendeten Verfahren ab.
+
+Bestimmte Behandlungen vermindern gelöste Gase oder beeinflussen nichtmetallische Einschlüsse. Solche Einschlüsse sind keine Poren und nicht einfach mit jeder sichtbaren Verunreinigung gleichzusetzen. Ihre Größe, Form und Verteilung können für die spätere Verwendung bedeutsam sein. Ein hoher Reinheitsgrad ist deshalb eine spezifische Werkstoffanforderung, keine Aussage darüber, dass ein Stahl ausschließlich aus Eisen besteht.
+
+Die Prozessdaten verbinden eine Schmelze mit ihrer weiteren Verarbeitung. Eine dokumentierte Charge ermöglicht es, Messwerte, Proben und Produkte einander zuzuordnen. Diese Zuordnung ist besonders hilfreich, wenn später Auffälligkeiten untersucht werden. Sie stellt einen nachvollziehbaren Zusammenhang her, ersetzt aber keine Prüfung. Ein vollständig ausgefülltes Dokument macht eine fehlerhafte Probe nicht automatisch fehlerfrei; eine fehlende Dokumentation erschwert dagegen die Bewertung eines möglicherweise geeigneten Produkts.
+
+9. Erstarrung und Gießen
+
+Beim Gießen wird flüssiger Stahl in eine Form oder in eine kontinuierlich arbeitende Gießanlage überführt. Während der Erstarrung entsteht ein festes Gefüge. Wärme muss aus dem Metall abgeführt werden. Die örtlichen Abkühlbedingungen beeinflussen, wie die Erstarrung voranschreitet. Eine äußerlich erstarrte Oberfläche bedeutet nicht, dass auch das gesamte Innere bereits fest ist.
+
+Beim Stranggießen entsteht ein fortlaufender Strang, der später in Abschnitte geteilt wird. Brammen dienen beispielsweise als Ausgangsformen für flache Walzprodukte. Andere Querschnitte werden für Langprodukte weiterverarbeitet. Die gegossene Form ist damit ein Zwischenzustand und noch nicht zwangsläufig das fertige Bauteil.
+
+Während der Erstarrung können sich Bestandteile örtlich unterschiedlich verteilen. Auch Hohlräume oder Risse sind mögliche Qualitätsprobleme. Ob und in welchem Umfang sie auftreten, hängt vom konkreten Prozess ab. Die Aussage, dass ein Fehler entstehen kann, bedeutet nicht, dass jedes Gusserzeugnis diesen Fehler besitzt. Geeignete Prozessführung und Prüfungen sollen solche Abweichungen begrenzen oder erkennen. Die spätere Bearbeitung muss außerdem die Eigenschaften des gegossenen Ausgangsmaterials berücksichtigen.
+
+10. Warmwalzen
+
+Beim Walzen wird Metall zwischen sich drehenden Walzen plastisch verformt. Seine Abmessungen verändern sich, während das Material im Wesentlichen zusammenhängend bleibt. Warmwalzen erfolgt bei erhöhten Temperaturen. Der Werkstoff lässt sich unter diesen Bedingungen häufig mit geringeren Umformkräften bearbeiten als im kalten Zustand. Die genaue Temperaturführung richtet sich nach Produkt und Stahlsorte.
+
+Aus geeigneten Vorprodukten entstehen Bleche, Bänder, Profile oder andere Walzerzeugnisse. Mehrere Walzschritte können nacheinander erforderlich sein. Zwischen den Schritten ändern sich Temperatur und Form. Die Einstellung der Anlage umfasst daher mehr als nur den Abstand zweier Walzen. Auch Geschwindigkeit, Kühlung und die Folge der Umformungen beeinflussen das Ergebnis.
+
+An heißen Stahloberflächen kann sich Zunder bilden. Zunder besteht aus Oxidationsprodukten und ist nicht mit der metallischen Grundsubstanz gleichzusetzen. Seine Entfernung kann für nachfolgende Arbeitsschritte wichtig sein. Ein warmgewalztes Produkt besitzt zudem andere Oberflächenmerkmale als ein später kaltgewalztes Produkt. Diese Unterschiede sind nicht automatisch Fehler, sondern zunächst Merkmale unterschiedlicher Herstellungszustände. Welche Oberfläche geeignet ist, ergibt sich aus der vorgesehenen Verwendung und den vereinbarten Anforderungen.
+
+11. Kaltumformung
+
+Bei der Kaltumformung wird Stahl unter Bedingungen verformt, bei denen keine fortlaufende Rekristallisation wie bei einer entsprechenden Warmumformung stattfindet. Das muss im technischen Sprachgebrauch nicht bedeuten, dass das Werkstück exakt Raumtemperatur besitzt. Der Begriff beschreibt den Umformzustand im Verhältnis zum Werkstoffverhalten. Temperaturangaben bleiben deshalb wichtiger als eine rein alltägliche Deutung des Wortes kalt.
+
+Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen. Die Umformung verändert außerdem das Gefüge und führt häufig zu einer Verfestigung. Dabei kann die verbleibende Umformbarkeit abnehmen. Soll das Material anschließend weiter stark verformt werden, kann eine geeignete Wärmebehandlung erforderlich sein. Eine solche Behandlung ist ein eigener Prozessschritt.
+
+Ein kaltverfestigtes Bauteil ist nicht deshalb automatisch für jede hohe Belastung geeignet. Form, Kerben, Belastungsrichtung und Werkstoffzustand müssen gemeinsam betrachtet werden. Auch Rückfederung ist bei der Fertigung zu berücksichtigen. Nach dem Entlasten kann ein Teil der Verformung zurückgehen. Die endgültige Geometrie hängt deshalb nicht nur von der Werkzeugbewegung während der Belastung ab, sondern auch vom Verhalten des Werkstücks nach dem Umformen.
+
+12. Gefüge und Kristallstruktur
+
+Die Eigenschaften von Stahl hängen mit seinem inneren Aufbau zusammen. Im Gefüge werden beispielsweise Körner, Phasen und ihre räumliche Verteilung betrachtet. Zwei Proben mit ähnlicher chemischer Zusammensetzung können unterschiedliche Gefügezustände besitzen. Eine Angabe zur Zusammensetzung ersetzt deshalb keine Information über den Wärmebehandlungszustand.
+
+Ferrit und Austenit sind unterschiedliche Erscheinungsformen des eisenbasierten Kristallgitters. Zementit ist eine Eisenkarbidphase. Perlit beschreibt ein Gefügebestandteil mit lamellenartig angeordnetem Ferrit und Zementit. Diese Begriffe liegen auf unterschiedlichen Beschreibungsebenen. Perlit ist daher nicht einfach ein anderer Name für reines Eisen. Martensit kann bei geeigneter Zusammensetzung und rascher Abkühlung aus Austenit entstehen.
+
+Das Gefüge lässt sich durch geeignete Präparation und mikroskopische Untersuchung sichtbar machen. Ein einzelnes Bild zeigt jedoch nur einen ausgewählten Ausschnitt. Für eine Bewertung sind Probenlage, Vergrößerung und Untersuchungsmethode wichtig. Die sichtbare Struktur muss mit der Entstehungsgeschichte und der Fragestellung zusammenpassen. Eine helle Fläche in einem Bild ist ohne diese Angaben noch keine sichere Phasenbestimmung. Fachbegriffe unterstützen die Beschreibung, ersetzen aber nicht die sorgfältige Untersuchung des tatsächlichen Materials.
+
+13. Härten
+
+Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab. Ein universeller Ablauf für sämtliche Stähle existiert nicht.
+
+Das Abschreckmedium beeinflusst die Wärmeabfuhr. Wasser, Öl oder Gase können in unterschiedlichen technischen Verfahren eingesetzt werden. Diese Nennung bedeutet nicht, dass alle Medien für jedes Werkstück austauschbar sind. Abkühlgeschwindigkeit, Geometrie und Materialzustand müssen zueinander passen. Die Oberfläche und das Innere eines großen Querschnitts können unterschiedlich schnell abkühlen.
+
+Nach dem Härten können hohe Härte, innere Spannungen und eine geringe Zähigkeit gemeinsam auftreten. Auch Verzug oder Rissbildung sind mögliche Probleme. Ob sie tatsächlich entstehen, ist eine Frage des konkreten Prozesses. Die gewünschte Eigenschaft darf daher nicht isoliert betrachtet werden. Ein hartes Bauteil kann unter einer bestimmten Beanspruchung ungeeignet sein, wenn es zu spröde reagiert. Härte bezeichnet den Widerstand gegen örtliches Eindringen; sie ist nicht dasselbe wie allgemeine Belastbarkeit.
+
+14. Anlassen und Glühen
+
+Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab. Das Anlassen ist deshalb keine bloße Wiederholung des Härtens.
+
+Glühverfahren erfüllen unterschiedliche Aufgaben. Einige dienen dem Abbau von Spannungen, andere der Veränderung des Gefüges oder der Verbesserung der Bearbeitbarkeit. Der Ausdruck Glühen allein ist zu allgemein, um den vollständigen Prozess zu beschreiben. Eine technische Angabe muss erkennen lassen, welches Ziel verfolgt und welcher Zustand hergestellt wird.
+
+Wärmebehandlungen können auch während einer späteren Fertigung unbeabsichtigt beeinflusst werden. Eine starke lokale Erwärmung beim Fügen verändert möglicherweise den zuvor eingestellten Zustand. Deshalb ist die Reihenfolge der Bearbeitungsschritte wichtig. Ein Werkstoff besitzt nicht unabhängig von seiner gesamten Behandlungsgeschichte immer dieselben Eigenschaften. Bei einer Reparatur zählt auch, was bereits mit dem Bauteil geschehen ist. Die vorhandene Dokumentation hilft dabei, geeignete Maßnahmen zu planen und ungeeignete Kombinationen zu vermeiden.
+
+15. Legierungselemente
+
+Legierungselemente werden gezielt eingesetzt, um bestimmte Eigenschaften zu beeinflussen. Ihre Wirkung lässt sich jedoch nicht unabhängig von Menge, Zusammensetzung und Gefüge beschreiben. Ein Element kann in verschiedenen Stahlsorten unterschiedliche Aufgaben erfüllen. Die Anwesenheit eines Elements allein erlaubt daher keine vollständige Vorhersage des Bauteilverhaltens.
+
+Chrom ist für die Passivierung nichtrostender Stähle besonders wichtig. Nickel kann Austenit stabilisieren. Molybdän wird in bestimmten nichtrostenden Stählen eingesetzt, um die Beständigkeit gegen bestimmte Formen örtlicher Korrosion zu verbessern. Diese Aussagen betreffen unterschiedliche Zusammenhänge. Sie bedeuten nicht, dass jedes dieser Elemente in jedem Stahl enthalten sein muss oder dass alle Wirkungen unter sämtlichen Bedingungen auftreten.
+
+Auch kleine Mengen einzelner Elemente können technisch bedeutsam sein. Gleichzeitig sind manche Begleitelemente nur innerhalb enger Grenzen erwünscht. Die Bezeichnung legiert ist deshalb keine allgemeine Rangfolge von gut nach schlecht. Ein unlegierter Stahl kann für eine Aufgabe sehr gut geeignet sein, während ein aufwendiger legierter Stahl unnötige Kosten oder Fertigungsprobleme verursachen würde. Die Auswahl folgt dem Anforderungsprofil. Entscheidend ist die passende Kombination aus Eigenschaften, Verfügbarkeit, Verarbeitung und nachweisbarer Qualität.
+
+16. Nichtrostende Stähle
+
+Nichtrostende Stähle enthalten mindestens 10,5 Massenprozent Chrom. Eine chromreiche Passivschicht auf ihrer Oberfläche trägt zur Korrosionsbeständigkeit bei. Diese dünne Schicht unterscheidet sich von einer nachträglich aufgebrachten Lackschicht. Unter geeigneten Bedingungen kann sie sich nach einer Beschädigung erneut bilden. Dafür sind unter anderem die Umgebung und der Zustand der Oberfläche wichtig.
+
+Die Bezeichnung nichtrostend bedeutet keine uneingeschränkte Beständigkeit gegen jedes Medium. Chloridhaltige Umgebungen können bei ungeeigneter Werkstoffauswahl oder ungünstigen Bedingungen örtliche Korrosion begünstigen. Auch Spalten, Ablagerungen und Verunreinigungen beeinflussen das Verhalten. Eine pauschale Aussage, ein nichtrostender Stahl könne niemals korrodieren, wäre daher falsch.
+
+Austenitische, ferritische, martensitische und Duplexstähle unterscheiden sich in ihrem Gefüge. Duplexstähle besitzen ferritische und austenitische Gefügeanteile. Nicht alle nichtrostenden Stähle zeigen dasselbe magnetische Verhalten. Eine einfache Magnetprobe ersetzt deshalb keine Werkstoffanalyse. Ebenso belegt ein glänzendes Aussehen nicht automatisch eine bestimmte Zusammensetzung. Für die Auswahl eines Werkstoffs sind die konkrete Sorte, der Lieferzustand und die vorgesehenen Einsatzbedingungen maßgeblich. Oberflächenpflege kann wichtig bleiben, obwohl das Material als korrosionsbeständig bezeichnet wird.
+
+17. Korrosion
+
+Korrosion beschreibt eine Wechselwirkung zwischen einem Werkstoff und seiner Umgebung, die zu einer Veränderung des Werkstoffs führen kann. Bei vielen gewöhnlichen Stählen begünstigen Wasser und Sauerstoff die Bildung von Rost. Salze können das Verhalten zusätzlich beeinflussen. Trockenheit, Temperatur und die Zusammensetzung des umgebenden Mediums spielen ebenfalls eine Rolle.
+
+Rost ist nicht einfach unverändertes Eisen mit anderer Farbe. Es entstehen Korrosionsprodukte. Deren Volumen und Haftung können die Funktion eines Bauteils beeinträchtigen. An einer beweglichen Verbindung können Ablagerungen beispielsweise die Bewegung erschweren. Bei einem tragenden Querschnitt ist dagegen unter anderem der Verlust von Material relevant. Die Folgen hängen somit auch von der Aufgabe des Bauteils ab.
+
+Unterschiedliche Korrosionsformen verlangen unterschiedliche Untersuchungen. Ein gleichmäßiger Angriff ist anders zu bewerten als ein tiefer örtlicher Angriff. Eine äußerlich kleine Schadstelle kann mehr Aufmerksamkeit benötigen, als ihre sichtbare Fläche vermuten lässt. Aus einer unauffälligen Oberfläche folgt umgekehrt keine vollständige Sicherheit über verdeckte Bereiche. Die Prüfung muss den Zugang, die Belastung und die Umgebung berücksichtigen. Eine Schutzmaßnahme ist nur sinnvoll, wenn sie zu den tatsächlich wirksamen Bedingungen passt.
+
+18. Oberflächenschutz
+
+Beschichtungen können Stahl von seiner Umgebung trennen. Lacke bilden dabei eine zusätzliche Schicht auf der Oberfläche. Ihre Wirksamkeit hängt unter anderem von Untergrundvorbereitung, Schichtaufbau und Beanspruchung ab. Eine beschädigte Beschichtung schützt an der Schadstelle möglicherweise nicht mehr ausreichend. Deshalb gehören Kontrolle und gegebenenfalls Instandsetzung zum Schutzkonzept.
+
+Beim Verzinken erhält Stahl eine Zinkschicht. Diese bietet neben einer Barrierewirkung unter geeigneten Bedingungen auch elektrochemischen Schutz. Zink und Stahl bleiben unterschiedliche Werkstoffe. Eine verzinkte Oberfläche ist außerdem nicht mit einer Passivschicht eines nichtrostenden Stahls gleichzusetzen. Beide können Korrosion begrenzen, beruhen aber auf unterschiedlichen Materialsystemen.
+
+Konstruktive Gestaltung ergänzt den Oberflächenschutz. Wenn Wasser leicht ablaufen kann, entstehen weniger lang anhaltend feuchte Bereiche. Schwer zugängliche Spalten können Wartung und Reinigung erschweren. Schutz beginnt deshalb bereits bei der Planung der Form und der Verbindungen. Eine zusätzliche Beschichtung allein löst nicht jedes konstruktive Problem. Auch bei einer Reparatur sollten Ursache und Umgebung betrachtet werden, damit eine erneuerte Oberfläche nicht nur kurzfristig gut aussieht, sondern ihre Aufgabe dauerhaft erfüllen kann.
+
+19. Mechanische Eigenschaften
+
+Festigkeit, Steifigkeit, Härte und Zähigkeit beschreiben unterschiedliche Eigenschaften. Festigkeit betrifft den Widerstand gegen bestimmte Formen mechanischer Beanspruchung. Steifigkeit beschreibt, wie stark sich ein Körper unter einer Belastung verformt. Bei einem Bauteil beeinflusst auch die Geometrie diese Verformung. Ein dickerer Querschnitt kann deshalb ein anderes Verhalten zeigen, obwohl dieselbe Stahlsorte verwendet wird.
+
+Härte wird mit geeigneten Prüfverfahren durch örtliche Beanspruchung bestimmt. Zähigkeit beschreibt dagegen die Fähigkeit, Energie aufzunehmen, bevor ein Bruch eintritt. Ein hoher Härtewert garantiert keine hohe Zähigkeit. Auch zwei Proben mit ähnlicher Festigkeit können sich unter schlagartiger Belastung unterschiedlich verhalten. Die Eigenschaften dürfen daher nicht als austauschbare Wörter behandelt werden.
+
+Im Zugversuch wird eine Probe kontrolliert belastet und ihre Verformung gemessen. Aus dem Verlauf lassen sich charakteristische Kennwerte bestimmen. Diese gelten für definierte Prüfbedingungen und Proben. Der Übertrag auf ein reales Bauteil benötigt zusätzliche Betrachtungen. Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen. Ein einzelner Zahlenwert ist somit eine wichtige Information, aber keine vollständige Beschreibung aller möglichen Einsatzfälle.
+
+20. Ermüdung und wechselnde Lasten
+
+Ein Bauteil kann durch wiederholte Belastung geschädigt werden, obwohl eine einzelne Belastung noch keinen sichtbaren Bruch verursacht. Dieser Zusammenhang wird bei der Werkstoffermüdung betrachtet. Entscheidend sind unter anderem Lastwechsel, Spannungshöhe, Oberflächenzustand und Form. Eine rein statische Betrachtung reicht für solche Einsatzfälle nicht aus.
+
+Risse können an besonders beanspruchten Stellen beginnen und weiterwachsen. Kerben oder ungünstige Übergänge können örtliche Spannungen erhöhen. Das bedeutet jedoch nicht, dass jede Kerbe zwangsläufig sofort zu einem Bruch führt. Die Wirkung hängt von Geometrie, Material und Belastung ab. Bei einer Bewertung müssen diese Zusammenhänge gemeinsam untersucht werden.
+
+Eine regelmäßige Kontrolle kann helfen, Veränderungen rechtzeitig zu erkennen. Sie muss aber zur erwarteten Schadensart passen. Ein Verfahren, das nur die sichtbare Oberfläche erfasst, beantwortet nicht automatisch jede Frage über das Innere. Auch die zeitlichen Abstände der Prüfungen sind Teil des Konzepts. Bei einer Reparatur ist wichtig, die Entstehungsursache zu verstehen. Das bloße Entfernen einer sichtbaren Rissspitze wäre keine allgemeine Lösung für alle Ermüdungsprobleme. Geeignete Maßnahmen ergeben sich aus einer fachlichen Bewertung des gesamten Bauteils.
+
+21. Temperatur und Wärme
+
+Stahl leitet Wärme und dehnt sich bei Erwärmung im üblichen technischen Temperaturbereich im Allgemeinen aus. Die Größenordnung dieser Effekte hängt von der jeweiligen Sorte und der Temperatur ab. Unterschiedliche Werkstoffe in einer gemeinsamen Konstruktion können sich verschieden stark ausdehnen. Dadurch können zusätzliche Beanspruchungen entstehen, wenn die Bewegung behindert wird.
+
+Bei höheren Temperaturen verändern sich mechanische Eigenschaften. Ein Stahlbauteil kann an Tragfähigkeit verlieren, bevor es schmilzt. Die Aussage, Stahl sei nicht brennbar, genügt deshalb nicht zur Beurteilung einer Konstruktion im Brandfall. Die Wärmebeanspruchung, die Dauer und der Zustand der Konstruktion müssen berücksichtigt werden. Ein Werkstoff und ein vollständiges Bauwerk sind unterschiedliche Betrachtungsebenen.
+
+Wärme kann auch gezielt genutzt werden, etwa bei der Fertigung oder Wärmebehandlung. Derselbe physikalische Einfluss kann in einem Prozess erwünscht und in einer späteren Anwendung störend sein. Eine Erwärmung ist daher nicht an sich ein Schaden. Entscheidend sind Ziel, Temperaturverlauf und Materialzustand. Für die Beschreibung sollte klar sein, ob Wärme zugeführt, abgeführt oder innerhalb eines Systems übertragen wird. Diese Vorgänge dürfen nicht mit einer Gleichsetzung der beteiligten Gegenstände verwechselt werden.
+
+22. Schweißen und andere Verbindungen
+
+Schweißen kann Stahlbauteile dauerhaft verbinden. Bei vielen Schweißverfahren wird ein Bereich lokal aufgeschmolzen. Die entstehende Schweißnaht und die angrenzende Wärmeeinflusszone können andere Eigenschaften besitzen als der weiter entfernte Grundwerkstoff. Dieser Unterschied entsteht durch den örtlichen Temperaturverlauf und gegebenenfalls durch Zusatzwerkstoffe.
+
+Die Schweißeignung hängt von der Stahlsorte, dem Zustand und den vorgesehenen Bedingungen ab. Eine grundsätzliche Möglichkeit zum Schweißen ist keine Zusage, dass jedes Verfahren ohne Anpassung geeignet ist. Vorbereitung, Wärmeführung und Prüfung müssen zur Aufgabe passen. Auch Verzug und verbleibende Spannungen können bei der Planung eine Rolle spielen.
+
+Schrauben, Nieten und andere Verbindungsmittel bieten weitere Möglichkeiten. Eine lösbare Verbindung erleichtert unter Umständen Wartung oder spätere Wiederverwendung. Eine geschweißte Verbindung kann dagegen andere konstruktive Vorteile besitzen. Welche Lösung sinnvoll ist, hängt von den Anforderungen ab. Die Entscheidung lässt sich nicht allein aus dem Werkstoffnamen ableiten. Verbindung, Bauteil und Belastung bilden gemeinsam ein System. Eine fehlerfreie Einzelkomponente garantiert noch keine fehlerfreie Gesamtverbindung, wenn beispielsweise die Anordnung oder Montage ungeeignet ist.
+
+23. Spanende Bearbeitung
+
+Beim Drehen, Fräsen oder Bohren wird Material in Form von Spänen entfernt. Werkzeug und Werkstück werden dabei mechanisch und thermisch beansprucht. Die Bearbeitbarkeit verschiedener Stähle unterscheidet sich. Härte, Gefüge und Zusammensetzung beeinflussen den Prozess, ebenso Werkzeuggeometrie und die gewählten Bearbeitungsbedingungen.
+
+Kühlschmierstoffe können Wärme abführen, Reibung beeinflussen und den Abtransport von Spänen unterstützen. Daraus folgt nicht, dass jede Bearbeitung denselben Kühlschmierstoff benötigt. Verfahren und Werkstoff bestimmen, welche Unterstützung geeignet ist. Auch eine trockene Bearbeitung kann für bestimmte Aufgaben vorgesehen sein. Allgemeine Aussagen müssen deshalb ihren Geltungsbereich behalten.
+
+Die bearbeitete Oberfläche erfüllt oft eine technische Funktion. Rauheit, Maß und Form können beispielsweise für Dichtungen oder bewegliche Passungen wichtig sein. Eine optisch glatte Fläche ist nicht automatisch innerhalb der erforderlichen Toleranz. Messungen ergänzen die Sichtprüfung. Nach der Bearbeitung können Reinigung und Schutz vor Korrosion notwendig sein. Die Fertigung endet daher nicht immer mit dem letzten Span. Verpackung, Kennzeichnung und geeignete Lagerung helfen, den erreichten Zustand bis zur weiteren Verwendung zu erhalten.
+
+24. Prüfung und Rückverfolgbarkeit
+
+Werkstoffprüfungen beantworten jeweils bestimmte Fragen. Eine chemische Analyse untersucht die Zusammensetzung. Ein Zugversuch liefert mechanische Kennwerte. Eine Härteprüfung bewertet den Widerstand gegen das Eindringen eines Prüfkörpers. Diese Verfahren ergänzen einander, liefern aber keine identischen Informationen. Ein guter Wert in einer Prüfung ersetzt daher nicht automatisch alle anderen erforderlichen Nachweise.
+
+Zerstörungsfreie Prüfverfahren können Auffälligkeiten erkennen, ohne das Bauteil für die Prüfung vollständig zu zerstören. Ultraschallprüfung und Oberflächenverfahren haben unterschiedliche Einsatzbereiche und Grenzen. Die Aussagekraft hängt von Geometrie, Zugänglichkeit, Fehlerart und Durchführung ab. Kein Verfahren erkennt unter allen Bedingungen jeden denkbaren Fehler.
+
+Rückverfolgbarkeit verbindet ein Produkt mit seiner dokumentierten Herstellung und Prüfung. Dafür müssen Kennzeichnungen und Unterlagen zusammenpassen. Wenn Materialabschnitte getrennt oder weiterverarbeitet werden, darf diese Zuordnung nicht unbeabsichtigt verloren gehen. Eine dokumentierte Eigenschaft gehört zu einem definierten Produktzustand. Nach einer wesentlichen Veränderung kann eine erneute Bewertung erforderlich sein. Gute Dokumentation unterstützt damit sachliche Entscheidungen über Verwendung, Reparatur und Wiederverwendung. Sie ist eine Informationsgrundlage und kein Ersatz für die tatsächlichen Eigenschaften des Materials.
+
+25. Stahl im Bauwesen
+
+Stahlprofile und Stahlbleche werden in tragenden Konstruktionen eingesetzt. Ihre Form ermöglicht unterschiedliche Lastabtragungen. Bei der Planung zählen unter anderem Spannweite, Verbindungen, Stabilität und Gebrauchstauglichkeit. Die Festigkeit des Werkstoffs ist dabei wichtig, aber nicht die einzige Größe. Ein schlankes Bauteil kann durch Instabilität begrenzt sein, bevor seine gesamte Querschnittsfläche die mögliche Werkstofffestigkeit ausnutzt.
+
+In Stahlbeton übernimmt Bewehrungsstahl wichtige Zugkräfte, während Beton unter geeigneten Bedingungen Druckkräfte aufnimmt. Das Zusammenwirken beruht auch auf der Verbindung zwischen beiden Werkstoffen. Stahl und Beton werden dadurch nicht zu identischen Stoffen. Ihre unterschiedlichen Eigenschaften sind gerade ein Grund für die gemeinsame Verwendung.
+
+Eine Konstruktion muss während ihrer Nutzung zugänglich, überprüfbar und gegebenenfalls instandsetzbar bleiben. Entwässerung und Korrosionsschutz beeinflussen ihre Dauerhaftigkeit. Auch der spätere Rückbau kann bereits bei der Planung berücksichtigt werden. Lösbare Verbindungen und erhaltene Werkstoffinformationen können eine Wiederverwendung erleichtern. Ob ein gebrauchtes Bauteil erneut eingesetzt werden darf, hängt jedoch von seinem Zustand und den neuen Anforderungen ab. Eine allgemeine Recyclingfähigkeit ist noch kein Nachweis für die Eignung eines konkreten Trägers.
+
+26. Maschinen und Werkzeuge
+
+Maschinen enthalten Stähle in Wellen, Zahnrädern, Lagern, Gehäusen und vielen weiteren Bauteilen. Die Beanspruchungen unterscheiden sich erheblich. Eine Welle muss beispielsweise Kräfte und Drehmomente übertragen. Eine Schneide benötigt dagegen Eigenschaften, die zu ihrer Bearbeitungsaufgabe passen. Es gibt deshalb keinen einzigen Werkzeugstahl, der für jedes Werkzeug die beste Wahl wäre.
+
+Verschleiß beschreibt einen fortschreitenden Materialverlust oder eine Veränderung an beanspruchten Oberflächen. Härte kann das Verschleißverhalten beeinflussen, erklärt es aber nicht vollständig. Kontaktpartner, Bewegung, Schmierung und Umgebung wirken ebenfalls mit. Ein hoher Härtewert allein garantiert keine unbegrenzte Lebensdauer. Auch die Gefahr eines spröden Versagens kann berücksichtigt werden müssen.
+
+Eine geeignete Instandhaltung beobachtet den tatsächlichen Zustand und die Betriebsbedingungen. Veränderungen an Geräuschen, Bewegungen oder Oberflächen können Anlass für eine Untersuchung geben. Sie liefern aber nicht für sich allein eine eindeutige Schadensdiagnose. Die Zuordnung von Ursache und Wirkung benötigt Belege. Ein verschlissenes Bauteil zeigt, dass eine Veränderung stattgefunden hat; weshalb sie auftrat, muss gegebenenfalls durch Prüfung, Betriebsdaten und die Betrachtung der gesamten Maschine geklärt werden.
+
+27. Bleche und Verpackungen
+
+Dünne Stahlbleche können durch Umformen zu Behältern oder anderen Hohlkörpern verarbeitet werden. Dabei müssen Umformbarkeit, Dicke und Oberflächenzustand zur geplanten Form passen. Ein Werkstoff, der als dickes Bauteil geeignet ist, erfüllt nicht automatisch die Anforderungen einer sehr dünnen Verpackungswand. Die Herstellung und die spätere Nutzung stellen unterschiedliche Aufgaben.
+
+Eine metallische Verpackung kann den Inhalt mechanisch schützen. Zusätzliche Beschichtungen können je nach Anwendung den Kontakt zwischen Füllgut und Metall begrenzen. Die Eignung hängt von Füllgut, Lagerung und dem vollständigen Verpackungssystem ab. Aus dem Werkstoffnamen allein lässt sich keine allgemeine Verträglichkeit mit allen Stoffen ableiten.
+
+Bei der Entsorgung ist die Verpackung zunächst ein gebrauchtes Produkt. Nach Sammlung und geeigneter Aufbereitung kann ihr Metall wieder als Rohstoff dienen. Diese Folge beschreibt einen Stoffkreislauf, keine Rückkehr desselben Gegenstands in unveränderter Form. Ein altes Blech kann nach dem Einschmelzen Bestandteil eines anderen Stahlprodukts werden. Welche Qualität daraus hergestellt werden kann, hängt von der gesamten Einsatzmischung und der Prozessführung ab. Die frühere Form des Produkts legt die spätere Verwendung des Metalls nicht vollständig fest.
+
+28. Recycling und Wiederverwendung
+
+Stahl kann wieder eingeschmolzen und zu neuen Stahlprodukten verarbeitet werden. Beim Recycling wird die Form des früheren Gegenstands verändert. Wiederverwendung bedeutet dagegen, ein vorhandenes Bauteil erneut zu nutzen, ohne seinen Werkstoff zunächst vollständig einzuschmelzen. Beide Wege können Ressourcen schonen, stellen aber unterschiedliche Anforderungen an Zustand, Informationen und Organisation.
+
+Für hochwertiges Recycling ist eine geeignete Sortierung wichtig. Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe. Materialverluste sind trotz grundsätzlicher Recyclingfähigkeit möglich. Die Aussage, ein Material sei recyclingfähig, ist deshalb nicht gleichbedeutend mit der Behauptung, jedes Produkt werde vollständig gesammelt und verlustfrei zurückgeführt.
+
+Ein lange genutztes Stahlbauteil steht während seiner Nutzung nicht als Schrott zur Verfügung. Langlebigkeit und sofortige Schrottverfügbarkeit sind somit verschiedene Betrachtungen. Eine wachsende Nachfrage kann außerdem nicht allein durch Material gedeckt werden, das erst in Zukunft aus bestehenden Produkten zurückkehrt. Für eine sachliche Bewertung müssen Stoffbestände, Rücklaufzeiten und Qualitätsanforderungen betrachtet werden. Ein Kreislauf ist ein zeitlicher und technischer Zusammenhang zwischen vielen Produkten, Anlagen und Entscheidungen, nicht die bloße Wiederholung eines einzelnen Schmelzvorgangs.
+
+29. Umweltbewertung
+
+Die Umweltwirkung eines Stahlprodukts entsteht über mehrere Lebensabschnitte. Rohstoffgewinnung, Herstellung, Transport, Nutzung und Behandlung am Lebensende können jeweils beitragen. Eine Lebenszyklusbetrachtung versucht, diese Abschnitte in einer nachvollziehbaren Systemgrenze zusammenzuführen. Welche Daten und Annahmen verwendet werden, beeinflusst das Ergebnis. Zwei Zahlen sind nur sinnvoll vergleichbar, wenn ihre Bezugsgrößen und Grenzen zusammenpassen.
+
+Ein leichteres Bauteil kann Material einsparen. Ob daraus insgesamt eine günstigere Umweltbilanz folgt, hängt jedoch auch von Herstellung, Lebensdauer und Nutzung ab. Eine längere Nutzungsdauer kann Ersatzbedarf verringern. Eine Reparatur kann sinnvoll sein, sofern das Bauteil danach die Anforderungen zuverlässig erfüllt. Solche Möglichkeiten sind keine pauschalen Zusagen für jeden Einzelfall.
+
+Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen. Verbesserungen können deshalb an verschiedenen Stellen ansetzen. Materialeffizienz, geeignete Wiederverwendung, Recycling und veränderte Herstellungswege ergänzen sich. Eine einzelne Maßnahme ersetzt nicht zwangsläufig alle anderen. Für eine belastbare Bewertung sollten Annahmen sichtbar bleiben, statt in einer allgemeinen Bezeichnung wie umweltfreundlich zu verschwinden. Transparente Informationen ermöglichen es, Fortschritte, Grenzen und Zielkonflikte sachlich zu besprechen und passende Lösungen für konkrete Anwendungen auszuwählen.
+
+30. Zusammenhänge richtig beschreiben
+
+Stahl verbindet Rohstoffe, Energie, chemische Reaktionen und technische Anwendungen. Diese Beziehungen besitzen unterschiedliche Bedeutungen. Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion. Werden diese Beziehungen sauber benannt, lässt sich der Weg vom Ausgangsstoff zum fertigen Produkt nachvollziehen.
+
+Dabei bleiben Bedingungen wichtig. Eine schnelle Abkühlung kann bei geeigneten Stählen ein bestimmtes Gefüge erzeugen; sie garantiert nicht für jedes Material dasselbe Ergebnis. Eine Oberfläche kann unter passenden Umgebungsbedingungen geschützt sein; daraus folgt keine Beständigkeit gegen alle Medien. Eine Messung beschreibt eine Probe unter festgelegten Bedingungen und nicht automatisch jeden beliebigen Gegenstand aus derselben Werkstofffamilie.
+
+Für gute Entscheidungen werden daher mehrere Informationen zusammengeführt: Zusammensetzung, Herstellungszustand, Geometrie, Umgebung, Belastung und dokumentierte Prüfungen. Keine dieser Angaben sollte unbemerkt an die Stelle einer anderen treten. Das Wissen über Stahl ist besonders nützlich, wenn nicht nur einzelne Begriffe gesammelt werden, sondern auch die Richtung und der Umfang ihrer Beziehungen erhalten bleiben. So entsteht ein verständliches Bild eines vielseitigen Werkstoffs, seiner Möglichkeiten und seiner Grenzen in konkreten technischen Zusammenhängen.

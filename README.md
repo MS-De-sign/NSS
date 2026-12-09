@@ -1,6 +1,6 @@
 # NSS – Neural Storage System
 
-**Aktueller Stand: 1.4.28**
+**Aktueller Stand: 1.4.29**
 
 > Eine assoziative Speicherarchitektur, die von neuronalen Netzwerken inspiriert
 > ist, speichert Daten nicht über feste Speicheradressen, sondern über deren Inhalt
@@ -26,9 +26,39 @@ Das Projekt hieß bis Version 1.0 **NeuroFS**. NSS 1.4 übernimmt vorhandene
 NeuroFS-Datenbanken und hält die alten Starter, Umgebungsvariablen und stabilen
 1.0-Protokollkennungen als Kompatibilitätsbrücke verfügbar.
 
-## Was Version 1.4.28 enthält
+## Was Version 1.4.29 enthält
 
-Neu in 1.4.28:
+Neu in 1.4.29:
+
+- [Moleküle, Anzahlen und Zusammensetzungen](docs/qualified-claims.md) mit
+  strukturierten Aussageeigenschaften; Schema 2 erhält bestehende Daten beim Upgrade,
+
+- Ollama-basierte Review-Aufträge benötigen vor dem Speichern eine unabhängige
+  Abschlussprüfung mit `review audit`,
+- feste Qualitätsregeln erkennen unter anderem verlorene Bedingungen,
+  Einschränkungen, Mengen und Vergleiche, falsche Satzrollen, Teil-/Ganzes-,
+  Zustands-/Orts- und Molekül-/Stoff-Verwechslungen sowie ungeeignete Knotennamen,
+- dieselben Regeln sperren bekannte Fehler bereits vor der automatischen Bestätigung;
+  auch ein direkter Ollama-Aufruf mit `--commit` führt zunächst in die Prüfliste,
+- eindeutige Angaben wie Messbedingungen und Näherungen werden aus dem Beleg ergänzt;
+  `review recheck --pending-only` prüft gezielt die noch offenen Kandidaten,
+- ausdrücklich mögliche Verwendungen erhalten `KANN_DIENEN_ALS`; Eigenschaften,
+  Regelung und Mengenentsprechungen werden mit vollständigem Beleg geprüft,
+- eine eindeutig genannte Messskala und gemeinsam genannte Eigenschaftsbesitzer
+  können aus dem Beleg ergänzt werden; eng begrenzte Audit-Nachprüfungen ändern
+  die Freigabeschwelle nicht,
+- ein letzter lokaler Ollama-Lauf prüft die übrigen freigegebenen Aussagen noch
+  einmal gegen den exakten Beleg; Nachbarsatz-Kontext dient nur zur Auflösung einer
+  ausdrücklichen Referenz,
+- nur auffällige Kandidaten werden wieder geöffnet; sichere und bereits abgelehnte
+  Entscheidungen bleiben unverändert,
+- jede spätere Bearbeitung macht die alte Abschlussprüfung ungültig, sodass keine
+  veraltete Freigabe zum atomaren Commit verwendet werden kann,
+- die Prüfung lässt übersehene, beziehungsreiche Quellsätze gezielt erneut
+  extrahieren und ergänzt sichere neue Kandidaten ausschließlich als offene
+  Review-Punkte.
+
+Die Grundlage aus 1.4.28 bleibt erhalten:
 
 - der Windows-PowerShell-Starter stellt die Konsole vor dem Core-Aufruf
   automatisch auf UTF-8 um,
@@ -496,7 +526,7 @@ sh scripts/nss.sh database version
 Beispielausgabe, gekürzt:
 
 ```text
-schema_version=1 supported_schema_version=1
+schema_version=2 supported_schema_version=2
 ```
 
 Neue Standarddatenbanken liegen unter Windows in
@@ -727,12 +757,12 @@ Die ausführliche Dokumentation befindet sich unter [`docs/`](docs/):
 - [NSS-1.4.25-Release](docs/release-1.4.25.md)
 - [NSS-1.4.26-Release](docs/release-1.4.26.md)
 - [NSS-1.4.27-Release](docs/release-1.4.27.md)
-- [NSS-1.4.28-Release](docs/release-1.4.28.md)
+- [NSS-1.4.29-Release](docs/release-1.4.29.md)
 - [Versionsverlauf](docs/version-history.md)
 
 ## Projektstatus
 
-NSS 1.4.28 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
+NSS 1.4.29 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
 ein kleiner, schneller und überprüfbarer Wissensspeicher, dessen Quellen, Aussagen,
 Widersprüche und Aktivierungspfade Menschen und Programme nachvollziehen können.
 

@@ -1,3 +1,4 @@
+-- Reference schema for new databases; use the NSS core for transactional upgrades.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS nodes (
@@ -43,8 +44,13 @@ CREATE TABLE IF NOT EXISTS edges (
     base_weight REAL NOT NULL DEFAULT 1.0,
     base_confidence REAL NOT NULL DEFAULT 1.0
         CHECK(base_confidence >= 0.0 AND base_confidence <= 1.0),
+    -- Vom Core kanonisiert/validiert: count, degree, condition, frequency,
+    -- subject_quantifier, object_quantifier, proportion, effect_scope.
+    -- Werte und Relationsbeschränkungen siehe qualified-claims.md.
+    qualifiers TEXT NOT NULL DEFAULT '{}'
+        CHECK(json_valid(qualifiers) AND json_type(qualifiers) = 'object'),
     CHECK(source_node_id <> target_node_id),
-    UNIQUE(source_node_id, target_node_id, relation)
+    UNIQUE(source_node_id, target_node_id, relation, qualifiers)
 );
 
 CREATE TABLE IF NOT EXISTS relation_definitions (
@@ -113,7 +119,8 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 INSERT OR IGNORE INTO schema_migrations(version, application_version)
     VALUES (1, '1.0');
 
-PRAGMA user_version = 1;
+INSERT OR IGNORE INTO schema_migrations(version, application_version) VALUES (2, '1.4.29');
+PRAGMA user_version = 2;
 
 CREATE INDEX IF NOT EXISTS idx_edges_source_weight
     ON edges(source_node_id, weight DESC);
@@ -135,7 +142,7 @@ CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
 --
 -- Gerichtete Aussagen mit Anzeigenamen:
 --   SELECT e.id, source.name, e.relation, target.name,
---          e.weight, e.confidence
+--          e.weight, e.confidence, e.qualifiers
 --   FROM edges AS e
 --   JOIN nodes AS source ON source.id = e.source_node_id
 --   JOIN nodes AS target ON target.id = e.target_node_id

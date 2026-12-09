@@ -22,19 +22,51 @@ Quelltext
    ├─ 4. zweite Ollama-Prüfung
    │      Quellprüfung und Gedächtniseinordnung bleiben getrennt
    │
-   └─ 5. Prüfliste
+   ├─ 5. Prüfliste
           sicher neu/bestätigend/angebunden → kann automatisch erlaubt werden
           widersprechend/Alias/unklar       → bleibt manuell
+   │
+   └─ 6. unabhängige Abschlussprüfung
+          feste Qualitätsregeln + letzter lokaler Abgleich mit dem exakten Beleg
 ```
 
 Diese Reihenfolge verhindert Bestätigungsfehler. Würde die erste KI das vorhandene
 Netz vor der Extraktion sehen, könnte sie neue Aussagen unbewusst in bekannte Muster
 pressen oder unerwartete Informationen auslassen.
 
+In der Abschlussprüfung ist `evidence_quote` die Beweisgrundlage. Der breitere
+`source_context` darf nur eine im Beleg ausdrücklich verwendete Referenz auflösen.
+Qualifizierungen, Bedingungen oder Aussagen aus benachbarten Sätzen werden nicht auf
+das Tripel übertragen.
+
+Vor der Zweitprüfung kann NSS eng begrenzte, vollständig belegte Aussagen samt
+Einschränkungen aus dem Quelltext ergänzen, wenn die erste Extraktion sie auslässt.
+Beispielsweise wird eine ausdrücklich genannte größte Dichte bei einer bestimmten
+Temperatur als Eigenschaft mit Bedingung abgebildet. Bei einem zulässigen Bezug über
+zwei unmittelbar benachbarte Sätze enthält `evidence_quote` beide Originalsätze.
+Die Ergänzung trägt `extraction_method=literal_qualified_source`; sie durchläuft
+dieselben Sperren, die zweite Modellprüfung und den Abschlussaudit wie andere
+Kandidaten. Ein fehlerhafter Modellvorschlag bleibt gesondert sichtbar. Details und
+Gegenbeispiele: [Aussageeigenschaften](qualified-claims.md#anteil-wirkungsbezug-und-temperaturbedingungen).
+
+Bei begrenzten aktiven Veränderungssätzen kontrolliert eine zusätzliche Sperre,
+welcher ausdrücklich benannte Verursacher das Verb besitzt. Ein Begriff aus
+einem Folgesatz kann diese Rolle nicht übernehmen. Verlorenes „kann/können“
+verhindert ebenfalls die Freigabe einer behaupteten Veränderung. Diese Prüfung
+gilt auch im Abschlussaudit und ist keine neue Annahmeregel. Ein Beispiel steht
+unter [Wer verändert was?](qualified-claims.md#wer-verändert-was).
+
+Zusätzlich wird ein alternativer Materialbestand nicht in mehrere
+uneingeschränkte Komponenten zerlegt. Einflussbeziehungen behalten ihre
+Eigenschaft als Bezug; der Besitzer ersetzt die Eigenschaft nicht. Ein eng
+belegter benachbarter Pluralbezug kann als vollständiger Eigenschaftsname
+ergänzt werden. Details und Grenzen:
+[Materialalternativen und beeinflusste Eigenschaften](qualified-claims.md#materialalternativen-und-beeinflusste-eigenschaften).
+
 ## Begrenzter Gedächtnisausschnitt
 
 Für einen vorvalidierten Kandidaten liest NSS die SQLite-Datenbank ausschließlich im
-read-only-Modus. Das interne Objekt trägt die Kennung `nss-memory-context/1` und
+read-only-Modus. Das interne Objekt trägt die Kennung `nss-memory-context/2` und
 enthält höchstens:
 
 - drei exakte Treffer je Subjekt und Objekt über kanonischen Namen oder kuratierten
@@ -48,6 +80,13 @@ Rohtexte und vollständige Evidenzdokumente werden nicht aus der Datenbank gelad
 Wenn keine Datenbank existiert oder der Gedächtnisabgleich abgeschaltet ist, bleibt
 die normale unabhängige Auto-Prüfung funktionsfähig.
 
+Für die Namensauflösung verwendet der Abgleich dieselben Regeln wie der Core:
+ASCII-Großbuchstaben und `ÄÖÜẞ` werden kleingeschrieben; ASCII-Leerraum wird
+vereinheitlicht. `SÜẞWASSER` findet dadurch den vorhandenen Knoten `Süßwasser`.
+`Maße` und `Masse` bleiben verschieden, ebenso Vollbreitenzeichen und ihre
+ASCII-Entsprechungen. Eine weitergehende Unicode-Faltung erzeugt hier keine
+impliziten Aliasse.
+
 ## Klassifikationen
 
 | Wert | Bedeutung | Automatische Freigabe möglich? |
@@ -58,11 +97,39 @@ die normale unabhängige Auto-Prüfung funktionsfähig.
 | `related_existing` | Bekannte Knoten oder Nachbarkanten helfen bei der Einordnung. | ja |
 | `possible_alias` | Ein Name könnte einen vorhandenen Knoten bezeichnen. | nein |
 | `unclear` | Der Vergleich ist nicht sicher entscheidbar. | nein |
+| `unavailable` | Datenbank fehlt oder konnte nicht vollständig gelesen werden; Neuheit unbekannt. | Quellprüfung läuft weiter; keine Bestätigung aus dem Gedächtnis |
+| `disabled` | Gedächtnisabgleich wurde ausdrücklich ausgeschaltet. | Quellprüfung läuft weiter |
+
+Ein fehlgeschlagener Abgleich wird nie als `new` ausgegeben, auch wenn das Modell
+dies vorschlägt. Die Quelle kann weiterhin unabhängig geprüft werden; der
+Gedächtnisbezug bleibt unbekannt. Bei `--no-memory-context` wird stattdessen
+`disabled` ausgewiesen. Zusammenfassungen und die interaktive Anzeige erkennen
+auch in älteren Prüflisten `available=false` und zeigen keinen erfundenen
+Neuheitsnachweis. Gespeicherte Entscheidungen werden dadurch nicht umgeschrieben.
+
+Für ältere Windows-Importe liest NSS Relationsnamen zunächst als Bytes und
+dekodiert gültige UTF-8-Abschnitte unverändert. Nur einzelne ungültige Bytes für
+`ÄÖÜäöüß` dürfen nach dem früheren Windows-Zeichenformat gelesen werden. Dies
+geschieht ausschließlich beim Lesen von `edges.relation`; Knoten, Belege und
+andere Felder erhalten keine pauschale Ersatzdekodierung. Andere beschädigte
+Zeichen führen weiterhin zu `unavailable`, statt eine Kante still zu übergehen.
+`encoding_warnings` nennt die betroffenen Kanten. Weder ihre gespeicherten Bytes
+noch IDs, Bedeutungen, Gewichte oder Belege ändern sich; die Dekodierung legt auch
+keine Relations-Aliasse an und erweitert keinen exakten Kantenvergleich.
 
 Eine mögliche automatische Freigabe setzt weiterhin voraus, dass die zweite KI den
 Claim allein anhand des Originaltextes mit mindestens dem konfigurierten Grenzwert
 bestätigt und alle deterministischen Regeln erneut bestehen. Die
 Gedächtnisklassifikation kann diese Quellprüfung niemals ersetzen.
+
+Auch nach einer manuellen oder automatischen Freigabe bleibt der Commit gesperrt,
+bis `review audit` alle noch angenommenen Aussagen unabhängig gegen ihren
+Quellenausschnitt geprüft hat. Das vorhandene Gedächtnis wird in diesem letzten
+Schritt ebenfalls nicht als Beleg verwendet. Nur auffällige Aussagen werden wieder
+geöffnet; eine spätere Änderung macht die vorherige Audit-Freigabe ungültig.
+Beziehungsreiche Quellsätze ohne bisherigen Kandidaten werden gezielt erneut
+extrahiert und höchstens als offene `coverage_gap`-Punkte ergänzt. Auch vorhandenes
+Nachbarwissen darf diese Abdeckungskandidaten nicht automatisch bestätigen.
 
 ## Beispiel
 
@@ -148,10 +215,116 @@ Ollama-Extraktion wird nicht wiederholt. Der neue Auftrag verweist über
   --ollama-timeout 900
 ```
 
-Zum Schutz menschlicher Entscheidungen ist ein Re-Review nur möglich, solange im
-Ausgangsauftrag noch keine manuellen Entscheidungen gespeichert wurden. Ein
+Ein vollständiger Re-Review ist nur möglich, solange im Ausgangsauftrag noch keine
+manuellen Entscheidungen gespeichert wurden. Seit 1.4.29 erhält `--pending-only`
+bestehende Entscheidungen und prüft ausschließlich offene Kandidaten in einer neuen
+Liste; damit ist auch eine Fortsetzung nach manueller Bearbeitung möglich. Ein
 identischer Re-Review-Aufruf ist idempotent und verwendet seine bereits erzeugte
 Prüfliste.
+
+Eindeutige Messbedingungen, Näherungen und direkt genannte Eigenschaftsbesitzer
+werden vor der Modellprüfung aus dem Beleg ergänzt. Die Bindung wird bei der
+Validierung erneut aus dem Satz bestimmt; das Änderungsprotokoll `source_repairs`
+ist kein Beweis und keine Freigabe. Beispielsweise bleibt bei `Sensor --ERREICHT-->
+höchste Genauigkeit bei 25 °C` der Sensor als gemeinsamer Knoten erhalten.
+Details und Befehlsausgaben: [Release 1.4.29](release-1.4.29.md).
+
+Die Relation `KANN_DIENEN_ALS` bewahrt ausdrücklich mögliche Verwendungen. Fehlt ein
+Quellsatz wie „Aktivkohle kann als Filter eingesetzt werden“ vollständig in der
+Extraktion, ergänzt ein enges wörtliches Muster den Kandidaten vor der Zweitprüfung.
+Er durchläuft dieselben Beleg-, Begriffs-, Relations-, Modell- und Auditprüfungen.
+`extraction_method: literal_modal_usage` dokumentiert nur seine Herkunft. Aus „Das
+Material kann als Filter eingesetzt werden“ wird zwar ein sichtbarer Kandidat, aber
+ohne eindeutige Benennung des Materials keine automatische Freigabe.
+
+Für `BESITZT`, `REGULIERT` und quantitative `ENTSPRICHT`-Aussagen muss eine vollständige
+Subjekt-Prädikat-Objekt-Bindung im Beleg vorliegen. Eigenschaften behalten ihre
+ausdrücklich genannten Adjektive, Mengen ihre Näherungen und Einheiten. Diese engen
+Muster nutzen nach positiver Modellentscheidung und allen übrigen Prüfungen die
+bestehende `0.95`-Schwelle für wörtliche Aussagen; die allgemeine Schwelle bleibt
+`0.98`. Abweichende gespeicherte Modalität, Richtung oder andere bedeutungsrelevante
+Relationsmetadaten verhindern diese automatische Freigabe.
+
+Bei „X entsteht durch Y“ lautet die kausale Richtung `Y --VERURSACHT--> X`. Begründet
+das Modell eine Ablehnung dennoch mit vertauschter Richtung, erhält es einmal eine
+Konsistenznachfrage. Eine danach weiter negative Bewertung wird nicht überstimmt.
+
+Weitere enge Belegregeln lösen ausgelassene Bezüge auf: Bei „Werte über 7“ kann die
+einzige unmittelbar davor ausdrücklich benannte Skala (`pH-Wert`) zu `pH-Werte über
+7` führen. Der Beleg enthält anschließend beide zusammenhängenden Sätze. Mehrere
+Skalen, Absatzgrenzen und weiter zurückliegende Angaben werden nicht so aufgelöst.
+Bei „den Druck beziehungsweise die Energie des Wassers“ erhalten die beiden
+einfachen Eigenschaftsnomen den gemeinsamen Bezug. Ein eigener Besitzer am ersten
+Nomen wird dabei nicht ersetzt. Jede Änderung bleibt unter `source_repairs` sichtbar.
+
+Der Abschluss-Audit bewertet die Belegtreue der Aussage, nicht die Wahrscheinlichkeit
+ihres tatsächlichen Eintretens. Der vom Modell ausgegebene Wert ist nicht empirisch
+kalibriert. Allgemein gilt weiterhin die Modellschwelle `0.98`. Zusätzlich kann ein
+positives, widerspruchsfreies Urteil ab `0.95` durch einen vollständigen Satzmuster-
+Nachweis freigegeben werden: eng erkannte passive Rollenlisten, konkrete Eigenschaften,
+direkt benachbarte Eigenschaftsursachen und vollständig belegte `qualifiers`.
+Auch ein vollständiger einfacher Eindring-Satz (`X dringt in Y ein`) kann diesen
+Nachweis erhalten. Eine eng erkannte nachfolgende Handlung mit eigener Modalität
+und Bedingung darf die erste Aussage nicht verändern: Bei „Wasser dringt in
+Spalten ein und kann beim Gefrieren das Gestein sprengen“ bleibt das Sprengen
+möglich, während nur die Eindring-Aussage diesen Nachweis erhält. Bedingungen oder
+Verneinungen am Eindringen sowie uneindeutige Satzanschlüsse erfüllen ihn nicht.
+Subjekt, Relation, Objekt, Einschränkungen und Katalogsemantik müssen übereinstimmen.
+Die Prüfung verwendet den Originalbeleg, keine gespeicherten Reparaturbehauptungen.
+Eine ausdrücklich höhere Schwelle als `0.98` deaktiviert diesen Weg.
+
+`BEWEGT` ist eine gerichtete physische Bewegung. Der automatische Pfad benötigt
+benannte Gegenstände und einen unmittelbar gebundenen aktiven Satz; koordinierte
+bewegende Subjekte dürfen denselben ausdrücklich genannten Gegenstand haben.
+„Wind, Wellen und Gletscher bewegen Material“ wird wegen des unbestimmten Ziels
+technisch abgelehnt. Die Quelle wird damit nicht als falsch bewertet. Es wird
+lediglich keine isolierte Gedächtnisaussage daraus gespeichert. „Wind bewegt Sand“
+kann geprüft werden, wenn genau diese Aussage im Text steht. Die neue Relation
+bleibt jedoch auch bei hohem Modellwert zur menschlichen Semantikprüfung offen:
+Im Kontrolltest wurde emotionales „bewegen“ fälschlich als physisch akzeptiert.
+Sie erhält keine Audit-Ausnahme bei niedriger Konfidenz und keine unbeaufsichtigte
+Lernfreigabe. Die übrigen Relationen behalten ihre bisherigen Regeln.
+
+`quality_audit.acceptance_basis=literal_witness` kennzeichnet diese separate Regel;
+`literal_witness` enthält Regel, Beleg, Grenzwerte und unverändertes Modellurteil.
+
+Audit v20 behandelt außerdem zwei begrenzte Widersprüche zwischen Modellbegründung
+und Kandidatenstruktur: eine behauptete Vertauschung von Subjekt und Objekt oder
+eine angeblich im Knotennamen stehende Mengenangabe, die tatsächlich separat in
+`qualifiers` liegt. Auch der Einwand, die Menge fehle ganz, kann so geprüft werden,
+wenn genau das betroffene Mengenfeld und sein vollständiger Nachweis vorliegen.
+Eine einmalige unabhängige Nachprüfung ist nur möglich, wenn
+ein vollständiges, eng erkanntes Satzmuster die unveränderte Aussage einschließlich
+aller Eigenschaften belegt und die normalen Schutzregeln bestehen. Passende
+Fehlercodes und eine entsprechende Begründung sind zusätzlich erforderlich.
+Weitere Einwände, etwa eine fehlende Bedingung, schließen diesen Weg aus.
+
+Die Nachprüfung erhält den vollständigen Beleg und den Kandidaten als kompakte,
+rein mechanische Ansicht
+`source_node_name -> edge -> target_node_name`; `edge.qualifiers` zeigt die
+Aussageeigenschaften getrennt. Das frühere Urteil und größere Nachbarsatzausschnitte
+werden nicht mitgesendet.
+Ein neues Urteil muss wieder die normalen Freigaberegeln erfüllen. Erneute
+Ablehnung, Unsicherheit, fehlerhafte Ausgabe oder Verbindungsfehler bleiben offen.
+Es folgt keine weitere semantische Nachprüfung für denselben Kandidaten innerhalb
+dieses Audits. Beide Urteile und die Ansicht stehen in
+`quality_audit.structure_recheck`; `structure_recheck_count` zählt die Versuche.
+Ein höherer Modellwert oder ein positives Urteil werden nicht vorgegeben.
+Alle bestandenen Modellprüfungen behalten ihr `model_decision`. Ein hoher Wert
+überschreibt keine widersprüchliche Begründung. Die Prüfung der acht Wasser-Punkte
+belegt keine allgemeine Genauigkeit für andere Texte.
+
+Ohne solche Freigabe ist bei `pass` ohne Fehlercodes, einem Wert ab `0.95`
+unterhalb der eingestellten Schwelle und vollständig nachgewiesener wörtlicher
+Bindung ist genau eine unabhängige Nachprüfung möglich. Sie gilt für ausdrücklich
+mögliche Rollen sowie die beschriebenen Skalen- und Besitzerbezüge. Die Regel
+berechnet ihre Bindung erneut aus dem Beleg; Reparaturmetadaten sind kein Beweis.
+Das zweite Urteil muss dieselbe Audit-Schwelle erfüllen. `review`, `reject`,
+Fehlercodes und weiter zu niedrige Werte führen weiterhin zu einem offenen Punkt.
+Eine beschädigte Antwort lässt den Audit unvollständig, ohne Entscheidungen zu ändern.
+`quality_audit.literal_recheck` protokolliert beide Antworten;
+`literal_recheck_count` zählt die Nachprüfungen. Dies ist eine zusätzliche Lesung
+desselben Modells, keine statistisch unabhängige Bestätigung durch ein anderes Modell.
 
 Ein unvollständiges strukturiertes Ergebnis der lokalen Zweitprüfung wird mit
 wachsenden Ausgabelimits bis zu zweimal wiederholt. Bleibt auch der dritte Versuch
@@ -672,6 +845,7 @@ Relation zu speichern:
 |---|---|
 | `X schädigt Y` | `X --SCHAEDIGT--> Y` |
 | `X kann Y fördern` | `X --KANN_FOERDERN--> Y` |
+| `X kann Y erschweren` | `X --KANN_ERSCHWEREN--> Y` |
 | `X kann Y verdrängen` | `X --KANN_VERDRAENGEN--> Y` |
 | `X bindet Y` | `X --BINDET--> Y` |
 | `X grenzt an Y` | `X --GRENZT_AN--> Y` |
@@ -1372,7 +1546,8 @@ bleibt bei verschiedenen Namen, Selbstkanten oder Evidenzkonflikten gesperrt.
 
 ## Kompatibilität
 
-NSS 1.4 ändert die SQLite-Schemaversion nicht. `nss-memory-context/1` ist ein internes
+Bis 1.4.28 blieb die SQLite-Schemaversion unverändert. 1.4.29 ergänzt Schema 2
+und `nss-learn/2` für [strukturierte Aussageeigenschaften](qualified-claims.md). `nss-memory-context/2` ist ein internes
 read-only Objekt zwischen Orchestrator und lokaler Zweitprüfung, kein neuer
 Schreibvertrag des C++-Cores. Die Protokolle `neurofs-analyzer/1`,
 `neurofs-learn/1`, `nss-review/1` und die vorhandenen MCP-Werkzeuge bleiben

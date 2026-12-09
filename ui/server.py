@@ -141,10 +141,12 @@ def read_graph(database: Path, limit: int = MAX_GRAPH_NODES) -> dict:
                         SUM(CASE WHEN ev.stance = 1 THEN 1 ELSE 0 END) AS support_count,
                         SUM(CASE WHEN ev.stance = -1 THEN 1 ELSE 0 END) AS contradiction_count
                     """
+                columns = {row["name"] for row in connection.execute("PRAGMA table_info(edges)")}
+                qualifier_sql = "e.qualifiers" if "qualifiers" in columns else "'{}'"
                 query = f"""
                     SELECT e.id, e.source_node_id, e.target_node_id, e.relation,
                            e.weight, e.confidence, e.created_at, e.last_access,
-                           e.access_count, {evidence_fields}
+                           e.access_count, {qualifier_sql} AS qualifiers, {evidence_fields}
                       FROM edges e
                       {evidence_join}
                      WHERE e.source_node_id IN ({placeholders})
@@ -161,6 +163,7 @@ def read_graph(database: Path, limit: int = MAX_GRAPH_NODES) -> dict:
                         "source": row["source_node_id"],
                         "target": row["target_node_id"],
                         "relation": row["relation"],
+                        "qualifiers": json.loads(row["qualifiers"]),
                         "weight": row["weight"],
                         "confidence": row["confidence"],
                         "createdAt": row["created_at"],

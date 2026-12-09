@@ -39,9 +39,10 @@ Textteil darf das Modell daher nicht mehr mit Hunderten strukturierten Claims f�
 Die technische Obergrenze liegt weiterhin bei 40 Claims pro Modellaufruf.
 
 Die automatische Vorprüfung speichert noch kein Wissen. Sie trifft nur
-vorläufige, nachvollziehbare Entscheidungen in der Review-Datei. Erst der
-abschließende Review-Commit schreibt alle erlaubten Aussagen gemeinsam in die
-Datenbank.
+vorläufige, nachvollziehbare Entscheidungen in der Review-Datei. Seit NSS 1.4.29
+müssen Ollama-Reviews nach allen Entscheidungen zusätzlich `review audit`
+bestehen. Erst danach schreibt der abschließende Review-Commit alle erlaubten
+Aussagen gemeinsam in die Datenbank.
 
 Vor einer automatischen Freigabe kontrolliert NSS außerdem lokal besonders
 fehleranfällige Bedeutungsformen. Ortsrelationen brauchen einen ausdrücklichen

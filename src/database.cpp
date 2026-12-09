@@ -244,6 +244,7 @@ Edge read_edge(sqlite3_stmt* statement, int offset) {
         sqlite3_column_int64(statement, offset + 8),
         sqlite3_column_double(statement, offset + 9),
         sqlite3_column_double(statement, offset + 10),
+        text_column(statement, offset + 11),
     };
 }
 
@@ -533,6 +534,8 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"BEEINFLUSST_VON", "WIRD_BEEINFLUSST_VON"},
         {"ERSCHWERT", "ERSCHWERT"},
         {"ERSCHWEREN", "ERSCHWERT"},
+        {"KANN_ERSCHWEREN", "KANN_ERSCHWEREN"},
+        {"KOENNEN_ERSCHWEREN", "KANN_ERSCHWEREN"},
         {"SCHAEDIGEN", "SCHAEDIGT"},
         {"FOERDERN", "FOERDERT"},
         {"VERDRAENGEN", "VERDRAENGT"},
@@ -571,6 +574,7 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"ERHOEHT", "ERHOEHT"},
         {"ERHOEHEN", "ERHOEHT"},
         {"ERHOEHT_SICH_UM", "ERHOEHT_SICH_UM"},
+        {"VERAENDERT", "VERAENDERT"},
         {"ERHOEHTE_SICH_UM", "ERHOEHT_SICH_UM"},
         {"VERRINGERT", "VERRINGERT"},
         {"VERRINGERN", "VERRINGERT"},
@@ -613,6 +617,16 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"WANDELT_UM_IN", "WANDELT_UM_IN"},
         {"DIENT_ZU", "DIENT_ZU"},
         {"DIENT_ALS", "DIENT_ALS"},
+        {"KANN_DIENEN_ALS", "KANN_DIENEN_ALS"},
+        {"KOENNEN_DIENEN_ALS", "KANN_DIENEN_ALS"},
+        {"KANN_VERWENDET_WERDEN_ALS", "KANN_DIENEN_ALS"},
+        {"KANN_EINGESETZT_WERDEN_ALS", "KANN_DIENEN_ALS"},
+        {"BESITZT", "BESITZT"},
+        {"BESITZEN", "BESITZT"},
+        {"ENTSPRICHT", "ENTSPRICHT"},
+        {"ENTSPRECHEN", "ENTSPRICHT"},
+        {"REGULIERT", "REGULIERT"},
+        {"REGULIEREN", "REGULIERT"},
         {"FUNGIERT_ALS", "DIENT_ALS"},
         {"FUNKTIONIERT_ALS", "DIENT_ALS"},
         {"GEHOERT_ZU", "IST_ZUGEORDNET_ZU"},
@@ -628,6 +642,7 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"LIEGT_IN", "BEFINDET_SICH_IN"},
         {"ERFUHRT_VEREHRUNG_IN", "WIRD_VEREHRT_IN"},
         {"BEZEUGT", "WEIST_HIN_AUF"},
+        {"GIBT_HIN_AUF", "WEIST_HIN_AUF"},
         {"VERBREITET_IN", "TRITT_AUF_IN"},
         {"IST_VERBREITET_IN", "TRITT_AUF_IN"},
         {"WIRD_VERWENDET_FUER", "WIRD_VERWENDET_FUER"},
@@ -667,6 +682,8 @@ const std::map<std::string, std::string>& relation_aliases() {
         {"REICHT_HIN_IN", "ERSTRECKT_SICH_IN"},
         {"DRINGT_EIN_IN", "DRINGT_EIN_IN"},
         {"DRINGT_IN_EIN", "DRINGT_EIN_IN"},
+        {"BEWEGT", "BEWEGT"},
+        {"BEWEGEN", "BEWEGT"},
         {"DOMINIERT", "DOMINIERT"},
         {"DOMINIEREN", "DOMINIERT"},
         {"VEROEFFENTLICHEN", "VEROEFFENTLICHT"},
@@ -763,6 +780,9 @@ bool has_current_schema(sqlite3* db) {
             return false;
         }
     }
+    if (!table_has_column(db, "edges", "qualifiers")) {
+        return false;
+    }
     Statement migration(db, R"sql(
         SELECT 1 FROM schema_migrations WHERE version = ?;
     )sql");
@@ -773,7 +793,7 @@ bool has_current_schema(sqlite3* db) {
 Edge select_edge(sqlite3* db, EdgeId id) {
     Statement select(db, R"sql(
         SELECT id, source_node_id, target_node_id, relation, weight, confidence,
-               created_at, last_access, access_count, base_weight, base_confidence
+               created_at, last_access, access_count, base_weight, base_confidence, qualifiers
         FROM edges WHERE id = ?;
     )sql");
     select.bind(1, id);
@@ -781,6 +801,73 @@ Edge select_edge(sqlite3* db, EdgeId id) {
         throw std::runtime_error("edge could not be read");
     }
     return read_edge(select.get(), 0);
+}
+
+std::string normalized_qualifiers(sqlite3* db, const std::string& input,
+                                  const std::string& relation) {
+    if (input.size() > 2048) {
+        throw std::invalid_argument("qualifiers exceed 2048 bytes");
+    }
+    Statement valid(db, "SELECT json_valid(?), CASE WHEN json_valid(?) THEN json_type(?) END;");
+    valid.bind(1, input); valid.bind(2, input); valid.bind(3, input);
+    if (!valid.step_row() || sqlite3_column_int(valid.get(), 0) != 1 ||
+        text_column(valid.get(), 1) != "object") {
+        throw std::invalid_argument("qualifiers must be a JSON object");
+    }
+    Statement fields(db, "SELECT key, type, value, json_quote(value) FROM json_each(?) ORDER BY key;");
+    fields.bind(1, input);
+    std::string result = "{";
+    std::string previous;
+    while (fields.step_row()) {
+        const std::string key = text_column(fields.get(), 0);
+        const std::string type = text_column(fields.get(), 1);
+        if (key == previous) { throw std::invalid_argument("duplicate qualifier key"); }
+        previous = key;
+        if (key == "count") {
+            if (type != "integer" || sqlite3_column_int64(fields.get(), 2) < 1 ||
+                sqlite3_column_int64(fields.get(), 2) > 1000000000 ||
+                (relation != "BESTEHT_AUS" && relation != "ENTHAELT")) {
+                throw std::invalid_argument("count requires a positive integer up to 1000000000 and a composition relation");
+            }
+        } else if (key == "degree") {
+            const auto value = text_column(fields.get(), 2);
+            if (type != "text" || (value != "strong" && value != "weak" && value != "barely")) {
+                throw std::invalid_argument("degree must be strong, weak or barely");
+            }
+        } else if (key == "proportion") {
+            if (type != "text" || text_column(fields.get(), 2) != "predominantly" ||
+                (relation != "BESTEHT_AUS" && relation != "ENTHAELT")) {
+                throw std::invalid_argument("proportion predominantly requires a composition relation");
+            }
+        } else if (key == "effect_scope") {
+            if (type != "text" || text_column(fields.get(), 2) != "direct" || relation != "VERAENDERT") {
+                throw std::invalid_argument("effect_scope direct requires VERAENDERT");
+            }
+        } else if (key == "subject_quantifier" || key == "object_quantifier") {
+            const auto value = text_column(fields.get(), 2);
+            if (type != "text" || (value != "many" && value != "some" && value != "few")) {
+                throw std::invalid_argument("subject/object quantifier must be many, some or few");
+            }
+        } else if (key == "frequency") {
+            const auto value = text_column(fields.get(), 2);
+            if (type != "text" || (value != "often" && value != "particularly_often" &&
+                                  value != "rarely" && value != "sometimes")) {
+                throw std::invalid_argument("frequency must be often, particularly_often, rarely or sometimes");
+            }
+        } else if (key == "condition") {
+            const auto value = text_column(fields.get(), 2);
+            if (type != "text" || value.empty() || value.size() > 1000 ||
+                require_trimmed(value, "condition") != value ||
+                value.find_first_of("\r\n\t") != std::string::npos) {
+                throw std::invalid_argument("condition must be a non-empty trimmed single-line string up to 1000 bytes");
+            }
+        } else {
+            throw std::invalid_argument("unknown qualifier: " + key);
+        }
+        if (result.size() > 1) { result += ','; }
+        result += '"' + key + "\":" + text_column(fields.get(), 3);
+    }
+    return result + "}";
 }
 
 double bounded_logit(double probability) {
@@ -821,6 +908,14 @@ void ensure_application_relation_catalog(sqlite3* db) {
              'directed', '', 0, 'Leistet einen ausdruecklichen Beitrag zu einer Folge'),
             ('DIENT_ALS', 'function', 'DIENT_ALS', 'asserted', 'positive',
              'directed', '', 0, 'Rolle oder Verwendung als etwas'),
+            ('KANN_DIENEN_ALS', 'function', 'DIENT_ALS', 'possible', 'positive',
+             'directed', '', 0, 'Moegliche Rolle oder Verwendung, keine behauptete Nutzung'),
+            ('BESITZT', 'descriptive', 'BESITZT', 'asserted', 'positive',
+             'directed', '', 0, 'Besitzt ein ausdruecklich genanntes Merkmal oder Objekt'),
+            ('ENTSPRICHT', 'measurement', 'ENTSPRICHT', 'asserted', 'positive',
+             'symmetric', '', 0, 'Belegte Entsprechung von Groessen, keine Begriffsidentitaet'),
+            ('REGULIERT', 'control', 'REGULIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Reguliert eine ausdruecklich genannte Groesse'),
             ('BASIERT_AUF', 'dependency', 'BASIERT_AUF', 'asserted', 'positive',
              'directed', '', 0, 'Beruht auf einer ausdruecklichen Grundlage'),
             ('VERWENDET', 'function', 'VERWENDET', 'asserted', 'positive',
@@ -862,6 +957,20 @@ void ensure_application_relation_catalog(sqlite3* db) {
              'directed', '', 0, 'Foerdert einen Vorgang oder Zustand'),
             ('KANN_FOERDERN', 'influence', 'FOERDERT', 'possible', 'positive',
              'directed', '', 0, 'Kann einen Vorgang oder Zustand foerdern'),
+            ('KANN_ERSCHWEREN', 'influence', 'ERSCHWERT', 'possible', 'positive',
+             'directed', '', 0, 'Kann einen Vorgang erschweren ohne ihn zwingend zu verhindern'),
+            ('LIEFERT', 'functional', 'LIEFERT', 'asserted', 'positive',
+             'directed', '', 0, 'Liefert ein genanntes Ergebnis oder eine Information'),
+            ('STABILISIERT', 'influence', 'STABILISIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Stabilisiert einen genannten Zustand oder Bestand'),
+            ('KANN_STABILISIEREN', 'influence', 'STABILISIERT', 'possible', 'positive',
+             'directed', '', 0, 'Kann einen genannten Zustand oder Bestand stabilisieren'),
+            ('BEWERTET', 'functional', 'BEWERTET', 'asserted', 'positive',
+             'directed', '', 0, 'Bewertet eine genannte Eigenschaft oder einen Gegenstand'),
+            ('ERGAENZT', 'functional', 'ERGAENZT', 'asserted', 'positive',
+             'directed', '', 0, 'Ergaenzt einen Gegenstand oder ein Verfahren ohne es zu ersetzen'),
+            ('SCHUETZT', 'functional', 'SCHUETZT', 'asserted', 'positive',
+             'directed', '', 0, 'Schuetzt das genannte Ziel ohne eine absolute Schutzgarantie'),
             ('VERDRAENGT', 'influence', 'VERDRAENGT', 'asserted', 'positive',
              'directed', '', 0, 'Verdraengt etwas aus einem Bestand oder Bereich'),
             ('KANN_VERDRAENGEN', 'influence', 'VERDRAENGT', 'possible', 'positive',
@@ -897,6 +1006,8 @@ void ensure_application_relation_catalog(sqlite3* db) {
              'directed', '', 0, 'Besitzt einen ausdruecklich genannten Wert'),
             ('ERHOEHT_SICH_UM', 'change', 'ERHOEHT_SICH_UM', 'asserted', 'positive',
              'directed', '', 0, 'Erhoeht sich um einen ausdruecklich genannten Betrag'),
+            ('VERAENDERT', 'change', 'VERAENDERT', 'asserted', 'positive',
+             'directed', '', 0, 'Veraendert eine benannte Eigenschaft; Umfang und Bedingungen bleiben Aussageeigenschaften'),
             ('BILDET_ZENTRUM_VON', 'spatial', 'BILDET_ZENTRUM_VON', 'asserted',
              'positive', 'directed', '', 0, 'Bildet das Zentrum eines Systems'),
             ('LIEGT_OBERHALB_VON', 'spatial', 'LIEGT_OBERHALB_VON', 'asserted',
@@ -907,6 +1018,8 @@ void ensure_application_relation_catalog(sqlite3* db) {
              'positive', 'directed', '', 0, 'Erstreckt sich in einen Bereich hinein'),
             ('DRINGT_EIN_IN', 'spatial', 'DRINGT_EIN_IN', 'asserted', 'positive',
              'directed', '', 0, 'Dringt in einen Bereich oder eine Struktur ein'),
+            ('BEWEGT', 'spatial', 'BEWEGT', 'asserted', 'positive',
+             'directed', '', 0, 'Versetzt ein benanntes Objekt physisch in Bewegung; keine emotionale Wirkung'),
             ('ZERLEGT', 'transformation', 'ZERLEGT', 'asserted', 'positive',
              'directed', '', 0, 'Zerlegt etwas in getrennte Bestandteile'),
             ('VOLLENDET', 'creation', 'VOLLENDET', 'asserted', 'positive',
@@ -1005,6 +1118,9 @@ void Database::initialize_schema() {
         return;
     }
 
+    // Rebuild edges without cascading deletes into evidence; check every FK
+    // before committing and restore enforcement on both success and failure.
+    execute(db_, "PRAGMA foreign_keys = OFF;");
     execute(db_, "BEGIN IMMEDIATE;");
     try {
         execute(db_, R"sql(
@@ -1205,6 +1321,14 @@ void Database::initialize_schema() {
              'directed', '', 0, 'Funktion oder Zweck'),
             ('DIENT_ALS', 'function', 'DIENT_ALS', 'asserted', 'positive',
              'directed', '', 0, 'Rolle oder Verwendung als etwas'),
+            ('KANN_DIENEN_ALS', 'function', 'DIENT_ALS', 'possible', 'positive',
+             'directed', '', 0, 'Moegliche Rolle oder Verwendung, keine behauptete Nutzung'),
+            ('BESITZT', 'descriptive', 'BESITZT', 'asserted', 'positive',
+             'directed', '', 0, 'Besitzt ein ausdruecklich genanntes Merkmal oder Objekt'),
+            ('ENTSPRICHT', 'measurement', 'ENTSPRICHT', 'asserted', 'positive',
+             'symmetric', '', 0, 'Belegte Entsprechung von Groessen, keine Begriffsidentitaet'),
+            ('REGULIERT', 'control', 'REGULIERT', 'asserted', 'positive',
+             'directed', '', 0, 'Reguliert eine ausdruecklich genannte Groesse'),
             ('BASIERT_AUF', 'dependency', 'BASIERT_AUF', 'asserted', 'positive',
              'directed', '', 0, 'Beruht auf einer ausdruecklichen Grundlage'),
             ('WIRD_VERWENDET_FUER', 'function', 'WIRD_VERWENDET_FUER', 'asserted',
@@ -1284,6 +1408,8 @@ void Database::initialize_schema() {
              'directed', '', 0, 'Besitzt einen ausdruecklich genannten Wert'),
             ('ERHOEHT_SICH_UM', 'change', 'ERHOEHT_SICH_UM', 'asserted', 'positive',
              'directed', '', 0, 'Erhoeht sich um einen ausdruecklich genannten Betrag'),
+            ('VERAENDERT', 'change', 'VERAENDERT', 'asserted', 'positive',
+             'directed', '', 0, 'Veraendert eine benannte Eigenschaft; Umfang und Bedingungen bleiben Aussageeigenschaften'),
             ('BILDET_ZENTRUM_VON', 'spatial', 'BILDET_ZENTRUM_VON', 'asserted',
              'positive', 'directed', '', 0, 'Bildet das Zentrum eines Systems'),
             ('LIEGT_OBERHALB_VON', 'spatial', 'LIEGT_OBERHALB_VON', 'asserted',
@@ -1294,6 +1420,8 @@ void Database::initialize_schema() {
              'positive', 'directed', '', 0, 'Erstreckt sich in einen Bereich hinein'),
             ('DRINGT_EIN_IN', 'spatial', 'DRINGT_EIN_IN', 'asserted', 'positive',
              'directed', '', 0, 'Dringt in einen Bereich oder eine Struktur ein'),
+            ('BEWEGT', 'spatial', 'BEWEGT', 'asserted', 'positive',
+             'directed', '', 0, 'Versetzt ein benanntes Objekt physisch in Bewegung; keine emotionale Wirkung'),
             ('ZERLEGT', 'transformation', 'ZERLEGT', 'asserted', 'positive',
              'directed', '', 0, 'Zerlegt etwas in getrennte Bestandteile'),
             ('VOLLENDET', 'creation', 'VOLLENDET', 'asserted', 'positive',
@@ -1374,14 +1502,50 @@ void Database::initialize_schema() {
     }
 
         ensure_application_relation_catalog(db_);
+        if (!table_has_column(db_, "edges", "qualifiers")) {
+            const auto edge_sequence = scalar_int64(db_,
+                "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='edges'), 0);");
+            execute(db_, R"sql(
+                CREATE TABLE edges_v2 (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    source_node_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+                    target_node_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+                    relation TEXT NOT NULL CHECK(length(trim(relation)) > 0),
+                    weight REAL NOT NULL DEFAULT 1.0,
+                    confidence REAL NOT NULL DEFAULT 1.0 CHECK(confidence >= 0 AND confidence <= 1),
+                    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                    last_access TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                    access_count INTEGER NOT NULL DEFAULT 0 CHECK(access_count >= 0),
+                    base_weight REAL NOT NULL DEFAULT 1.0,
+                    base_confidence REAL NOT NULL DEFAULT 1.0 CHECK(base_confidence >= 0 AND base_confidence <= 1),
+                    qualifiers TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(qualifiers) AND json_type(qualifiers) = 'object'),
+                    CHECK(source_node_id <> target_node_id),
+                    UNIQUE(source_node_id, target_node_id, relation, qualifiers)
+                );
+                INSERT INTO edges_v2 SELECT id, source_node_id, target_node_id, relation,
+                    weight, confidence, created_at, last_access, access_count, base_weight, base_confidence, '{}' FROM edges;
+                DROP TABLE edges;
+                ALTER TABLE edges_v2 RENAME TO edges;
+                CREATE INDEX idx_edges_source_weight ON edges(source_node_id, weight DESC);
+                CREATE INDEX idx_edges_target_weight ON edges(target_node_id, weight DESC);
+            )sql");
+            Statement sequence(db_, "UPDATE sqlite_sequence SET seq = max(seq, ?) WHERE name='edges';");
+            sequence.bind(1, edge_sequence); sequence.step_done();
+        }
         execute(db_, R"sql(
             INSERT OR IGNORE INTO schema_migrations(version, application_version)
             VALUES (1, '1.0');
-            PRAGMA user_version = 1;
+            INSERT OR IGNORE INTO schema_migrations(version, application_version)
+            VALUES (2, '1.4.29');
+            PRAGMA user_version = 2;
         )sql");
+        Statement foreign_keys(db_, "PRAGMA foreign_key_check;");
+        if (foreign_keys.step_row()) { throw std::runtime_error("migration would leave broken foreign keys"); }
         execute(db_, "COMMIT;");
+        execute(db_, "PRAGMA foreign_keys = ON;");
     } catch (...) {
         sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+        sqlite3_exec(db_, "PRAGMA foreign_keys = ON;", nullptr, nullptr, nullptr);
         throw;
     }
 }
@@ -1629,7 +1793,7 @@ NodeMergePlan Database::merge_nodes(NodeId source_node_id,
     {
         Statement select(db_, R"sql(
             SELECT id, source_node_id, target_node_id, relation, weight, confidence,
-                   created_at, last_access, access_count, base_weight, base_confidence
+                   created_at, last_access, access_count, base_weight, base_confidence, qualifiers
             FROM edges WHERE source_node_id = ? OR target_node_id = ? ORDER BY id;
         )sql");
         select.bind(1, source_node_id);
@@ -1653,12 +1817,13 @@ NodeMergePlan Database::merge_nodes(NodeId source_node_id,
         }
         Statement existing(db_, R"sql(
             SELECT id FROM edges
-            WHERE source_node_id = ? AND target_node_id = ? AND relation = ? AND id <> ?;
+            WHERE source_node_id = ? AND target_node_id = ? AND relation = ? AND id <> ? AND qualifiers = ?;
         )sql");
         existing.bind(1, new_source);
         existing.bind(2, new_target);
         existing.bind(3, edge.relation);
         existing.bind(4, edge.id);
+        existing.bind(5, edge.qualifiers);
         if (!existing.step_row()) {
             continue;
         }
@@ -1752,12 +1917,13 @@ NodeMergePlan Database::merge_nodes(NodeId source_node_id,
             Statement existing(db_, R"sql(
                 SELECT id FROM edges
                 WHERE source_node_id = ? AND target_node_id = ? AND relation = ?
-                  AND id <> ?;
+                  AND id <> ? AND qualifiers = ?;
             )sql");
             existing.bind(1, new_source);
             existing.bind(2, new_target);
             existing.bind(3, edge.relation);
             existing.bind(4, edge.id);
+        existing.bind(5, edge.qualifiers);
             if (existing.step_row()) {
                 const EdgeId kept_id = sqlite3_column_int64(existing.get(), 0);
                 Statement combine(db_, R"sql(
@@ -2317,8 +2483,10 @@ ObservationResult Database::observe(InformationItemId information_item_id,
                                     NodeId target_node_id,
                                     const std::string& relation,
                                     EvidenceStance stance,
-                                    double extraction_confidence) {
+                                    double extraction_confidence,
+                                    const std::string& qualifiers) {
     const std::string stored_relation = canonicalize_relation(relation);
+    const std::string stored_qualifiers = normalized_qualifiers(db_, qualifiers, stored_relation);
     if (stance != EvidenceStance::Support && stance != EvidenceStance::Contradict) {
         throw std::invalid_argument("stance must be support or contradict");
     }
@@ -2349,11 +2517,12 @@ ObservationResult Database::observe(InformationItemId information_item_id,
         {
             Statement existing_edge(db_, R"sql(
                 SELECT id FROM edges
-                WHERE source_node_id = ? AND target_node_id = ? AND relation = ?;
+                WHERE source_node_id = ? AND target_node_id = ? AND relation = ? AND qualifiers = ?;
             )sql");
             existing_edge.bind(1, source_node_id);
             existing_edge.bind(2, target_node_id);
             existing_edge.bind(3, stored_relation);
+            existing_edge.bind(4, stored_qualifiers);
             if (existing_edge.step_row()) {
                 edge_id = sqlite3_column_int64(existing_edge.get(), 0);
             }
@@ -2362,12 +2531,13 @@ ObservationResult Database::observe(InformationItemId information_item_id,
             Statement insert_edge(db_, R"sql(
                 INSERT INTO edges(
                     source_node_id, target_node_id, relation, weight, confidence,
-                    base_weight, base_confidence
-                ) VALUES (?, ?, ?, 0.0, 0.5, 0.0, 0.5);
+                    base_weight, base_confidence, qualifiers
+                ) VALUES (?, ?, ?, 0.0, 0.5, 0.0, 0.5, ?);
             )sql");
             insert_edge.bind(1, source_node_id);
             insert_edge.bind(2, target_node_id);
             insert_edge.bind(3, stored_relation);
+            insert_edge.bind(4, stored_qualifiers);
             insert_edge.step_done();
             edge_id = sqlite3_last_insert_rowid(db_);
         }
@@ -2503,16 +2673,18 @@ LearnBatchReport Database::learn_batch(const LearnBatchRequest& request, bool co
             const Node object =
                 get_or_create_learning_node(claim.object_type, claim.object_name);
             const std::string relation = canonicalize_relation(claim.relation);
+            const std::string qualifiers = normalized_qualifiers(db_, claim.qualifiers, relation);
 
             std::optional<Edge> previous_edge;
             {
                 Statement existing_edge(db_, R"sql(
                     SELECT id FROM edges
-                    WHERE source_node_id = ? AND target_node_id = ? AND relation = ?;
+                    WHERE source_node_id = ? AND target_node_id = ? AND relation = ? AND qualifiers = ?;
                 )sql");
                 existing_edge.bind(1, subject.id);
                 existing_edge.bind(2, object.id);
                 existing_edge.bind(3, relation);
+                existing_edge.bind(4, qualifiers);
                 if (existing_edge.step_row()) {
                     previous_edge =
                         select_edge(db_, sqlite3_column_int64(existing_edge.get(), 0));
@@ -2532,7 +2704,7 @@ LearnBatchReport Database::learn_batch(const LearnBatchRequest& request, bool co
 
             const ObservationResult observation = observe(
                 item.id, subject.id, object.id, relation, claim.stance,
-                claim.extraction_confidence);
+                claim.extraction_confidence, qualifiers);
             std::string change = "new";
             const double previous_weight = previous_edge ? previous_edge->weight : 0.0;
             const double previous_confidence = previous_edge ? previous_edge->confidence : 0.0;
@@ -2632,7 +2804,7 @@ LearnRollbackReport Database::rollback_learning_item(
                   ON selected.edge_id = e.id AND selected.information_item_id = ?
                 LEFT JOIN edge_evidence all_evidence ON all_evidence.edge_id = e.id
                 GROUP BY e.id, e.source_node_id, e.target_node_id,
-                         e.base_weight, e.base_confidence
+                         e.base_weight, e.base_confidence, e.qualifiers
                 ORDER BY e.id;
             )sql");
             select.bind(1, information_item_id);
@@ -2838,7 +3010,7 @@ std::vector<RecallResult> Database::recall(NodeId node_id,
                     SELECT n.id, n.type, n.name, n.normalized_name,
                            e.id, e.source_node_id, e.target_node_id, e.relation,
                            e.weight, e.confidence, e.created_at, e.last_access, e.access_count,
-                           e.base_weight, e.base_confidence
+                           e.base_weight, e.base_confidence, e.qualifiers
                     FROM edges e
                     JOIN nodes n ON n.id = CASE
                         WHEN e.source_node_id = ? THEN e.target_node_id
@@ -3028,7 +3200,7 @@ ActivationReport Database::activate(NodeId node_id, const ActivationOptions& opt
                 SELECT n.id, n.type, n.name, n.normalized_name,
                        e.id, e.source_node_id, e.target_node_id, e.relation,
                        e.weight, e.confidence, e.created_at, e.last_access,
-                       e.access_count, e.base_weight, e.base_confidence,
+                       e.access_count, e.base_weight, e.base_confidence, e.qualifiers,
                        max(0.0, julianday('now') - COALESCE(
                            (SELECT MAX(julianday(item.observed_at))
                               FROM edge_evidence ev
@@ -3081,7 +3253,7 @@ ActivationReport Database::activate(NodeId node_id, const ActivationOptions& opt
                     state.path_nodes.end()) {
                     continue;
                 }
-                const double age_days = sqlite3_column_double(adjacent.get(), 15);
+                const double age_days = sqlite3_column_double(adjacent.get(), 16);
                 const double freshness = options.recency_half_life_days == 0.0
                                              ? 1.0
                                              : std::exp(-std::log(2.0) * age_days /
@@ -3278,7 +3450,7 @@ DatabaseRestoreReport Database::restore(const std::string& source_path, bool com
     const bool has_legacy_core =
         table_exists(source_db.get(), "nodes") && table_exists(source_db.get(), "edges");
     const bool has_versioned_core =
-        source_schema_version == 0 || has_current_schema(source_db.get());
+        source_schema_version < kCurrentSchemaVersion || has_current_schema(source_db.get());
     if (!has_legacy_core || !has_versioned_core) {
         return DatabaseRestoreReport{
             source_file.string(), {}, source_schema_version, schema_version(), false, false,

@@ -1,4 +1,4 @@
-# NSS 1.4.28 – CLI-Befehle mit Beispielen
+# NSS 1.4.29 – CLI-Befehle mit Beispielen
 
 Dieses Dokument erklärt die öffentlichen Befehle des C++-Cores und die mitgelieferten
 Starter. Ausgaben sind repräsentativ und teilweise gekürzt. IDs, Scores, Zeitstempel
@@ -31,7 +31,7 @@ Ausgaben:
 ```
 
 ```json
-{"schema_version":1,"supported_schema_version":1}
+{"schema_version":2,"supported_schema_version":2}
 ```
 
 ## Nodes
@@ -513,6 +513,28 @@ Gedächtnisabgleich: 4 neu, 3 bestätigt Vorwissen, 1 an Vorwissen angebunden
 Laufzeit gesamt: 00:14:37.482 (877.482 Sekunden)
 ```
 
+Seit 1.4.29 unterscheidet der Gedächtnisabgleich echte Suchergebnisse von einem
+Lesefehler oder einem ausdrücklich ausgeschalteten Vergleich. Zusätzliche
+Beispielausgaben:
+
+```text
+Abschnitt 3/5: Alte Umlautkodierung bei 1 Bestandskanten nur beim Lesen berücksichtigt
+Abschnitt 4/5: Gedächtnisabgleich (0 exakt, 1 mit Nachbarwissen, 2 nicht verfügbar)
+Gedächtnisabgleich: 4 neu, 1 an Vorwissen angebunden, 2 Abgleich nicht verfügbar
+```
+
+Der Umlauthinweis bedeutet, dass ein älterer Relationsname lesbar gemacht wurde,
+ohne die Datenbank umzuschreiben. `Abgleich nicht verfügbar` bedeutet dagegen:
+Der Gedächtnisbezug ist unbekannt, beispielsweise wegen einer fehlenden oder
+beschädigten Datenbank. Solche Kandidaten zählen nicht als `neu`. Ihre Aussage
+wird weiterhin gegen den Originaltext geprüft. Mit `--no-memory-context` lautet
+der getrennte Zähler `Abgleich deaktiviert`. Beide Fälle ersetzen weder die
+Quellprüfung noch den abschließenden Audit und erlauben keine Aliaszuordnung.
+
+Die Änderung gilt beim nächsten Analyse- oder Re-Review-Aufruf. Alte Prüflisten
+bleiben erhalten; ihre Zusammenfassung und interaktive Anzeige korrigieren den
+früher irreführenden Status anhand des gespeicherten `available=false`.
+
 Die Abschnittszeilen zeigen den Zwischenstand des jeweiligen Modellaufrufs. Die
 abschließende Zeile zeigt dagegen ausschließlich die tatsächlich gespeicherte,
 zusammengeführte Prüfliste. Daher können sich die Summen nach dem Entfernen von
@@ -521,6 +543,20 @@ Dubletten und dem Zurückstufen unbekannter Relationen unterscheiden.
 Nur die offenen Kandidaten erscheinen anschließend im interaktiven Menü. Die
 automatischen Entscheidungen sind in der Prüfliste sichtbar, ändern aber noch nicht
 die Wissensdatenbank.
+
+Bei einer vollständig aus dem Quelltext ergänzten Aussage zeigt der interaktive
+Review beispielsweise:
+
+```text
+Süßwasser --BESITZT--> größte Dichte
+Vollständig belegte Aussage samt Einschränkungen aus dem Quelltext ergänzt; reguläre Prüfungen gelten weiterhin.
+```
+
+Die Temperaturbedingung steht zusätzlich unter `Aussageeigenschaften`. Diese
+Kennzeichnung beschreibt nur die Herkunft des Kandidaten und ist keine Freigabe.
+Die normale Zweitprüfung und der Abschlussaudit bleiben erforderlich. Dafür ist
+kein neuer Schalter nötig; Beispiele stehen unter
+[Aussageeigenschaften](qualified-claims.md#anteil-wirkungsbezug-und-temperaturbedingungen).
 
 Seit 1.4.4 ist eine Zustimmung des lokalen Modells allein nicht ausreichend. NSS
 prüft vor einer automatischen Annahme zusätzlich Relationswort, Satzrolle,
@@ -723,6 +759,12 @@ Gedächtnisschritt abschalten:
   --analyzer ollama --auto-review --review --no-memory-context
 ```
 
+Beispiel für den abschließenden Gedächtniszähler:
+
+```text
+Gedächtnisabgleich: 8 Abgleich deaktiviert
+```
+
 Eine bereits vorhandene Prüfliste lässt sich mit den aktuellen Regeln erneut
 bewerten, ohne die erste Textextraktion zu wiederholen:
 
@@ -771,17 +813,281 @@ Paraphrasiert oder verkürzt die lokale Zweitprüfung lediglich den bereits exak
 validierten Beleg, ersetzt NSS den Originalbeleg nicht. Die Diagnose kann dies mit
 `reviewer_evidence_quote_ignored: true` kennzeichnen; die deterministische
 Belegprüfung wird dadurch nicht umgangen.
-Bereits manuell entschiedene Aufträge werden absichtlich nicht automatisch neu
+Ohne `--pending-only` werden Aufträge mit manuellen Entscheidungen nicht neu
 bewertet. Ein identischer zweiter Aufruf übernimmt die vorhandene abgeleitete
 Prüfliste, statt Ollama erneut aufzurufen. Die Ausgabe kennzeichnet dies mit
 `Bestehende Prüfliste erneut geladen`; die angezeigte Laufzeit betrifft dann
 nur das Laden dieser Liste.
+
+Ab 1.4.29 kann NSS ausschließlich die offenen Kandidaten nachbearbeiten:
+
+```powershell
+.\scripts\analyze.ps1 review recheck <job-id> --pending-only `
+  --ollama-model qwen3.5:9b `
+  --ollama-timeout 900
+```
+
+Beispielausgabe:
+
+```text
+Re-Review <neue-job-id>: 3 offen / 20 gesamt
+  Erneute Extraktionen: 0
+  Vorhandene Entscheidungen beibehalten: 12
+  Aus dem Originalbeleg ergänzt: 2 Kandidaten
+  Prüfliste: .../<neue-job-id>.review.json
+```
+
+Alle bestehenden Entscheidungen bleiben in der neuen Prüfliste erhalten, auch
+manuelle. Nur offene Kandidaten gehen erneut ans Modell. Ändern sich die offenen
+Punkte, entsteht ein neues Ergebnis statt einer Wiederverwendung. Der ursprüngliche
+Auftrag und die Datenbank bleiben unverändert. Vor dem Lernen ist weiterhin ein
+erfolgreicher Abschluss-Audit aller bestätigten Aussagen erforderlich.
+
+NSS ergänzt nur eng begrenzte, direkt belegte Angaben. Aus „Der Widerstand beträgt
+bei 20 °C etwa 12 Ohm“ wird beispielsweise `Widerstand bei 20 °C --BETRAEGT--> etwa
+12 Ohm`. Der Review zeigt jede Änderung mit Vorher/Nachher; JSON enthält
+`source_repairs` und in der Zusammenfassung `source_repaired_count`. Fehlende
+Messskalen, mehrdeutige Bezüge oder neue Relationsbedeutungen werden nicht erraten.
+Weitere Beispiele stehen in [Release 1.4.29](release-1.4.29.md).
+
+Weitere mögliche Ergänzungen aus einem eindeutigen Beleg:
+
+```text
+Vorher: Werte über 7 --WIRD_BEZEICHNET_ALS--> alkalisch beziehungsweise basisch
+Danach: pH-Werte über 7 --WIRD_BEZEICHNET_ALS--> alkalisch beziehungsweise basisch
+
+Vorher: Pumpen --ERHOEHT--> Druck
+Danach: Pumpen --ERHOEHT--> Druck des Wassers
+```
+
+Im ersten Beispiel muss der unmittelbar vorherige Quellsatz die einzige Messskala
+ausdrücklich nennen. Im zweiten muss der Satz den gemeinsamen Genitivbezug der
+koordinierten Eigenschaften enthalten. Der Review zeigt die vollständigen Belege.
+
+Für mögliche Verwendungen ist kein zusätzlicher Schalter nötig. Bei einem Text mit
+„Aktivkohle kann als Filter eingesetzt werden“ kann die Prüfliste beispielsweise
+zeigen:
+
+```text
+Aktivkohle --KANN_DIENEN_ALS--> Filter
+```
+
+Die Modalität bleibt `possible`. NSS behauptet damit keine bereits erfolgte Nutzung.
+Fehlt diese einfache Formulierung in der KI-Ausgabe, kann NSS sie wörtlich ergänzen
+und normal zweitprüfen. „Das Material kann als Filter eingesetzt werden“ bleibt ohne
+eindeutig benannten Stoff offen. Ein Recheck arbeitet nur vorhandene Kandidaten nach;
+um einen zuvor vollständig übersehenen Satz zu finden, ist eine neue Analyse des
+Textes erforderlich. Die neue Extraktionsversion erhält dafür eine eigene Auftrags-ID.
 
 Die letzte Ausgabezeile zeigt die mit einer monotonen Laufzeituhr gemessene Dauer
 des aktuellen Programmaufrufs. Bei `--json` stehen derselbe Wert als
 `runtime_seconds` und die formatierte Anzeige als `runtime_display` im Ergebnis.
 Ein nach einem Abbruch fortgesetzter Aufruf misst nur seine eigene Laufzeit, nicht
 die Summe früherer Versuche.
+
+### Unabhängige Abschlussprüfung vor dem Speichern
+
+Die Abschlussprüfung unterscheidet zwei Freigabewege:
+
+- Allgemeine Modellprüfung: positives, widerspruchsfreies Urteil ohne Fehlercodes
+  ab der eingestellten Schwelle, standardmäßig `0.98`.
+- Vollständige Belegprüfung: positives Modellurteil ab `0.95` **und** ein erneut
+  aus dem Originalbeleg berechneter, vollständiger Satzmuster-Nachweis. Dies gilt
+  nur für eng erkannte passive Rollenlisten, benannte Eigenschaften, unmittelbar
+  aufgelöste Eigenschaftsursachen, vollständige Entstehungs- und Einflusssätze
+  sowie vollständig geprüfte strukturierte Angaben.
+  Alle übrigen Quellen- und Bedeutungsprüfungen bleiben erforderlich.
+
+Beispielausgabe des zweiten Wegs:
+
+```text
+Abschlussprüfung <job-id>: 34 unauffällig, 0 wieder geöffnet
+  Durch vollständige Belegprüfung freigegeben: 5 (positives Modellurteil ab 0.95; Modellwert unverändert)
+```
+
+Der Modellwert ist keine gemessene Trefferwahrscheinlichkeit und wird nicht auf
+`0.98` hochgesetzt. Die JSON-Prüfliste enthält `quality_audit.acceptance_basis`
+(`model_threshold` oder `literal_witness`), das unveränderte `model_decision` sowie
+bei der Belegprüfung Regel und Zitat unter `literal_witness`.
+`literal_acceptance_count` zählt diese Freigaben. Widersprüchliche Begründungen,
+`review`, `reject`, Fehlercodes oder Werte unter `0.95` sperren diesen Weg.
+
+Beispiele für die zusätzlichen vollständigen Satznachweise:
+
+```text
+Quelle: Wärme entsteht durch Reibung.
+Reibung --VERURSACHT--> Wärme
+literal_witness.rule: explicit_formation_clause
+
+Quelle: Die Drehzahl des Motors beeinflusst die Leistung der Pumpe.
+Drehzahl des Motors --BEEINFLUSST--> Leistung der Pumpe
+literal_witness.rule: explicit_influence_clause
+
+Quelle: Sensoren sind Bauteile. Ihre Empfindlichkeit wird von Temperatur beeinflusst.
+Temperatur --BEEINFLUSST--> Empfindlichkeit der Sensoren
+literal_witness.rule: adjacent_owned_property
+
+Quelle: Das Labor verwendet sterile Instrumente.
+Labor --VERWENDET--> sterile Instrumente
+literal_witness.rule: complete_used_object
+
+Quelle: Der Speicher gibt Wasser frei und nimmt es wieder auf.
+Speicher --NIMMT_AUF--> Wasser
+literal_witness.rule: explicit_return_uptake
+```
+
+Die vollständigen Begriffe müssen genau passen. Aus dem zweiten Satz folgt keine
+Freigabe für `Motor --BEEINFLUSST--> Pumpe`. Zusätzliche Bedingungen, Modalität,
+Verneinungen und weitere Teilsätze erfüllen diese engen Muster nicht.
+
+Im dritten Beispiel bleibt die Eigenschaft mitsamt ihrem Besitzer erhalten;
+auch `Empfindlichkeit der Sensoren --WIRD_BEEINFLUSST_VON--> Temperatur` ist
+prüfbar. Der vollständige Originalausschnitt muss eindeutig sein. Einzelheiten
+und Grenzen stehen unter [beeinflusste Eigenschaften](qualified-claims.md#materialalternativen-und-beeinflusste-eigenschaften).
+
+Im vierten Beispiel bleibt `sterile` erhalten. Ein gekürzter Kandidat mit
+`Instrumente` wird nur bei eindeutigem Originalbeleg ergänzt. Mehrdeutige
+Wortgruppen bleiben gesperrt; siehe [Beschreibungen verwendeter Gegenstände](qualified-claims.md#beschreibungen-verwendeter-gegenstände-und-ortsalternativen).
+
+Beim letzten Beispiel bedeutet der Knotentyp `concept` keine fachliche
+Klassifizierung. Ein eng belegter Einwand allein zu diesem Speichertyp darf
+einmal unabhängig nachgeprüft werden; der Verlauf steht unter
+`quality_audit.structure_recheck` mit dem Grund `storage_type_label_misread`.
+Ein weiterhin negatives Urteil bleibt offen. Beispiele und Grenzen stehen
+unter [Rückaufnahme und enge Verbindungen](qualified-claims.md#eindeutige-rückaufnahme-und-ausdrücklich-enge-verbindungen).
+
+Ab Audit-Prompt v28 erhält das Modell hierfür die Aussage und den Originalbeleg,
+ohne Speichertypen oder frühere Extraktionswerte. Diese Angaben bleiben in der
+Prüfliste und bei NSS intern erhalten. Die bereinigte Darstellung ist keine
+Freigabe: Ein negatives Modellurteil oder ein nicht erfüllter Grenzwert sperrt
+den Kandidaten weiterhin.
+
+Für eng erkannte Missverständnisse zu mehreren Handlungen oder ausdrücklich
+verbundenen Begriffen enthält `quality_audit.structure_recheck` zusätzlich
+`source_structure` mit Teilen des unveränderten Originalbelegs. Es bleibt bei
+höchstens einer unabhängigen Nachprüfung pro Kandidat. Eine Modellantwort
+`pass` mit gleichzeitig gemeldeten Fehlercodes bleibt offen; ab Audit-Prompt v30
+schließt bereits das angeforderte Ausgabeformat diese Kombination aus.
+Echte Einwände müssen weiterhin als `review` oder `reject` gemeldet werden.
+
+Ab Audit-Stand v31 gibt es außerdem den vollständigen Belegnachweis
+`explicit_requirement_clause` für einfache Voraussetzungen:
+
+```text
+Quelle: Der Betrieb benötigt Strom und Wasser.
+Geprüfte Kandidaten:
+  Betrieb --BENOETIGT--> Strom
+  Betrieb --BENOETIGT--> Wasser
+```
+
+Bei positivem, widerspruchsfreiem Modellurteil ab `0.95` und bestandenem
+vollständigem Belegnachweis kann die Abschlussprüfung diese vorhandenen
+Kandidaten bestätigen. Sie erhöht keinen Modellwert. „Strom oder Wasser“,
+Mengen, Bedingungen und unklare Bezüge erhalten diesen engen Nachweis nicht.
+Die allgemeine Schwelle bleibt `0.98`; die Regel steht bei bestandener Prüfung
+unter `quality_audit.literal_witness.rule`. Ein neuer Befehl ist nicht nötig.
+
+Eine ausdrücklich höhere Audit-Schwelle schaltet die besondere Freigabe aus:
+
+```powershell
+.\scripts\analyze.ps1 review audit <job-id> --auto-review-threshold 0.99
+```
+
+Dann bleibt auch ein wörtlich belegtes positives Urteil mit `0.95` offen.
+
+Bei eng belegten möglichen Verwendungen und ergänzten Skalen- oder Besitzerbezügen
+kann zusätzlich diese Zeile erscheinen:
+
+```text
+Abschlussprüfung: wörtlicher Beleg <kandidaten-id> einmal gezielt nachgeprüft
+```
+
+Das bedeutet eine zusätzliche Lesung nach einem positiven, aber zu niedrig bewerteten
+Audit-Ergebnis ohne Freigabe durch die vollständige Belegprüfung. Für diesen
+Nachlauf gilt weiterhin die allgemeine Schwelle, standardmäßig `0.98`. Auch danach
+unsichere oder beanstandete Aussagen werden wieder geöffnet. Im JSON stehen beide
+Antworten unter `quality_audit.literal_recheck` am Kandidaten; die Audit-Zusammenfassung
+enthält `literal_recheck_count`. Hierfür ist kein neuer CLI-Schalter erforderlich.
+
+Ein vollständig entschiedener Ollama-Review benötigt seit NSS 1.4.29 einen letzten
+Audit. Er läuft nach den manuellen Entscheidungen und vor dem atomaren Commit:
+
+Der Audit kann einen eng erkannten Widerspruch zwischen Begründung und
+Kandidatenfeldern einmal unabhängig nachprüfen. Dafür ist kein zusätzlicher
+Schalter nötig. Beispiel einer zusätzlichen Ausgabezeile:
+
+```text
+  Kandidatenstruktur unabhängig nachgeprüft: 2 (höchstens einmal je Aussage)
+```
+
+Gemeint sind etwa eine angeblich vertauschte Richtung oder eine angeblich im
+Knotennamen stehende Mengenangabe, obwohl der vollständige Beleg und die Felder
+übereinstimmen. Andere Fehler schließen diesen Weg aus. Das neue Urteil muss
+wieder die Freigaberegeln erfüllen. Beide Antworten stehen unter
+`quality_audit.structure_recheck`; Fehler und erneute Ablehnungen bleiben offen.
+Der Zähler beschreibt Nachprüfungen, nicht die Anzahl dadurch freigegebener Aussagen.
+
+Ein direkter Analyseaufruf mit `--analyzer ollama --commit` legt bei gefundenen
+Aussagen ebenfalls zuerst eine Prüfliste an (`review_required`, Exitcode 2). Der
+eigentliche Lernabschluss erfolgt nach der Freigabe mit `review commit`.
+
+```powershell
+.\scripts\analyze.ps1 review audit <job-id> `
+  --ollama-model qwen3.5:9b `
+  --ollama-timeout 900
+```
+
+```text
+Abschlussprüfung <job-id>: 18 unauffällig, 2 wieder geöffnet
+  Durch feste Qualitätsregeln erkannt: 1
+  Durch lokale Modellprüfung erkannt: 1
+  Aus Abdeckungslücken neu zur Prüfung ergänzt: 2
+  Auffällige Aussagen sind wieder offen und müssen bearbeitet oder abgelehnt werden.
+  Laufzeit Abschlussprüfung: 00:00:41.237 (41.237 Sekunden)
+```
+
+Die festen Regeln suchen unter anderem nach verlorenen Bedingungen, Mengen und
+Einschränkungen, unvollständigen Vergleichen, falschen Satzrollen,
+Teil-/Ganzes-, Zustands-/Orts- und Stoff-/Molekül-Verwechslungen sowie ungeeigneten
+Knotennamen. Der anschließende lokale Modelllauf prüft nur noch die übrigen
+Kandidaten. `evidence_quote` ist dabei der Beleg; der größere `source_context` darf
+nur eine ausdrückliche Referenz im Beleg auflösen und keine Aussage aus einem
+Nachbarsatz hinzufügen.
+
+Diese Regeln werden schon vor einer automatischen Bestätigung angewendet. Ein
+bekannter Bedeutungsverlust bleibt dadurch offen, auch wenn die lokale KI die
+Aussage sicher nennt. Der Audit wiederholt die Prüfung nach manuellen Änderungen.
+Seine Freigabe gilt nur für die aktuelle Prüfversion und den tatsächlich geprüften
+Beleg.
+
+Nur auffällige Aussagen werden wieder geöffnet. Unauffällige und bereits abgelehnte
+Entscheidungen bleiben bestehen. Nach jeder Bearbeitung oder neuen Entscheidung muss
+der Audit erneut ausgeführt werden. Andernfalls verweigert `review commit` den
+Schreibzugriff als veraltet.
+
+Beim erneuten Öffnen zeigt das interaktive Menü den Audit-Grund, maschinenlesbare
+Prüfcodes und einen vorsichtigen Reparaturhinweis. Die Hinweise erklären zum Beispiel,
+dass eine Messbedingung erhalten oder ein Satzfragment in eine eigenständige Grundform
+gebracht werden muss. Sie ändern keinen Kandidaten automatisch.
+
+Erfolgreicher Abschluss:
+
+```text
+Abschlussprüfung <job-id>: 20 unauffällig, 0 wieder geöffnet
+  Abschlussprüfung bestanden; atomarer Commit ist freigegeben.
+```
+
+Danach wird atomar gespeichert:
+
+```powershell
+.\scripts\analyze.ps1 review commit <job-id> --source-reliability 0.85
+```
+
+Quellsätze ohne bisherigen Kandidaten werden gezielt erneut extrahiert. Besteht eine
+neu gefundene Aussage die normalen technischen Belegregeln und ist sie noch nicht im
+Auftrag enthalten, erscheint sie mit `coverage_gap` als offener Review-Punkt. Sie
+wird nicht automatisch freigegeben. Nach ihrer Bearbeitung oder Ablehnung muss der
+Audit erneut ausgeführt werden.
 
 Offene Aufträge werden aufgelistet und im Menü fortgesetzt:
 
@@ -791,7 +1097,7 @@ Offene Aufträge werden aufgelistet und im Menü fortgesetzt:
 ```
 
 ```text
-NSS 1.4.28 – quellengebundene Lernkontrolle
+NSS 1.4.29 – quellengebundene Lernkontrolle
 
 [1] C:\wissen\feuer.txt · 3 offen / 3 gesamt
 Auftrag auswählen oder Q:
@@ -818,7 +1124,8 @@ Unbekannte Relationen können einer vorhandenen Relation zugeordnet werden. Eine
 wirklich neue Relation benötigt eine eigene globale Bestätigung. Das Erlauben der
 Relation ändert sofort den Relationskatalog, lernt aber noch nicht den dazugehörigen
 Claim. Alle übrigen Entscheidungen liegen nur in der Prüfliste. Sobald alle Punkte
-entschieden sind, fragt NSS nach Quellenzuverlässigkeit und dem atomaren Lernabschluss.
+entschieden sind, verlangt ein Ollama-Auftrag zunächst die Abschlussprüfung. Erst
+danach fragt NSS nach Quellenzuverlässigkeit und dem atomaren Lernabschluss.
 
 Die Quellenzuverlässigkeit wird als Dezimalzahl mit Punkt eingegeben. Sie bewertet
 die Herkunft insgesamt und ist nicht mit der Extraktionssicherheit eines einzelnen
@@ -1114,3 +1421,26 @@ python .\tools\nss_benchmark.py --help
 
 Für Architektur und Sicherheitsgrenzen siehe [architecture-1.0.md](architecture-1.0.md),
 für Protokollfelder [api-1.0.md](api-1.0.md).
+
+## Anzahl, Umfang und Bedingungen bearbeiten
+
+`review decide --action edit --qualifiers` nimmt ein JSON-Objekt mit `count`,
+`degree`, `condition`, `frequency`, `subject_quantifier` und/oder
+`object_quantifier` an. Beispiel für eine belegte Aussage über viele Wüstensande:
+
+```powershell
+.\scripts\analyze.ps1 review decide <job-id> <item-id> --action edit `
+  --subject-name Wüstensande --relation BESITZT `
+  --object-name 'recht gleichmäßige Körnung' --qualifiers '{"subject_quantifier":"many"}'
+```
+
+Die bearbeitete Aussage lautet dann:
+
+```text
+Wüstensande --BESITZT--> recht gleichmäßige Körnung
+Aussageeigenschaften: Umfang Subjekt: viele
+```
+
+Es wird kein Knoten „Viele Wüstensande“ benötigt. Die Bearbeitung ersetzt die
+Quellenprüfung und den abschließenden Audit nicht. Alle Werte, weitere Aufrufe und
+Migrationshinweise stehen unter [Aussageeigenschaften](qualified-claims.md).

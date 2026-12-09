@@ -1,15 +1,17 @@
 # NSS-Datenbankschema
 
-Das erste, damals noch NeuroFS genannte 1.0-Arbeitspaket führte die explizite
-Schema-Version `1` ein. NSS 1.4 ändert diese Schemaversion nicht: Analyzer und
-manuelle Lernprüfung schreiben über den vorhandenen Lernvertrag in dieselben
-Quellen-, Informations-, Node-, Edge- und Evidenztabellen.
-SQLite speichert sie sowohl in `PRAGMA user_version` als auch nachvollziehbar in
-`schema_migrations`. Bestehende NeuroFS-Datenbanken ohne Versionskennzeichnung
-haben Version `0` und werden beim ersten Öffnen innerhalb einer Transaktion auf
-Version `1` migriert. Schlägt ein Schritt fehl, wird die vollständige Migration
-zurückgerollt. Datenbanken mit einer neueren unbekannten Version werden nicht
-geöffnet oder verändert.
+NSS 1.4.29 verwendet Schema-Version `2`. Sie ergänzt strukturierte Eigenschaften
+an Aussagen (`edges.qualifiers`), etwa die Anzahl von Atomen pro Molekül. Beim
+Öffnen werden ältere Versionen `0` und `1` transaktional migriert. Vorhandene Kanten
+erhalten `{}`; IDs, Gewichte, Zugriffe und Evidenz bleiben erhalten. Schlägt ein
+Schritt oder die Fremdschlüsselprüfung fehl, wird die Migration zurückgerollt.
+`PRAGMA user_version` und `schema_migrations` dokumentieren die Version.
+Ein älterer Core kann Schema 2 nicht öffnen. Vor dem ersten Öffnen empfiehlt sich
+eine Sicherung mit dem bisherigen Core; ein Rückwechsel benötigt diese Sicherung.
+
+[Darstellung, Lernvertrag und Beispiele](qualified-claims.md) erläutern Moleküle,
+Anzahlen, Eigenschaftsbesitzer und Bedingungen. Der Lernvertrag `neurofs-learn/1`
+bleibt für unqualifizierte Aussagen gültig; qualifizierte Pläne benötigen `nss-learn/2`.
 
 NeuroFS 0.9 ändert das persistente Schema nicht. Die neue Aktivierung berechnet
 Budget-, Relations-, Modalitäts- und Aktualitätsfaktoren während des Abrufs und
@@ -50,14 +52,14 @@ Version `1` ist die stabile Ausgangsbasis für die weiteren 1.0-Arbeitspakete.
 die nachvollziehbare Historie. Beide Werte werden erst unmittelbar vor dem Commit
 der Migration gesetzt.
 
-Auch nach einem 1.2-Start lautet die Ausgabe daher:
+Die aktuelle Ausgabe lautet:
 
 ```powershell
 .\scripts\nss.ps1 database version
 ```
 
 ```text
-schema_version=1 supported_schema_version=1
+schema_version=2 supported_schema_version=2
 ```
 
 ## `nodes`
@@ -126,6 +128,29 @@ und unvereinbare Evidenz desselben Informationsobjekts blockieren den Vorgang.
 | `access_count` | `INTEGER` | Nicht negativ, Standard `0` | Zahl der ausgegebenen Recall-/Activation-Zugriffe |
 | `base_weight` | `REAL` | Standard `1.0` | Manuell gesetzter Prior für das Assoziationsgewicht |
 | `base_confidence` | `REAL` | Bereich 0 bis 1 | Manuell gesetzter Prior für die Überzeugung |
+| `qualifiers` | `TEXT` | JSON-Objekt, Standard `{}` | Anzahl, Stärke, Bedingung, Häufigkeit, Mengenbezug, Anteil und Wirkungsbezug dieser Aussage |
+
+Die eindeutige Kantenkennung ist `(source_node_id, target_node_id, relation, qualifiers)`.
+Der Core validiert die erlaubten Felder und sortiert JSON-Schlüssel vor dem Speichern.
+Verschiedene Aussageeigenschaften besitzen getrennte Kanten und Evidenz.
+Die Zahlen gelten je Subjekt; sie werden weder als Knoten noch als Relationsnamen gespeichert.
+
+Neben `count`, `degree` und `condition` sind `frequency` mit
+`often/particularly_often/rarely/sometimes` sowie `subject_quantifier` und
+`object_quantifier` mit `many/some/few` erlaubt. Die beiden Mengenangaben beziehen
+sich auf Ausgangs- beziehungsweise Zielknoten. Beispiel:
+`Verwitterung --VERURSACHT--> Sandkörner` mit `{"object_quantifier":"many"}`
+bezieht sich auf viele Sandkörner, nicht auf alle. Diese Angaben verändern weder
+`confidence` noch automatisch andere Aussagen. Beispiele und Grenzen stehen unter
+[Aussageeigenschaften](qualified-claims.md). Das physische Schema bleibt Version 2.
+
+Zusätzlich erlaubt der aktuelle 1.4.29-Core `degree=barely` (kaum),
+`proportion=predominantly` bei `BESTEHT_AUS`/`ENTHAELT` und `effect_scope=direct`
+bei `VERAENDERT`. Anteil ist weder Häufigkeit noch eine genaue Prozentzahl.
+`barely` behauptet keine Nullwirkung; `direct` erhält den unmittelbaren Bezug,
+ohne eine mittelbare Gesamtwirkung abzuleiten. Die gerichtete Relation
+`VERAENDERT` gehört zur Familie `change` und ist nicht transitiv. Qualifizierte
+und unqualifizierte Aussagen bleiben getrennte Kanten.
 
 `weight` und `confidence` sind die aktuell wirksamen Werte. Sobald Evidenz vorliegt,
 werden sie deterministisch aus den unveränderten `base_*`-Werten und allen
@@ -136,6 +161,34 @@ erhalten und Änderungen der Quellen-Reliability können rückwirkend berechnet 
 
 Der Relationskatalog beschreibt die Semantik bekannter Relationsnamen, ohne daraus
 automatisch neue Kanten abzuleiten.
+
+NSS 1.4.29 ergänzt fünf Einträge beim regulären Öffnen einer Datenbank, ohne
+vorhandene benutzerdefinierte Definitionen zu überschreiben (`INSERT OR IGNORE`):
+
+| Relation | Basis | Modalität | Richtung | Beispiel |
+| --- | --- | --- | --- | --- |
+| `KANN_DIENEN_ALS` | `DIENT_ALS` | `possible` | gerichtet | Aktivkohle kann als Filter eingesetzt werden. |
+| `BESITZT` | `BESITZT` | `asserted` | gerichtet | Stahl besitzt eine hohe Festigkeit. |
+| `ENTSPRICHT` | `ENTSPRICHT` | `asserted` | symmetrisch | Eine Stunde entspricht 60 Minuten. |
+| `REGULIERT` | `REGULIERT` | `asserted` | gerichtet | Ein Thermostat reguliert die Raumtemperatur. |
+| `BEWEGT` | `BEWEGT` | `asserted` | gerichtet | Der Motor bewegt den Wagen. |
+
+Alle fünf Einträge sind positiv und nicht transitiv. `ENTSPRICHT` verschmilzt
+keine Knoten und bedeutet keine begriffliche Identität. Die automatische Lernregel
+akzeptiert hier nur ausdrücklich genannte Mengenentsprechungen; sie berechnet keine
+Umrechnung selbst. `KANN_DIENEN_ALS` bleibt von einer tatsächlichen Verwendung
+getrennt. Diese Katalogergänzung benötigt keine neuen Tabellen. Die zusätzlich eingeführten
+Aussageeigenschaften verwenden Schema-Version `2`.
+`BEWEGT` bezeichnet physische Bewegung vom bewegenden zum bewegten Gegenstand.
+Ein Zielort, Selbstbewegung oder eine emotionale Wirkung sind damit nicht gemeint.
+`bewegen` wird als grammatische Variante auf `BEWEGT` normalisiert. Unbestimmtes
+„Material“ erhält im automatischen Lernpfad keine ersatzweise aus dem Thema oder
+Gedächtnis abgeleitete Benennung. Dafür ist ein eindeutiger Quellenbeleg nötig.
+Selbst bei benannten Gegenständen bleibt `BEWEGT` zur menschlichen Prüfung offen:
+Die lokale KI unterschied im Kontrolltest physisches und emotionales „bewegen“
+nicht zuverlässig. Katalogeintrag und automatische Lernfreigabe sind getrennt.
+Widersprechen gespeicherte Relationsmetadaten der automatischen Regel, bleibt der
+Kandidat zur manuellen Entscheidung offen.
 
 | Spalte | Bedeutung |
 |---|---|
@@ -182,7 +235,7 @@ Kanten verwenden die kanonische Form; beispielsweise wird `ENTWICKELTE` als
 
 NSS 1.4.12 erweitert denselben Katalog idempotent um wiederverwendbare Wirkungs-,
 Orts- und Beschreibungsrelationen, darunter `SCHAEDIGT`, `KANN_SCHAEDIGEN`,
-`FOERDERT`, `KANN_FOERDERN`, `VERDRAENGT`, `KANN_VERDRAENGEN`,
+`FOERDERT`, `KANN_FOERDERN`, `ERSCHWERT`, `KANN_ERSCHWEREN`, `VERDRAENGT`, `KANN_VERDRAENGEN`,
 `DESTABILISIERT`, `KANN_DESTABILISIEREN`, `BINDET`, `BEWAESSERT`, `GRENZT_AN`,
 `BEFINDET_SICH_AUSSERHALB_VON`, `GEKENNZEICHNET_DURCH`,
 `WIRD_ERSTELLT_MIT`, `WIRD_UNTERGLIEDERT_NACH`, `HAT_VORRANG_VOR` und
@@ -318,9 +371,9 @@ verwaiste Knoten werden entfernt. Quellen und freigegebene Relationsdefinitionen
 verschwinden nur, wenn sie danach unbenutzt sind. Alle Schritte liegen in einer
 einzigen Core-Transaktion; eine abweichende erwartete Anzahl bricht alles ab.
 
-Selbstbezüge sind ausgeschlossen. Die Kombination aus Ausgangsknoten, Zielknoten und
-Relation ist eindeutig; verschiedene Relationstypen zwischen demselben geordneten
-Knotenpaar sind erlaubt. Die Relation wird gerichtet gespeichert. `recall` traversiert
+Selbstbezüge sind ausgeschlossen. Die Kombination aus Ausgangsknoten, Zielknoten,
+Relation und `qualifiers` ist eindeutig; verschiedene Relationstypen und
+Aussageeigenschaften zwischen demselben geordneten Knotenpaar sind erlaubt. Die Relation wird gerichtet gespeichert. `recall` traversiert
 sie wie in 0.1 in beiden Richtungen und kennzeichnet die jeweilige
 Traversierungsrichtung in der Ausgabe.
 

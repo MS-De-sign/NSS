@@ -39,7 +39,7 @@ def main() -> int:
         prefix = ("--db", str(database), "--json")
 
         version = run(core, *prefix, "database", "version")
-        assert version == {"schema_version": 1, "supported_schema_version": 1}
+        assert version == {"schema_version": 2, "supported_schema_version": 2}
 
         relation_arguments = (
             "relation",
@@ -90,7 +90,7 @@ def main() -> int:
         run(core, *prefix, "node", "get-or-create", "concept", "Feuer")
         created_backup = run(core, *prefix, "database", "backup", str(backup))
         assert created_backup["path"] == str(backup)
-        assert created_backup["schema_version"] == 1
+        assert created_backup["schema_version"] == 2
         assert created_backup["file_bytes"] > 0
 
         duplicate = run(
@@ -158,7 +158,7 @@ def main() -> int:
             core, *prefix, "database", "restore", str(backup), "--commit"
         )
         assert restored["committed"] is True
-        assert restored["target_schema_version"] == 1
+        assert restored["target_schema_version"] == 2
         assert Path(restored["safety_backup_path"]).is_file()
         assert run(core, *prefix, "database", "stats")["nodes"] == 1
 

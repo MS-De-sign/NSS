@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from contextlib import closing
 import json
+import claim_qualifiers
 from pathlib import Path
 import re
 import sqlite3
@@ -150,9 +151,11 @@ class GraphSnapshot:
         placeholders = ",".join("?" for _ in edge_ids)
         try:
             with closing(self._connect()) as connection:
+                columns = {str(_decode(row[1])) for row in connection.execute("PRAGMA table_info(edges)")}
+                qualifier_sql = "qualifiers" if "qualifiers" in columns else "'{}'"
                 rows = connection.execute(
                     f"""
-                    SELECT id, source_node_id, target_node_id, relation, weight, confidence
+                    SELECT id, source_node_id, target_node_id, relation, weight, confidence, {qualifier_sql}
                       FROM edges
                      WHERE id IN ({placeholders})
                     """,
@@ -168,6 +171,7 @@ class GraphSnapshot:
                 "relation": str(_decode(row[3])),
                 "weight": float(row[4]),
                 "confidence": float(row[5]),
+                "qualifiers": json.loads(_decode(row[6])),
             }
             for row in rows
         }
@@ -236,10 +240,12 @@ def _statement(edge: dict[str, Any], nodes: dict[int, dict[str, Any]]) -> str:
     object_name = nodes.get(edge["target"], {"name": str(edge["target"])})["name"]
     relation = edge["relation"]
     template = RELATION_TEMPLATES.get(relation.upper())
+    details = claim_qualifiers.label(edge.get("qualifiers", {}))
+    suffix = f" [{details}]" if details else ""
     if template:
-        return template.format(subject=subject, object=object_name)
+        return template.format(subject=subject, object=object_name) + suffix
     phrase = relation.replace("_", " ").strip().lower()
-    return f"{subject} — {phrase} → {object_name}."
+    return f"{subject} — {phrase} → {object_name}." + suffix
 
 
 def _path_text(
@@ -256,6 +262,9 @@ def _path_text(
             text += f" --Kante {edge_id}→ ?"
             break
         relation = edge["relation"]
+        details = claim_qualifiers.label(edge.get("qualifiers", {}))
+        if details:
+            relation += f" [{details}]"
         if edge["source"] == current:
             current = edge["target"]
             text += f" --{relation}→ {nodes.get(current, {'name': str(current)})['name']}"
@@ -417,6 +426,7 @@ def answer_question(
                 {
                     "edge_id": int(item["edge_id"]),
                     "relation": item["relation"],
+                    "qualifiers": edge.get("qualifiers", {}) if edge else item.get("qualifiers", {}),
                     "direction": item["direction"],
                     "weight": float(item["weight"]),
                     "confidence": float(item["confidence"]),

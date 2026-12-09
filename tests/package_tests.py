@@ -91,6 +91,8 @@ def main() -> int:
             prefix + "tools/nss_ingest.py",
             prefix + "tools/neurofs_mcp.py",
             prefix + "tools/neurofs_ingest.py",
+            prefix + "tools/claim_qualifiers.py",
+            prefix + "tools/source_references.py",
             prefix + "ui/server.py",
             prefix + "ui/index.html",
             prefix + "docs/architecture-1.0.md",
@@ -137,7 +139,7 @@ def main() -> int:
             stderr=subprocess.PIPE,
         )
         assert version_result.returncode == 0, version_result.stderr
-        assert json.loads(version_result.stdout.decode("utf-8"))["schema_version"] == 1
+        assert json.loads(version_result.stdout.decode("utf-8"))["schema_version"] == 2
 
         mcp_environment = environment.copy()
         mcp_environment["NSS_BIN"] = str(packaged_core)

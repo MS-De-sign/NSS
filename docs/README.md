@@ -1,7 +1,7 @@
 # NSS – Neural Storage System: Dokumentation
 
 Diese Übersicht führt vom ersten Start bis zu den technischen Details von
-NSS 1.4.28. Die README im Repository bleibt absichtlich eine kurze Startseite;
+NSS 1.4.29. Die README im Repository bleibt absichtlich eine kurze Startseite;
 alle ausführlichen Erklärungen und Beispiele stehen hier unter `docs/`.
 
 ## Empfohlener Einstieg
@@ -29,6 +29,8 @@ alle ausführlichen Erklärungen und Beispiele stehen hier unter `docs/`.
 | Manuelle Lernprüfung | [architecture-1.2.md](architecture-1.2.md) | Kandidaten erlauben, bearbeiten, zuordnen oder ablehnen |
 | Automatische Vorprüfung | [architecture-1.3.md](architecture-1.3.md) | sichere Kandidaten lokal vorentscheiden und nur Zweifelsfälle anzeigen |
 | Gedächtnisgestütztes Lernen | [architecture-1.4.md](architecture-1.4.md) | neue Aussagen mit einem begrenzten vorhandenen Wissensausschnitt vergleichen |
+| Großer fachlicher Lerntest | [validation-steel-5000.md](validation-steel-5000.md) | 5.000 Wörter über Stahl, Prüfliste, Korrekturen und isolierter Speichertest |
+| Wissensabdeckung und Prüfstabilität | [learning-evaluation.md](learning-evaluation.md) | 90 feste Wissenseinheiten, 24 Modellgegenproben und fünf echte lokale Messläufe |
 | Nachvollziehbare Antworten | [architecture-0.6.md](architecture-0.6.md) | Direkte Fakten und indirekte Assoziationen |
 | Relationskatalog | [architecture-0.7.md](architecture-0.7.md) | Kanonisierung von `KÖNNEN_VERURSACHEN` |
 | Konzeptauflösung | [architecture-0.8.md](architecture-0.8.md) | Normalisierung, Alias, Reparatur und Merge-Plan |
@@ -73,7 +75,8 @@ alle ausführlichen Erklärungen und Beispiele stehen hier unter `docs/`.
 | Release 1.4.26 | [release-1.4.26.md](release-1.4.26.md) | kompakter Relationskatalog, Selbstkantenschutz und qualifizierte Werte |
 | Release 1.4.27 | [release-1.4.27.md](release-1.4.27.md) | eindeutige typübergreifende Wiederverwendung und kontrollierte Dublettenbereinigung |
 | Release 1.4.28 | [release-1.4.28.md](release-1.4.28.md) | korrekte UTF-8-Ausgabe in Windows PowerShell und bei direkten Core-Aufrufen |
-| Entwicklungsgeschichte | [version-history.md](version-history.md) | Änderungen von 0.1 bis 1.4.28 |
+| Release 1.4.29 | [release-1.4.29.md](release-1.4.29.md) | unabhängige Abschlussprüfung vor dem atomaren Lernen |
+| Entwicklungsgeschichte | [version-history.md](version-history.md) | Änderungen von 0.1 bis 1.4.29 |
 
 Die ausführbare Referenz des Schemas steht in [schema.sql](schema.sql). Sie enthält
 am Ende kommentierte Beispielabfragen und kann unverändert durch SQLite ausgeführt
@@ -101,3 +104,5 @@ docs/database-schema.md → docs/architecture-0.3.md → docs/architecture-0.9.m
 
 Alle Beispielausgaben sind als **Beispielausgabe** oder **gekürzt** gekennzeichnet.
 IDs, Zeitstempel, Dateigrößen und Scores hängen von der jeweiligen Datenbank ab.
+
+- [Molekül, Anzahl und Zusammensetzung](qualified-claims.md): strukturierte Aussageeigenschaften, Schema 2 und Beispiele.

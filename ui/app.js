@@ -421,7 +421,16 @@
       const outgoing = edge.source === node.id;
       const other = state.nodeMap.get(outgoing ? edge.target : edge.source);
       if (!other) return "";
-      return `<button class="relation-item" type="button" data-node="${other.id}"><em>${Math.round(edgeStrength(edge)*100)}%</em><b>${outgoing ? "→" : "←"} ${escapeHtml(other.name)}</b><span>${escapeHtml(edge.relation)} · Confidence ${Math.round(edge.confidence*100)}%${edge.supportCount ? ` · ${edge.supportCount} Beleg${edge.supportCount === 1 ? "" : "e"}` : ""}</span></button>`;
+      const q = edge.qualifiers || {};
+      const details = [q.count != null ? `Anzahl je Subjekt: ${q.count}` : "",
+        q.degree ? `Stärke: ${{strong:"stark", weak:"schwach", barely:"kaum"}[q.degree]}` : "",
+        q.proportion ? "Anteil: überwiegend" : "",
+        q.effect_scope ? "Wirkungsbezug: unmittelbar" : "",
+        q.condition ? `Einschränkung: ${q.condition}` : "",
+        q.frequency ? `Häufigkeit: ${{often:"häufig", particularly_often:"besonders häufig", rarely:"selten", sometimes:"manchmal"}[q.frequency]}` : "",
+        q.subject_quantifier ? `Umfang Subjekt: ${{many:"viele", some:"einige", few:"wenige"}[q.subject_quantifier]}` : "",
+        q.object_quantifier ? `Umfang Objekt: ${{many:"viele", some:"einige", few:"wenige"}[q.object_quantifier]}` : ""].filter(Boolean).join(" · ");
+      return `<button class="relation-item" type="button" data-node="${other.id}"><em>${Math.round(edgeStrength(edge)*100)}%</em><b>${outgoing ? "→" : "←"} ${escapeHtml(other.name)}</b><span>${escapeHtml(edge.relation)}${details ? ` · ${escapeHtml(details)}` : ""} · Confidence ${Math.round(edge.confidence*100)}%${edge.supportCount ? ` · ${edge.supportCount} Beleg${edge.supportCount === 1 ? "" : "e"}` : ""}</span></button>`;
     }).join("");
     els.detailContent.innerHTML = `
       <div class="node-hero"><span class="node-portrait" style="filter:hue-rotate(${Math.round(hash(node.type)*250)}deg)"></span></div>

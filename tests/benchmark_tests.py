@@ -55,7 +55,7 @@ def main() -> int:
         assert report["protocol"] == "neurofs-benchmark-report/1"
         assert report["storage"]["nodes"] == 1000
         assert report["storage"]["edges"] == 8000
-        assert report["storage"]["schema_version"] == 1
+        assert report["storage"]["schema_version"] == 2
         assert report["fixture"]["mode"] == "deterministic-direct-fixture"
         assert report["fixture"]["requested_edges"] == 8000
         assert report["recall"]["runs"] == 2

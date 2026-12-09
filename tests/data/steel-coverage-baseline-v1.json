@@ -1,0 +1,621 @@
+{
+  "protocol": "nss-manual-coverage-assessment/1",
+  "reference_sha256": "f4ee827c6320858808f84a8413a31f88829797736218cd1057f125a380489c92",
+  "review_sha256": "9b48084e7a01ec449edddf1dac9de09e64e03b874581015876529dd59381b22d",
+  "method": "Author-assisted semantic comparison of the frozen 90 source units with every accepted claim; not an external blinded evaluation. Full requires every named component; unchanged gates. No similarity-based automatic acceptance.",
+  "units": [
+    {
+      "id": "S01-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Stahl bezeichnet eine Familie von Eisenlegierungen; Eisen ist ihr Hauptbestandteil."
+    },
+    {
+      "id": "S01-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Herstellung und anschließende Behandlung beeinflussen die Eigenschaften eines Stahls; Zusammensetzung allein beschreibt ihn nicht vollständig."
+    },
+    {
+      "id": "S01-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Als allgemeine Orientierung liegt der Kohlenstoffgehalt von Stahl unter ungefähr zwei Massenprozent; das ist keine universelle Regel für alle Eisenlegierungen."
+    },
+    {
+      "id": "S02-1",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0007"
+      ],
+      "reason": "BESTEHT_AUS bewahrt die Materialbeziehung; es wird keine Identitätskante behauptet. Die Einheit verlangt keine zusätzlich gespeicherte Negationskante."
+    },
+    {
+      "id": "S02-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0008",
+        "c0031-auto-accepted-0009"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S02-3",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0002-auto-rejected-0006",
+        "c0002-auto-rejected-0007"
+      ],
+      "reason": "Fertigung und Reparaturen erhalten; spätere Wiederverwendung fehlt."
+    },
+    {
+      "id": "S03-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Zur Gewinnung metallischen Eisens aus den beschriebenen Eisenoxiden muss gebundener Sauerstoff entfernt werden; diese Entfernung ist Reduktion."
+    },
+    {
+      "id": "S03-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Reduktion ist von bloßem Schmelzen zu unterscheiden: Flüssigwerden erfordert nicht grundsätzlich eine Änderung der chemischen Zusammensetzung."
+    },
+    {
+      "id": "S03-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Korngröße, Zusammensetzung und mechanische Beständigkeit der Einsatzstoffe beeinflussen deren Verhalten im Prozess."
+    },
+    {
+      "id": "S04-1",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0004-auto-accepted-0001"
+      ],
+      "reason": "Erzeugtes flüssiges Roheisen erhalten; eisenhaltige Einsatzstoffe nicht abgebildet."
+    },
+    {
+      "id": "S04-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0004-auto-accepted-0002",
+        "c0004-auto-accepted-0003"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S04-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Das entstehende Roheisen enthält deutlich mehr Kohlenstoff als viele gebräuchliche Stähle."
+    },
+    {
+      "id": "S05-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Im Sauerstoffkonverter wird Sauerstoff in das flüssige Metall eingebracht und reagiert unter anderem mit Kohlenstoff."
+    },
+    {
+      "id": "S05-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die beschriebenen Reaktionen im Sauerstoffkonverter setzen Wärme frei und beeinflussen den Temperaturhaushalt der Schmelze."
+    },
+    {
+      "id": "S05-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Schrott kann im beschriebenen Konverterprozess sowohl metallischer Einsatzstoff sein als auch zur Aufnahme von Wärme dienen."
+    },
+    {
+      "id": "S06-1",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0006-auto-accepted-0001"
+      ],
+      "reason": "Nutzung elektrischer Energie erhalten; Zweck Aufschmelzen metallischer Einsatzstoffe fehlt."
+    },
+    {
+      "id": "S06-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0001"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S06-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Stromherkunft, Herstellung anderer Einsatzstoffe und zusätzliche Prozessschritte beeinflussen die Gesamtbilanz des Herstellungswegs."
+    },
+    {
+      "id": "S07-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Direktreduktion entfernt Sauerstoff aus Eisenoxiden, ohne dass das gesamte Eisen zunächst flüssig sein muss."
+    },
+    {
+      "id": "S07-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Kohlenmonoxidhaltige Gase oder Wasserstoff kommen in geeigneten Verfahren als Reduktionsmittel in Betracht."
+    },
+    {
+      "id": "S07-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Wenn Wasserstoff Eisenoxide reduziert, entsteht Wasser."
+    },
+    {
+      "id": "S08-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Sekundärmetallurgie dient nach der eigentlichen Stahlerzeugung zur genaueren Einstellung von Zusammensetzung, Temperatur und Reinheit der Schmelze."
+    },
+    {
+      "id": "S08-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Rühren unterstützt die Durchmischung und kann Unterschiede innerhalb der Schmelze verringern."
+    },
+    {
+      "id": "S08-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Eine dokumentierte Charge ermöglicht die Zuordnung von Messwerten, Proben und Produkten, ersetzt jedoch keine Prüfung."
+    },
+    {
+      "id": "S09-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die örtlichen Abkühlbedingungen beeinflussen den Fortschritt der Erstarrung beim Gießen."
+    },
+    {
+      "id": "S09-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Beim Stranggießen entsteht ein fortlaufender Strang, der später in Abschnitte geteilt wird."
+    },
+    {
+      "id": "S09-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Brammen dienen beispielsweise als Ausgangsformen für flache Walzprodukte."
+    },
+    {
+      "id": "S10-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Beim Walzen wird Metall zwischen sich drehenden Walzen plastisch verformt."
+    },
+    {
+      "id": "S10-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Beim Warmwalzen lässt sich der Werkstoff bei erhöhten Temperaturen häufig mit geringeren Umformkräften bearbeiten als im kalten Zustand."
+    },
+    {
+      "id": "S10-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: An heißen Stahloberflächen kann Zunder entstehen; dieser besteht aus Oxidationsprodukten und ist nicht die metallische Grundsubstanz."
+    },
+    {
+      "id": "S11-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Bei Kaltumformung findet keine fortlaufende Rekristallisation wie bei entsprechender Warmumformung statt; exakt Raumtemperatur ist nicht notwendig."
+    },
+    {
+      "id": "S11-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0002",
+        "c0031-auto-accepted-0003"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S11-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die endgültige Geometrie hängt sowohl von der Werkzeugbewegung während der Belastung als auch vom Verhalten des Werkstücks nach dem Umformen ab."
+    },
+    {
+      "id": "S12-1",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0011"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S12-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Perlit ist ein Gefügebestandteil mit lamellenartig angeordnetem Ferrit und Zementit."
+    },
+    {
+      "id": "S12-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Martensit kann bei geeigneter Zusammensetzung und rascher Abkühlung aus Austenit entstehen."
+    },
+    {
+      "id": "S13-1",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0024",
+        "c0031-auto-accepted-0025",
+        "c0031-auto-accepted-0026",
+        "c0031-auto-accepted-0027"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S13-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0013-auto-accepted-0001"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S13-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Nach dem Härten sind hohe Härte, innere Spannungen, geringe Zähigkeit, Verzug oder Rissbildung möglich, aber nicht garantiert."
+    },
+    {
+      "id": "S14-1",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0014-auto-accepted-0001"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S14-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0028",
+        "c0031-auto-accepted-0029",
+        "c0031-claim-0002"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S14-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Starke lokale Erwärmung beim Fügen kann den zuvor durch Wärmebehandlung eingestellten Zustand verändern."
+    },
+    {
+      "id": "S15-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die Wirkung von Legierungselementen hängt von Menge, Zusammensetzung und Gefüge ab."
+    },
+    {
+      "id": "S15-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0012"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S15-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Molybdän wird in bestimmten nichtrostenden Stählen zur Verbesserung der Beständigkeit gegen bestimmte Formen örtlicher Korrosion eingesetzt."
+    },
+    {
+      "id": "S16-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Nichtrostende Stähle enthalten mindestens 10,5 Massenprozent Chrom."
+    },
+    {
+      "id": "S16-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die chromreiche Passivschicht auf nichtrostenden Stählen trägt zur Korrosionsbeständigkeit bei und kann sich nach Beschädigung unter geeigneten Bedingungen neu bilden."
+    },
+    {
+      "id": "S16-3",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0004",
+        "c0031-auto-accepted-0005"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S17-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Bei vielen gewöhnlichen Stählen begünstigen Wasser und Sauerstoff die Rostbildung."
+    },
+    {
+      "id": "S17-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Volumen und Haftung der Korrosionsprodukte können die Funktion eines Bauteils beeinträchtigen."
+    },
+    {
+      "id": "S17-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: An einer beweglichen Verbindung können Ablagerungen die Bewegung erschweren."
+    },
+    {
+      "id": "S18-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die Wirksamkeit der beschriebenen Lackschicht hängt unter anderem von Untergrundvorbereitung, Schichtaufbau und Beanspruchung ab."
+    },
+    {
+      "id": "S18-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die Zinkschicht beim Verzinken bietet neben der Barrierewirkung unter geeigneten Bedingungen elektrochemischen Schutz."
+    },
+    {
+      "id": "S18-3",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0018-claim-0001",
+        "c0018-claim-0002"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S19-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die Geometrie eines Bauteils beeinflusst seine Verformung unter Belastung."
+    },
+    {
+      "id": "S19-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Zähigkeit beschreibt Energieaufnahme vor einem Bruch; ein hoher Härtewert garantiert keine hohe Zähigkeit."
+    },
+    {
+      "id": "S19-3",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0014",
+        "c0031-auto-accepted-0015",
+        "c0031-auto-accepted-0016",
+        "c0031-auto-accepted-0017"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S20-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Wiederholte Belastung kann ein Bauteil schädigen, obwohl eine einzelne Belastung noch keinen sichtbaren Bruch verursacht."
+    },
+    {
+      "id": "S20-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Kerben oder ungünstige Übergänge können örtliche Spannungen erhöhen; jede Kerbe führt deshalb nicht zwangsläufig sofort zum Bruch."
+    },
+    {
+      "id": "S20-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Ein Prüfverfahren nur für die sichtbare Oberfläche beantwortet nicht automatisch jede Frage über das Innere."
+    },
+    {
+      "id": "S21-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Stahl leitet Wärme und dehnt sich bei Erwärmung im üblichen technischen Temperaturbereich im Allgemeinen aus."
+    },
+    {
+      "id": "S21-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Unterschiedliche Ausdehnung verschiedener Werkstoffe in einer Konstruktion kann bei behinderter Bewegung zusätzliche Beanspruchungen erzeugen."
+    },
+    {
+      "id": "S21-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Ein Stahlbauteil kann Tragfähigkeit verlieren, bevor es schmilzt."
+    },
+    {
+      "id": "S22-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Schweißen kann Stahlbauteile dauerhaft verbinden."
+    },
+    {
+      "id": "S22-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die Schweißeignung hängt von Stahlsorte, Zustand und vorgesehenen Bedingungen ab."
+    },
+    {
+      "id": "S22-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Eine lösbare Verbindung kann Wartung oder spätere Wiederverwendung erleichtern."
+    },
+    {
+      "id": "S23-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Beim Drehen, Fräsen oder Bohren wird Material in Form von Spänen entfernt."
+    },
+    {
+      "id": "S23-2",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0023-auto-accepted-0001"
+      ],
+      "reason": "Möglicher Einfluss auf Reibung erhalten; Wärmeabfuhr und Unterstützung des Spanabtransports fehlen."
+    },
+    {
+      "id": "S23-3",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0018"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S24-1",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0024-auto-accepted-0005",
+        "c0024-auto-accepted-0006"
+      ],
+      "reason": "Zugversuch und Härteprüfung erhalten; Untersuchung der Zusammensetzung durch chemische Analyse fehlt."
+    },
+    {
+      "id": "S24-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Die Aussagekraft zerstörungsfreier Prüfung hängt von Geometrie, Zugänglichkeit, Fehlerart und Durchführung ab; kein Verfahren erkennt immer jeden Fehler."
+    },
+    {
+      "id": "S24-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Rückverfolgbarkeit verbindet ein Produkt mit seiner dokumentierten Herstellung und Prüfung."
+    },
+    {
+      "id": "S25-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Stahlprofile und Stahlbleche werden in tragenden Konstruktionen eingesetzt."
+    },
+    {
+      "id": "S25-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: In Stahlbeton übernimmt Bewehrungsstahl wichtige Zugkräfte, während Beton unter geeigneten Bedingungen Druckkräfte aufnimmt."
+    },
+    {
+      "id": "S25-3",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0022",
+        "c0031-auto-accepted-0023"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S26-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Eine Welle muss Kräfte und Drehmomente übertragen."
+    },
+    {
+      "id": "S26-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0026-auto-accepted-0001"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S26-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Änderungen von Geräuschen, Bewegungen oder Oberflächen können Anlass zur Untersuchung geben, liefern allein aber keine eindeutige Schadensdiagnose."
+    },
+    {
+      "id": "S27-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Dünne Stahlbleche können durch Umformen zu Behältern oder anderen Hohlkörpern verarbeitet werden."
+    },
+    {
+      "id": "S27-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Zusätzliche Beschichtungen können je nach Anwendung den Kontakt zwischen Füllgut und Metall begrenzen."
+    },
+    {
+      "id": "S27-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Nach Sammlung und geeigneter Aufbereitung kann das Metall einer gebrauchten Verpackung wieder als Rohstoff dienen."
+    },
+    {
+      "id": "S28-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Wiederverwendung nutzt ein vorhandenes Bauteil erneut ohne vorheriges vollständiges Einschmelzen; Recycling kann die frühere Form ändern."
+    },
+    {
+      "id": "S28-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0028-auto-accepted-0001",
+        "c0031-auto-accepted-0019",
+        "c0031-auto-accepted-0020"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S28-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Ein lange genutztes Stahlbauteil steht während seiner Nutzung nicht als Schrott zur Verfügung."
+    },
+    {
+      "id": "S29-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Vergleiche von Umweltkennzahlen benötigen passende Bezugsgrößen und Systemgrenzen."
+    },
+    {
+      "id": "S29-2",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0031-auto-accepted-0021"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S29-3",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0029-auto-accepted-0002",
+        "c0029-auto-accepted-0003"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S30-1",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0030-auto-accepted-0001",
+        "c0030-auto-accepted-0002",
+        "c0030-auto-accepted-0004"
+      ],
+      "reason": "Die aufgeführten Kanten bilden zusammen alle geforderten Teilbeziehungen mit Rollen, Modalität und Einschränkungen ab."
+    },
+    {
+      "id": "S30-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Schnelle Abkühlung kann bei geeigneten Stählen ein bestimmtes Gefüge erzeugen, garantiert aber nicht jedem Material dasselbe Ergebnis."
+    },
+    {
+      "id": "S30-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Im geprüften Satz der 50 akzeptierten Kanten fehlt die erwartete Aussage: Eine Messung beschreibt eine Probe unter festgelegten Bedingungen und nicht automatisch jeden Gegenstand derselben Werkstofffamilie."
+    }
+  ]
+}

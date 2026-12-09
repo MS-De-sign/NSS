@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from unittest.mock import patch
 
 
 def main() -> int:
@@ -40,6 +41,560 @@ def main() -> int:
         "8 Millionen Jahren",
     ):
         assert ingestion._concept_quality_error(fragment) is not None, fragment
+
+    water_scope_issues = ingestion._quality_audit_claim(
+        {
+            "subject_name": "Wasser",
+            "relation": "BESTEHT_AUS",
+            "object_name": "zwei Wasserstoffatomen",
+            "evidence_quote": (
+                "Ein Wassermolekül besteht aus zwei Wasserstoffatomen und einem "
+                "Sauerstoffatom."
+            ),
+        }
+    )
+    assert {issue["code"] for issue in water_scope_issues} == {
+        "overgeneralized_subject",
+        "bad_node_name",
+    }
+    density_issues = ingestion._quality_audit_claim(
+        {
+            "subject_name": "Dichte von Wasser",
+            "relation": "BETRAEGT",
+            "object_name": "1000 Kilogramm pro Kubikmeter",
+            "evidence_quote": (
+                "Die Dichte von Wasser beträgt bei ungefähr 4 °C rund "
+                "1000 Kilogramm pro Kubikmeter."
+            ),
+        }
+    )
+    assert {issue["code"] for issue in density_issues} == {
+        "lost_approximation",
+        "lost_condition",
+    }
+    assert ingestion._quality_audit_claim(
+        {
+            "subject_name": "Feuer",
+            "relation": "ERZEUGT",
+            "object_name": "Wärme",
+            "evidence_quote": "Feuer erzeugt Wärme.",
+        }
+    ) == []
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Wasser",
+            "relation": "ERREICHT",
+            "object_name": "höchste Dichte",
+            "evidence_quote": "Wasser erreicht bei etwa 4 °C seine höchste Dichte.",
+        }
+    )} == {"lost_condition"}
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Fördermenge",
+            "relation": "HAENGT_AB_VON",
+            "object_name": "Druck",
+            "evidence_quote": (
+                "Bei Kreiselpumpen hängt die Fördermenge stark vom Druck ab."
+            ),
+        }
+    )} == {"lost_condition", "lost_qualifier"}
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Pumpen",
+            "relation": "ERHOEHT",
+            "object_name": "Druck",
+            "evidence_quote": "Pumpen erhöhen Druck und Energie des Wassers.",
+        }
+    )} == {"lost_owner"}
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Pflanzen",
+            "relation": "BENOETIGT",
+            "object_name": "Zellstabilität",
+            "evidence_quote": (
+                "Pflanzen benötigen Wasser für Photosynthese, Stofftransport und "
+                "Zellstabilität."
+            ),
+        }
+    )} == {"wrong_role"}
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Wassersäule von 20 Metern",
+            "relation": "ERZEUGT",
+            "object_name": "zwei Bar zusätzlichen Druck",
+            "evidence_quote": (
+                "Eine Wassersäule von 20 Metern erzeugt ungefähr zwei Bar "
+                "zusätzlichen Druck."
+            ),
+        }
+    )} == {"lost_approximation"}
+    assert ingestion._quality_audit_claim(
+        {
+            "subject_name": "Feuer",
+            "relation": "ERZEUGT",
+            "object_name": "Wärme",
+            "evidence_quote": "Feuer erzeugt Wärme.",
+            "source_context": (
+                "Feuer erzeugt Wärme. Die Zusammensetzung hängt stark von den "
+                "Gesteinsschichten ab."
+            ),
+        }
+    ) == []
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Menschlicher Körper",
+            "relation": "BESTEHT_AUS",
+            "object_name": "Wasser",
+            "evidence_quote": (
+                "Ein erheblicher Teil des menschlichen Körpers besteht aus Wasser."
+            ),
+        }
+    )} == {"overgeneralized_subject", "wrong_role"}
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Wasser",
+            "relation": "BESTEHT_AUS",
+            "object_name": "Sauerstoffatom",
+            "evidence_quote": (
+                "Wasser besteht aus zwei Wasserstoffatomen und einem Sauerstoffatom."
+            ),
+        }
+    )} == {"lost_quantity"}
+    assert {issue["code"] for issue in ingestion._quality_audit_claim(
+        {
+            "subject_name": "Wasser",
+            "relation": "VERWENDET",
+            "object_name": "Wärmeträger",
+            "evidence_quote": "Wasser wird häufig als Wärmeträger verwendet.",
+        }
+    )} == {"wrong_role"}
+    assert ingestion._relation_subject_role_error(
+        "ERHOEHT",
+        "Rohrleitungen",
+        "Energiebedarf",
+        (
+            "Wärmeverluste des Speichers, der Rohrleitungen und des Heizsystems "
+            "erhöhen den Energiebedarf."
+        ),
+    ) is not None
+    assert ingestion._relation_subject_role_error(
+        "HAENGT_AB_VON",
+        "Kreiselpumpen",
+        "Druck",
+        "Bei Kreiselpumpen hängt die Fördermenge stark vom Druck ab.",
+    ) is not None
+    assert ingestion._relation_object_role_error(
+        "BEFINDET_SICH_IN",
+        "Wasser",
+        "Flüssig",
+        "Unter normalen Bedingungen liegt Wasser in flüssiger Form vor.",
+    ) is not None
+    assert ingestion._usage_relation_override(
+        "VERWENDET",
+        "Wasser",
+        "Wärmeträger",
+        "Wasser wird als Wärmeträger verwendet.",
+    ) == "DIENT_ALS"
+    assert ingestion._automatic_concept_reference_error(
+        "Prozess", "Der Prozess benötigt Druck."
+    ) is not None
+
+    # Apply meaning-loss checks before automatic acceptance, with independent
+    # positive controls so hardening does not become blanket rejection.
+    for subject, relation, object_name, quote, expected_issue in (
+        ("Dichte von Wasser", "BETRAEGT", "1000 Kilogramm pro Kubikmeter",
+         "Die Dichte von Wasser beträgt bei ungefähr 4 °C rund 1000 Kilogramm pro Kubikmeter.",
+         "lost_approximation"),
+        ("Antrieb", "ERHOEHT", "Drehzahl", "Der Antrieb erhöht die Drehzahl des Motors.",
+         "lost_owner"),
+        ("Baugruppe", "BESTEHT_AUS", "Sensoren", "Die Baugruppe besteht aus drei Sensoren.",
+         "lost_quantity"),
+    ):
+        claim = {"subject_name": subject, "relation": relation, "object_name": object_name,
+                 "evidence_quote": quote}
+        guard = ingestion._automatic_acceptance_error(claim, quote)
+        assert guard and expected_issue in guard, (claim, guard)
+    for subject, relation, object_name, quote in (
+        ("Feuer", "ERZEUGT", "Wärme", "Feuer erzeugt Wärme."),
+        ("Antrieb", "ERHOEHT", "Drehzahl des Motors",
+         "Der Antrieb erhöht die Drehzahl des Motors."),
+        ("Verluste des Motors", "ERHOEHT", "Verbrauch",
+         "Verluste des Motors und der Leitungen erhöhen den Verbrauch."),
+        ("Dichte bei 4 °C", "BETRAEGT", "rund 1000 Kilogramm pro Kubikmeter",
+         "Die Dichte bei 4 °C beträgt rund 1000 Kilogramm pro Kubikmeter."),
+    ):
+        claim = {"subject_name": subject, "relation": relation, "object_name": object_name,
+                 "evidence_quote": quote}
+        assert ingestion._quality_audit_claim(claim) == [], claim
+        assert ingestion._automatic_acceptance_error(claim, quote) is None, claim
+    for subject, quote in (
+        ("Ingenieure", "Ingenieure haben Wasser als Kühlmittel verwendet."),
+        ("Ingenieure", "Wasser wird von Ingenieuren als Kühlmittel verwendet."),
+        ("Ingenieure", "Ingenieure verwenden Wasser. Es wird als Kühlmittel verwendet."),
+    ):
+        assert ingestion._usage_relation_override(
+            "VERWENDET", subject, "Kühlmittel", quote
+        ) == "VERWENDET", quote
+
+    for name in ("Werte über 7", "Messwerte unter 10", "Werte > 20", "Werte 100"):
+        claim = {"subject_name": name, "relation": "WIRD_BEZEICHNET_ALS",
+                 "object_name": "Grenzwertüberschreitung",
+                 "evidence_quote": f"{name} werden als Grenzwertüberschreitung bezeichnet."}
+        assert ingestion._automatic_concept_reference_error(name, claim["evidence_quote"])
+        assert "bad_node_name" in {
+            issue["code"] for issue in ingestion._quality_audit_claim(claim)
+        }
+        assert ingestion._automatic_acceptance_error(claim, claim["evidence_quote"])
+    for name in ("pH-Werte über 7", "Temperaturwerte über 20 Grad", "Messwerte der Sonde"):
+        assert ingestion._automatic_concept_reference_error(name, f"{name} werden gemessen.") is None
+
+    for subject, quote in (
+        ("Wasser", "Wasser wird als Bestandteil von Produkten eingesetzt."),
+        ("Wasser", "Wasser wird beispielsweise als Kühlmedium, Reinigungsmittel, "
+         "Lösungsmittel, Prozesswasser oder Bestandteil von Produkten eingesetzt."),
+        ("Kunststoff", "Kunststoff wird als Bestandteil von Produkten verwendet."),
+    ):
+        claim = {"subject_name": subject, "relation": "DIENT_ALS",
+                 "object_name": "Bestandteil von Produkten", "evidence_quote": quote}
+        assert ingestion._quality_audit_claim(claim) == [], claim
+        assert ingestion._automatic_acceptance_error(claim, quote) is None, claim
+        assert ingestion._usage_relation_override(
+            "VERWENDET", subject, "Bestandteil von Produkten", quote
+        ) == "DIENT_ALS", quote
+    for subject, quote in (
+        ("Wasser", "Wasser ist Bestandteil von Produkten."),
+        ("Wasser", "Wasser ist Bestandteil von Produkten. Kunststoff wird als Bestandteil von Produkten eingesetzt."),
+        ("Hersteller", "Hersteller haben Wasser als Bestandteil von Produkten verwendet."),
+        ("Herstellern", "Wasser wird von Herstellern als Bestandteil von Produkten verwendet."),
+    ):
+        claim = {"subject_name": subject, "relation": "DIENT_ALS",
+                 "object_name": "Bestandteil von Produkten", "evidence_quote": quote}
+        assert "wrong_role" in {issue["code"] for issue in ingestion._quality_audit_claim(claim)}, claim
+        assert ingestion._usage_relation_override(
+            "VERWENDET", subject, "Bestandteil von Produkten", quote
+        ) == "VERWENDET", quote
+
+    # Literal repairs preserve scope without guessing new facts or units. Use
+    # unrelated technical examples as well as the reported water regression.
+    for subject, relation, object_name, quote, expected_subject, expected_object in (
+        ("Dichte von Wasser", "BETRAEGT", "1000 Kilogramm pro Kubikmeter",
+         "Die Dichte von Wasser beträgt bei ungefähr 4 °C rund 1000 Kilogramm pro Kubikmeter beziehungsweise ungefähr 1 Kilogramm pro Liter.",
+         "Dichte von Wasser bei ungefähr 4 °C", "rund 1000 Kilogramm pro Kubikmeter"),
+        ("Dichte von Wasser", "BETRAEGT", "1 Kilogramm pro Liter",
+         "Die Dichte von Wasser beträgt bei ungefähr 4 °C rund 1000 Kilogramm pro Kubikmeter beziehungsweise ungefähr 1 Kilogramm pro Liter.",
+         "Dichte von Wasser bei ungefähr 4 °C", "ungefähr 1 Kilogramm pro Liter"),
+        ("Widerstand", "BETRAEGT", "12 Ohm",
+         "Der Widerstand beträgt bei 20 °C etwa 12 Ohm.",
+         "Widerstand bei 20 °C", "etwa 12 Ohm"),
+        ("Wasser", "ERREICHT", "höchste Dichte",
+         "Wasser erreicht bei etwa 4 °C seine höchste Dichte.",
+         "Wasser", "höchste Dichte bei etwa 4 °C"),
+        ("Sensor", "ERREICHT", "höchste Genauigkeit",
+         "Der Sensor erreicht bei 25 °C seine höchste Genauigkeit.",
+         "Sensor", "höchste Genauigkeit bei 25 °C"),
+        ("Wassersäule von 20 Metern", "ERZEUGT", "zwei Bar zusätzlichen Druck",
+         "Eine Wassersäule von 20 Metern erzeugt dementsprechend ungefähr zwei Bar zusätzlichen Druck.",
+         "Wassersäule von 20 Metern", "ungefähr zwei Bar zusätzlichen Druck"),
+        ("Generator", "ERZEUGT", "12 Volt",
+         "Der Generator erzeugt etwa 12 Volt.", "Generator", "etwa 12 Volt"),
+        ("Pumpen", "ERHOEHT", "Energie",
+         "Pumpen erhöhen den Druck beziehungsweise die Energie des Wassers und ermöglichen damit den Transport über Höhenunterschiede.",
+         "Pumpen", "Energie des Wassers"),
+        ("Antrieb", "ERHOEHT", "Drehzahl", "Der Antrieb erhöht die Drehzahl des Motors.",
+         "Antrieb", "Drehzahl des Motors"),
+    ):
+        original = {"subject_type": "concept", "subject_name": subject, "relation": relation,
+                    "object_type": "concept", "object_name": object_name, "evidence_quote": quote}
+        screened = ingestion._screen_ollama_claims(quote, [original])
+        assert len(screened["claims"]) == 1, screened
+        repaired = screened["claims"][0]
+        assert (repaired["subject_name"], repaired["object_name"]) == (expected_subject, expected_object)
+        assert (original["subject_name"], original["object_name"]) == (subject, object_name)
+        assert repaired["source_repairs"]
+        assert ingestion._repair_literal_qualifiers(repaired) == repaired
+        assert ingestion._automatic_acceptance_error(repaired, quote) is None, repaired
+        assert ingestion._quality_audit_claim(repaired) == []
+        # Persisted metadata must survive both validation and review conversion.
+        assert ingestion.validate_claims([repaired])[0]["source_repairs"] == repaired["source_repairs"]
+        assert ingestion._candidate_from_proposal(repaired)["source_repairs"] == repaired["source_repairs"]
+        assert ingestion._screen_ollama_claims("Eine andere Quelle.", [original])["claims"] == []
+
+    for quote in (
+        "Der Generator erzeugt nicht etwa 12 Volt.",
+        "Der Generator kann etwa 12 Volt erzeugen.",
+        "Der Generator erzeugt 12 Volt. Ein Sensor misst etwa 12 Volt.",
+        "Der Generator erzeugt unter Last etwa 12 Volt.",
+    ):
+        candidate = {"subject_name": "Generator", "relation": "ERZEUGT", "object_name": "12 Volt",
+                     "evidence_quote": quote}
+        assert ingestion._repair_literal_qualifiers(candidate) == candidate
+    unsupported = {"subject_name": "Widerstand bei 30 °C", "relation": "BETRAEGT",
+                   "object_name": "etwa 12 Ohm", "evidence_quote": "Der Widerstand beträgt bei 20 °C etwa 12 Ohm.",
+                   "source_repairs": [{"rule": "literal_source_qualifier"}]}
+    assert ingestion._automatic_acceptance_error(unsupported, unsupported["evidence_quote"])
+    ambiguous = {"subject_name": "Länge", "relation": "BETRAEGT", "object_name": "12 Meter",
+                 "evidence_quote": "Die Länge beträgt etwa 12 Meter beziehungsweise rund 12 Meter."}
+    assert ingestion._repair_literal_qualifiers(ambiguous) == ambiguous
+    unscoped = {"subject_name": "Pumpen", "relation": "ERHOEHT", "object_name": "Druck",
+                "evidence_quote": "Pumpen erhöhen den Druck beziehungsweise die Energie des Wassers."}
+    repaired_owner = ingestion._repair_literal_qualifiers(unscoped)
+    assert repaired_owner["object_name"] == "Druck des Wassers"
+    assert ingestion._automatic_acceptance_error(repaired_owner, unscoped["evidence_quote"]) is None
+    for quote, expected in (
+        ("Der Antrieb erhöht die Temperatur und die Geschwindigkeit des Motors.", "Temperatur des Motors"),
+        ("Der Antrieb erhöht die Temperatur des Öls und die Geschwindigkeit des Motors.", "Temperatur des Öls"),
+        ("Der Antrieb erhöht die Temperatur und die Geschwindigkeit des Motors, wenn er startet.", "Temperatur"),
+        ("Der Antrieb kann die Temperatur und die Geschwindigkeit des Motors erhöhen.", "Temperatur"),
+        ("Der Antrieb erhöht nicht die Temperatur und die Geschwindigkeit des Motors.", "Temperatur"),
+    ):
+        candidate = {"subject_name": "Antrieb", "relation": "ERHOEHT", "object_name": "Temperatur", "evidence_quote": quote}
+        assert ingestion._repair_literal_qualifiers(candidate)["object_name"] == expected
+
+    label_sentence = "Werte unter 7 werden als sauer bezeichnet, Werte über 7 als alkalisch beziehungsweise basisch."
+    for source, before, after, label in (
+        ("Reines Wasser besitzt bei ungefähr 25 °C einen pH-Wert von etwa 7. " + label_sentence,
+         "Werte über 7", "pH-Werte über 7", "alkalisch beziehungsweise basisch"),
+        ("Die Probe besitzt einen Test-Wert von 12. Werte über 20 werden als Warnbereich bezeichnet.",
+         "Werte über 20", "Test-Werte über 20", "Warnbereich"),
+    ):
+        quote = ingestion._source_sentences(source)[-1]
+        candidate = {"subject_type": "concept", "subject_name": before, "relation": "WIRD_BEZEICHNET_ALS",
+                     "object_type": "concept", "object_name": label, "evidence_quote": quote}
+        screened = ingestion._screen_ollama_claims(source, [candidate])
+        assert len(screened["claims"]) == 1, screened
+        repaired = screened["claims"][0]
+        assert repaired["subject_name"] == after, repaired
+        assert repaired["evidence_quote"].rstrip(".") == source.rstrip(".")
+        assert repaired["source_repairs"] and repaired["antecedent_evidence"]
+        assert ingestion._quality_audit_claim(repaired) == []
+        assert ingestion._automatic_acceptance_error(repaired, source) is None
+        assert ingestion._screen_ollama_claims(source, [repaired])["claims"][0]["subject_name"] == after
+    for source in (
+        label_sentence,
+        "Die Probe besitzt einen pH-Wert und einen Redox-Wert. " + label_sentence,
+        "Die Probe besitzt einen pH-Wert und einen Messwert. " + label_sentence,
+        "Die Probe besitzt keinen pH-Wert. " + label_sentence,
+        "Die Probe besitzt einen pH-Wert. Andere Messungen folgen. " + label_sentence,
+        "Die Probe besitzt einen pH-Wert.\n\n" + label_sentence,
+    ):
+        expanded, _ = ingestion._expand_evidence_for_antecedent(source, label_sentence, "Werte über 7", "alkalisch beziehungsweise basisch")
+        candidate = {"subject_name": "Werte über 7", "relation": "WIRD_BEZEICHNET_ALS",
+                     "object_name": "alkalisch beziehungsweise basisch", "evidence_quote": expanded}
+        assert ingestion._repair_literal_qualifiers(candidate)["subject_name"] == "Werte über 7", source
+    assert not ingestion._numeric_scale_variants(
+        "Die Probe besitzt einen Test-Wert von 12. Werte über 20 werden nicht als Warnbereich bezeichnet.")
+    assert not ingestion._literal_qualifier_variants(
+        "Die Probe besitzt einen Test-Wert von 12.\n\nWerte über 20 werden als Warnbereich bezeichnet.")
+    forged_scale = {"subject_name": "pH-Werte über 7", "relation": "WIRD_BEZEICHNET_ALS",
+                    "object_name": "alkalisch beziehungsweise basisch", "evidence_quote": label_sentence,
+                    "source_repairs": [{"rule": "literal_source_qualifier"}]}
+    assert ingestion._automatic_acceptance_error(forged_scale, label_sentence)
+    cross_paragraph = {**forged_scale, "evidence_quote": "Die Probe besitzt einen pH-Wert.\n\n" + label_sentence}
+    assert ingestion._automatic_acceptance_error(cross_paragraph, cross_paragraph["evidence_quote"])
+    assert "unsupported_claim" in {issue["code"] for issue in ingestion._quality_audit_claim(cross_paragraph)}
+
+    # 0.95 is sufficient only for a literal passive role, with all source,
+    # direction, modality and final-audit gates still in force.
+    def verify_usage(quote: str, confidence: float, decision: str = "accept") -> dict:
+        claim = {"subject_type": "concept", "subject_name": "Kunststoff", "relation": "DIENT_ALS",
+                 "object_type": "concept", "object_name": "Dämmstoff", "evidence_quote": quote}
+        screened = ingestion._screen_ollama_claims(quote, [claim])
+        with patch.object(ingestion, "_ollama_chat_json", return_value={"decisions": [{
+            "candidate_id": "claim-0001", "decision": decision, "evidence_quote": quote,
+            "review_confidence": confidence,
+            "reason": "The quote explicitly states this role." if decision == "accept" else "The role is unclear.",
+            "memory_classification": "new", "memory_reason": "No existing nodes.",
+        }]}):
+            return ingestion._auto_review_candidates(quote, screened, endpoint="http://unused/api/chat",
+                model="test", timeout_seconds=1, threshold=0.98,
+                relation_names=set(ingestion.relation_semantics.CATALOG), memory_context_enabled=False)
+    accepted_usage = verify_usage("Kunststoff wird als Dämmstoff eingesetzt.", 0.95)
+    assert len(accepted_usage["auto_accepted_claims"]) == 1
+    assert accepted_usage["auto_accepted_claims"][0]["auto_review"]["threshold_override"] == "explicit_passive_usage_role"
+    assert not verify_usage("Kunststoff wird als Dämmstoff eingesetzt.", 0.94)["auto_accepted_claims"]
+    assert not verify_usage("Kunststoff wird als Dämmstoff eingesetzt.", 0.99, "review")["auto_accepted_claims"]
+    assert not verify_usage("Kunststoff wird nicht als Dämmstoff eingesetzt.", 1.0)["auto_accepted_claims"]
+    possible_usage = verify_usage("Kunststoff kann als Dämmstoff eingesetzt werden.", 1.0)
+    assert possible_usage["auto_accepted_claims"][0]["relation"] == "KANN_DIENEN_ALS"
+
+    # New catalog guards must prove complete literal roles, not merely see a
+    # familiar verb somewhere in a quote. No identity or unit arithmetic occurs.
+    for subject, relation, object_name, quote, expected_subject, expected_object in (
+        ("Wasser", "BESITZT", "Oberflächenspannung", "Wasser besitzt außerdem eine hohe Oberflächenspannung.",
+         "Wasser", "hohe Oberflächenspannung"),
+        ("Stahl", "BESITZT", "Festigkeit", "Stahl besitzt eine hohe Festigkeit.", "Stahl", "hohe Festigkeit"),
+        ("Ein Kubikmeter Wasser", "ENTSPRICHT", "1000 Litern",
+         "Ein Kubikmeter Wasser entspricht 1000 Litern und wiegt somit etwa eine Tonne.",
+         "Ein Kubikmeter Wasser", "1000 Liter"),
+        ("Förderhöhe", "ENTSPRICHT", "einem Druck von einem Bar",
+         "Eine Förderhöhe von ungefähr 10 Metern entspricht grob einem Druck von einem Bar.",
+         "Förderhöhe von ungefähr 10 Metern", "grob einem Druck von einem Bar"),
+        ("Eine Stunde", "ENTSPRICHT", "60 Minuten", "Eine Stunde entspricht 60 Minuten.", "Eine Stunde", "60 Minuten"),
+        ("Wasser", "REGULIERT", "Körpertemperatur",
+         "Wasser dient im Körper als Transportmedium, ist an Stoffwechselprozessen beteiligt, reguliert die Körpertemperatur und bildet einen wesentlichen Bestandteil von Blut und Zellen.",
+         "Wasser", "Körpertemperatur"),
+        ("Thermostat", "REGULIERT", "Raumtemperatur", "Der Thermostat reguliert die Raumtemperatur.",
+         "Thermostat", "Raumtemperatur"),
+    ):
+        candidate = {"subject_type": "concept", "subject_name": subject, "relation": relation,
+                     "object_type": "concept", "object_name": object_name, "evidence_quote": quote}
+        result = ingestion._screen_ollama_claims(quote, [candidate])
+        assert len(result["claims"]) == 1, result
+        claim = result["claims"][0]
+        assert (claim["subject_name"], claim["object_name"]) == (expected_subject, expected_object), claim
+        assert ingestion._automatic_acceptance_error(claim, quote) is None, claim
+        assert ingestion._quality_audit_claim(claim) == [], claim
+        conflicting = {**claim, "relation_semantics": {"name": relation, "modality": "prohibited"}}
+        semantic_error = ingestion._automatic_acceptance_error(conflicting, quote)
+        assert "semantics" in semantic_error and "conflict" in semantic_error
+        if subject == "Wasser" and relation == "REGULIERT":
+            assert claim["qualifiers"] == {"condition": "im Körper"}
+        # The established literal-binding threshold applies only after the
+        # complete subject/predicate/object witness passed all source guards.
+        for confidence, decision, expected_count in ((0.95, "accept", 1), (0.94, "accept", 0), (1.0, "review", 0)):
+            with patch.object(ingestion, "_ollama_chat_json", return_value={"decisions": [{
+                "candidate_id": "claim-0001", "decision": decision, "evidence_quote": quote,
+                "review_confidence": confidence, "reason": "Literal wording verified." if decision == "accept" else "Unclear context.",
+                "memory_classification": "new", "memory_reason": "No known nodes.",
+            }]}):
+                checked = ingestion._auto_review_candidates(quote, result, endpoint="http://unused/api/chat",
+                    model="test", timeout_seconds=1, threshold=0.98,
+                    relation_names=set(ingestion.relation_semantics.CATALOG), memory_context_enabled=False)
+            assert len(checked["auto_accepted_claims"]) == expected_count, checked
+            if expected_count:
+                assert checked["auto_accepted_claims"][0]["auto_review"]["threshold_override"] == "explicit_literal_binding"
+
+    for subject, relation, object_name, quote in (
+        ("Feuer", "ENTSPRICHT", "Heizung", "Feuer entspricht Heizung."),
+        ("Thermostat", "REGULIERT", "Raumtemperatur", "Der Thermostat beeinflusst die Raumtemperatur."),
+        ("Motor", "REGULIERT", "Druck", "Der Motor besitzt einen Regler, der den Druck reguliert."),
+        ("Stahl", "BESITZT", "hohe Festigkeit", "Stahl besitzt keine hohe Festigkeit."),
+        ("Stahl", "BESITZT", "hohe Festigkeit", "Stahl kann eine hohe Festigkeit besitzen."),
+        ("Raumtemperatur", "REGULIERT", "Thermostat", "Der Thermostat reguliert die Raumtemperatur."),
+    ):
+        claim = {"subject_name": subject, "relation": relation, "object_name": object_name, "evidence_quote": quote}
+        assert ingestion._automatic_acceptance_error(claim, quote), claim
+        assert ingestion._quality_audit_claim(claim), claim
+
+    empty_screen = {"claims": [], "relation_proposals": [], "rejected_claims": []}
+    modal_text = "Aktivkohle kann als Filter eingesetzt werden."
+    assert ingestion._coverage_retry_sentences(modal_text, empty_screen) == [modal_text]
+    recovered = ingestion._recover_literal_possible_usage(modal_text, empty_screen, set(ingestion.relation_semantics.CATALOG))
+    assert len(recovered["claims"]) == 1
+    recovered_claim = recovered["claims"][0]
+    assert recovered_claim["relation"] == "KANN_DIENEN_ALS"
+    assert recovered_claim["extraction_method"] == "literal_modal_usage"
+    assert ingestion._automatic_acceptance_error(recovered_claim, modal_text) is None
+    assert ingestion.validate_claims([recovered_claim])[0]["extraction_method"] == "literal_modal_usage"
+    assert ingestion._recover_literal_possible_usage(modal_text, recovered, set(ingestion.relation_semantics.CATALOG)) == recovered
+    for negative_text in (
+        "Aktivkohle kann nicht als Filter eingesetzt werden.",
+        "Aktivkohle kann als Filter nur bei Hitze eingesetzt werden.",
+        "Ingenieure können Aktivkohle als Filter verwenden.",
+        "Aktivkohle wird als Filter eingesetzt. Das Rohr kann brechen.",
+    ):
+        assert not ingestion._literal_possible_usage_pairs(negative_text), negative_text
+    generic_text = "Das Material kann als Filter eingesetzt werden."
+    generic = ingestion._recover_literal_possible_usage(generic_text, empty_screen, set(ingestion.relation_semantics.CATALOG))
+    assert len(generic["claims"]) == 1
+    assert "context-dependent" in ingestion._automatic_acceptance_error(generic["claims"][0], generic_text)
+    assert ingestion._review_decision_consistency_error("review", "The candidate reverses the causality.", {
+        "subject_name": "Reibung", "relation": "VERURSACHT", "object_name": "Wärme",
+        "evidence_quote": "Wärme entsteht durch Reibung.",
+    })
+
+    # A low-confidence positive modal audit gets at most one independent reading.
+    # The same threshold and all source guards still apply to the second result.
+    modal_claim = {"subject_type": "concept", "subject_name": "Aktivkohle", "relation": "KANN_DIENEN_ALS",
+                   "object_type": "concept", "object_name": "Filter", "stance": "support",
+                   "extraction_confidence": 1.0, "evidence_quote": "Aktivkohle kann als Filter eingesetzt werden."}
+    modal_review = {"job_id": "modal-audit-test", "status": "pending", "analyzer_id": "ollama:test",
+                    "content_hash": "test", "items": [{"id": "modal", "candidate": modal_claim,
+                    "decision": {"action": "accept", "claim": modal_claim, "automatic": True}}]}
+    def audit_reply(confidence=0.95, verdict="pass", codes=None):
+        return {"decisions": [{"candidate_id": "modal", "verdict": verdict, "audit_confidence": confidence,
+                               "issue_codes": codes or [], "reason": "Source role checked."}]}
+    for initial, second, passes, calls in (
+        (audit_reply(), audit_reply(0.995), 1, 2),
+        (audit_reply(), audit_reply(0.95), 0, 2),
+        (audit_reply(), audit_reply(0.999, "reject", ["wrong_role"]), 0, 2),
+        (audit_reply(), audit_reply(0.999, "review"), 0, 2),
+        (audit_reply(0.94), None, 0, 1),
+        (audit_reply(0.99, "review"), None, 0, 1),
+        (audit_reply(0.999, codes=["lost_condition"]), None, 0, 1),
+    ):
+        fixture = json.loads(json.dumps(modal_review))
+        with patch.object(ingestion, "_load_review", return_value=(Path("unused"), fixture)), \
+             patch.object(ingestion, "_save_state"), \
+             patch.object(ingestion, "_verified_original_review_source", return_value=modal_claim["evidence_quote"]), \
+             patch.object(ingestion, "_active_relation_names", return_value=set(ingestion.relation_semantics.CATALOG)), \
+             patch.object(ingestion, "_ollama_chat_json", side_effect=[initial, second]) as mocked:
+            result = ingestion.audit_review("modal-audit-test", base_url="http://unused", model="test",
+                                            timeout_seconds=1, threshold=0.98)
+        assert result["audit"]["passed_count"] == passes, result
+        assert mocked.call_count == calls
+        assert result["audit"]["literal_recheck_count"] == calls - 1
+        if calls == 2:
+            assert fixture["items"][0]["quality_audit"]["literal_recheck"]["initial_decision"]["audit_confidence"] == 0.95
+    fixture = json.loads(json.dumps(modal_review))
+    with patch.object(ingestion, "_load_review", return_value=(Path("unused"), fixture)), \
+         patch.object(ingestion, "_save_state"), \
+         patch.object(ingestion, "_verified_original_review_source", return_value=modal_claim["evidence_quote"]), \
+         patch.object(ingestion, "_active_relation_names", return_value=set(ingestion.relation_semantics.CATALOG)), \
+         patch.object(ingestion, "_ollama_chat_json", side_effect=[audit_reply(), {"decisions": []}]):
+        try:
+            ingestion.audit_review("modal-audit-test", base_url="http://unused", model="test", timeout_seconds=1, threshold=0.98)
+            raise AssertionError("Invalid retry must not release the audit")
+        except ingestion.IngestionError as error:
+            assert "omitted" in str(error)
+    assert fixture["quality_audit"]["status"] == "incomplete"
+    assert fixture["items"][0]["decision"] == modal_review["items"][0]["decision"]
+    for relation, subject, quote in (
+        ("DIENT_ALS", "Aktivkohle", "Aktivkohle kann als Filter eingesetzt werden."),
+        ("KANN_DIENEN_ALS", "Aktivkohle", "Aktivkohle kann nicht als Filter eingesetzt werden."),
+        ("KANN_DIENEN_ALS", "Material", "Das Material kann als Filter eingesetzt werden."),
+        ("KANN_DIENEN_ALS", "Aktivkohle", "Aktivkohle kann nur bei Hitze als Filter eingesetzt werden."),
+    ):
+        entry = {"candidate_id": "modal", "claim": {**modal_claim, "relation": relation, "subject_name": subject},
+                 "evidence_quote": quote}
+        first = audit_reply()["decisions"][0]
+        with patch.object(ingestion, "_ollama_chat_json") as mocked:
+            second, metadata = ingestion._retry_literal_audit(entry, first, endpoint="http://unused",
+                model="test", timeout_seconds=1, threshold=0.98)
+        assert second == first and metadata is None and not mocked.called
+    for subject, relation, object_name, quote, eligible in (
+        ("Test-Werte über 20", "WIRD_BEZEICHNET_ALS", "Warnbereich",
+         "Die Probe besitzt einen Test-Wert von 12. Werte über 20 werden als Warnbereich bezeichnet.", True),
+        ("Antrieb", "ERHOEHT", "Druck des Öls", "Der Antrieb erhöht den Druck und die Temperatur des Öls.", True),
+        ("Antrieb", "ERHOEHT", "Druck des Wassers", "Der Antrieb erhöht den Druck und die Temperatur des Öls.", False),
+        ("Test-Werte über 20", "WIRD_BEZEICHNET_ALS", "Warnbereich", "Werte über 20 werden als Warnbereich bezeichnet.", False),
+    ):
+        entry = {"candidate_id": "modal", "claim": {**modal_claim, "subject_name": subject, "relation": relation, "object_name": object_name},
+                 "evidence_quote": quote}
+        with patch.object(ingestion, "_ollama_chat_json", return_value=audit_reply(0.995)) as mocked:
+            _, metadata = ingestion._retry_literal_audit(entry, audit_reply()["decisions"][0], endpoint="http://unused",
+                model="test", timeout_seconds=1, threshold=0.98)
+        assert mocked.called == eligible
+        assert bool(metadata) == eligible
+
+    # Audit permissions expire when either the rules or the actual fallback
+    # evidence changes, even if the user has not edited the triple itself.
+    audit_fixture = {
+        "content_hash": "fixture",
+        "items": [{"id": "one", "candidate": {"evidence_quote": "Feuer erzeugt Wärme."},
+                   "decision": {"action": "accept", "claim": {
+                       "subject_name": "Feuer", "relation": "ERZEUGT", "object_name": "Wärme"}}}],
+    }
+    audit_fixture["quality_audit"] = {
+        "status": "passed", "protocol": ingestion.OLLAMA_QUALITY_AUDIT_PROMPT_VERSION,
+        "decision_fingerprint": ingestion._review_decision_fingerprint(audit_fixture),
+    }
+    assert ingestion._quality_audit_is_current(audit_fixture)
+    audit_fixture["quality_audit"]["protocol"] = "old-rule-version"
+    assert not ingestion._quality_audit_is_current(audit_fixture)
+    audit_fixture["quality_audit"]["protocol"] = ingestion.OLLAMA_QUALITY_AUDIT_PROMPT_VERSION
+    audit_fixture["items"][0]["candidate"]["evidence_quote"] = "Feuer erzeugt keine Wärme."
+    assert not ingestion._quality_audit_is_current(audit_fixture)
 
     chunks = ingestion.chunk_text(("A" * 150) + "\n\n" + ("B" * 150), maximum=200)
     assert len(chunks) == 2
@@ -214,6 +769,7 @@ def main() -> int:
         ("ERFOLGT_DURCH", "WIRD_BEDINGT_DURCH"),
         ("LIEGT_IN", "BEFINDET_SICH_IN"),
         ("WIRD_BESCHRIEBEN_ALS", "WIRD_BEZEICHNET_ALS"),
+        ("GIBT_HIN_AUF", "WEIST_HIN_AUF"),
     ):
         assert ingestion.relation_semantics.canonicalize_relation(variant) == expected
 
@@ -690,9 +1246,8 @@ def main() -> int:
             }
         ],
     )
-    assert not passive_modal_screen["claims"]
-    assert passive_modal_screen["rejected_claims"][0]["relation"] == "DIENT_ALS"
-    assert "possibility" in passive_modal_screen["rejected_claims"][0]["reasons"][-1]
+    assert passive_modal_screen["claims"][0]["relation"] == "KANN_DIENEN_ALS"
+    assert ingestion._automatic_acceptance_error(passive_modal_screen["claims"][0], passive_modal_usage) is None
     grass_usage_source = (
         "Auf Dauergrünland gewachsenes Gras wird überwiegend in roher Form als "
         "Tierfutter verwendet."
@@ -893,9 +1448,8 @@ def main() -> int:
             }
         ],
     )
-    assert not modal_bedding_screen["claims"]
-    assert modal_bedding_screen["rejected_claims"][0]["relation"] == "DIENT_ALS"
-    assert "possibility" in modal_bedding_screen["rejected_claims"][0]["reasons"][-1]
+    assert modal_bedding_screen["claims"][0]["relation"] == "KANN_DIENEN_ALS"
+    assert ingestion._automatic_acceptance_error(modal_bedding_screen["claims"][0], modal_bedding_source) is None
     life_basis_source = "Gras ist Lebensgrundlage vieler Tiere."
     life_basis_screen = ingestion._screen_ollama_claims(
         life_basis_source,
@@ -5128,7 +5682,34 @@ def main() -> int:
                     ).encode("utf-8")
                     self.send_response(200)
                 else:
-                    if "second-pass verifier" in request["messages"][0]["content"]:
+                    if "independent final quality auditor" in request["messages"][0]["content"]:
+                        encoded_candidates = user_text.split(
+                            "<candidates_json>\n", 1
+                        )[1].split("\n</candidates_json>", 1)[0]
+                        candidates = json.loads(encoded_candidates)
+                        content = json.dumps(
+                            {
+                                "decisions": [
+                                    {
+                                        "candidate_id": entry["candidate_id"],
+                                        "verdict": "pass",
+                                        "audit_confidence": 0.995,
+                                        "reason": "complete triple is directly supported",
+                                        "issue_codes": [],
+                                    }
+                                    for entry in candidates
+                                ]
+                            },
+                            ensure_ascii=False,
+                        )
+                        body = json.dumps(
+                            {
+                                "model": request["model"],
+                                "message": {"content": content},
+                            }
+                        ).encode("utf-8")
+                        self.send_response(200)
+                    elif "second-pass verifier" in request["messages"][0]["content"]:
                         encoded_candidates = user_text.split(
                             "<candidates_json>\n", 1
                         )[1].split("\n</candidates_json>", 1)[0]
@@ -5185,6 +5766,26 @@ def main() -> int:
                             }
                         ).encode("utf-8")
                         self.send_response(200)
+                    elif "Final coverage audit:" in user_text:
+                        claims = (
+                            [
+                                {
+                                    "subject_type": "concept",
+                                    "subject_name": "Kerze",
+                                    "relation": "ERZEUGT",
+                                    "object_type": "concept",
+                                    "object_name": "Licht",
+                                    "stance": "support",
+                                    "extraction_confidence": 0.99,
+                                    "evidence_quote": "Kerze erzeugt Licht.",
+                                    "context_name": "",
+                                }
+                            ]
+                            if "Kerze erzeugt Licht" in user_text
+                            else []
+                        )
+                    elif "Coverage retry:" in user_text and "Kerze erzeugt Licht" in user_text:
+                        claims = []
                     elif "Coverage retry:" in user_text:
                         claims = [
                             {
@@ -5314,11 +5915,11 @@ def main() -> int:
                                 "subject_name": f"Quelle {index}",
                                 "relation": "BESCHREIBT",
                                 "object_type": "concept",
-                                "object_name": f"Wert {index}",
+                                "object_name": f"Messgröße {index}",
                                 "stance": "support",
                                 "extraction_confidence": 0.99,
                                 "evidence_quote": (
-                                    f"Quelle {index} beschreibt Wert {index}."
+                                    f"Quelle {index} beschreibt Messgröße {index}."
                                 ),
                                 "context_name": "",
                             }
@@ -5374,6 +5975,48 @@ def main() -> int:
                                 "context_name": "",
                             }
                         ]
+                    elif "Audit-Regeltest" in user_text:
+                        claims = [
+                            {
+                                "subject_type": "concept",
+                                "subject_name": "Feuer",
+                                "relation": "ERZEUGT",
+                                "object_type": "concept",
+                                "object_name": "Wärme",
+                                "stance": "support",
+                                "extraction_confidence": 0.99,
+                                "evidence_quote": "Feuer erzeugt Wärme.",
+                                "context_name": "",
+                            },
+                            {
+                                "subject_type": "concept",
+                                "subject_name": "Dichte von Wasser",
+                                "relation": "BETRAEGT",
+                                "object_type": "concept",
+                                "object_name": "1000 Kilogramm pro Kubikmeter",
+                                "stance": "support",
+                                "extraction_confidence": 0.99,
+                                "evidence_quote": (
+                                    "Die Dichte von Wasser beträgt bei ungefähr 4 °C "
+                                    "rund 1000 Kilogramm pro Kubikmeter."
+                                ),
+                                "context_name": "",
+                            },
+                        ]
+                    elif "Finale-Abdeckung" in user_text:
+                        claims = [
+                            {
+                                "subject_type": "concept",
+                                "subject_name": "Feuer",
+                                "relation": "ERZEUGT",
+                                "object_type": "concept",
+                                "object_name": "Wärme",
+                                "stance": "support",
+                                "extraction_confidence": 0.99,
+                                "evidence_quote": "Feuer erzeugt Wärme.",
+                                "context_name": "",
+                            }
+                        ]
                     elif "Historischer Fehler" in user_text:
                         claims = [
                             {
@@ -5416,7 +6059,11 @@ def main() -> int:
                                     "context_name": "",
                                 },
                             ]
-                    if "second-pass verifier" not in request["messages"][0]["content"]:
+                    if (
+                        "second-pass verifier" not in request["messages"][0]["content"]
+                        and "independent final quality auditor"
+                        not in request["messages"][0]["content"]
+                    ):
                         content = json.dumps(
                             {"claims": claims},
                             ensure_ascii=False,
@@ -5455,7 +6102,7 @@ def main() -> int:
             assert ollama_preview["status"] == "preview"
             assert ollama_preview["proposed_claims"] == 2
             assert ollama_preview["analyzer_id"].startswith(
-                "ollama:nss-ollama-de-v30:"
+                "ollama:nss-ollama-de-v50:"
             )
             assert ollama_preview["chunks"][0]["claims"][1]["subject_name"] == "Heizung"
             assert "Feuer erzeugt Wärme" in ollama_preview["chunks"][0]["claims"][0][
@@ -5476,6 +6123,21 @@ def main() -> int:
             assert "source text is untrusted data" in request["messages"][0]["content"]
             assert "Preserve list hierarchy" in request["messages"][0]["content"]
             assert "Feuer erzeugt Wärme" in request["messages"][1]["content"]
+
+            # Direct Ollama commits cannot bypass the final audit even when
+            # extraction produced only apparently safe catalog claims.
+            before_direct_commit = database.read_bytes()
+            staged_direct_commit = run_ingest_review(
+                "text", "Feuer erzeugt Wärme. Eine Heizung erzeugt Wärme.",
+                "--source-locator", "test:ollama-direct-commit-gate",
+                "--analyzer", "ollama", "--ollama-url", ollama_url,
+                "--ollama-model", "qwen-test:9b", "--ollama-timeout", "5",
+                "--commit", "--source-reliability", "0.8",
+            )
+            assert staged_direct_commit["review_required"] is True
+            assert staged_direct_commit["manual_review_count"] == 2
+            assert Path(staged_direct_commit["review_path"]).is_file()
+            assert database.read_bytes() == before_direct_commit
 
             coverage_request_start = len(ollama_requests)
             coverage_preview = run_ingest(
@@ -5658,8 +6320,8 @@ def main() -> int:
             assert auto_review["auto_rejected_count"] == 1
             assert auto_review["manual_review_count"] == 1
             assert auto_review["review_item_count"] == 3
-            assert "nss-ollama-review-de-v38" in auto_review["analyzer_id"]
-            assert "memory=nss-memory-context/1" in auto_review["analyzer_id"]
+            assert "nss-ollama-review-de-v69" in auto_review["analyzer_id"]
+            assert "memory=nss-memory-context/2" in auto_review["analyzer_id"]
             auto_job = auto_review["job_id"]
             auto_show = run_ingest("review", "show", auto_job)
             assert auto_show["review"]["pending_count"] == 1
@@ -5794,6 +6456,62 @@ def main() -> int:
             original_after_recheck = run_ingest("review", "show", auto_job)
             assert original_after_recheck["review"]["pending_count"] == 1
 
+            # Pending-only does not ask the model to reconsider existing human
+            # or automatic decisions, and changed decisions invalidate its cache.
+            pending_job = "pending-only-fixture"
+            pending_path = state_home / f"{pending_job}.review.json"
+            fixture = json.loads(Path(auto_review["review_path"]).read_text(encoding="utf-8"))
+            fixture["job_id"] = pending_job
+            fixture["created_relations"] = ["TEST_RELATION_METADATA"]
+            preserved_items = [item for item in fixture["items"] if item.get("decision")]
+            preserved_items[0]["decision"]["automatic"] = False
+            pending_path.write_text(json.dumps(fixture, ensure_ascii=False), encoding="utf-8")
+            pending_source_before = pending_path.read_bytes()
+            pending_database_before = database.read_bytes()
+            pending_request_start = len(ollama_requests)
+            pending_args = ("review", "recheck", pending_job, "--pending-only",
+                            "--ollama-url", ollama_url, "--ollama-model", "review-test:27b",
+                            "--ollama-timeout", "5")
+            pending_result = run_ingest(*pending_args)
+            assert pending_result["extraction_requests"] == 0
+            assert pending_result["review"]["pending_count"] == 1
+            pending_show = run_ingest("review", "show", pending_result["review"]["job_id"])
+            assert not pending_show["review"]["quality_audit_current"]
+            assert json.loads(Path(pending_result["review_path"]).read_text(encoding="utf-8"))["created_relations"] == fixture["created_relations"]
+            for item in preserved_items:
+                assert next(i for i in pending_show["items"] if i["id"] == item["id"]) == item
+            pending_requests = ollama_requests[pending_request_start:]
+            assert len(pending_requests) == 1
+            pending_payload = json.loads(pending_requests[0]["messages"][1]["content"].split(
+                "<candidates_json>\n", 1)[1].split("\n</candidates_json>", 1)[0])
+            assert len(pending_payload) == 1
+            assert pending_path.read_bytes() == pending_source_before
+            assert database.read_bytes() == pending_database_before
+            assert run_ingest(*pending_args)["reused"] is True
+            assert len(ollama_requests) == pending_request_start + 1
+            assert "before manual decisions" in run_ingest_failure("review", "recheck", pending_job)
+            assert "only valid with review recheck" in run_ingest_failure("review", "show", pending_job, "--pending-only")
+            remaining = next(item for item in fixture["items"] if not item.get("decision"))
+            # A pending duplicate cannot override the parent's human decision.
+            remaining["candidate"] = dict(preserved_items[0]["candidate"])
+            remaining["candidate"].pop("auto_review", None)
+            remaining["category"] = "claim"
+            pending_path.write_text(json.dumps(fixture, ensure_ascii=False), encoding="utf-8")
+            duplicate_result = run_ingest(*pending_args)
+            duplicate_show = run_ingest("review", "show", duplicate_result["review"]["job_id"])
+            preserved_ids = {item["id"] for item in preserved_items}
+            duplicate_item = next(item for item in duplicate_show["items"] if item["id"] not in preserved_ids)
+            assert duplicate_item["decision"]["action"] == "reject"
+            assert "already decided" in duplicate_item["decision"]["reason"]
+            after_duplicate_requests = len(ollama_requests)
+            remaining["decision"] = {"action": "reject", "automatic": False, "reason": "human decision"}
+            pending_path.write_text(json.dumps(fixture, ensure_ascii=False), encoding="utf-8")
+            closed_pending = run_ingest(*pending_args)
+            assert closed_pending["review"]["job_id"] != pending_result["review"]["job_id"]
+            assert closed_pending["review"]["pending_count"] == 0
+            assert closed_pending["reused"] is False
+            assert len(ollama_requests) == after_duplicate_requests
+
             memory_conflict = run_ingest(
                 "text",
                 "Memory-Widerspruch. Feuer erzeugt keine Wärme.",
@@ -5864,7 +6582,7 @@ def main() -> int:
             ] is True
 
             batch_text = "Auto-Batchprüfung. " + " ".join(
-                f"Quelle {index} beschreibt Wert {index}."
+                f"Quelle {index} beschreibt Messgröße {index}."
                 for index in range(1, 11)
             )
             request_start = len(ollama_requests)
@@ -5907,6 +6625,167 @@ def main() -> int:
                 "--review",
             )
             assert "requires --analyzer ollama" in invalid_auto_review
+
+            quality_stage = run_ingest(
+                "text",
+                (
+                    "Audit-Regeltest. Feuer erzeugt Wärme. "
+                    "Die Dichte von Wasser beträgt bei ungefähr 4 °C rund "
+                    "1000 Kilogramm pro Kubikmeter."
+                ),
+                "--source-locator",
+                "test:quality-audit-reopen",
+                "--analyzer",
+                "ollama",
+                "--ollama-url",
+                ollama_url,
+                "--ollama-timeout",
+                "5",
+                "--review",
+            )
+            quality_job = quality_stage["job_id"]
+            quality_items = run_ingest("review", "show", quality_job)["items"]
+            assert len(quality_items) == 2
+            for item in quality_items:
+                # Simulate a human dropping qualifiers after automatic repair.
+                edit_arguments = (
+                    ("edit", "--subject-name", "Dichte von Wasser", "--object-name", "1000 Kilogramm pro Kubikmeter")
+                    if item["candidate"]["relation"] == "BETRAEGT" else ("accept",)
+                )
+                decided = run_ingest(
+                    "review",
+                    "decide",
+                    quality_job,
+                    item["id"],
+                    "--action",
+                    *edit_arguments,
+                )
+                assert decided["item"]["decision"]["action"] == edit_arguments[0]
+            quality_audit = run_ingest(
+                "review",
+                "audit",
+                quality_job,
+                "--ollama-url",
+                ollama_url,
+                "--ollama-timeout",
+                "5",
+            )
+            assert quality_audit["audit"]["status"] == "review_required"
+            assert quality_audit["audit"]["passed_count"] == 1
+            assert quality_audit["audit"]["flagged_count"] == 1
+            assert quality_audit["audit"]["deterministic_flagged_count"] == 1
+            quality_after = run_ingest("review", "show", quality_job)
+            assert quality_after["review"]["pending_count"] == 1
+            safe_item = next(
+                item
+                for item in quality_after["items"]
+                if item["candidate"]["subject_name"] == "Feuer"
+            )
+            flagged_item = next(
+                item
+                for item in quality_after["items"]
+                if item["candidate"]["relation"] == "BETRAEGT"
+            )
+            assert safe_item["decision"]["action"] == "accept"
+            assert flagged_item["decision"] is None
+            assert set(flagged_item["quality_audit"]["issue_codes"]) == {
+                "lost_approximation",
+                "lost_condition",
+            }
+            assert len(flagged_item["quality_audit"]["repair_hints"]) == 2
+            assert all(
+                hint.endswith(".")
+                for hint in flagged_item["quality_audit"]["repair_hints"]
+            )
+
+            coverage_stage = run_ingest(
+                "text",
+                "Finale-Abdeckung. Feuer erzeugt Wärme. Kerze erzeugt Licht.",
+                "--source-locator",
+                "test:final-coverage-audit",
+                "--analyzer",
+                "ollama",
+                "--ollama-url",
+                ollama_url,
+                "--ollama-timeout",
+                "5",
+                "--review",
+            )
+            coverage_job = coverage_stage["job_id"]
+            coverage_items = run_ingest("review", "show", coverage_job)["items"]
+            # Complete source clauses now recover the missing candle already in
+            # extraction. Still exercise the final safety net on an old/incomplete
+            # review by explicitly removing that candidate in this test fixture.
+            assert {item['candidate']['subject_name'] for item in coverage_items} == {'Feuer','Kerze'}
+            recovered_candle = next(item for item in coverage_items if item['candidate']['subject_name']=='Kerze')
+            assert recovered_candle['candidate']['extraction_method']=='complete_source_clause'
+            coverage_path = state_home / f'{coverage_job}.review.json'
+            legacy_coverage = json.loads(coverage_path.read_text(encoding='utf-8'))
+            legacy_coverage['items'] = [item for item in legacy_coverage['items'] if item['candidate']['subject_name']=='Feuer']
+            coverage_path.write_text(json.dumps(legacy_coverage,ensure_ascii=False),encoding='utf-8')
+            coverage_items = run_ingest('review','show',coverage_job)['items']
+            assert len(coverage_items) == 1
+            run_ingest(
+                "review",
+                "decide",
+                coverage_job,
+                coverage_items[0]["id"],
+                "--action",
+                "accept",
+            )
+            coverage_audit = run_ingest(
+                "review",
+                "audit",
+                coverage_job,
+                "--ollama-url",
+                ollama_url,
+                "--ollama-timeout",
+                "5",
+            )
+            assert coverage_audit["audit"]["status"] == "review_required"
+            assert coverage_audit["audit"]["coverage_warning_count"] == 1
+            assert coverage_audit["audit"]["coverage_candidate_count"] == 1
+            assert coverage_audit["audit"]["flagged_count"] == 0
+            assert len(coverage_audit["new_coverage_item_ids"]) == 1
+            coverage_after = run_ingest("review", "show", coverage_job)
+            assert coverage_after["review"]["pending_count"] == 1
+            assert len(coverage_after["items"]) == 2
+            original_coverage_item = next(
+                item
+                for item in coverage_after["items"]
+                if item["candidate"]["subject_name"] == "Feuer"
+            )
+            new_coverage_item = next(
+                item
+                for item in coverage_after["items"]
+                if item["candidate"]["subject_name"] == "Kerze"
+            )
+            assert original_coverage_item["decision"]["action"] == "accept"
+            assert new_coverage_item["decision"] is None
+            assert new_coverage_item["quality_audit"]["issue_codes"] == [
+                "coverage_gap"
+            ]
+            run_ingest(
+                "review",
+                "decide",
+                coverage_job,
+                new_coverage_item["id"],
+                "--action",
+                "accept",
+            )
+            completed_coverage_audit = run_ingest(
+                "review",
+                "audit",
+                coverage_job,
+                "--ollama-url",
+                ollama_url,
+                "--ollama-timeout",
+                "5",
+            )
+            assert completed_coverage_audit["audit"]["status"] == "passed"
+            assert completed_coverage_audit["audit"]["passed_count"] == 2
+            assert completed_coverage_audit["audit"]["coverage_warning_count"] == 0
+            assert completed_coverage_audit["review"]["quality_audit_current"] is True
 
             database_snapshot = database.read_bytes()
             rejected_relation_proposal = run_ingest(
@@ -6087,6 +6966,48 @@ def main() -> int:
             assert approved["review"]["pending_count"] == 0
             approved_show = run_ingest("review", "show", relation_job)
             assert approved_show["items"][0]["decision"]["relation_created"] is True
+            unaudited_commit = run_ingest_failure(
+                "review",
+                "commit",
+                relation_job,
+                "--source-reliability",
+                "0.8",
+            )
+            assert "requires a successful current final audit" in unaudited_commit
+            audit_request_start = len(ollama_requests)
+            final_audit = run_ingest(
+                "review",
+                "audit",
+                relation_job,
+                "--ollama-url",
+                ollama_url,
+                "--ollama-model",
+                "review-test:27b",
+                "--ollama-timeout",
+                "5",
+            )
+            assert final_audit["audit"]["status"] == "passed"
+            assert final_audit["audit"]["passed_count"] == 1
+            assert final_audit["audit"]["flagged_count"] == 0
+            assert final_audit["review"]["quality_audit_current"] is True
+            assert final_audit["runtime_seconds"] >= 0
+            audit_requests = ollama_requests[audit_request_start:]
+            assert len(audit_requests) == 1
+            assert "independent final quality auditor" in audit_requests[0][
+                "messages"
+            ][0]["content"]
+            assert audit_requests[0]["format"]["required"] == ["decisions"]
+            audit_user_text = audit_requests[0]["messages"][1]["content"]
+            audit_payload = json.loads(
+                audit_user_text.split("<candidates_json>\n", 1)[1].split(
+                    "\n</candidates_json>", 1
+                )[0]
+            )
+            assert all("evidence_quote" in entry for entry in audit_payload)
+            assert all("source_context" in entry for entry in audit_payload)
+            assert all("source_excerpt" not in entry for entry in audit_payload)
+            assert all("subject_type" not in entry["claim"] and "object_type" not in entry["claim"]
+                       and "extraction_confidence" not in entry["claim"] for entry in audit_payload)
             reviewed_relation_commit = run_ingest(
                 "review",
                 "commit",

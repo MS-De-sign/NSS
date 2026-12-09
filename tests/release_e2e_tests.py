@@ -187,7 +187,7 @@ def main() -> int:
         integrity = core_json("database", "check", "--full")
         assert integrity["ok"] is True
         backup_report = core_json("database", "backup", str(backup))
-        assert backup_report["schema_version"] == 1
+        assert backup_report["schema_version"] == 2
         assert backup.is_file()
 
         core_json("node", "get-or-create", "concept", "Nur nach dem Backup")
@@ -275,7 +275,7 @@ def main() -> int:
             wrapper_output = wrapper_result.stdout.decode("utf-8")
             assert f"node {umlaut_node['id']} [concept] Wärmekapazität" in wrapper_output
 
-    print("NSS 1.4.28 release end-to-end test passed.")
+    print("NSS 1.4.29 release end-to-end test passed.")
     return 0
 
 

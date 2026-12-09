@@ -42,7 +42,7 @@ cp "$repo_dir"/docs/*.md "$repo_dir"/docs/*.sql "$stage/docs/"
 for name in analyze.ps1 analyze.sh ask.ps1 ask.sh nss.ps1 nss.sh neurofs.ps1 neurofs.sh start-mcp.ps1 start-mcp.sh start-visualizer.ps1 start-visualizer.sh; do
   cp "$repo_dir/scripts/$name" "$stage/scripts/"
 done
-for name in nss_answer.py nss_benchmark.py nss_ingest.py nss_mcp.py neurofs_answer.py neurofs_benchmark.py neurofs_ingest.py neurofs_mcp.py relation_semantics.py; do
+for name in nss_answer.py nss_benchmark.py nss_ingest.py nss_mcp.py neurofs_answer.py neurofs_benchmark.py neurofs_ingest.py neurofs_mcp.py relation_semantics.py claim_qualifiers.py source_references.py; do
   cp "$repo_dir/tools/$name" "$stage/tools/"
 done
 for name in app.js index.html server.py styles.css; do

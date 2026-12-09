@@ -54,7 +54,7 @@ foreach ($name in @('analyze.ps1', 'analyze.sh', 'ask.ps1', 'ask.sh',
 }
 foreach ($name in @('nss_answer.py', 'nss_benchmark.py', 'nss_ingest.py', 'nss_mcp.py',
                      'neurofs_answer.py', 'neurofs_benchmark.py', 'neurofs_ingest.py',
-                     'neurofs_mcp.py', 'relation_semantics.py')) {
+                     'neurofs_mcp.py', 'relation_semantics.py', 'claim_qualifiers.py', 'source_references.py')) {
     Copy-Item -LiteralPath (Join-Path $repo "tools\$name") -Destination (Join-Path $stage 'tools')
 }
 foreach ($name in @('app.js', 'index.html', 'server.py', 'styles.css')) {

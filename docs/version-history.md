@@ -4,6 +4,143 @@ Diese Datei hält die Entwicklungsschritte fest. Die GitHub-Startseite zeigt nur
 aktuellen Stand, damit neue Leser nicht zuerst durch historische Details navigieren
 müssen.
 
+## 1.4.29 – Unabhängige Abschlussprüfung
+
+- Begrenzte Rückverweisketten erhalten den Aufgabenträger, den benannten Vorgang
+  und dessen Geltungsbereich über mehrere Sätze. Vollständige Belege und eine
+  mechanisch rekonstruierte Satzdarstellung unterstützen die unabhängige Prüfung.
+  Geteilte Substantive und Eigenschaftsbesitzer in Aufzählungen werden vollständig
+  erhalten. [Beispiele und Grenzen](qualified-claims.md#rückverweise-über-mehrere-sätze).
+- Vollständige Quellsätze können nach ungeeigneten Modellvorschlägen zusätzliche
+  Kandidaten liefern, auch beim Recheck einer unveränderten Originaldatei.
+  Explizite Prozessbedingungen und eng gebundene Eigenschaftsbesitzer bleiben
+  erhalten. `LIEFERT`, `BEWERTET`, `ERGAENZT`, `SCHUETZT`, `STABILISIERT` und
+  `KANN_STABILISIEREN` ergänzen den Katalog. Die Qualitätsgrenzen bleiben
+  unverändert. [Beispiele](qualified-claims.md#belegtes-wissen-trotz-falschem-modellvorschlag-wiedergewinnen).
+- Strukturierte Aussageeigenschaften für Moleküle, Anzahlen, Stärke, Bedingungen,
+  Häufigkeit und Mengenbezug; Schema 2 und `nss-learn/2`. [Beispiele](qualified-claims.md).
+- Größenbereiche behalten Grenzen, Einheiten und Fachkontext; eindeutige benachbarte
+  Verwendungssätze können ihren Gegenstand wiederaufnehmen. Satzrollen verhindern,
+  dass die Zusammensetzung eines anderen Gegenstands übernommen wird.
+
+- Ollama-Reviews benötigen vor dem atomaren Commit einen erfolgreichen
+  `review audit`,
+- direkte Ollama-Analyseaufrufe mit `--commit` legen zuerst eine Prüfliste an und
+  umgehen den Audit nicht,
+- feste Regeln erkennen Bedeutungsverlust durch fehlende Bedingungen,
+  Einschränkungen, Vergleiche, Mengen, Besitzer, Teil-Ganzes-Verwechslungen,
+  Zustands-/Ortsverwechslungen und falsche Satzrollen,
+- diese Regeln sperren auch schon eine verfrühte automatische Bestätigung,
+- eindeutige Näherungen, Messbedingungen und direkt gebundene Eigenschaftsbesitzer
+  werden aus dem Beleg ergänzt und anschließend vollständig erneut geprüft,
+- `review recheck --pending-only` bearbeitet nur offene Kandidaten und erhält
+  vorhandene menschliche wie automatische Entscheidungen in einer neuen Prüfliste,
+- `KANN_DIENEN_ALS`, `BESITZT`, `ENTSPRICHT` und `REGULIERT` ergänzen den Katalog;
+  eng gebundene Quellsätze erhalten eigene Regeln für Modalität, Richtung und Umfang,
+- übersehene wörtliche Muster wie „X kann als Y eingesetzt werden“ werden vor der
+  Zweitprüfung ergänzt; unbenanntes „Material“ bleibt trotzdem manuell offen,
+- elliptische Werteangaben können die einzige im unmittelbar vorherigen Satz
+  benannte Messskala erhalten; einfache koordinierte Eigenschaften behalten ihren
+  gemeinsamen Genitivbezug,
+- positiv bewertete, wörtlich gebundene Möglichkeiten und ergänzte Bezüge können
+  bei niedriger Audit-Konfidenz genau einmal unabhängig nachgeprüft werden;
+  Fehlerhinweise, negative Urteile und die unveränderte Audit-Schwelle bleiben bindend,
+- eine unabhängige lokale Modellprüfung kontrolliert die übrigen Freigaben nochmals
+  vorrangig gegen den exakten Beleg; Nachbarsatz-Kontext darf nur ausdrückliche
+  Referenzen auflösen,
+- häufige Modellvarianten wie `GIBT_HIN_AUF` und „wird als … verwendet“ werden
+  auf stabile Katalogrelationen abgebildet,
+- nur auffällige Aussagen werden wieder geöffnet; sichere und abgelehnte
+  Entscheidungen bleiben erhalten,
+- ein Entscheidungs-Fingerprint samt Beleg und ein Vergleich der Audit-Version
+  verhindern den Commit mit einer veralteten Freigabe,
+- mögliche Abdeckungslücken werden gezielt erneut extrahiert und neue sichere
+  Kandidaten ausschließlich als offene Review-Punkte ergänzt,
+- `BEWEGT` beschreibt gerichtete physische Bewegung mit ausdrücklich benanntem
+  Gegenstand; unbestimmtes „Material“ wird nicht anhand des Themas erraten.
+  Die Unterscheidung von körperlicher und bildlicher Bedeutung erfordert vorerst
+  eine menschliche Entscheidung; ein hoher Modellwert allein genügt nicht.
+  Vollständig gebundene Eindring-Sätze erhalten einen begrenzten Audit-Belegnachweis,
+  ohne eine nachfolgende mögliche Handlung zur Tatsache zu machen.
+- Einzelne Audit-Einwände zu angeblich vertauschten Feldern oder Mengenangaben im
+  Knotennamen können genau einmal unabhängig nachgeprüft werden, wenn ein
+  vollständiger Quellenbeleg und alle bisherigen Schutzregeln übereinstimmen.
+  Beide Modellurteile bleiben erhalten; weitere Einwände oder eine erneute
+  Ablehnung verhindern die Freigabe.
+- Der Gedächtnisabgleich liest ältere Windows-Umlautbytes in Relationsnamen
+  begrenzt und protokolliert, ohne Bestandsdaten umzuschreiben. Gescheiterte und
+  ausgeschaltete Abgleiche werden getrennt von `new` ausgewiesen, auch in der
+  Anzeige älterer Prüflisten. Internes Gedächtnisformat: `nss-memory-context/2`.
+- Überwiegende Zusammensetzung, kaum unmittelbare Veränderungen und benachbarte
+  Eigenschaftsmaxima behalten Anteil, Wirkungsbezug und Bedingungen. Mengenangaben
+  werden nicht ungeprüft über Aufzählungen verteilt; verlorene Aufnahmevergleiche
+  und Teil-Ganzes-Wechsel bei Streuung verhindern eine automatische Freigabe.
+- Vollständig belegte qualifizierte Aussagen werden bei Auslassungen ergänzend
+  aus eng begrenzten Quellmustern extrahiert und durchlaufen dieselben Prüfungen.
+  Begriffsschlüssel im Gedächtnisabgleich entsprechen dem Core; `ß` und `ss`
+  werden nicht ungeprüft gleichgesetzt.
+- Bei ausdrücklich benannten Veränderungsvorgängen darf ein Begriff aus dem
+  Folgesatz nicht als Verursacher eingesetzt werden. Die Vorprüfung, Freigabe und
+  Abschlussprüfung sperren solche Rollenwechsel sowie verlorenes „kann/können“.
+  Es wird kein Ersatzverursacher erraten und keine neue automatische Freigabe eingeführt.
+- Die vollständige Belegprüfung im Audit erkennt außerdem einfache
+  Entstehungssätze und aktive Einflusssätze. Vollständige Ereignis- und
+  Besitzerangaben bleiben erhalten; ein positives Modellurteil und alle
+  bisherigen Bedeutungsprüfungen sind weiterhin nötig. Modellwerte und
+  allgemeiner Grenzwert werden nicht verändert.
+- Materialalternativen mit „oder“ werden nicht als mehrere uneingeschränkte
+  Zusammensetzungen freigegeben. Bei beeinflussten Eigenschaften bleibt der
+  vollständige Besitzerbezug erhalten; ein eng belegter pluralischer Satzbezug
+  kann aus dem Originaltext ergänzt werden. Alte unvollständige Freigaben werden
+  im Audit unabhängig vom Modellwert gesperrt.
+- Eindeutig gekürzte Verwendungsobjekte erhalten ihre belegten Beschreibungen
+  zurück, etwa `leichte künstliche Fliegen` und `spezielle Schnur`. Die Änderung
+  wird protokolliert; allgemeiner Begriff und genauer beschriebener Gegenstand
+  werden nicht zusammengeführt. Ortsalternativen wie „am oder nahe dem“ werden
+  nicht als eine einzelne Lagebeziehung freigegeben.
+- Eindeutige Rückaufnahme-Sätze behalten ihren Originalbegriff. Ein eng
+  erkannter Einwand zum Speichertyp `concept` kann einmal unabhängig nachgeprüft
+  werden; beide Urteile bleiben erhalten. Ausdrücklich „eng verbundene“ Begriffe
+  behalten `degree: strong`, ohne daraus Identität oder Kausalität abzuleiten.
+- Extraktionsprompt `nss-ollama-de-v48`, Prüfprompt `nss-ollama-review-de-v65`,
+  Abschlussprüfung `nss-quality-audit-de-v36`,
+- Der Abschlussprüfer erhält nur die Aussage mit Bedeutung, Einschränkungen
+  und Beleg. Speichertypen, Extraktionswerte und frühere Urteile bleiben intern
+  erhalten und werden nicht als vermeintliche Quellbehauptungen mitgeschickt.
+  Aufnahme einschließlich Wiederaufnahme und qualitative Assoziationsstärke
+  werden im Prüfauftrag erklärt; Schwellen und Modell-Veto bleiben unverändert.
+- Eng erkannte Missverständnisse zu mehreren Tätigkeiten oder ausdrücklich
+  verbundenen Begriffen können einmal mit Originaltext-Bestandteilen nachgeprüft
+  werden. Beide Urteile bleiben sichtbar; daraus entstehen keine neuen Kanten.
+- Das Audit-Ausgabeformat erlaubt `pass` nur mit leerer Fehlerliste. Widerspricht
+  eine Modellantwort trotzdem diesem Vertrag, bleibt die Aussage offen; Fehler
+  werden weder gelöscht noch durch eine hohe Konfidenz überstimmt.
+- Einfache Voraussetzungen wie „Angeln erfordert Geduld und Aufmerksamkeit“
+  erhalten einen vollständigen Audit-Belegnachweis, auch bei anderen Themen.
+  Alternativen, Bedingungen, gekürzte Beschreibungen und unklare Bezüge bleiben
+  ausgeschlossen; Modellurteil und bestehende Schwellen bleiben bindend.
+- Der [5.000-Wörter-Stahltest](validation-steel-5000.md) prüft den vollständigen
+  Lernweg auf einer isolierten Datenbank. Korrekturen trennen Bestandteile von
+  zusammengesetzten Wörtern, halten Beschreibungen in ihrem Satzteil und schützen
+  vor unbenannten Wirkungen sowie der Verwechslung einer Handlung mit ihrem Objekt.
+  Eingeschränkte Prozessfolgen behalten ihren Geltungsbereich;
+  `KANN_ERSCHWEREN` bewahrt ausdrücklich mögliche Erschwernisse.
+- Schema 2 mit transaktionaler Migration; qualifizierte Lernpläne verwenden `nss-learn/2`.
+
+
+Die Fortsetzung erhält auch Stärke, örtlichen Geltungsbereich und Faustwert-Hinweise,
+prüft Rollen/Ursachen nach ihrer Katalogbedeutung und erweitert die begrenzte
+Audit-Nachprüfung auf vollständig belegte Werte und Aussageeigenschaften. Eine
+ausdrückliche Rücknahme einer früheren Modellfehlentscheidung wird von aktuellen
+Einwänden unterschieden. Vollständige Belegnachweise erhalten einen eigenen,
+protokollierten Freigabeweg ohne Anhebung des Modellwerts. Beispielmengen ohne
+Mengenbezug werden gesperrt; die unabhängige Nachprüfung übernimmt keine frühere
+fehlerhafte Modellantwort. Der Wasser-Gesamtaudit hat noch einen offenen Punkt;
+[Teststand und Grenzen](release-1.4.29.md#konfidenz-und-mengenbezug) gehören zum
+Ergebnis dieser Entwicklung. Der neue Sandtext zeigte weitere Lücken bei Umfang
+und Satzrollen; deren Bearbeitung und der verbleibende Testbedarf stehen ebenfalls
+in den Release-Notizen.
+
 ## 1.4.28 – Lesbare UTF-8-Ausgabe unter Windows
 
 - der PowerShell-Starter schaltet die Windows-Konsole vor dem Core-Aufruf auf
