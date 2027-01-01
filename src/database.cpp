@@ -2604,7 +2604,7 @@ ObservationResult Database::observe(InformationItemId information_item_id,
                        extraction_confidence, created_at
                 FROM edge_evidence WHERE id = ?;
             )sql");
-            select.bind(1, sqlite3_last_insert_rowid(db_));
+            select.bind(1, static_cast<std::int64_t>(sqlite3_last_insert_rowid(db_)));
             if (!select.step_row()) {
                 throw std::runtime_error("created evidence could not be read");
             }
