@@ -141,6 +141,20 @@ double parse_number(const std::string& value, const char* label) {
     return parsed;
 }
 
+std::int64_t parse_nonnegative_integer(const std::string& value, const char* label) {
+    std::size_t consumed = 0;
+    long long parsed = 0;
+    try {
+        parsed = std::stoll(value, &consumed);
+    } catch (const std::exception&) {
+        throw std::invalid_argument(std::string(label) + " must be a non-negative integer");
+    }
+    if (consumed != value.size() || parsed < 0) {
+        throw std::invalid_argument(std::string(label) + " must be a non-negative integer");
+    }
+    return static_cast<std::int64_t>(parsed);
+}
+
 #ifdef _WIN32
 std::string utf8_argument(const wchar_t* value) {
     if (!value || *value == L'\0') {
@@ -158,20 +172,6 @@ std::string utf8_argument(const wchar_t* value) {
     }
     result.pop_back();
     return result;
-}
-
-std::int64_t parse_nonnegative_integer(const std::string& value, const char* label) {
-    std::size_t consumed = 0;
-    long long parsed = 0;
-    try {
-        parsed = std::stoll(value, &consumed);
-    } catch (const std::exception&) {
-        throw std::invalid_argument(std::string(label) + " must be a non-negative integer");
-    }
-    if (consumed != value.size() || parsed < 0) {
-        throw std::invalid_argument(std::string(label) + " must be a non-negative integer");
-    }
-    return static_cast<std::int64_t>(parsed);
 }
 
 std::vector<std::string> arguments(int argc, wchar_t* argv[]) {
