@@ -9,6 +9,8 @@ Oben steht die englische Fassung und [weiter unten die deutsche](#deutsch).
 
 **NSS is a local, associative knowledge store.** It connects concepts by meaning and keeps the evidence for each learned statement. Start with one idea, follow the relationships and see which sources led to an answer.
 
+**AI-assisted development.** ChatGPT and OpenAI Codex helped with the design, code, tests and documentation of NSS. You can store and retrieve knowledge locally without an AI model.
+
 [Install and learn your first text](docs/getting-started.en.md) · [Command reference](docs/manual.en.md) · [Detailed command examples](docs/cli-1.0.en.md) · [Documentation index](docs/README.md)
 
 ### Project status · 1.4.29
@@ -105,6 +107,8 @@ If NSS helps you, you can support development with Bitcoin. Scan the QR code or 
 ## Deutsch
 
 **NSS ist ein lokaler, assoziativer Wissensspeicher.** Er verknüpft Begriffe über ihre Bedeutung und hält fest, worauf eine gelernte Aussage beruht. Du kannst bei einem Begriff anfangen, seinen Verbindungen folgen und die Quellen einer Antwort prüfen.
+
+**KI-unterstützte Entwicklung.** Bei der Entwicklung von NSS kamen ChatGPT und OpenAI Codex zum Einsatz – vom ersten Konzept über die Programmierung bis hin zu Tests und Dokumentation. Du kannst Wissen auch ohne KI-Modell lokal speichern und abrufen.
 
 [Installieren und den ersten Text lernen](docs/getting-started.md) · [Befehlsreferenz](docs/manual.md) · [Ausführliche Befehlsbeispiele](docs/cli-1.0.md) · [Gesamte Dokumentation](docs/README.md)
 
