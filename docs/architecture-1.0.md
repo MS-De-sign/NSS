@@ -1,5 +1,7 @@
 # NeuroFS 1.0 – Speichersicherheit und atomarer Lernvertrag
 
+[English](architecture-1.0.en.md) · [Dokumentation](README.md)
+
 Dieses Dokument beschreibt die sechs Arbeitspakete von NeuroFS 1.0. Das Release
 führt keine automatische Identitätsentscheidung ein. Ziel ist ein wachsender
 Wissensspeicher, der versioniert, prüfbar, atomar lernfähig, nachvollziehbar,

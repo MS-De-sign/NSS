@@ -1,0 +1,912 @@
+{
+  "protocol": "nss-curated-learning-receipt/1",
+  "date": "2026-12-09",
+  "destination": "real local NSS knowledge database",
+  "source": "tests/data/holz-lerntext-de.txt",
+  "content_hash": "sha256:f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+  "source_id": 18,
+  "information_item_id": 40,
+  "external_ref": "curated-wood-20261209-v1",
+  "source_reliability": 0.6,
+  "independence_key": "nss-codex-authored-learning-texts",
+  "claim_count": 37,
+  "changes": {
+    "source_created": true,
+    "item_created": true,
+    "new_nodes": 30,
+    "new_edges": 36,
+    "new_evidence": 37,
+    "strengthened": 1,
+    "weakened": 0,
+    "unchanged": 0
+  },
+  "counts": {
+    "nodes": 1346,
+    "edges": 1040,
+    "information_sources": 17,
+    "information_items": 39,
+    "edge_evidence": 1053
+  },
+  "table_checks": {
+    "nodes": {
+      "previous_records": 1316,
+      "new_records": 30,
+      "changed_existing": {}
+    },
+    "edges": {
+      "previous_records": 1004,
+      "new_records": 36,
+      "changed_existing": {
+        "1048": [
+          "weight",
+          "confidence"
+        ]
+      }
+    },
+    "information_sources": {
+      "previous_records": 16,
+      "new_records": 1,
+      "changed_existing": {}
+    },
+    "information_items": {
+      "previous_records": 38,
+      "new_records": 1,
+      "changed_existing": {}
+    },
+    "edge_evidence": {
+      "previous_records": 1016,
+      "new_records": 37,
+      "changed_existing": {}
+    },
+    "node_aliases": {
+      "previous_records": 0,
+      "new_records": 0,
+      "changed_existing": {}
+    },
+    "relation_definitions": {
+      "previous_records": 124,
+      "new_records": 3,
+      "changed_existing": {}
+    }
+  },
+  "full_integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "automatic_audit_pass_claimed": false,
+  "analysis_database_unchanged": true,
+  "all_stored_claims_verified": true,
+  "reused_existing_nodes": {
+    "Holz": {
+      "id": 166,
+      "type": "fuel",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Werkstoff": {
+      "id": 1273,
+      "type": "concept",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Wasser": {
+      "id": 24,
+      "type": "substance",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Temperatur": {
+      "id": 205,
+      "type": "physical_quantity",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Wärmeleitung": {
+      "id": 275,
+      "type": "process",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Bauteil": {
+      "id": 218,
+      "type": "technical_component",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Wärme": {
+      "id": 424,
+      "type": "concept",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Pilze": {
+      "id": 1346,
+      "type": "concept",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Lebensraum": {
+      "id": 1364,
+      "type": "concept",
+      "reason": "Exact name and reviewed matching meaning"
+    },
+    "Totes Holz": {
+      "id": 1363,
+      "type": "concept",
+      "reason": "Exact name and reviewed matching meaning"
+    }
+  },
+  "claims": [
+    {
+      "review_entry": "wood-01",
+      "edge_id": 1068,
+      "evidence_id": 1088,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1273,
+        "type": "concept",
+        "name": "Werkstoff",
+        "normalized_name": "werkstoff"
+      },
+      "relation": "IST_ZUGEORDNET_ZU",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-02",
+      "edge_id": 1069,
+      "evidence_id": 1089,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1387,
+        "type": "concept",
+        "name": "Cellulose",
+        "normalized_name": "cellulose"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-03",
+      "edge_id": 1070,
+      "evidence_id": 1090,
+      "subject": {
+        "id": 1388,
+        "type": "concept",
+        "name": "Zellwände des Holzes",
+        "normalized_name": "zellwände des holzes"
+      },
+      "object": {
+        "id": 1387,
+        "type": "concept",
+        "name": "Cellulose",
+        "normalized_name": "cellulose"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-04",
+      "edge_id": 1071,
+      "evidence_id": 1091,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1389,
+        "type": "concept",
+        "name": "Hemicellulosen",
+        "normalized_name": "hemicellulosen"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-05",
+      "edge_id": 1072,
+      "evidence_id": 1092,
+      "subject": {
+        "id": 1388,
+        "type": "concept",
+        "name": "Zellwände des Holzes",
+        "normalized_name": "zellwände des holzes"
+      },
+      "object": {
+        "id": 1389,
+        "type": "concept",
+        "name": "Hemicellulosen",
+        "normalized_name": "hemicellulosen"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-06",
+      "edge_id": 1073,
+      "evidence_id": 1093,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1390,
+        "type": "concept",
+        "name": "Lignin",
+        "normalized_name": "lignin"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-07",
+      "edge_id": 1074,
+      "evidence_id": 1094,
+      "subject": {
+        "id": 1388,
+        "type": "concept",
+        "name": "Zellwände des Holzes",
+        "normalized_name": "zellwände des holzes"
+      },
+      "object": {
+        "id": 1390,
+        "type": "concept",
+        "name": "Lignin",
+        "normalized_name": "lignin"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-08",
+      "edge_id": 1075,
+      "evidence_id": 1095,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1391,
+        "type": "concept",
+        "name": "Extraktstoffe",
+        "normalized_name": "extraktstoffe"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-09",
+      "edge_id": 1076,
+      "evidence_id": 1096,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1392,
+        "type": "concept",
+        "name": "mineralische Bestandteile",
+        "normalized_name": "mineralische bestandteile"
+      },
+      "relation": "ENTHAELT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-10",
+      "edge_id": 1077,
+      "evidence_id": 1097,
+      "subject": {
+        "id": 1388,
+        "type": "concept",
+        "name": "Zellwände des Holzes",
+        "normalized_name": "zellwände des holzes"
+      },
+      "object": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "relation": "TEIL_VON",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-11",
+      "edge_id": 1078,
+      "evidence_id": 1098,
+      "subject": {
+        "id": 1387,
+        "type": "concept",
+        "name": "Cellulose",
+        "normalized_name": "cellulose"
+      },
+      "object": {
+        "id": 1393,
+        "type": "concept",
+        "name": "Kohlenhydrate",
+        "normalized_name": "kohlenhydrate"
+      },
+      "relation": "IST_ZUGEORDNET_ZU",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-12",
+      "edge_id": 1079,
+      "evidence_id": 1099,
+      "subject": {
+        "id": 1390,
+        "type": "concept",
+        "name": "Lignin",
+        "normalized_name": "lignin"
+      },
+      "object": {
+        "id": 1394,
+        "type": "concept",
+        "name": "Verholzung",
+        "normalized_name": "verholzung"
+      },
+      "relation": "TRAEGT_BEI_ZU",
+      "qualifiers": {
+        "condition": "bei Einlagerung in pflanzliche Zellwände"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-13",
+      "edge_id": 1080,
+      "evidence_id": 1100,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 24,
+        "type": "substance",
+        "name": "Wasser",
+        "normalized_name": "wasser"
+      },
+      "relation": "KANN_AUFNEHMEN",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-14",
+      "edge_id": 1081,
+      "evidence_id": 1101,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 24,
+        "type": "substance",
+        "name": "Wasser",
+        "normalized_name": "wasser"
+      },
+      "relation": "KANN_ABGEBEN",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-15",
+      "edge_id": 1082,
+      "evidence_id": 1102,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1395,
+        "type": "concept",
+        "name": "Feuchtegleichgewicht von Holz",
+        "normalized_name": "feuchtegleichgewicht von holz"
+      },
+      "relation": "BESITZT",
+      "qualifiers": {
+        "condition": "bei Kontakt mit Luft"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-16",
+      "edge_id": 1083,
+      "evidence_id": 1103,
+      "subject": {
+        "id": 1395,
+        "type": "concept",
+        "name": "Feuchtegleichgewicht von Holz",
+        "normalized_name": "feuchtegleichgewicht von holz"
+      },
+      "object": {
+        "id": 1396,
+        "type": "concept",
+        "name": "relative Luftfeuchtigkeit",
+        "normalized_name": "relative luftfeuchtigkeit"
+      },
+      "relation": "HAENGT_AB_VON",
+      "qualifiers": {
+        "condition": "bei Kontakt mit Luft"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-17",
+      "edge_id": 1084,
+      "evidence_id": 1104,
+      "subject": {
+        "id": 1395,
+        "type": "concept",
+        "name": "Feuchtegleichgewicht von Holz",
+        "normalized_name": "feuchtegleichgewicht von holz"
+      },
+      "object": {
+        "id": 205,
+        "type": "physical_quantity",
+        "name": "Temperatur",
+        "normalized_name": "temperatur"
+      },
+      "relation": "HAENGT_AB_VON",
+      "qualifiers": {
+        "condition": "bei Kontakt mit Luft"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-18",
+      "edge_id": 1085,
+      "evidence_id": 1105,
+      "subject": {
+        "id": 1397,
+        "type": "concept",
+        "name": "Wasseraufnahme in die Zellwände des Holzes",
+        "normalized_name": "wasseraufnahme in die zellwände des holzes"
+      },
+      "object": {
+        "id": 1398,
+        "type": "concept",
+        "name": "Quellen von Holz",
+        "normalized_name": "quellen von holz"
+      },
+      "relation": "FUEHRT_ZU",
+      "qualifiers": {
+        "condition": "unterhalb des Fasersättigungsbereichs"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-19",
+      "edge_id": 1086,
+      "evidence_id": 1106,
+      "subject": {
+        "id": 1399,
+        "type": "concept",
+        "name": "Wasserabgabe aus den Zellwänden des Holzes",
+        "normalized_name": "wasserabgabe aus den zellwänden des holzes"
+      },
+      "object": {
+        "id": 1400,
+        "type": "concept",
+        "name": "Schwinden von Holz",
+        "normalized_name": "schwinden von holz"
+      },
+      "relation": "FUEHRT_ZU",
+      "qualifiers": {
+        "condition": "unterhalb des Fasersättigungsbereichs"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-20",
+      "edge_id": 1087,
+      "evidence_id": 1107,
+      "subject": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "object": {
+        "id": 1401,
+        "type": "concept",
+        "name": "Wärmeleitfähigkeit von Holz",
+        "normalized_name": "wärmeleitfähigkeit von holz"
+      },
+      "relation": "BESITZT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-21",
+      "edge_id": 1088,
+      "evidence_id": 1108,
+      "subject": {
+        "id": 1401,
+        "type": "concept",
+        "name": "Wärmeleitfähigkeit von Holz",
+        "normalized_name": "wärmeleitfähigkeit von holz"
+      },
+      "object": {
+        "id": 1402,
+        "type": "concept",
+        "name": "Rohdichte von Holz",
+        "normalized_name": "rohdichte von holz"
+      },
+      "relation": "HAENGT_AB_VON",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-22",
+      "edge_id": 1089,
+      "evidence_id": 1109,
+      "subject": {
+        "id": 1401,
+        "type": "concept",
+        "name": "Wärmeleitfähigkeit von Holz",
+        "normalized_name": "wärmeleitfähigkeit von holz"
+      },
+      "object": {
+        "id": 1403,
+        "type": "concept",
+        "name": "Feuchte von Holz",
+        "normalized_name": "feuchte von holz"
+      },
+      "relation": "HAENGT_AB_VON",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-23",
+      "edge_id": 1090,
+      "evidence_id": 1110,
+      "subject": {
+        "id": 1401,
+        "type": "concept",
+        "name": "Wärmeleitfähigkeit von Holz",
+        "normalized_name": "wärmeleitfähigkeit von holz"
+      },
+      "object": {
+        "id": 1404,
+        "type": "concept",
+        "name": "Faserrichtung von Holz",
+        "normalized_name": "faserrichtung von holz"
+      },
+      "relation": "HAENGT_AB_VON",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-24",
+      "edge_id": 1091,
+      "evidence_id": 1111,
+      "subject": {
+        "id": 275,
+        "type": "process",
+        "name": "Wärmeleitung",
+        "normalized_name": "wärmeleitung"
+      },
+      "object": {
+        "id": 1405,
+        "type": "concept",
+        "name": "Transport von Wärme",
+        "normalized_name": "transport von wärme"
+      },
+      "relation": "BESCHREIBT",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-25",
+      "edge_id": 1092,
+      "evidence_id": 1112,
+      "subject": {
+        "id": 218,
+        "type": "technical_component",
+        "name": "Bauteil",
+        "normalized_name": "bauteil"
+      },
+      "object": {
+        "id": 424,
+        "type": "concept",
+        "name": "Wärme",
+        "normalized_name": "wärme"
+      },
+      "relation": "KANN_ABGEBEN",
+      "qualifiers": {
+        "condition": "ohne selbst zu brennen"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-26",
+      "edge_id": 1093,
+      "evidence_id": 1113,
+      "subject": {
+        "id": 1406,
+        "type": "concept",
+        "name": "Holzabbauende Pilze",
+        "normalized_name": "holzabbauende pilze"
+      },
+      "object": {
+        "id": 1407,
+        "type": "concept",
+        "name": "Bestandteile des Holzes",
+        "normalized_name": "bestandteile des holzes"
+      },
+      "relation": "KANN_ZERLEGEN",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-27",
+      "edge_id": 1094,
+      "evidence_id": 1114,
+      "subject": {
+        "id": 1407,
+        "type": "concept",
+        "name": "Bestandteile des Holzes",
+        "normalized_name": "bestandteile des holzes"
+      },
+      "object": {
+        "id": 166,
+        "type": "fuel",
+        "name": "Holz",
+        "normalized_name": "holz"
+      },
+      "relation": "TEIL_VON",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-28",
+      "edge_id": 1095,
+      "evidence_id": 1115,
+      "subject": {
+        "id": 1406,
+        "type": "concept",
+        "name": "Holzabbauende Pilze",
+        "normalized_name": "holzabbauende pilze"
+      },
+      "object": {
+        "id": 1346,
+        "type": "concept",
+        "name": "Pilze",
+        "normalized_name": "pilze"
+      },
+      "relation": "IST_ZUGEORDNET_ZU",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-29",
+      "edge_id": 1096,
+      "evidence_id": 1116,
+      "subject": {
+        "id": 1408,
+        "type": "concept",
+        "name": "Weißfäulepilze",
+        "normalized_name": "weißfäulepilze"
+      },
+      "object": {
+        "id": 1390,
+        "type": "concept",
+        "name": "Lignin",
+        "normalized_name": "lignin"
+      },
+      "relation": "KANN_ZERLEGEN",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-30",
+      "edge_id": 1097,
+      "evidence_id": 1117,
+      "subject": {
+        "id": 1409,
+        "type": "concept",
+        "name": "Fortgeschrittene Braunfäule",
+        "normalized_name": "fortgeschrittene braunfäule"
+      },
+      "object": {
+        "id": 1410,
+        "type": "concept",
+        "name": "Festigkeit des betroffenen Holzes",
+        "normalized_name": "festigkeit des betroffenen holzes"
+      },
+      "relation": "VERRINGERT",
+      "qualifiers": {
+        "degree": "strong"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-31",
+      "edge_id": 1098,
+      "evidence_id": 1118,
+      "subject": {
+        "id": 1411,
+        "type": "concept",
+        "name": "Holzzerstörende Pilze",
+        "normalized_name": "holzzerstörende pilze"
+      },
+      "object": {
+        "id": 1412,
+        "type": "concept",
+        "name": "geeignetes Holz",
+        "normalized_name": "geeignetes holz"
+      },
+      "relation": "BENOETIGT",
+      "qualifiers": {
+        "condition": "für ihr Wachstum"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-32",
+      "edge_id": 1099,
+      "evidence_id": 1119,
+      "subject": {
+        "id": 1411,
+        "type": "concept",
+        "name": "Holzzerstörende Pilze",
+        "normalized_name": "holzzerstörende pilze"
+      },
+      "object": {
+        "id": 1413,
+        "type": "concept",
+        "name": "passende Feuchtigkeitsbedingungen",
+        "normalized_name": "passende feuchtigkeitsbedingungen"
+      },
+      "relation": "BENOETIGT",
+      "qualifiers": {
+        "condition": "für ihr Wachstum"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-33",
+      "edge_id": 1100,
+      "evidence_id": 1120,
+      "subject": {
+        "id": 1411,
+        "type": "concept",
+        "name": "Holzzerstörende Pilze",
+        "normalized_name": "holzzerstörende pilze"
+      },
+      "object": {
+        "id": 1414,
+        "type": "concept",
+        "name": "passende Temperaturbedingungen",
+        "normalized_name": "passende temperaturbedingungen"
+      },
+      "relation": "BENOETIGT",
+      "qualifiers": {
+        "condition": "für ihr Wachstum"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-34",
+      "edge_id": 1101,
+      "evidence_id": 1121,
+      "subject": {
+        "id": 1415,
+        "type": "concept",
+        "name": "Dauerhaft feuchtes Holz",
+        "normalized_name": "dauerhaft feuchtes holz"
+      },
+      "object": {
+        "id": 1364,
+        "type": "concept",
+        "name": "Lebensraum",
+        "normalized_name": "lebensraum"
+      },
+      "relation": "KANN_DIENEN_ALS",
+      "qualifiers": {
+        "condition": "für holzzerstörende Pilze"
+      },
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-35",
+      "edge_id": 1102,
+      "evidence_id": 1122,
+      "subject": {
+        "id": 1411,
+        "type": "concept",
+        "name": "Holzzerstörende Pilze",
+        "normalized_name": "holzzerstörende pilze"
+      },
+      "object": {
+        "id": 1346,
+        "type": "concept",
+        "name": "Pilze",
+        "normalized_name": "pilze"
+      },
+      "relation": "IST_ZUGEORDNET_ZU",
+      "qualifiers": {},
+      "change": "new"
+    },
+    {
+      "review_entry": "wood-36",
+      "edge_id": 1048,
+      "evidence_id": 1123,
+      "subject": {
+        "id": 1363,
+        "type": "concept",
+        "name": "Totes Holz",
+        "normalized_name": "totes holz"
+      },
+      "object": {
+        "id": 1364,
+        "type": "concept",
+        "name": "Lebensraum",
+        "normalized_name": "lebensraum"
+      },
+      "relation": "DIENT_ALS",
+      "qualifiers": {},
+      "change": "strengthened"
+    },
+    {
+      "review_entry": "wood-37",
+      "edge_id": 1103,
+      "evidence_id": 1124,
+      "subject": {
+        "id": 1363,
+        "type": "concept",
+        "name": "Totes Holz",
+        "normalized_name": "totes holz"
+      },
+      "object": {
+        "id": 1416,
+        "type": "concept",
+        "name": "Nahrungsquelle",
+        "normalized_name": "nahrungsquelle"
+      },
+      "relation": "DIENT_ALS",
+      "qualifiers": {},
+      "change": "new"
+    }
+  ],
+  "repeated_edge": {
+    "edge_id": 1048,
+    "support_count": 2,
+    "independence_groups": 1,
+    "explanation": "One additional source item in the same dependence group. The Core uses saturated, nonzero reinforcement within a group."
+  },
+  "backups": {
+    "before": {
+      "path": "build/wood-learning-20261209/before-learning.db",
+      "sha256": "047804eb77bb65871bc17c4226c4a60e18fe6b8367a6834b1ac6ccd2774f7a11"
+    },
+    "after": {
+      "path": "build/wood-learning-20261209/after-learning.db",
+      "sha256": "98f4612e552e53cff38a0de9cd733c3673dd658b1c6cddd8a77e42d25064e55d"
+    }
+  },
+  "note": "Snapshot comparison precedes retrieval metadata updates. Only weight/confidence of repeated edge 1048 changed among previous records; new catalog definitions were added. Automatic review decisions remain unchanged."
+}

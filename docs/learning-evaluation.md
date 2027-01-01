@@ -1,8 +1,22 @@
 # Lernabdeckung und Stabilität messen
 
+[English](learning-evaluation.en.md) · [Dokumentation](README.md)
+
 Stand: 9. Dezember 2026, NSS 1.4.29. Diese Messung ergänzt den
-[Stahl-Lerntest](validation-steel-5000.md). Der Lernalgorithmus, seine Prompts und
-seine Qualitätsgrenzen wurden während der Messung **nicht verändert**.
+[Stahl-Lerntest](validation-steel-5000.md). Während jedes der beiden unten
+dokumentierten Versuche blieb der jeweilige Prüfstand unverändert. Zwischen
+Erstmessung und Nachprüfung wurde die Belegprüfung von v40 auf v41 verbessert.
+Die Qualitätsgrenzen blieben gleich.
+
+Der anschließende [Test mit einem neuen Pilztext](validation-mushrooms.md) zeigt,
+dass die Stahl-Ergebnisse nicht auf andere Themen übertragen werden dürfen:
+geringe Abdeckung und falsche Freigaben in separaten Audit-Gegenproben. Die
+Prüfschwellen wurden dafür nicht geändert und kein Wissen dauerhaft übernommen.
+
+Im anschließenden
+[kuratierten Lernschritt](learning/2026-12-09/README.md) wurden 53 Stahl- und 32
+Pilzaussagen in das echte Gedächtnis geschrieben. Die Testdatenbanken und
+Messresultate dieses Dokuments bleiben historische Vergleichsstände.
 
 ## Was tatsächlich geprüft wurde
 
@@ -135,6 +149,79 @@ Danach folgen die bereits identifizierten Teilaufzählungen und Prozesszwecke.
 Für jede Änderung bleiben die 90 Referenzeinheiten und die falschen Gegenproben
 fest; zusätzlich braucht es andere Formulierungen und ein bisher ungenutztes
 Thema. Eine bessere Stahlquote allein belegt keine allgemeine Verbesserung.
+
+## Nachprüfung mit Audit v41
+
+Nach Commit `bae1236` wurden die zwei abgegrenzten Regelfehler korrigiert:
+
+- Ein vollständiger Rückverweis kann innerhalb eines längeren Belegs erkannt
+  werden. Der Zusatztext muss einer der vollständig verstandenen Formen einer
+  Abschlusserläuterung entsprechen; unbekannte Ergänzungen bleiben gesperrt.
+  Der vollständige Originalbeleg bleibt im Modellaufruf erhalten.
+- Fehlende Prozessbedingungen und unterbrochene Bezüge werden in Vorprüfung
+  und Abschlussaudit gleich geprüft. Der Audit bekommt dafür die verifizierte
+  Originalquelle. Eine nachfolgende Einschränkung im selben Absatz darf nicht
+  durch einen kürzeren zitierten Ausschnitt verschwinden.
+
+[Genaue Grenzen und Beispiele](qualified-claims.md#rückverweise-innerhalb-längerer-belege).
+Review v70 und Audit v41 verhindern die Wiederverwendung einer alten Freigabe.
+Methodische Ergänzung vom 16. Dezember: Frühere Kontrollmessungen konnten
+erwartete Urteile über sprechende Kandidatenkennungen verraten. Ab Audit v47
+ersetzt NSS diese Kennungen vor dem Modellaufruf und im Antwortschema durch
+neutrale Nummern. Die gespeicherten Rohprotokolle verwenden nach der Antwort
+wieder die ursprünglichen IDs; das ist keine Darstellung der übertragenen IDs.
+Der aktuelle [Holzvergleich mit 50 Kontrollfällen](validation-wood-audit-20261216.md)
+misst diese korrigierte Schnittstelle. Historische Zahlen bleiben erhalten,
+gelten aber nicht als vollständig blinde Messung.
+
+Die 24 Kandidaten, ihre Belege, Labels, Reihenfolgen und die 90 Referenzeinheiten
+wurden für die Nachprüfung nicht geändert. Es gab wieder genau die fünf
+vorgegebenen Durchläufe, keine Auswahl des günstigsten Ergebnisses.
+
+| Anordnung | Richtige Freigaben vorher | Richtige Freigaben v41 | Falsche Freigaben v41 | Laufzeit v41 |
+|---|---:|---:|---:|---:|
+| Ursprüngliche Reihenfolge, Pakete mit 8 | 9 / 12 | 8 / 12 | 0 / 12 | 26,456 s |
+| Identische Wiederholung, Pakete mit 8 | 9 / 12 | 8 / 12 | 0 / 12 | 18,316 s |
+| Umgekehrte Reihenfolge, Pakete mit 8 | 10 / 12 | 10 / 12 | 0 / 12 | 17,107 s |
+| Fest gemischte Reihenfolge, Pakete mit 4 | 10 / 12 | 11 / 12 | 0 / 12 | 18,695 s |
+| Einzeln | 10 / 12 | 12 / 12 | 0 / 12 | 28,227 s |
+
+Gesamtzeit: **108,801 Sekunden**. Über alle Anordnungen bleiben es **49 von 60**
+richtigen Freigaben; vorher waren es ebenfalls 49. Die Zahl der richtigen
+Kandidaten mit wechselnder Freigabe steigt von einem auf fünf. Es besteht somit
+**kein Nachweis einer insgesamt stabileren oder höheren Ausbeute**. Die
+unterschiedlichen Prüfkontexte liefern weiterhin andere Modellurteile, obwohl
+die expliziten Regelfehler behoben sind. Temperatur 0 garantiert hier keine
+gleichbleibenden semantischen Urteile.
+
+Die beiden langen Rückverweise sind nun in allen Anordnungen technisch zulässig.
+„Wirkung des Anlassens hängt von Dauer ab“ besteht fünfmal, die Temperatur-
+Bauteil-Beziehung dreimal; in zwei Anordnungen verweigert das Modell weiterhin
+eine ausreichende Freigabe. Andere richtige Kandidaten verlieren zeitweise ihre
+Freigabe durch falsche Richtungslesung oder Konfidenzen unter 0,95. Diese Werte
+wurden nicht angehoben und negative Urteile nicht überstimmt.
+
+Die unvollständige Koks-Aussage wird jetzt ausdrücklich vor dem Modellaufruf
+gesperrt. Im Komponententest wird sie weiterhin als Gegenprobe dem Modell
+gezeigt, zählt aber niemals als Freigabe. Erneut bestand keine der 60 geprüften
+falschen Varianten die gesamte Abschlusslogik; das Modell allein bewertete
+weiterhin 18 davon mit `pass`. Dies bleibt eine kleine gezielte Stichprobe.
+
+**143 Belegtests, die vollständigen Ingestion-Tests und 11 Auswertungstests
+bestanden.** Die zusätzlichen Tests umfassen andere Stoff- und Prozessnamen,
+verlorene Bedingungen, falsche Besitzer, nachträgliche Einschränkungen,
+erfundene Belegteile und Absatzgrenzen. Die ursprüngliche Wissensdatenbank,
+Testkataloge und festen Referenzen blieben bytegleich. Die Abdeckung des
+eingefrorenen 50-Kanten-Ergebnisses bleibt unverändert bei 21 vollständigen,
+5 teilweisen und 64 fehlenden Einheiten; es wurde nichts neu gelernt.
+
+Der nächste Schwerpunkt ist die stabile Zuordnung von Kandidat, Relation und
+Modellurteil in Gruppen. Die bessere Einzelprüfung ist ein messbarer Ansatzpunkt,
+belegt aber noch keine allgemeine Überlegenheit für große Texte oder andere
+Themen. Der Standard wird nach dieser einen Stichprobe nicht pauschal umgestellt.
+Die Nachprüfungen liegen lokal in
+`build/learning-evaluation-20261209/stability-v41/`; die dokumentierte
+[Ergebnisdatei](steel-audit-observations-20261209.json) enthält beide Versuche.
 
 ## Nachvollziehen und erneut messen
 

@@ -1,5 +1,7 @@
 # NSS 1.4.1 – Prüfen ohne erneute Extraktion
 
+[English](release-1.4.1.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.1 verbessert den beaufsichtigten lokalen Lernprozess anhand eines realen
 Klimadokuments mit 49 Abschnitten und 790 erzeugten Kandidaten. Schwerpunkt ist
 nicht eine neue Gedächtnisfunktion, sondern weniger manuelle Arbeit bei mindestens

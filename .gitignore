@@ -1,11 +1,22 @@
 /build/
 /dist/
-/*.db
-/*.db-shm
-/*.db-wal
-/data/*.db
-/data/*.db-shm
-/data/*.db-wal
+# Local databases, sidecars and personal imports
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+/wissen.txt
+/wissen-*.txt
+/ingestion/
+/activity/
+*.review.json
+*.review-progress.json
+!tests/data/*.review.json
+.env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
 

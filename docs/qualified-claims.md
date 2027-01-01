@@ -1,5 +1,7 @@
 # Aussageeigenschaften: Anzahl, Umfang und Bedingungen
 
+[English](qualified-claims.en.md) · [Dokumentation](README.md)
+
 Ab NSS 1.4.29 können Verbindungen zusätzlich `qualifiers` tragen. Das sind
 Eigenschaften **einer Aussage**, keine neuen Wörter oder Relationsnamen.
 
@@ -21,6 +23,53 @@ Abhängigkeiten. Der Besitzer steht derzeit im Eigenschaftsnamen; dafür gibt es
 noch keine zusätzliche Besitzer-Kante.
 
 ## Unterstützte Angaben
+
+Die [Holz-Nachprüfung](validation-wood.md) ergänzt eng gebundene Muster für
+Bestandteillisten, Eigenschaftsbesitzer, zweckgebundene Anforderungen und
+ausdrückliche Verringerungen. Beispielsweise bleibt bei
+`Holzzerstörende Pilze --BENOETIGT--> geeignetes Holz` der Zweck
+`condition=für ihr Wachstum` erhalten. Bei einem Verlust von Rollen, Stärke,
+Eigentümer oder Bedingung greift dieselbe Sperre in Vorprüfung und Abschlussaudit.
+Die Beispiele und Gegenproben verwenden zusätzlich andere Materialien und Themen.
+
+`KANN_AUFNEHMEN`, `KANN_ABGEBEN` und `KANN_ZERLEGEN` bewahren die Möglichkeit
+der vorhandenen Basisrelationen `NIMMT_AUF`, `GIBT_AB` und `ZERLEGT`. Ihre
+Verfügbarkeit im Katalog ist kein Beleg dafür, dass ein bestimmter Satz sie
+stützt. Unklare Bezüge bleiben auch mit diesen Relationstypen zurückgestellt.
+Ein ausdrücklich formulierter Kategorienbezug wird als `IST_ZUGEORDNET_ZU`
+modelliert; die allgemeine Klasse wird dadurch weder zu einem einzelnen
+Exemplar noch mit ihrer Oberklasse gleichgesetzt.
+
+Weitere begrenzte Satzmuster erhalten auch die Ursache einer Veränderung und
+den Geltungsbereich einer anschließenden Eigenschaftsaussage. Zum Beispiel:
+
+```text
+Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen
+Wassers das Volumen des Holzes.
+
+Änderung des gebundenen Wassers --VERAENDERT--> Volumen des Holzes
+  condition=unterhalb des Fasersättigungsbereichs
+```
+
+Der beteiligte Stoff allein ist nicht das Ereignis, das hier eine Änderung
+verursacht. Beides bleibt getrennt. Bei „Holz kann Wasser aufnehmen und abgeben.
+Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen
+Luftfeuchtigkeit und der Temperatur ab“ gehört die `Bei`-Bedingung zur
+Abhängigkeit des Feuchtegleichgewichts. Die vollständigen zwei Sätze bleiben im
+Beleg; die Bedingung wird nicht rückwirkend an die beiden Stoffvorgänge gehängt.
+Unverstandene Anschlusssätze oder nachfolgende Einschränkungen bleiben gesperrt.
+
+`WIRD_EINGELAGERT_IN` bildet eine ausdrücklich genannte Einlagerung ab:
+
+```text
+Lignin --WIRD_EINGELAGERT_IN--> pflanzliche Zellwände
+```
+
+Die Relation ist gerichtet, positiv, behauptet und nicht transitiv. Ihr Subjekt
+ist der eingelagerte Stoff, ihr Objekt das aufnehmende Material beziehungsweise
+die Struktur. Sie behauptet weder Identität noch eine umgekehrte Einlagerung.
+Die Pluralform `WERDEN_EINGELAGERT_IN` wird auf denselben Katalogeintrag abgebildet.
+Auch diese Kandidaten benötigen weiterhin Quellenbeleg, Zweitprüfung und Audit.
 
 ```json
 {"count": 2}
@@ -784,3 +833,77 @@ Die neuen Regeln enthalten keine Liste von Stahlbegriffen; Gegenproben verwenden
 andere Themen. Es handelt sich dennoch um begrenzte Sprachmuster, nicht um eine
 allgemeine Lösung sämtlicher Rückverweise. Neue Kandidaten durchlaufen weiterhin
 Zweitprüfung und Abschlussaudit mit den unveränderten Konfidenzgrenzen.
+
+## Rückverweise innerhalb längerer Belege
+
+Der Audit v41 erkennt einen vollständigen Rückverweis auch innerhalb eines
+längeren Belegs, wenn die verbleibenden Sätze vollständig als unabhängige
+Abschlusserläuterungen verstanden werden. Der Originalbeleg bleibt unverändert;
+die mechanische Darstellung nennt zusätzlich den tragenden Ausschnitt und die
+mitgeprüften Kontextteile. Das ist keine zusätzliche Quelle oder automatische
+Freigabe.
+
+Beispiel außerhalb des Stahlthemas:
+
+```text
+Beim Trocknen geeigneter Proben wird zunächst ein passender Ausgangszustand
+durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle
+Abkühlung. Unter geeigneten Bedingungen entsteht dabei Kondensat.
+Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen
+Zusammensetzung und vom Behälter ab.
+Ein universeller Prozess für sämtliche Proben existiert nicht.
+
+erforderliche Temperatur --HAENGT_AB_VON--> Behälter
+  condition: Beim Trocknen geeigneter Proben
+```
+
+Die allgemeine Aussage über das Fehlen eines universellen Prozesses entfernt
+die vorherige Abhängigkeit nicht. Ebenfalls erkannt wird die ausdrücklich
+genannte Abgrenzung des beschriebenen Vorgangs von einem anderen Prozess:
+„Das Trocknen ist daher keine reine Wiederholung des Waschens.“
+
+Diese Erweiterung bleibt eng begrenzt. Sie akzeptiert weder beliebige Vor- und
+Nachsätze noch unvollständige Sätze, andere Akteure, doppeldeutige Belege oder
+unterbrochene Absatzgrenzen. Folgende Ergänzung bleibt beispielsweise gesperrt:
+
+```text
+Dies gilt nur bei hohem Druck.
+```
+
+Eine solche Rückbeziehung darf auch dann nicht verschwinden, wenn die KI sie
+im zitierten Ausschnitt weglässt: Vorprüfung und Audit vergleichen sie mit dem
+verifizierten Originalabsatz. Bedingungen werden nicht automatisch ergänzt,
+Belege nicht abgeschnitten und Modellablehnungen nicht durch Regeln überstimmt.
+
+Die Abschlussprüfung nutzt nun dieselbe Rückverweis- und Bereichsprüfung wie
+die automatische Vorprüfung. Ein manuell akzeptierter Kandidat ohne seinen
+erforderlichen Prozessbereich wird vor der Modellprüfung wieder geöffnet.
+Die Grenzen 0,98 allgemein und mindestens 0,95 mit vollständigem Belegnachweis
+bleiben bestehen. Alte Audits v40 gelten nicht als aktuelle Freigabe; ein neuer
+Audit ist erforderlich. Das bestehende Datenbankschema wird nicht verändert.
+
+## Quellenprüfung mit neutralen Kennungen
+
+Audit v49 prüft Aussagen mit neutralen Kennungen, ohne Hinweise auf vorherige
+Freigaben oder erwartete Testergebnisse. Für unterstützte Katalogrelationen
+zeigt eine zusätzliche Darstellung Subjekt, Beziehung, Objekt und Bedingungen
+getrennt an. Sie beschreibt den Kandidaten unverändert und ist kein neuer Beleg.
+
+```text
+Feuchtegleichgewicht von Holz --HAENGT_AB_VON--> Temperatur
+  condition: bei Kontakt mit Luft
+```
+
+Diese Kante behauptet nicht, Temperatur sei der einzige Einflussfaktor.
+Der andere ausdrücklich genannte Faktor kann eine eigene Kante besitzen.
+Gemeinsame Bedingungen müssen auf beiden erhalten bleiben; Alternativen oder
+nur gemeinsam wirkende Faktoren dürfen nicht wahllos aufgeteilt werden.
+
+Ein vollständiger Satz der Form „X gehört zu den Y und bildet Z“ kann außerdem
+einen begrenzten Nachweis für `IST_ZUGEORDNET_ZU` liefern. Beide Prädikate müssen
+vollständig in das Muster passen. Unbekannte Zusätze werden nicht abgeschnitten;
+der Nachweis erzeugt keine Identitätskante. Die Freigabe erfordert weiterhin
+mindestens 0,95, ein widerspruchsfreies positives Modellurteil und alle übrigen
+Prüfungen. Allgemeine Freigaben bleiben bei 0,98.
+
+[Gemessene Verbesserungen und weiterhin offene Fälle](validation-wood-audit-20261216.md).

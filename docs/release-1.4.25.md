@@ -1,5 +1,7 @@
 # NSS 1.4.25 – qualifizierte Kurzformen und Ereignissubjekte
 
+[English](release-1.4.25.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.25 folgt aus dem Sonnenlauf mit 1.4.24. Der Lauf bestätigte die neuen
 Rollenregeln, zeigte aber drei weitere Grenzen: Eine anaphorische Kurzform verlor
 ihre fachliche Qualifikation, ein besessener Begriff übernahm die Wirkung seines

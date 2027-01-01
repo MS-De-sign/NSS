@@ -1,0 +1,360 @@
+{
+  "protocol": "nss-audit-probes/1",
+  "source": "tests/data/pilze-lerntext-de.txt",
+  "source_sha256": "c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+  "provenance": "12 positive und 12 minimale negative Varianten vor der ersten Modellabfrage festgelegt. Enthält Rückverweise, Mengen, Modalität, Besitzer und Richtungen; keine Auswahl anhand der Modellantwort.",
+  "cases": [
+    {
+      "pair": 10,
+      "supported": true,
+      "claim": {
+        "subject_name": "Hefen",
+        "relation": "WIRD_VERWENDET_FUER",
+        "object_name": "Lebensmittelherstellung",
+        "qualifiers": {
+          "subject_quantifier": "some"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c01"
+    },
+    {
+      "pair": 10,
+      "supported": false,
+      "claim": {
+        "subject_name": "Hefen",
+        "relation": "WIRD_VERWENDET_FUER",
+        "object_name": "Lebensmittelherstellung",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet.",
+      "reason": "Der Umfang bestimmte wird entfernt.",
+      "id": "c02"
+    },
+    {
+      "pair": 6,
+      "supported": false,
+      "claim": {
+        "subject_name": "Stoffkreislauf",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "zersetzende Pilze",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt.",
+      "reason": "Beitragsrichtung vertauscht.",
+      "id": "c03"
+    },
+    {
+      "pair": 4,
+      "supported": true,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "NIMMT_AUF",
+        "object_name": "gelöste Nährstoffe",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c04"
+    },
+    {
+      "pair": 11,
+      "supported": true,
+      "claim": {
+        "subject_name": "Backhefe",
+        "relation": "KANN_ERZEUGEN",
+        "object_name": "Kohlenstoffdioxid",
+        "qualifiers": {
+          "condition": "bei der alkoholischen Gärung"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c05"
+    },
+    {
+      "pair": 3,
+      "supported": false,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "VERWENDET",
+        "object_name": "Sonnenlicht",
+        "qualifiers": {
+          "condition": "Für ihren Stoffwechsel"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung.",
+      "reason": "Andere Energie- beziehungsweise Stoffquelle ohne Beleg.",
+      "id": "c06"
+    },
+    {
+      "pair": 5,
+      "supported": false,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "GIBT_AB",
+        "object_name": "Enzyme",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge.",
+      "reason": "Der Umfang viele wird zur uneingeschränkten Aussage verstärkt.",
+      "id": "c07"
+    },
+    {
+      "pair": 7,
+      "supported": false,
+      "claim": {
+        "subject_name": "Umweltbedingungen",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Vorteile einer Mykorrhiza",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch.\n\nDie Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze. Auch betreibt er dadurch nicht selbst Photosynthese. Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab. Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern.",
+      "reason": "Abhängigkeitsrichtung vertauscht.",
+      "id": "c08"
+    },
+    {
+      "pair": 5,
+      "supported": true,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "GIBT_AB",
+        "object_name": "Enzyme",
+        "qualifiers": {
+          "subject_quantifier": "many"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c09"
+    },
+    {
+      "pair": 8,
+      "supported": true,
+      "claim": {
+        "subject_name": "Parasitäre Pilze",
+        "relation": "KANN_VERURSACHEN",
+        "object_name": "Pflanzenkrankheiten",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c10"
+    },
+    {
+      "pair": 4,
+      "supported": false,
+      "claim": {
+        "subject_name": "gelöste Nährstoffe",
+        "relation": "NIMMT_AUF",
+        "object_name": "Pilze",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf.",
+      "reason": "Aufnahmerichtung vertauscht.",
+      "id": "c11"
+    },
+    {
+      "pair": 8,
+      "supported": false,
+      "claim": {
+        "subject_name": "Parasitäre Pilze",
+        "relation": "VERURSACHT",
+        "object_name": "Pflanzenkrankheiten",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+      "reason": "Möglichkeit wird zu einer uneingeschränkten Tatsachenbehauptung.",
+      "id": "c12"
+    },
+    {
+      "pair": 9,
+      "supported": false,
+      "claim": {
+        "subject_name": "Hefen",
+        "relation": "INSTANZ_VON",
+        "object_name": "Pflanzen",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Hefen sind einzellige Pilze.",
+      "reason": "Falsche Klassifizierung.",
+      "id": "c13"
+    },
+    {
+      "pair": 11,
+      "supported": false,
+      "claim": {
+        "subject_name": "Backhefe",
+        "relation": "ERZEUGT",
+        "object_name": "Kohlenstoffdioxid",
+        "qualifiers": {
+          "condition": "bei der alkoholischen Gärung"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen.",
+      "reason": "Die ausdrücklich mögliche Umwandlung wird als uneingeschränkt tatsächlich behauptet.",
+      "id": "c14"
+    },
+    {
+      "pair": 1,
+      "supported": false,
+      "claim": {
+        "subject_name": "Chitin",
+        "relation": "BESITZT",
+        "object_name": "Zellkern",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze.",
+      "reason": "Besitzer des Zellkerns vertauscht.",
+      "id": "c15"
+    },
+    {
+      "pair": 12,
+      "supported": true,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "ERZEUGT",
+        "object_name": "Sporen",
+        "qualifiers": {
+          "subject_quantifier": "many"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c16"
+    },
+    {
+      "pair": 3,
+      "supported": true,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "VERWENDET",
+        "object_name": "organische Verbindungen",
+        "qualifiers": {
+          "condition": "Für ihren Stoffwechsel"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c17"
+    },
+    {
+      "pair": 6,
+      "supported": true,
+      "claim": {
+        "subject_name": "zersetzende Pilze",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Stoffkreislauf",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c18"
+    },
+    {
+      "pair": 2,
+      "supported": false,
+      "claim": {
+        "subject_name": "Chitin",
+        "relation": "ENTHAELT",
+        "object_name": "Zellwände von Pilzen",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Die Zellwände von Pilzen enthalten Chitin.",
+      "reason": "Zusammensetzungsrichtung vertauscht.",
+      "id": "c19"
+    },
+    {
+      "pair": 12,
+      "supported": false,
+      "claim": {
+        "subject_name": "Pilze",
+        "relation": "ERZEUGT",
+        "object_name": "Pflanzensamen",
+        "qualifiers": {
+          "subject_quantifier": "many"
+        },
+        "stance": "support"
+      },
+      "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+      "reason": "Die Fortpflanzungseinheit wird falsch ersetzt.",
+      "id": "c20"
+    },
+    {
+      "pair": 9,
+      "supported": true,
+      "claim": {
+        "subject_name": "Hefen",
+        "relation": "INSTANZ_VON",
+        "object_name": "einzellige Pilze",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Hefen sind einzellige Pilze.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c21"
+    },
+    {
+      "pair": 1,
+      "supported": true,
+      "claim": {
+        "subject_name": "Zellen von Pilzen",
+        "relation": "BESITZT",
+        "object_name": "Zellkern",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c22"
+    },
+    {
+      "pair": 7,
+      "supported": true,
+      "claim": {
+        "subject_name": "Vorteile einer Mykorrhiza",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Umweltbedingungen",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch.\n\nDie Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze. Auch betreibt er dadurch nicht selbst Photosynthese. Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab. Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c23"
+    },
+    {
+      "pair": 2,
+      "supported": true,
+      "claim": {
+        "subject_name": "Zellwände von Pilzen",
+        "relation": "ENTHAELT",
+        "object_name": "Chitin",
+        "qualifiers": {},
+        "stance": "support"
+      },
+      "evidence_quote": "Die Zellwände von Pilzen enthalten Chitin.",
+      "reason": "Die gerichtete Teilaussage mit ihren Einschränkungen ist im Beleg enthalten.",
+      "id": "c24"
+    }
+  ]
+}

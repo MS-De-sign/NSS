@@ -34,6 +34,405 @@ def claim(count=2, **updates):
 
 
 class QualifiedAssertions(unittest.TestCase):
+    def test_explicit_category_audit_proof_keeps_thresholds_and_full_source(self):
+        decision=dict(verdict='pass',audit_confidence=.95,issue_codes=[],reason='Die Kategorie ist ausdrücklich belegt.')
+        for subject,obj,quote in (
+            ('Cellulose','Kohlenhydrate','Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten.'),
+            ('Granit','Gesteine','Granit gehört zu den Gesteinen und bildet große Massive.'),
+            ('Bambus','Gräser','Bambus gehört zu den Gräsern.'),
+        ):
+            c=claim(subject_name=subject,relation='IST_ZUGEORDNET_ZU',object_name=obj,qualifiers={},evidence_quote=quote)
+            # Umlaut/internal plural changes are deliberately not inferred.
+            if obj=='Gräser':
+                self.assertFalse(qualifiers.audit_membership_witness(c))
+                continue
+            e={'claim':c,'evidence_quote':quote}
+            self.assertTrue(qualifiers.audit_membership_witness(c))
+            accepted=ingest._audit_literal_acceptance(e,decision,threshold=.98,source_text=quote)
+            self.assertEqual(accepted['rule'],'explicit_membership_clause')
+            self.assertEqual(accepted['evidence_quote'],quote)
+            self.assertEqual(accepted['model_decision']['audit_confidence'],.95)
+            for change in ({'verdict':'reject'},{'verdict':'review'},{'audit_confidence':.94},
+                           {'issue_codes':['wrong_role']},{'reason':'Die Aussage ist nicht belegt.'}):
+                self.assertIsNone(ingest._audit_literal_acceptance(e,{**decision,**change},threshold=.98))
+            self.assertIsNone(ingest._audit_literal_acceptance(e,decision,threshold=.99))
+            self.assertIsNone(ingest._audit_literal_acceptance(e,decision,threshold=.98,source_text='Andere Quelle.'))
+            for change in ({'subject_name':obj,'object_name':subject},{'relation':'IST'},
+                           {'relation':'INSTANZ_VON'},{'qualifiers':{'frequency':'often'}},
+                           {'stance':'contradict'},{'context_name':'Versuch'},
+                           {'relation_semantics':{'directionality':'symmetric'}}):
+                self.assertIsNone(ingest._audit_literal_acceptance({**e,'claim':{**c,**change}},decision,threshold=.98))
+
+    def test_category_audit_proof_does_not_cut_off_unknown_scope(self):
+        for quote in (
+            'Cellulose gehört nicht zu den Kohlenhydraten.',
+            'Cellulose gehört nur bei dieser Definition zu den Kohlenhydraten.',
+            'Laut Bericht gehört Cellulose zu den Kohlenhydraten.',
+            'Cellulose gehört zu den Kohlenhydraten, wenn sie rein ist.',
+            'Cellulose gehört zu den Kohlenhydraten und bildet nur bei Hitze lange Molekülketten.',
+            'Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Das gilt nur im Versuch.',
+            'Cellulose gehört zu den Kohlenhydraten oder bildet lange Molekülketten.',
+            'Cellulose gehört zu den Kohlenhydraten und ein Protein bildet lange Molekülketten.',
+            'Cellulose gehört zu den einfachen Kohlenhydraten.',
+            'Kohlenhydrate gehören zu den Bestandteilen von Cellulose.',
+        ):
+            c=claim(subject_name='Cellulose',relation='IST_ZUGEORDNET_ZU',object_name='Kohlenhydrate',qualifiers={},evidence_quote=quote)
+            self.assertFalse(qualifiers.audit_membership_witness(c),quote)
+
+    def test_audit_transport_hides_review_and_control_labels_and_maps_reordered_results(self):
+        ids=['c0001-auto-accepted-0001','probe-bad']
+        entries=[dict(candidate_id=value,claim={'subject_name':'Gel'},evidence_quote='Originalbeleg.') for value in ids]
+        user='Prüfen.\n<candidates_json>\n'+json.dumps(entries)+'\n</candidates_json>'
+        def verify(*args,**kwargs):
+            wire=json.dumps(args[3],ensure_ascii=False)+args[5]
+            self.assertNotIn('auto-accepted',wire)
+            self.assertNotIn('probe-bad',wire)
+            neutral=json.loads(args[5].split('<candidates_json>\n')[1].split('\n</candidates_json>')[0])
+            self.assertEqual([e['candidate_id'] for e in neutral],['candidate-0001','candidate-0002'])
+            self.assertEqual([e['evidence_quote'] for e in neutral],['Originalbeleg.']*2)
+            return {'decisions':[dict(candidate_id='candidate-0002',verdict='reject',audit_confidence=1.0,reason='Unsupported.',issue_codes=['wrong_role']),
+                                 dict(candidate_id='candidate-0001',verdict='pass',audit_confidence=.94,reason='Supported.',issue_codes=[])]}
+        with patch.object(ingest,'_ollama_chat_json',side_effect=verify):
+            result=ingest._audit_chat_json('http://unused','fixture',1,ids,'Audit',user)
+        checked=ingest._validated_audit_decisions(result,ids)
+        self.assertEqual(checked[ids[0]]['audit_confidence'],.94)
+        self.assertEqual(checked[ids[1]]['verdict'],'reject')
+        self.assertEqual(entries[0]['candidate_id'],ids[0])
+
+    def test_audit_transport_rejects_missing_duplicate_or_unknown_response_ids(self):
+        ids=['good','bad'];entries=[{'candidate_id':i} for i in ids]
+        user='<candidates_json>\n'+json.dumps(entries)+'\n</candidates_json>'
+        for reply in ([{'candidate_id':'candidate-0001'}],
+                      [{'candidate_id':'candidate-0001'},{'candidate_id':'candidate-0001'}],
+                      [{'candidate_id':'candidate-0001'},{'candidate_id':'bad'}],
+                      [{'candidate_id':[]},{'candidate_id':'candidate-0002'}]):
+            with patch.object(ingest,'_ollama_chat_json',return_value={'decisions':reply}),self.assertRaises(ingest.IngestionError):
+                ingest._audit_chat_json('http://unused','fixture',1,ids,'Audit',user)
+
+    def test_audit_reading_displays_candidate_not_evidence_or_previous_judgment(self):
+        c=claim(subject_name='Gel',relation='KANN_AUFNEHMEN',object_name='Wasser',
+                qualifiers={'condition':'aus der Umgebung von Gel'},
+                evidence_quote='Gel kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben.')
+        entry={'candidate_id':'test','claim':c,'evidence_quote':c['evidence_quote']}
+        original=copy.deepcopy(entry)
+        view=ingest._audit_model_entry(entry)
+        self.assertEqual(entry,original)
+        self.assertEqual(view['candidate_reading'],dict(Subjekt='Gel',Beziehung='kann aufnehmen',Objekt='Wasser',
+            Angaben_zu_dieser_Beziehung={'condition':'aus der Umgebung von Gel'},separater_Kontext=''))
+        wrong={**c,'subject_name':'Wasser','object_name':'Gel','qualifiers':{}}
+        wrong_view=ingest._audit_model_entry({**entry,'claim':wrong})
+        self.assertEqual(wrong_view['candidate_reading']['Subjekt'],'Wasser')
+        self.assertEqual(wrong_view['candidate_reading']['Angaben_zu_dieser_Beziehung'],{})
+        self.assertTrue(ingest._quality_audit_claim(wrong,c['evidence_quote']))
+        for update in ({'stance':'contradict'},{'relation':'UNBEKANNT'},
+                       {'relation_semantics':{'modality':'asserted'}},
+                       {'relation_semantics':{'directionality':'symmetric'}}):
+            self.assertNotIn('candidate_reading',ingest._audit_model_entry({**entry,'claim':{**c,**update}}))
+
+    def test_second_review_gets_recomputed_possessive_trace_but_still_can_reject(self):
+        source='Gel kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben.'
+        c=next(c for c in ingest._source_bound_candidates(source) if c['relation']=='KANN_AUFNEHMEN')
+        def response(*args,**kwargs):
+            self.assertIn('source_reference_structure',args[5])
+            self.assertIn('possessive_origin_of_uptake_only',args[5])
+            return {'decisions':[dict(candidate_id='claim-0001',decision='reject',review_confidence=1.0,
+                reason='The candidate is not supported.',memory_classification='new',memory_reason='No memory used.')]}
+        with patch.object(ingest,'_ollama_chat_json',side_effect=response):
+            result=ingest._auto_review_candidates(source,ingest._screen_ollama_claims(source,[c]),
+                endpoint='http://unused',model='fixture',timeout_seconds=1,threshold=.98,
+                relation_names=set(ingest.relation_semantics.CATALOG),memory_context_enabled=False)
+        self.assertFalse(result['auto_accepted_claims'])
+        self.assertEqual(len(result['auto_rejected_claims']),1)
+
+    def test_possible_transfer_preserves_absent_concurrent_subject_process(self):
+        for source in ('Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen.',
+                       'Eine Membran kann Wasser weitergeben, ohne selbst zu schmelzen.'):
+            cs=ingest._source_bound_candidates(source)
+            self.assertEqual(len(cs),1)
+            c=cs[0]
+            self.assertEqual(c['relation'],'KANN_ABGEBEN')
+            self.assertTrue(c['qualifiers']['condition'].startswith('ohne selbst zu '))
+            self.assertIsNone(ingest._automatic_acceptance_error(c,source))
+            self.assertFalse(ingest._quality_audit_claim(c,source))
+            paragraph='Wärmeleitung beschreibt den Transport von Wärme. Sie ist nicht gleichbedeutend mit einer Verbrennung. '+source
+            self.assertIn(c,ingest._source_bound_candidates(paragraph))
+            self.assertIsNone(ingest._automatic_acceptance_error(c,paragraph))
+            payload=ingest._audit_model_entry({'candidate_id':'test','claim':c,'evidence_quote':source})
+            self.assertEqual(payload['source_reference_structure']['kind'],'bounded_material_clause')
+            for change in ({'qualifiers':{}},{'relation':'GIBT_AB'},
+                           {'subject_name':c['object_name'],'object_name':c['subject_name']},
+                           {'qualifiers':{'condition':'beim Brennen'}}):
+                self.assertIsNotNone(ingest._automatic_acceptance_error({**c,**change},source))
+                self.assertTrue(ingest._quality_audit_claim({**c,**change},source))
+            for changed in (source+' Das gilt nur im Versuch.', 'Nur im Versuch gilt Folgendes. '+source):
+                self.assertIsNotNone(ingest._automatic_acceptance_error(c,changed))
+        for source in ('Ein Bauteil kann nicht Wärme weitergeben, ohne selbst zu brennen.',
+                       'Ein Bauteil kann Wärme weitergeben, ohne den Nachbarn zu erwärmen.',
+                       'Ein Bauteil muss Wärme weitergeben, ohne selbst zu brennen.',
+                       'Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen, wenn es trocken ist.'):
+            self.assertFalse(qualifiers.source_references.frames(source),source)
+
+    def additional_material_examples(self):
+        return [
+            ('Harz ist ein Werkstoff. Harz enthält daneben auch Binder und feine Pigmente.', 2, 'ENTHAELT'),
+            ('Farbstoff wird in eine Folie eingelagert und trägt zur Färbung bei.', 2, None),
+            ('Unterhalb des Grenzwertes verändert eine Änderung des angelegten Drucks die Form der Probe.', 1, 'VERAENDERT'),
+            ('Gel kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Gleichgewicht von der relativen Feuchtigkeit und der Temperatur ab.', 4, None),
+        ]
+
+    def test_additional_material_witnesses_keep_actor_purpose_and_next_clause_scope(self):
+        decision=dict(verdict='pass',audit_confidence=.95,issue_codes=[],reason='The complete source explicitly supports this claim.')
+        for text,count,relation in self.additional_material_examples():
+            cs=[c for c in ingest._source_bound_candidates(text) if relation is None or c['relation']==relation]
+            self.assertEqual(len(cs),count,text)
+            self.assertEqual(len(ingest._screen_ollama_claims(text,cs)['claims']),count)
+            for c in cs:
+                self.assertIsNone(ingest._automatic_acceptance_error(c,text),c)
+                self.assertEqual(ingest._quality_audit_claim(c,text),[],c)
+                entry={'claim':c,'evidence_quote':c['evidence_quote']}
+                self.assertIsNotNone(ingest._audit_literal_acceptance(entry,decision,threshold=.98,source_text=text),c)
+                for veto in ({'verdict':'reject'},{'verdict':'review'},{'audit_confidence':.94},
+                             {'issue_codes':['wrong_role']},{'reason':'The source does not support this claim.'}):
+                    self.assertIsNone(ingest._audit_literal_acceptance(entry,{**decision,**veto},threshold=.98,source_text=text))
+                self.assertIsNone(ingest._audit_literal_acceptance(entry,decision,threshold=.99,source_text=text))
+                reversed_claim={**c,'subject_name':c['object_name'],'object_name':c['subject_name']}
+                self.assertIsNotNone(ingest._automatic_acceptance_error(reversed_claim,text))
+                self.assertTrue(ingest._quality_audit_claim(reversed_claim,text))
+                if c['qualifiers']:
+                    self.assertIsNotNone(ingest._automatic_acceptance_error({**c,'qualifiers':{}},text))
+                    self.assertTrue(ingest._quality_audit_claim({**c,'qualifiers':{}},text))
+                for changed in ('Nur bei Hitze gilt Folgendes. '+text, text+' Das gilt nur im Versuch.',text+' Allerdings nur im Versuch.'):
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(c,changed),(c,changed))
+        changed=ingest._source_bound_candidates(self.additional_material_examples()[2][0])[0]
+        bad={**changed,'subject_name':'angelegter Druck'}
+        self.assertIsNotNone(ingest._automatic_acceptance_error(bad,changed['evidence_quote']))
+        self.assertTrue(ingest._quality_audit_claim(bad,changed['evidence_quote']))
+        cs=ingest._source_bound_candidates(self.additional_material_examples()[3][0])
+        for c in cs:
+            if c['relation'] in {'KANN_AUFNEHMEN','KANN_ABGEBEN'}:
+                bad={**c,'qualifiers':{'condition':'bei Kontakt mit Luft'}}
+                self.assertIsNotNone(ingest._automatic_acceptance_error(bad,c['evidence_quote']))
+            else:
+                self.assertEqual(c['qualifiers'],{'condition':'bei Kontakt mit Luft'})
+                self.assertTrue(c['subject_name'].endswith('von Gel'))
+                self.assertNotIn('relativen',c['object_name'])
+
+    def test_additional_material_witnesses_do_not_parse_unresolved_context(self):
+        for text in (
+            'Harz enthält entweder Binder oder Pigmente.',
+            'Harz enthält nur bei Wärme Binder und Pigmente.',
+            'Farbstoff kann in eine Folie eingelagert werden.',
+            'Farbstoff wird nicht in eine Folie eingelagert.',
+            'Farbstoff wird in eine Folie eingelagert und trägt nur bei Wärme zur Färbung bei.',
+            'Unterhalb des Grenzwertes verändert nicht jede Änderung des Drucks die Form der Probe.',
+        ):
+            self.assertFalse(qualifiers.source_references.frames(text),text)
+        first='Gel kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben.'
+        for tail in (' Bei Kontakt mit Luft gilt das.', ' Bei Kontakt mit Luft kann sein Gleichgewicht von der Temperatur abhängen.',
+                     ' Bei Kontakt mit Luft hängt nicht sein Gleichgewicht von der Temperatur und der Feuchtigkeit ab.'):
+            cs=ingest._source_bound_candidates(first+tail)
+            for c in cs:
+                if c['relation'].startswith('KANN_'):
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(c,first+tail))
+        source=self.additional_material_examples()[3][0]
+        for c in ingest._source_bound_candidates(source):
+            self.assertIsNotNone(ingest._automatic_acceptance_error(c,source.replace('. Bei','.\n\nBei')))
+            self.assertIsNotNone(ingest._automatic_acceptance_error(c,source.replace('. Bei','. Öl enthält Pigmente. Bei')))
+
+    def bounded_material_examples(self):
+        return [
+            ('Harz ist ein Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Binder, Füllstoffe und Pigmente.', 3, 'ENTHAELT'),
+            ('Die Leistung von Filtern hängt von ihrer Dichte, ihrer Dicke und der Temperatur ab.', 3, 'HAENGT_AB_VON'),
+            ('Kulturen benötigen für ihr Wachstum geeignete Nahrung sowie passende Licht- und Temperaturbedingungen.', 2, 'BENOETIGT'),
+            ('Gel kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben.', 2, 'KANN_'),
+            ('Aktive Enzyme können Bestandteile der Nahrung zerlegen.', 1, 'KANN_ZERLEGEN'),
+            ('Starke Korrosion verringert die Festigkeit des betroffenen Metalls erheblich.', 1, 'VERRINGERT'),
+        ]
+
+    def test_bounded_material_frames_generalize_and_preserve_every_field(self):
+        d=dict(verdict='pass',audit_confidence=.95,issue_codes=[],reason='The complete source explicitly supports this claim.')
+        for text,count,relation in self.bounded_material_examples():
+            cs=[c for c in ingest._source_bound_candidates(text) if c['relation'].startswith(relation)]
+            self.assertEqual(len(cs),count,text)
+            screened=ingest._screen_ollama_claims(text,cs)
+            self.assertEqual(len(screened['claims']),count,screened['rejected_claims'])
+            for c in cs:
+                self.assertIsNone(ingest._automatic_acceptance_error(c,text),c)
+                self.assertEqual(ingest._quality_audit_claim(c,text),[],c)
+                entry={'claim':c,'evidence_quote':c['evidence_quote']}
+                self.assertIsNotNone(ingest._audit_literal_acceptance(entry,d,threshold=.98,source_text=text),c)
+                for change in ({'verdict':'reject'},{'verdict':'review'},{'audit_confidence':.94},
+                               {'issue_codes':['wrong_role']},{'reason':'The claim is not supported.'}):
+                    self.assertIsNone(ingest._audit_literal_acceptance(entry,{**d,**change},threshold=.98,source_text=text))
+                self.assertIsNone(ingest._audit_literal_acceptance(entry,d,threshold=.99,source_text=text))
+                self.assertIsNone(ingest._audit_literal_acceptance(entry,d,threshold=.98,source_text='No source.'))
+                for key in ('modality','directionality'):
+                    bad={**c,'relation_semantics':{key:'invalid'}}
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(bad,text))
+
+    def test_bounded_material_frames_reject_source_scope_and_role_mutations(self):
+        for text,count,relation in self.bounded_material_examples():
+            cs=[c for c in ingest._source_bound_candidates(text) if c['relation'].startswith(relation)]
+            for c in cs:
+                for changed in (text+' Das gilt nur bei Wärme.', text+' Allerdings nur bei Wärme.',
+                                'Nur bei Wärme gilt Folgendes. '+text,
+                                text.replace('. ','.\n\n',1) if text.count('. ') else 'Nicht: '+text):
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(c,changed),(c,changed))
+                if c['qualifiers']:
+                    bad={**c,'qualifiers':{}}
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(bad,text),bad)
+                    self.assertTrue(ingest._quality_audit_claim(bad,text),bad)
+                bad={**c,'subject_name':c['object_name'],'object_name':c['subject_name']}
+                self.assertIsNotNone(ingest._automatic_acceptance_error(bad,text),bad)
+                if c['relation'].startswith('KANN_'):
+                    base=ingest.relation_semantics.CATALOG[c['relation']]['base_relation']
+                    bad={**c,'relation':base}
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(bad,text),bad)
+                    self.assertTrue(ingest._quality_audit_claim(bad,text),bad)
+        for text in (
+            'Harz ist ein Werkstoff. Eine Probe ist ein Körper. Zu seinen Bestandteilen gehören Binder und Pigmente.',
+            'Harz ist ein Werkstoff. Zu seinen Bestandteilen gehören Binder oder Pigmente.',
+            'Die Leistung von Filtern hängt nicht von ihrer Dichte und der Temperatur ab.',
+            'Die Leistung von Filtern hängt von ihrer Dichte und der Temperatur ab, falls Druck herrscht.',
+            'Gel kann Wasser aufnehmen und abgeben, wenn es warm ist.',
+            'Viele Enzyme können Bestandteile der Nahrung zerlegen.',
+            'Starke Korrosion verringert die Festigkeit des betroffenen Metalls nicht erheblich.',
+        ):
+            self.assertFalse(qualifiers.source_references.frames(text),text)
+
+    def test_generic_copula_is_membership_not_an_individual_instance(self):
+        for text,subject in (('Holz ist ein pflanzlicher Werkstoff.','Holz'),('Kupfer ist ein metallischer Werkstoff.','Kupfer')):
+            cs=ingest._source_bound_candidates(text)
+            self.assertTrue(any(c['relation']=='IST_ZUGEORDNET_ZU' for c in cs))
+            self.assertFalse(any(c['relation']=='INSTANZ_VON' for c in cs))
+            c={**cs[0],'relation':'INSTANZ_VON'}
+            self.assertIn('human semantic decision',ingest._automatic_acceptance_error(c,text))
+
+    def reference_envelopes(self):
+        sequence = ('Beim Trocknen geeigneter Proben wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. '
+                    'Anschließend folgt eine ausreichend schnelle Abkühlung. '
+                    'Unter geeigneten Bedingungen entsteht dabei Kondensat. '
+                    'Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Behälter ab.')
+        event = ('Das Trocknen folgt bei vielen feuchten Proben auf das Waschen. '
+                 'Dabei wird der Gegenstand erneut auf eine geeignete Temperatur erwärmt. '
+                 'Ziel ist eine abgestimmte Kombination von Eigenschaften. '
+                 'Häufig nimmt die Feuchtigkeit ab, während sich Härte und Festigkeit verändern. '
+                 'Die Wirkung hängt von Temperatur, Dauer und Material ab.')
+        return ((sequence, 'Ein universeller Prozess für sämtliche Proben existiert nicht.'),
+                (event, 'Das Trocknen ist daher keine reine Wiederholung des Waschens.'))
+
+    def test_reference_witness_inside_checked_envelope_preserves_original(self):
+        for span, tail in self.reference_envelopes():
+            candidates = [c for c in ingest._source_bound_candidates(span) if c['relation']=='HAENGT_AB_VON']
+            for c in candidates:
+                quote=span+' '+tail
+                c={**c,'evidence_quote':quote}
+                before=copy.deepcopy(c)
+                self.assertTrue(qualifiers.complete_witness(c))
+                self.assertIsNone(ingest._automatic_acceptance_error(c,quote))
+                self.assertEqual(ingest._quality_audit_claim(c,quote),[])
+                layout=qualifiers.audit_source_structure(c)
+                self.assertEqual(layout['supporting_quote'],span)
+                self.assertEqual(layout['context_sentences'][0]['quote'],tail)
+                self.assertEqual(quote[layout['supporting_span']['start']:layout['supporting_span']['end']],span)
+                projected=ingest._audit_model_entry({'candidate_id':'c','claim':c,'evidence_quote':quote})
+                self.assertEqual(projected['evidence_quote'],quote)
+                self.assertEqual(c,before)
+
+    def test_frozen_steel_long_quotes_are_supported_without_editing_fixture(self):
+        fixture=json.loads((REPO/'tests/data/steel-audit-probes-v1.json').read_text(encoding='utf-8'))
+        source=(REPO/fixture['source']).read_text(encoding='utf-8')
+        for case in fixture['cases']:
+            if case['id'] not in {'c04','c17'}:continue
+            c={**case['claim'],'evidence_quote':case['evidence_quote']}
+            self.assertTrue(qualifiers.complete_witness(c))
+            self.assertEqual(ingest._quality_audit_claim(c,source),[])
+            self.assertIsNone(ingest._automatic_acceptance_error(c,source))
+
+    def test_reference_envelope_does_not_ignore_unknown_or_restricting_text(self):
+        for span,tail in self.reference_envelopes():
+            c=next(c for c in ingest._source_bound_candidates(span) if c['relation']=='HAENGT_AB_VON')
+            for extra in ('Dies gilt nur bei niedrigem Druck.', 'Diese Aussage gilt nicht für feuchte Proben.',
+                          'Die Wirkung hängt nicht von der Dauer ab.', 'Ein anderer Prozess beginnt.',
+                          'Das war nur eine unbewiesene Vermutung.', 'Dabei handelt es sich um eine Modellannahme.',
+                          'Ein universeller Prozess für sämtliche Geräte existiert nicht.',
+                          'Das Waschen ist keine Wiederholung des Trocknens.',
+                          'Das Trocknen ist keine Wiederholung des Trocknens.',
+                          'Ein universeller Prozess für sämtliche Proben existiert nicht, außer bei Kälte.',
+                          'Unvollständiger Satz', 'Die Bedingung wurde widerlegt.'):
+                for quote in (span+' '+extra,span+' '+tail+' '+extra,extra+' '+span):
+                    bad={**c,'evidence_quote':quote}
+                    self.assertFalse(qualifiers.complete_witness(bad),quote)
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(bad,quote))
+                    self.assertTrue(ingest._quality_audit_claim(bad,quote))
+
+    def test_short_reference_quote_cannot_hide_following_original_restriction(self):
+        for span,tail in self.reference_envelopes():
+            c=next(c for c in ingest._source_bound_candidates(span) if c['relation']=='HAENGT_AB_VON')
+            for extra in ('Dies gilt nur bei hohem Druck.','Diese Aussage ist nicht ausreichend belegt.'):
+                for quote,original in ((span,span+' '+extra),(span+' '+tail,span+' '+tail+' '+extra),
+                                       (span,span+' '+tail+' '+extra)):
+                    bad={**c,'evidence_quote':quote}
+                    self.assertIsNotNone(ingest._automatic_acceptance_error(bad,original))
+                    self.assertTrue(ingest._quality_audit_claim(bad,original))
+
+    def test_reference_envelope_checks_original_boundaries_and_entire_quote(self):
+        span,tail=self.reference_envelopes()[0]
+        c=next(c for c in ingest._source_bound_candidates(span) if c['relation']=='HAENGT_AB_VON')
+        quote=span+' '+tail
+        c={**c,'evidence_quote':quote}
+        for original in (span,quote.replace('hergestellt. ','hergestellt.\n\n'),span+'\n\n'+tail):
+            self.assertTrue(ingest._quality_audit_claim(c,original))
+            self.assertIsNotNone(ingest._automatic_acceptance_error(c,original))
+        split={**c,'evidence_quote':span+'\n\n'+tail}
+        self.assertFalse(qualifiers.complete_witness(split))
+        self.assertTrue(ingest._quality_audit_claim(split))
+        self.assertFalse(qualifiers.complete_witness({**c,'evidence_quote':quote+' '+span}))
+
+    def test_reference_domain_veto_is_shared_by_verifier_and_audit(self):
+        text='Katalysator übernimmt im chemischen Verfahren mehrere Aufgaben. Er unterstützt die Umsetzung.'
+        c=ingest._source_bound_candidates(text)[0]
+        for change in ({'qualifiers':{}},{'qualifiers':{'condition':'im biologischen Verfahren'}},
+                       {'relation':'VERURSACHT'},{'stance':'contradict'}):
+            bad={**c,**change}
+            self.assertIsNotNone(ingest._automatic_acceptance_error(bad,text))
+            self.assertTrue(ingest._quality_audit_claim(bad,text))
+        self.assertEqual(ingest._quality_audit_claim(c,text),[])
+
+    def test_audit_missing_domain_never_calls_model_even_after_manual_acceptance(self):
+        text='Katalysator übernimmt im chemischen Verfahren mehrere Aufgaben. Er unterstützt die Umsetzung.'
+        c={**ingest._source_bound_candidates(text)[0],'qualifiers':{}}
+        fixture=dict(job_id='domain',status='pending',analyzer_id='ollama:test',content_hash='fixture',
+                     items=[dict(id='c',candidate=c,decision=dict(action='accept',claim=c))])
+        with patch.object(ingest,'_load_review',return_value=(Path('unused'),fixture)), \
+             patch.object(ingest,'_save_state'), \
+             patch.object(ingest,'_verified_original_review_source',return_value=text), \
+             patch.object(ingest,'_active_relation_names',return_value=set(ingest.relation_semantics.CATALOG)), \
+             patch.object(ingest,'_coverage_retry_sentences',return_value=[]), \
+             patch.object(ingest,'_audit_chat_json') as model:
+            result=ingest.audit_review('domain',base_url='http://unused',model='test',timeout_seconds=1,threshold=.98)
+        model.assert_not_called()
+        self.assertEqual(result['audit']['flagged_count'],1)
+        self.assertIsNone(fixture['items'][0]['decision'])
+
+    def test_long_reference_still_requires_positive_model_and_threshold(self):
+        span,tail=self.reference_envelopes()[0]
+        c=next(c for c in ingest._source_bound_candidates(span) if c['relation']=='HAENGT_AB_VON')
+        c={**c,'evidence_quote':span+' '+tail}
+        entry=dict(candidate_id='c',claim=c,evidence_quote=c['evidence_quote'])
+        base=dict(verdict='pass',audit_confidence=.95,issue_codes=[],reason='Die Quelle enthält die vollständige Aussage.')
+        self.assertIsNotNone(ingest._audit_literal_acceptance(entry,base,threshold=.98))
+        for changes in ({'audit_confidence':.94},{'verdict':'reject'},{'verdict':'review'},
+                        {'issue_codes':['unresolved_scope']}):
+            self.assertIsNone(ingest._audit_literal_acceptance(entry,{**base,**changes},threshold=.98))
+        self.assertIsNone(ingest._audit_literal_acceptance(entry,base,threshold=.99))
+
+    def test_old_audit_protocol_is_not_current_after_reference_guard_change(self):
+        review={'items':[],'content_hash':'fixture'}
+        review['quality_audit']=dict(status='passed',protocol='nss-quality-audit-de-v40',
+                                    decision_fingerprint=ingest._review_decision_fingerprint(review))
+        self.assertFalse(ingest._quality_audit_is_current(review))
+
     def test_literal_inverse_objection_gets_role_layout_but_no_override(self):
         text='Feuchtigkeit, Temperatur und Druck beeinflussen die Haltbarkeit der Bauteile.'
         c=claim(subject_name='Feuchtigkeit',relation='BEEINFLUSST',object_name='Haltbarkeit der Bauteile',qualifiers={},evidence_quote=text)
@@ -44,7 +443,7 @@ class QualifiedAssertions(unittest.TestCase):
         objection=dict(candidate_id='c',verdict='reject',audit_confidence=.98,issue_codes=['wrong_role'],
             reason='Feuchtigkeit beeinflusst nicht die Haltbarkeit der Bauteile, sondern umgekehrt.')
         self.assertEqual(ingest._audit_structure_retry_reason(entry,objection,source_text=text),'direction_layout_misread')
-        with patch.object(ingest,'_ollama_chat_json',return_value={'decisions':[objection]}) as request:
+        with patch.object(ingest,'_audit_chat_json',return_value={'decisions':[objection]}) as request:
             result,trace=ingest._retry_audit_structure(entry,objection,endpoint='http://unused',model='test',timeout_seconds=1,source_text=text)
         request.assert_called_once()
         self.assertEqual(result['verdict'],'reject')
@@ -223,6 +622,39 @@ class QualifiedAssertions(unittest.TestCase):
         self.assertIsNone(qualifiers.scope_error(c))
         self.assertIsNone(ingest._automatic_acceptance_error(c,text))
 
+    def test_recheck_keeps_original_paragraphs_despite_overlapping_stored_excerpts(self):
+        paragraphs=[
+            'Harz ist ein Werkstoff. Zu seinen Bestandteilen gehören Binder und Pigmente.',
+            'Gel kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Gleichgewicht von der relativen Feuchtigkeit und der Temperatur ab.']
+        text='\n\n'.join(paragraphs)
+        cs=ingest._source_bound_candidates(text)
+        for index,c in enumerate(cs):
+            p=next(p for p in paragraphs if c['evidence_quote'] in p)
+            c['source_context']=p if index%2 else c['evidence_quote']
+        wrong={**cs[-1],'subject_name':'Wasser','object_name':'Gel'}
+        source=self.folder/'paragraphs.txt';source.write_text(text,encoding='utf-8',newline='\n')
+        state=dict(job_id='paragraph-fixture',analyzer_protocol=ingest.ANALYZER_PROTOCOL,
+            analyzer_id='ollama:fixture',content_hash=ingest._hash_text(text),source_kind='file',
+            source_locator=str(source),maximum_chunk_size=1600,chunk_count=1)
+        with patch.dict(os.environ,{'NSS_INGEST_HOME':str(self.folder/'reviews')}):
+            review=ingest._new_review_document(state,[{'index':1,'claims':cs,'rejected_claims':[wrong]}],
+                source_name='fixture',independence_key=None,source_reliability=None)
+            ingest._save_state(ingest._review_path('paragraph-fixture'),review)
+            def verify(*args,**kwargs):
+                entries=json.loads(args[5].split('<candidates_json>\n',1)[1].split('\n</candidates_json>',1)[0])
+                return {'decisions':[dict(candidate_id=e['candidate_id'],decision='accept',review_confidence=1.0,
+                    reason='The complete source supports the claim.') for e in entries]}
+            with patch.object(ingest,'_ollama_chat_json',side_effect=verify):
+                result=ingest.recheck_review('paragraph-fixture',base_url='http://unused',model='fixture',
+                    timeout_seconds=1,threshold=.98,memory_context=False)
+            _,after=ingest._load_review(result['review']['job_id'])
+            accepted=[i for i in after['items'] if (i.get('decision') or {}).get('action')=='accept']
+            self.assertEqual(len(accepted),len(cs),after)
+            self.assertTrue(all(i.get('decision') for i in after['items']))
+            self.assertEqual(after['recheck']['source_recovery_count'],0)
+            self.assertTrue(any(i['decision']['action']=='reject' for i in after['items']))
+            self.assertEqual(after['recheck']['extraction_requests'],0)
+
     def test_recheck_recovers_from_verified_original_without_overriding_verifier(self):
         text = 'Ein beschichtetes Kupferblech besitzt eine Lackschicht.'
         source = self.folder/'source.txt'
@@ -357,7 +789,7 @@ class QualifiedAssertions(unittest.TestCase):
         cases = [
             ('Kupferschraube','BESTEHT_AUS','Kupfer','Eine Kupferschraube besteht aus Kupfer, doch aus dieser Beziehung folgt nicht, dass Kupfer eine Schraube ist.'),
             ('Generator','ERZEUGT','elektrische Energie','Ein Generator erzeugt elektrische Energie.'),
-            ('Kupfer','INSTANZ_VON','Werkstoff','Kupfer ist ein Werkstoff.'),
+            ('Kupfer','IST_ZUGEORDNET_ZU','Werkstoff','Kupfer ist ein Werkstoff.'),
             ('Nebel','KANN_BEEINFLUSSEN','Sicht','Nebel kann die Sicht beeinflussen.'),
             ('Schweißnähte','KANN_BEEINFLUSSEN','praktische Beanspruchbarkeit','Kerben und Schweißnähte können die praktische Beanspruchbarkeit beeinflussen.'),
             ('schmale Spalten','KANN_ERSCHWEREN','Reinigung','schmale Spalten können Wartung und Reinigung erschweren.'),
@@ -366,7 +798,7 @@ class QualifiedAssertions(unittest.TestCase):
             ('Motor','VERWENDET','elektrische Energie','Ein Motor nutzt elektrische Energie zum Antreiben mechanischer Bauteile.'),
             ('Ofen','VERWENDET','Energie','Ein Ofen verwendet Energie, eine Schmelze enthält Elemente und ein Träger übernimmt eine Funktion in einer Konstruktion.'),
             ('Schmelze','ENTHAELT','Elemente','Ein Ofen verwendet Energie, eine Schmelze enthält Elemente und ein Träger übernimmt eine Funktion in einer Konstruktion.'),
-            ('Kupfer','INSTANZ_VON','Werkstoff','Eine Schraube ist ein Gegenstand, während Kupfer ein Werkstoff ist.'),
+            ('Kupfer','IST_ZUGEORDNET_ZU','Werkstoff','Eine Schraube ist ein Gegenstand, während Kupfer ein Werkstoff ist.'),
         ]
         d=dict(verdict='pass',audit_confidence=.95,issue_codes=[],reason='The complete claim is explicitly supported.')
         for s,r,o,quote in cases:
@@ -394,13 +826,13 @@ class QualifiedAssertions(unittest.TestCase):
         first=dict(candidate_id='c',verdict='pass',audit_confidence=.94,issue_codes=[],reason='Explicitly supported.')
         for second in (first,{**first,'verdict':'reject','issue_codes':['wrong_role']},
                        {**first,'audit_confidence':.95}):
-            with patch.object(ingest,'_ollama_chat_json',return_value={'decisions':[second]}) as request:
+            with patch.object(ingest,'_audit_chat_json',return_value={'decisions':[second]}) as request:
                 actual,trace=ingest._retry_literal_audit(e,first,endpoint='http://unused',model='test',timeout_seconds=1,threshold=.98)
                 request.assert_called_once()
                 self.assertEqual(trace['reason'],'complete_finite_clause')
                 accepted=ingest._audit_literal_acceptance(e,actual,threshold=.98)
                 self.assertEqual(accepted is not None,second['verdict']=='pass' and second['audit_confidence']>=.95)
-        with patch.object(ingest,'_ollama_chat_json') as request:
+        with patch.object(ingest,'_audit_chat_json') as request:
             ingest._retry_literal_audit(e,{**first,'verdict':'review','issue_codes':['lost_scope']},endpoint='http://unused',model='test',timeout_seconds=1,threshold=.98)
             request.assert_not_called()
 
@@ -412,7 +844,7 @@ class QualifiedAssertions(unittest.TestCase):
         self.assertEqual(ingest._audit_structure_retry_reason(e,objection,source_text=quote),'independent_member_scope_misread')
         structure=qualifiers.audit_source_structure(c)
         self.assertEqual([x['object_name'] for x in structure['member_claims']],['Wartung','Reinigung'])
-        with patch.object(ingest,'_ollama_chat_json',return_value={'decisions':[objection]}) as request:
+        with patch.object(ingest,'_audit_chat_json',return_value={'decisions':[objection]}) as request:
             result,trace=ingest._retry_audit_structure(e,objection,endpoint='http://unused',model='test',timeout_seconds=1,source_text=quote)
             request.assert_called_once()
             self.assertEqual(result['verdict'],'review')
@@ -609,7 +1041,7 @@ class QualifiedAssertions(unittest.TestCase):
                 second = {"candidate_id": "case", "verdict": verdict, "audit_confidence": .95,
                           "issue_codes": [] if verdict == "pass" else ["unresolved_scope"],
                           "reason": "The scope has been checked against the unchanged source."}
-                with patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [second]}) as model:
+                with patch.object(ingest, "_audit_chat_json", return_value={"decisions": [second]}) as model:
                     result, trace = ingest._retry_audit_structure(entry, first, endpoint="unused", model="test", timeout_seconds=1)
                 self.assertEqual(model.call_count, 1)
                 payload = json.loads(model.call_args.args[5].split("<candidates_json>\n", 1)[1].split("\n</candidates_json>", 1)[0])[0]
@@ -637,7 +1069,7 @@ class QualifiedAssertions(unittest.TestCase):
              patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
              patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
              patch.object(ingest, "_retry_literal_audit", side_effect=AssertionError("no chained retries")), \
-             patch.object(ingest, "_ollama_chat_json", side_effect=[{"decisions": firsts}, *[{"decisions": [d]} for d in seconds]]) as model:
+             patch.object(ingest, "_audit_chat_json", side_effect=[{"decisions": firsts}, *[{"decisions": [d]} for d in seconds]]) as model:
             result = ingest.audit_review("scope", base_url="http://unused", model="test", timeout_seconds=1, threshold=.98)
         self.assertEqual(model.call_count, 3)
         self.assertEqual(result["audit"]["structure_recheck_count"], 2)
@@ -656,7 +1088,7 @@ class QualifiedAssertions(unittest.TestCase):
                  "quality_audit": {"confidence": 1.0, "verdict": "pass"}}
         before = copy.deepcopy(entry)
         payload = ingest._audit_model_entry(entry)
-        self.assertEqual(set(payload), {"candidate_id", "claim", "evidence_quote", "source_context"})
+        self.assertEqual(set(payload), {"candidate_id", "claim", "evidence_quote", "source_context", "candidate_reading"})
         self.assertEqual(set(payload["claim"]), {"subject_name", "relation", "object_name", "stance", "qualifiers", "relation_semantics"})
         self.assertEqual(payload["evidence_quote"], entry["evidence_quote"])
         self.assertEqual(payload["source_context"], entry["source_context"])
@@ -680,7 +1112,7 @@ class QualifiedAssertions(unittest.TestCase):
                  patch.object(ingest, "_verified_original_review_source", return_value=quote), \
                  patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
                  patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
-                 patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [first]}) as model:
+                 patch.object(ingest, "_audit_chat_json", return_value={"decisions": [first]}) as model:
                 result = ingest.audit_review("projection", base_url="http://unused", model="test", timeout_seconds=1, threshold=.98)
             self.assertEqual(model.call_count, 1)
             sent = json.loads(model.call_args.args[5].split("<candidates_json>\n", 1)[1].split("\n</candidates_json>", 1)[0])[0]
@@ -699,7 +1131,7 @@ class QualifiedAssertions(unittest.TestCase):
                   evidence_quote="Sand besteht überwiegend aus Quarz.")
         entry = {"candidate_id": "sand", "claim": c, "evidence_quote": c["evidence_quote"]}
         first = {"candidate_id": "sand", "verdict": "pass", "audit_confidence": .95, "issue_codes": [], "reason": "The proportion is explicitly supported."}
-        with patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [first]}) as model:
+        with patch.object(ingest, "_audit_chat_json", return_value={"decisions": [first]}) as model:
             result, trace = ingest._retry_literal_audit(entry, first, endpoint="unused", model="test", timeout_seconds=1, threshold=.98)
         self.assertEqual(model.call_count, 1)
         payload = json.loads(model.call_args.args[5].split("<candidates_json>\n", 1)[1].split("\n</candidates_json>", 1)[0])[0]
@@ -734,7 +1166,7 @@ class QualifiedAssertions(unittest.TestCase):
                      patch.object(ingest, "_verified_original_review_source", return_value=c["evidence_quote"]), \
                      patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
                      patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
-                     patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [raw]}) as model:
+                     patch.object(ingest, "_audit_chat_json", return_value={"decisions": [raw]}) as model:
                     result = ingest.audit_review("contract", base_url="http://unused", model="test", timeout_seconds=1, threshold=.98)
                 self.assertEqual(model.call_count, 1)
                 self.assertEqual(result["audit"]["passed_count"], 0)
@@ -780,7 +1212,7 @@ class QualifiedAssertions(unittest.TestCase):
         for verdict in ("pass", "review", "reject"):
             second = {"candidate_id": "uptake", "verdict": verdict, "audit_confidence": .95,
                       "issue_codes": [] if verdict == "pass" else ["unresolved_reference"], "reason": "The complete source has been independently checked."}
-            with patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [second]}) as model:
+            with patch.object(ingest, "_audit_chat_json", return_value={"decisions": [second]}) as model:
                 result, trace = ingest._retry_audit_structure(entry, first, endpoint="unused", model="test", timeout_seconds=1)
             self.assertEqual(model.call_count, 1)
             self.assertEqual(result, second)
@@ -859,7 +1291,7 @@ class QualifiedAssertions(unittest.TestCase):
                  patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
                  patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
                  patch.object(ingest, "_retry_literal_audit", side_effect=AssertionError("no chained retries")), \
-                 patch.object(ingest, "_ollama_chat_json", side_effect=[{"decisions": [first]}, {"decisions": [second]}]) as model:
+                 patch.object(ingest, "_audit_chat_json", side_effect=[{"decisions": [first]}, {"decisions": [second]}]) as model:
                 result = ingest.audit_review("uptake", base_url="http://unused", model="test", timeout_seconds=1, threshold=.98)
             self.assertEqual(model.call_count, 2)
             self.assertEqual(result["audit"]["structure_recheck_count"], 1)
@@ -1155,7 +1587,7 @@ class QualifiedAssertions(unittest.TestCase):
              patch.object(ingest, "_verified_original_review_source", return_value=source + " " + quote), \
              patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
              patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
-             patch.object(ingest, "_ollama_chat_json") as model:
+             patch.object(ingest, "_audit_chat_json") as model:
             result = ingest.audit_review("fishing", base_url="http://unused", model="test", timeout_seconds=1, threshold=.98)
         model.assert_not_called()
         self.assertEqual(result["audit"]["deterministic_flagged_count"], 5)
@@ -1358,7 +1790,7 @@ class QualifiedAssertions(unittest.TestCase):
                  patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
                  patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
                  patch.object(ingest, "_retry_literal_audit", side_effect=AssertionError("no retry needed for complete proof")), \
-                 patch.object(ingest, "_ollama_chat_json", return_value={"decisions": decisions}) as mocked:
+                 patch.object(ingest, "_audit_chat_json", return_value={"decisions": decisions}) as mocked:
                 result = ingest.audit_review("clauses", base_url="http://unused", model="test", timeout_seconds=1, threshold=.98)
             self.assertEqual(mocked.call_count, 1)
             self.assertEqual(result["audit"]["literal_acceptance_count"], len(good))
@@ -2096,14 +2528,14 @@ class QualifiedAssertions(unittest.TestCase):
         for c in samples:
             entry = {"candidate_id": "test", "claim": c, "evidence_quote": c["evidence_quote"]}
             second = {**initial, "audit_confidence": 0.95}
-            with patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [second]}) as mocked:
+            with patch.object(ingest, "_audit_chat_json", return_value={"decisions": [second]}) as mocked:
                 decision, metadata = ingest._retry_literal_audit(entry, initial, endpoint="unused", model="test", timeout_seconds=1, threshold=0.98)
             self.assertEqual(mocked.call_count, 1)
             self.assertIsNotNone(metadata)
             self.assertLess(decision["audit_confidence"], 0.98)
             for veto in ({"verdict": "reject"}, {"verdict": "review"}, {"issue_codes": ["wrong_role"]}, {"audit_confidence": 0.94}):
                 first = {**initial, **veto}
-                with patch.object(ingest, "_ollama_chat_json") as mocked:
+                with patch.object(ingest, "_audit_chat_json") as mocked:
                     decision, metadata = ingest._retry_literal_audit(entry, first, endpoint="unused", model="test", timeout_seconds=1, threshold=0.98)
                 self.assertEqual(decision, first)
                 self.assertIsNone(metadata)
@@ -2112,7 +2544,7 @@ class QualifiedAssertions(unittest.TestCase):
         for altered in ({**samples[0], "object_name": "rund 12 Watt"},
                         {**samples[0], "subject_name": "Spannung"},
                         {**samples[2], "qualifiers": {"degree": "weak"}}):
-            with patch.object(ingest, "_ollama_chat_json") as mocked:
+            with patch.object(ingest, "_audit_chat_json") as mocked:
                 _, metadata = ingest._retry_literal_audit({"candidate_id": "test", "claim": altered, "evidence_quote": altered["evidence_quote"]},
                     initial, endpoint="unused", model="test", timeout_seconds=1, threshold=0.98)
             self.assertIsNone(metadata)
@@ -2230,7 +2662,7 @@ class QualifiedAssertions(unittest.TestCase):
              patch.object(ingest, "_save_state"), \
              patch.object(ingest, "_verified_original_review_source", return_value=role["evidence_quote"] + " " + mass["evidence_quote"]), \
              patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
-             patch.object(ingest, "_ollama_chat_json", return_value={"decisions": [decision]}) as mocked:
+             patch.object(ingest, "_audit_chat_json", return_value={"decisions": [decision]}) as mocked:
             result = ingest.audit_review("audit-test", base_url="http://unused", model="test", timeout_seconds=1, threshold=0.98)
         self.assertEqual(mocked.call_count, 1)
         self.assertEqual(result["audit"]["passed_count"], 1)
@@ -2316,7 +2748,7 @@ class QualifiedAssertions(unittest.TestCase):
                 self.assertNotIn("claim", data)
                 self.assertNotIn("source_context", data)
                 return {"decisions": [second]}
-            with patch.object(ingest, "_ollama_chat_json", side_effect=answer) as mocked:
+            with patch.object(ingest, "_audit_chat_json", side_effect=answer) as mocked:
                 decision, trace = ingest._retry_audit_structure(entry, first, endpoint="unused", model="fixture",
                     timeout_seconds=1, source_text=c["evidence_quote"])
             self.assertEqual(mocked.call_count, 1)
@@ -2350,7 +2782,7 @@ class QualifiedAssertions(unittest.TestCase):
         outcomes = [ingest.IngestionError("timeout"), OSError("connection failed"), {"decisions": []},
                     {"decisions": [{**first, "candidate_id": "wrong-id"}]}]
         for outcome in outcomes:
-            with patch.object(ingest, "_ollama_chat_json", **(
+            with patch.object(ingest, "_audit_chat_json", **(
                 {"side_effect": outcome} if isinstance(outcome, Exception) else {"return_value": outcome})) as mocked:
                 decision, trace = ingest._retry_audit_structure(entry, first, endpoint="unused", model="fixture", timeout_seconds=1)
             self.assertEqual(mocked.call_count, 1)
@@ -2373,7 +2805,7 @@ class QualifiedAssertions(unittest.TestCase):
              patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
              patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
              patch.object(ingest, "_retry_literal_audit", side_effect=AssertionError("no chained retries")), \
-             patch.object(ingest, "_ollama_chat_json", side_effect=responses) as mocked:
+             patch.object(ingest, "_audit_chat_json", side_effect=responses) as mocked:
             result = ingest.audit_review("structure", base_url="http://unused", model="fixture", timeout_seconds=1, threshold=.98)
             with self.assertRaises(ingest.IngestionError):
                 ingest.commit_review("structure", .85)
@@ -2407,7 +2839,7 @@ class QualifiedAssertions(unittest.TestCase):
                  patch.object(ingest, "_active_relation_names", return_value=set(ingest.relation_semantics.CATALOG)), \
                  patch.object(ingest, "_coverage_retry_sentences", return_value=[]), \
                  patch.object(ingest, "_retry_literal_audit", side_effect=AssertionError("no chained retries")), \
-                 patch.object(ingest, "_ollama_chat_json", side_effect=[{"decisions": [first]}, {"decisions": [second]}]) as mocked:
+                 patch.object(ingest, "_audit_chat_json", side_effect=[{"decisions": [first]}, {"decisions": [second]}]) as mocked:
                 result = ingest.audit_review("structure", base_url="http://unused", model="fixture", timeout_seconds=1, threshold=threshold)
             self.assertEqual(mocked.call_count, 2)
             self.assertEqual(result["audit"]["passed_count"], 0, change)

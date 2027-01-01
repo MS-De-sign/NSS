@@ -1,5 +1,7 @@
 # NSS 1.4.5 – Originaltreues Re-Review
 
+[English](release-1.4.5.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.5 reagiert auf einen erfolgreichen Re-Review eines neuen Computertexts.
 Der Lauf benötigte 9 Minuten und 13 Sekunden statt einer erneuten vollständigen
 Extraktion, nahm aber noch einzelne unvollständige oder kontextabhängige Tripel an.

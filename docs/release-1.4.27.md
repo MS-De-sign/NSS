@@ -1,5 +1,7 @@
 # NSS 1.4.27 – kontrollierte typübergreifende Begriffsauflösung
 
+[English](release-1.4.27.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.27 verhindert, dass generische KI-Claims unnötig neue `concept`-Nodes
 neben bereits vorhandenen, genauer typisierten Begriffen anlegen. Die Änderung
 betrifft ausschließlich die Identitätsauflösung und die kontrollierte

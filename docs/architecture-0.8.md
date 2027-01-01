@@ -1,5 +1,7 @@
 # NeuroFS 0.8: Konzeptauflösung und Datenhygiene
 
+[English](architecture-0.8.en.md) · [Dokumentation](README.md)
+
 Version 0.8 trennt drei Vorgänge, die nicht verwechselt werden dürfen:
 
 1. **Normalisierung** findet ungefährliche Schreibvarianten desselben Namens.

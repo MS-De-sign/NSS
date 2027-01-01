@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-09",
+  "recall": {
+    "node_id": 166,
+    "depth": 3,
+    "limit": 500,
+    "min_score": 0,
+    "result_count": 79,
+    "selected": [
+      {
+        "node_id": 24,
+        "type": "substance",
+        "name": "Wasser",
+        "edge_id": 1080,
+        "relation": "KANN_AUFNEHMEN",
+        "qualifiers": {},
+        "direction": "out",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 3,
+        "score": 0.220273,
+        "depth": 1,
+        "path_edge_ids": [
+          1080
+        ]
+      },
+      {
+        "node_id": 1387,
+        "type": "concept",
+        "name": "Cellulose",
+        "edge_id": 1069,
+        "relation": "ENTHAELT",
+        "qualifiers": {},
+        "direction": "out",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 3,
+        "score": 0.220273,
+        "depth": 1,
+        "path_edge_ids": [
+          1069
+        ]
+      },
+      {
+        "node_id": 1390,
+        "type": "concept",
+        "name": "Lignin",
+        "edge_id": 1073,
+        "relation": "ENTHAELT",
+        "qualifiers": {},
+        "direction": "out",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 3,
+        "score": 0.220273,
+        "depth": 1,
+        "path_edge_ids": [
+          1073
+        ]
+      },
+      {
+        "node_id": 1407,
+        "type": "concept",
+        "name": "Bestandteile des Holzes",
+        "edge_id": 1094,
+        "relation": "TEIL_VON",
+        "qualifiers": {},
+        "direction": "in",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 3,
+        "score": 0.220273,
+        "depth": 1,
+        "path_edge_ids": [
+          1094
+        ]
+      },
+      {
+        "node_id": 205,
+        "type": "physical_quantity",
+        "name": "Temperatur",
+        "edge_id": 1084,
+        "relation": "HAENGT_AB_VON",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        },
+        "direction": "out",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 1,
+        "score": 0.0412421,
+        "depth": 2,
+        "path_edge_ids": [
+          1082,
+          1084
+        ]
+      },
+      {
+        "node_id": 1406,
+        "type": "concept",
+        "name": "Holzabbauende Pilze",
+        "edge_id": 1093,
+        "relation": "KANN_ZERLEGEN",
+        "qualifiers": {},
+        "direction": "in",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 1,
+        "score": 0.0412421,
+        "depth": 2,
+        "path_edge_ids": [
+          1094,
+          1093
+        ]
+      },
+      {
+        "node_id": 1346,
+        "type": "concept",
+        "name": "Pilze",
+        "edge_id": 1095,
+        "relation": "IST_ZUGEORDNET_ZU",
+        "qualifiers": {},
+        "direction": "out",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 2,
+        "score": 0.00772183,
+        "depth": 3,
+        "path_edge_ids": [
+          1094,
+          1093,
+          1095
+        ]
+      }
+    ]
+  },
+  "pilze": {
+    "node_id": 1346,
+    "selected": [
+      {
+        "node_id": 1406,
+        "type": "concept",
+        "name": "Holzabbauende Pilze",
+        "edge_id": 1095,
+        "relation": "IST_ZUGEORDNET_ZU",
+        "qualifiers": {},
+        "direction": "in",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 1,
+        "score": 0.220273,
+        "depth": 1,
+        "path_edge_ids": [
+          1095
+        ]
+      },
+      {
+        "node_id": 1411,
+        "type": "concept",
+        "name": "Holzzerstörende Pilze",
+        "edge_id": 1102,
+        "relation": "IST_ZUGEORDNET_ZU",
+        "qualifiers": {},
+        "direction": "in",
+        "weight": 0.361022,
+        "confidence": 0.610136,
+        "access_count": 1,
+        "score": 0.220273,
+        "depth": 1,
+        "path_edge_ids": [
+          1102
+        ]
+      }
+    ]
+  },
+  "water_release_edge_id": 1081,
+  "water_release_verified": {
+    "edge_id": 1081,
+    "evidence": [
+      {
+        "evidence_id": 1101,
+        "edge_id": 1081,
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "information_item_id": 40,
+        "external_ref": "curated-wood-20261209-v1",
+        "content_hash": "sha256:f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+        "source_id": 18,
+        "source_kind": "file",
+        "source_locator": "tests/data/holz-lerntext-de.txt",
+        "source_name": "Holz – Codex-Lehrtext, kuratiertes Grundwissen",
+        "independence_key": "nss-codex-authored-learning-texts",
+        "source_reliability": 0.6
+      }
+    ]
+  },
+  "idempotence": {
+    "source_created": false,
+    "item_created": false,
+    "new_nodes": 0,
+    "new_edges": 0,
+    "new_evidence": 0,
+    "strengthened": 0,
+    "weakened": 0,
+    "unchanged": 37
+  }
+}

@@ -1,4 +1,5 @@
 #include "neurofs/database.hpp"
+#include "cli_language.hpp"
 
 #include <sqlite3.h>
 
@@ -60,10 +61,12 @@ std::string manifest_text(sqlite3_stmt* statement, int column) {
     return value ? reinterpret_cast<const char*>(value) : std::string{};
 }
 
-void usage(std::ostream& output) {
+void usage(std::ostream& output, const CliLanguage& text) {
     output << R"(NSS - Neural Storage System 1.4.29
 
-Usage:
+)" << text("Language for all commands: --language german|english",
+           "Sprache für alle Befehle: --language german|english")
+           << "\n\n" << text("Usage:", "Aufruf:") << R"(
   nss [--db PATH] [--json] node create <type> <name>
   nss [--db PATH] [--json] node get-or-create <type> <name>
   nss [--db PATH] [--json] node find <type> <name>
@@ -101,11 +104,11 @@ Usage:
   nss [--db PATH] database restore <path> [--commit]
   nss [--db PATH] database optimize [--vacuum]
 
-Defaults:
+)" << text("Defaults:", "Standardwerte:") << R"(
   PATH         nss.db
   --weight     1.0
   --confidence 1.0
-  recall:      depth=1, limit=unlimited, min-score=0.0
+  recall:      depth=1, limit=)" << text("unlimited", "unbegrenzt") << R"(, min-score=0.0
   activate:    depth=2, limit=20, min-score=0.05, budget=256
 )";
 }
@@ -670,6 +673,7 @@ int wmain(int argc, wchar_t* argv[]) {
 int main(int argc, char* argv[]) {
 #endif
     bool json_output = false;
+    CliLanguage text;
     try {
 #ifdef _WIN32
         // Node names and relations are stored and emitted as UTF-8. Make a
@@ -679,6 +683,12 @@ int main(int argc, char* argv[]) {
         SetConsoleOutputCP(CP_UTF8);
 #endif
         auto args = arguments(argc, argv);
+        // Keep errors machine-readable even if the display option itself is invalid.
+        for (const auto& arg : args) {
+            if (arg == "--json") json_output = true;
+        }
+        text.parse(args);
+        json_output = false;
         std::string database_path = "nss.db";
         while (!args.empty()) {
             if (args[0] == "--json") {
@@ -695,7 +705,7 @@ int main(int argc, char* argv[]) {
             }
         }
         if (args.empty() || args[0] == "--help" || args[0] == "-h") {
-            usage(std::cout);
+            usage(std::cout, text);
             return args.empty() ? EXIT_FAILURE : EXIT_SUCCESS;
         }
 
@@ -715,9 +725,9 @@ int main(int argc, char* argv[]) {
             } else {
                 for (const auto& relation : relations) {
                     std::cout << relation.name << '\t' << relation.family << '\t'
-                              << "base=" << relation.base_relation << '\t'
-                              << "modality=" << relation.modality << '\t'
-                              << "polarity=" << relation.polarity << '\t'
+                              << text("base=", "Basis=") << relation.base_relation << '\t'
+                              << text("modality=", "Modalität=") << relation.modality << '\t'
+                              << text("polarity=", "Polarität=") << relation.polarity << '\t'
                               << relation.directionality << '\n';
                 }
             }
@@ -733,14 +743,14 @@ int main(int argc, char* argv[]) {
                 print_relation_json(*relation);
                 std::cout << '\n';
             } else {
-                std::cout << relation->name << " family=" << relation->family
-                          << " base=" << relation->base_relation
-                          << " modality=" << relation->modality
-                          << " polarity=" << relation->polarity
-                          << " direction=" << relation->directionality
-                          << " inverse=" << relation->inverse_relation
-                          << " transitive=" << (relation->transitive ? "yes" : "no")
-                          << " description=" << relation->description
+                std::cout << relation->name << text(" family=", " Familie=") << relation->family
+                          << text(" base=", " Basis=") << relation->base_relation
+                          << text(" modality=", " Modalität=") << relation->modality
+                          << text(" polarity=", " Polarität=") << relation->polarity
+                          << text(" direction=", " Richtung=") << relation->directionality
+                          << text(" inverse=", " Umkehrrelation=") << relation->inverse_relation
+                          << text(" transitive=", " transitiv=") << (relation->transitive ? text("yes", "ja") : text("no", "nein"))
+                          << text(" description=", " Beschreibung=") << text.description(relation->name, relation->description)
                           << '\n';
             }
             return EXIT_SUCCESS;
@@ -795,8 +805,8 @@ int main(int argc, char* argv[]) {
                 print_relation_json(relation);
                 std::cout << "}\n";
             } else {
-                std::cout << "added relation " << relation.name << " family="
-                          << relation.family << " base=" << relation.base_relation << '\n';
+                std::cout << text("added relation ", "Relation angelegt ") << relation.name << text(" family=", " Familie=")
+                          << relation.family << text(" base=", " Basis=") << relation.base_relation << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -806,7 +816,7 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_node_json(node);
             } else {
-                std::cout << "created node " << node.id << " [" << node.type << "] "
+                std::cout << text("created node ", "Knoten angelegt ") << node.id << " [" << node.type << "] "
                           << node.name << '\n';
             }
             return EXIT_SUCCESS;
@@ -817,7 +827,7 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_node_json(node);
             } else {
-                std::cout << "node " << node.id << " [" << node.type << "] " << node.name
+                std::cout << text("node ", "Knoten ") << node.id << " [" << node.type << "] " << node.name
                           << '\n';
             }
             return EXIT_SUCCESS;
@@ -831,7 +841,7 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_node_json(*node);
             } else {
-                std::cout << "node " << node->id << " [" << node->type << "] " << node->name
+                std::cout << text("node ", "Knoten ") << node->id << " [" << node->type << "] " << node->name
                           << '\n';
             }
             return EXIT_SUCCESS;
@@ -857,14 +867,14 @@ int main(int argc, char* argv[]) {
                 }
                 std::cout << "]\n";
             } else if (resolutions.empty()) {
-                std::cout << "no matching node\n";
+                std::cout << text("no matching node\n", "Kein passender Knoten\n");
             } else {
                 for (const auto& resolution : resolutions) {
-                    std::cout << "node " << resolution.node.id << " ["
+                    std::cout << text("node ", "Knoten ") << resolution.node.id << " ["
                               << resolution.node.type << "] " << resolution.node.name
-                              << " via=" << resolution.match_kind;
+                              << text(" via=", " über=") << text.detail(resolution.match_kind);
                     if (!resolution.alias_kind.empty()) {
-                        std::cout << " alias_kind=" << resolution.alias_kind;
+                        std::cout << text(" alias_kind=", " Aliasart=") << resolution.alias_kind;
                     }
                     std::cout << '\n';
                 }
@@ -887,8 +897,8 @@ int main(int argc, char* argv[]) {
                 print_alias_json(alias);
                 std::cout << '\n';
             } else {
-                std::cout << "alias " << alias.id << " node=" << alias.node_id
-                          << " kind=" << alias.kind << " name=" << alias.alias << '\n';
+                std::cout << text("alias ", "Alias ") << alias.id << text(" node=", " Knoten=") << alias.node_id
+                          << text(" kind=", " Art=") << alias.kind << text(" name=", " Name=") << alias.alias << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -928,7 +938,7 @@ int main(int argc, char* argv[]) {
                 }
                 std::cout << "]\n";
             } else if (groups.empty()) {
-                std::cout << "no cross-type duplicate names\n";
+                std::cout << text("no cross-type duplicate names\n", "Keine typübergreifenden Namensdubletten\n");
             } else {
                 for (const auto& group : groups) {
                     std::cout << group.resolution_key;
@@ -970,16 +980,16 @@ int main(int argc, char* argv[]) {
                 print_merge_json(plan);
                 std::cout << '\n';
             } else {
-                std::cout << (plan.committed ? "merged" : "merge preview")
-                          << " source=" << plan.source.id << " target=" << plan.target.id
-                          << " edges=" << plan.incident_edges
-                          << " duplicates=" << plan.duplicate_edges
-                          << " cross_type=" << (plan.cross_type ? "yes" : "no")
-                          << " cross_type_allowed="
-                          << (plan.cross_type_allowed ? "yes" : "no")
-                          << " can_commit=" << (plan.can_commit ? "yes" : "no");
+                std::cout << (plan.committed ? text("merged", "Zusammengeführt") : text("merge preview", "Vorschau der Zusammenführung"))
+                          << text(" source=", " Quelle=") << plan.source.id << text(" target=", " Ziel=") << plan.target.id
+                          << text(" edges=", " Kanten=") << plan.incident_edges
+                          << text(" duplicates=", " Dubletten=") << plan.duplicate_edges
+                          << text(" cross_type=", " typübergreifend=") << (plan.cross_type ? text("yes", "ja") : text("no", "nein"))
+                          << text(" cross_type_allowed=", " Typwechsel_erlaubt=")
+                          << (plan.cross_type_allowed ? text("yes", "ja") : text("no", "nein"))
+                          << text(" can_commit=", " Übernahme_möglich=") << (plan.can_commit ? text("yes", "ja") : text("no", "nein"));
                 if (!plan.reason.empty()) {
-                    std::cout << " reason=" << plan.reason;
+                    std::cout << text(" reason=", " Grund=") << text.detail(plan.reason);
                 }
                 std::cout << '\n';
             }
@@ -1019,12 +1029,12 @@ int main(int argc, char* argv[]) {
                 print_repair_json(plan);
                 std::cout << '\n';
             } else {
-                std::cout << (plan.committed ? "repaired" : "repair preview")
-                          << " node=" << plan.node.id << " " << plan.node.name << " -> "
-                          << plan.proposed_name << " action=" << plan.action
-                          << " can_commit=" << (plan.can_commit ? "yes" : "no");
+                std::cout << (plan.committed ? text("repaired", "Repariert") : text("repair preview", "Reparaturvorschau"))
+                          << text(" node=", " Knoten=") << plan.node.id << " " << plan.node.name << " -> "
+                          << plan.proposed_name << text(" action=", " Aktion=") << plan.action
+                          << text(" can_commit=", " Übernahme_möglich=") << (plan.can_commit ? text("yes", "ja") : text("no", "nein"));
                 if (!plan.reason.empty()) {
-                    std::cout << " reason=" << plan.reason;
+                    std::cout << text(" reason=", " Grund=") << text.detail(plan.reason);
                 }
                 std::cout << '\n';
             }
@@ -1062,9 +1072,9 @@ int main(int argc, char* argv[]) {
                           << ",\"weight\":" << edge.weight
                           << ",\"confidence\":" << edge.confidence << "}\n";
             } else {
-                std::cout << "created edge " << edge.id << ": " << edge.source_node_id << " -["
-                          << edge.relation << "]-> " << edge.target_node_id << " weight="
-                          << edge.weight << " confidence=" << edge.confidence << '\n';
+                std::cout << text("created edge ", "Kante angelegt ") << edge.id << ": " << edge.source_node_id << " -["
+                          << edge.relation << "]-> " << edge.target_node_id << text(" weight=", " Gewicht=")
+                          << edge.weight << text(" confidence=", " Konfidenz=") << edge.confidence << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -1093,9 +1103,9 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_source_json(source);
             } else {
-                std::cout << "source " << source.id << ' ' << source.kind << ' '
-                          << source.locator << " reliability=" << source.reliability
-                          << " independence_key=" << source.independence_key << '\n';
+                std::cout << text("source ", "Quelle ") << source.id << ' ' << source.kind << ' '
+                          << source.locator << text(" reliability=", " Zuverlässigkeit=") << source.reliability
+                          << text(" independence_key=", " Ursprungsschlüssel=") << source.independence_key << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -1107,7 +1117,7 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_source_json(source);
             } else {
-                std::cout << "source " << source.id << " reliability=" << source.reliability
+                std::cout << text("source ", "Quelle ") << source.id << text(" reliability=", " Zuverlässigkeit=") << source.reliability
                           << '\n';
             }
             return EXIT_SUCCESS;
@@ -1120,8 +1130,8 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_item_json(item);
             } else {
-                std::cout << "item " << item.id << " source=" << item.source_id
-                          << " ref=" << item.external_ref << " hash=" << item.content_hash
+                std::cout << text("item ", "Eintrag ") << item.id << text(" source=", " Quelle=") << item.source_id
+                          << text(" ref=", " Referenz=") << item.external_ref << text(" hash=", " Hash=") << item.content_hash
                           << '\n';
             }
             return EXIT_SUCCESS;
@@ -1155,13 +1165,13 @@ int main(int argc, char* argv[]) {
                           << ",\"independence_groups\":"
                           << observation.summary.independence_groups << "}\n";
             } else {
-                std::cout << "evidence " << observation.evidence.id
-                          << " edge=" << observation.edge.id
-                          << " stance=" << stance_name(observation.evidence.stance)
-                          << " weight=" << observation.edge.weight
-                          << " confidence=" << observation.edge.confidence
-                          << " support=" << observation.summary.support_count
-                          << " contradict=" << observation.summary.contradiction_count << '\n';
+                std::cout << text("evidence ", "Belege ") << observation.evidence.id
+                          << text(" edge=", " Kante=") << observation.edge.id
+                          << text(" stance=", " Belegwirkung=") << stance_name(observation.evidence.stance)
+                          << text(" weight=", " Gewicht=") << observation.edge.weight
+                          << text(" confidence=", " Konfidenz=") << observation.edge.confidence
+                          << text(" support=", " Bestätigungen=") << observation.summary.support_count
+                          << text(" contradict=", " Widersprüche=") << observation.summary.contradiction_count << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -1186,9 +1196,9 @@ int main(int argc, char* argv[]) {
                 std::cout << "]\n";
             } else {
                 for (const auto& item : evidence) {
-                    std::cout << item.id << '\t' << "item=" << item.information_item_id
-                              << '\t' << "stance=" << stance_name(item.stance)
-                              << '\t' << "confidence=" << item.extraction_confidence << '\n';
+                    std::cout << item.id << '\t' << text("item=", "Eintrag=") << item.information_item_id
+                              << '\t' << text("stance=", "Belegwirkung=") << stance_name(item.stance)
+                              << '\t' << text("confidence=", "Konfidenz=") << item.extraction_confidence << '\n';
                 }
             }
             return EXIT_SUCCESS;
@@ -1227,10 +1237,10 @@ int main(int argc, char* argv[]) {
             } else {
                 for (const auto& detail : details) {
                     std::cout << detail.evidence.id << '\t'
-                              << "stance=" << stance_name(detail.evidence.stance) << '\t'
-                              << "confidence=" << detail.evidence.extraction_confidence << '\t'
-                              << "source=" << detail.source.kind << ':' << detail.source.locator
-                              << '\t' << "ref=" << detail.item.external_ref << '\n';
+                              << text("stance=", "Belegwirkung=") << stance_name(detail.evidence.stance) << '\t'
+                              << text("confidence=", "Konfidenz=") << detail.evidence.extraction_confidence << '\t'
+                              << text("source=", "Quelle=") << detail.source.kind << ':' << detail.source.locator
+                              << '\t' << text("ref=", "Referenz=") << detail.item.external_ref << '\n';
                 }
             }
             return EXIT_SUCCESS;
@@ -1247,21 +1257,21 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_learn_report_json(report);
             } else {
-                std::cout << (report.committed ? "learn batch committed" : "learn batch preview")
-                          << ": claims=" << report.claims.size()
-                          << " new_nodes=" << report.new_nodes
-                          << " new_edges=" << report.new_edges
-                          << " new_evidence=" << report.new_evidence
-                          << " strengthened=" << report.strengthened
-                          << " weakened=" << report.weakened
-                          << " unchanged=" << report.unchanged << '\n';
+                std::cout << (report.committed ? text("learn batch committed", "Lernplan gespeichert") : text("learn batch preview", "Lernplan-Vorschau"))
+                          << text(": claims=", ": Aussagen=") << report.claims.size()
+                          << text(" new_nodes=", " neue_Knoten=") << report.new_nodes
+                          << text(" new_edges=", " neue_Kanten=") << report.new_edges
+                          << text(" new_evidence=", " neue_Belege=") << report.new_evidence
+                          << text(" strengthened=", " verstärkt=") << report.strengthened
+                          << text(" weakened=", " abgeschwächt=") << report.weakened
+                          << text(" unchanged=", " unverändert=") << report.unchanged << '\n';
                 if (!report.committed) {
-                    std::cout << "no changes written; repeat with --commit to learn\n";
+                    std::cout << text("no changes written; repeat with --commit to learn\n", "Nichts gespeichert. Zum Lernen mit --commit wiederholen.\n");
                 }
                 for (const auto& result : report.claims) {
                     std::cout << result.subject.name << ' ' << result.observation.edge.relation
-                              << ' ' << result.object.name << " qualifiers=" << result.observation.edge.qualifiers << " -> " << result.change
-                              << " confidence=" << result.observation.edge.confidence << '\n';
+                              << ' ' << result.object.name << text(" qualifiers=", " Einschränkungen=") << result.observation.edge.qualifiers << " -> " << text.detail(result.change)
+                              << text(" confidence=", " Konfidenz=") << result.observation.edge.confidence << '\n';
                 }
             }
             return EXIT_SUCCESS;
@@ -1322,16 +1332,16 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_learn_rollback_json(report);
             } else {
-                std::cout << (report.committed ? "learning rollback committed"
-                                               : "learning rollback preview")
-                          << ": evidence=" << report.evidence_removed
-                          << " edges_removed=" << report.edges_removed
-                          << " edges_recomputed=" << report.edges_recomputed
-                          << " nodes_removed=" << report.nodes_removed
-                          << " source_removed=" << (report.source_removed ? "yes" : "no")
+                std::cout << (report.committed ? text("learning rollback committed", "Lernvorgang zurückgenommen")
+                                               : text("learning rollback preview", "Vorschau der Rücknahme"))
+                          << text(": evidence=", ": Belege=") << report.evidence_removed
+                          << text(" edges_removed=", " entfernte_Kanten=") << report.edges_removed
+                          << text(" edges_recomputed=", " neu_berechnete_Kanten=") << report.edges_recomputed
+                          << text(" nodes_removed=", " entfernte_Knoten=") << report.nodes_removed
+                          << text(" source_removed=", " Quelle_entfernt=") << (report.source_removed ? text("yes", "ja") : text("no", "nein"))
                           << '\n';
                 if (!report.committed) {
-                    std::cout << "no changes written; repeat with --commit to roll back\n";
+                    std::cout << text("no changes written; repeat with --commit to roll back\n", "Nichts geändert. Zur Rücknahme mit --commit wiederholen.\n");
                 }
             }
             return EXIT_SUCCESS;
@@ -1417,11 +1427,11 @@ int main(int argc, char* argv[]) {
                     const bool outgoing = result.edge.target_node_id == result.node.id;
                     std::cout << result.node.id << '\t' << result.node.type << '\t'
                               << result.node.name << '\t' << (outgoing ? "->" : "<-")
-                              << result.edge.relation << '\t' << "weight=" << result.edge.weight
-                              << '\t' << "confidence=" << result.edge.confidence << '\t'
-                              << "access_count=" << result.edge.access_count << '\t'
-                              << "score=" << result.association_score << '\t'
-                              << "depth=" << result.depth << " qualifiers=" << result.edge.qualifiers << '\n';
+                              << result.edge.relation << '\t' << text("weight=", "Gewicht=") << result.edge.weight
+                              << '\t' << text("confidence=", "Konfidenz=") << result.edge.confidence << '\t'
+                              << text("access_count=", "Zugriffe=") << result.edge.access_count << '\t'
+                              << text("score=", "Wert=") << result.association_score << '\t'
+                              << text("depth=", "Tiefe=") << result.depth << text(" qualifiers=", " Einschränkungen=") << result.edge.qualifiers << '\n';
                 }
             }
             return EXIT_SUCCESS;
@@ -1549,21 +1559,21 @@ int main(int argc, char* argv[]) {
                 }
                 std::cout << "]}\n";
             } else {
-                std::cout << "activation root=" << report.root_node_id
-                          << " evaluated=" << report.evaluated_edges << '/'
+                std::cout << text("activation root=", "Aktivierung Startknoten=") << report.root_node_id
+                          << text(" evaluated=", " geprüft=") << report.evaluated_edges << '/'
                           << report.activation_budget
-                          << " budget_exhausted="
-                          << (report.budget_exhausted ? "yes" : "no") << '\n';
+                          << text(" budget_exhausted=", " Budget_ausgeschöpft=")
+                          << (report.budget_exhausted ? text("yes", "ja") : text("no", "nein")) << '\n';
                 for (const auto& result : report.results) {
                     const auto& terminal = result.path.back();
                     std::cout << result.node.id << '\t' << result.node.type << '\t'
                               << result.node.name << '\t'
                               << (terminal.outgoing ? "->" : "<-")
                               << terminal.edge.relation << '\t'
-                              << "family=" << terminal.relation_family << '\t'
-                              << "modality=" << terminal.modality << '\t'
-                              << "score=" << result.activation_score << '\t'
-                              << "depth=" << result.depth << " qualifiers=" << terminal.edge.qualifiers << '\n';
+                              << text("family=", "Familie=") << terminal.relation_family << '\t'
+                              << text("modality=", "Modalität=") << terminal.modality << '\t'
+                              << text("score=", "Wert=") << result.activation_score << '\t'
+                              << text("depth=", "Tiefe=") << result.depth << text(" qualifiers=", " Einschränkungen=") << terminal.edge.qualifiers << '\n';
                 }
             }
             return EXIT_SUCCESS;
@@ -1574,14 +1584,14 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_stats_json(stats);
             } else {
-                std::cout << "schema=" << stats.schema_version
-                          << " nodes=" << stats.node_count << " edges=" << stats.edge_count
-                          << " sources=" << stats.source_count
-                          << " items=" << stats.information_item_count
-                          << " evidence=" << stats.evidence_count << '\n'
-                          << "database_bytes=" << stats.file_bytes
-                          << " wal_bytes=" << stats.wal_bytes
-                          << " reclaimable_bytes=" << stats.reclaimable_bytes << '\n';
+                std::cout << text("schema=", "Schema=") << stats.schema_version
+                          << text(" nodes=", " Knoten=") << stats.node_count << text(" edges=", " Kanten=") << stats.edge_count
+                          << text(" sources=", " Quellen=") << stats.source_count
+                          << text(" items=", " Einträge=") << stats.information_item_count
+                          << text(" evidence=", " Belege=") << stats.evidence_count << '\n'
+                          << text("database_bytes=", "Datenbank_Bytes=") << stats.file_bytes
+                          << text(" wal_bytes=", " WAL_Bytes=") << stats.wal_bytes
+                          << text(" reclaimable_bytes=", " freigebbare_Bytes=") << stats.reclaimable_bytes << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -1592,8 +1602,8 @@ int main(int argc, char* argv[]) {
                           << ",\"supported_schema_version\":"
                           << neurofs::kCurrentSchemaVersion << "}\n";
             } else {
-                std::cout << "schema_version=" << database.schema_version()
-                          << " supported_schema_version="
+                std::cout << text("schema_version=", "Schemaversion=") << database.schema_version()
+                          << text(" supported_schema_version=", " unterstützte_Schemaversion=")
                           << neurofs::kCurrentSchemaVersion << '\n';
             }
             return EXIT_SUCCESS;
@@ -1609,13 +1619,13 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_check_json(report);
             } else {
-                std::cout << "database check " << (report.ok ? "passed" : "failed")
-                          << ": mode=" << (report.full ? "full" : "quick")
-                          << " schema=" << report.schema_version
-                          << " foreign_key_violations="
+                std::cout << text("database check ", "Datenbankprüfung ") << (report.ok ? text("passed", "bestanden") : text("failed", "fehlgeschlagen"))
+                          << text(": mode=", ": Modus=") << (report.full ? text("full", "vollständig") : text("quick", "schnell"))
+                          << text(" schema=", " Schema=") << report.schema_version
+                          << text(" foreign_key_violations=", " Fremdschlüsselverletzungen=")
                           << report.foreign_key_violations << '\n';
                 for (const auto& message : report.messages) {
-                    std::cout << "- " << message << '\n';
+                    std::cout << "- " << text.detail(message) << '\n';
                 }
             }
             return report.ok ? EXIT_SUCCESS : EXIT_FAILURE;
@@ -1626,9 +1636,9 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_backup_json(report);
             } else {
-                std::cout << "database backup created: " << report.path
-                          << " schema=" << report.schema_version
-                          << " bytes=" << report.file_bytes << '\n';
+                std::cout << text("database backup created: ", "Sicherung erstellt: ") << report.path
+                          << text(" schema=", " Schema=") << report.schema_version
+                          << text(" bytes=", " Bytes=") << report.file_bytes << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -1643,16 +1653,16 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_restore_json(report);
             } else if (report.committed) {
-                std::cout << "database restored from " << report.source_path
-                          << " schema=" << report.target_schema_version << '\n'
-                          << "safety backup retained at " << report.safety_backup_path << '\n';
+                std::cout << text("database restored from ", "Datenbank wiederhergestellt aus ") << report.source_path
+                          << text(" schema=", " Schema=") << report.target_schema_version << '\n'
+                          << text("safety backup retained at ", "Sicherheitskopie unter ") << report.safety_backup_path << '\n';
             } else {
-                std::cout << "restore preview: source=" << report.source_path
-                          << " source_schema=" << report.source_schema_version
-                          << " can_commit=" << (report.can_commit ? "yes" : "no") << '\n'
-                          << report.reason << '\n';
+                std::cout << text("restore preview: source=", "Wiederherstellungsvorschau: Quelle=") << report.source_path
+                          << text(" source_schema=", " Quellschema=") << report.source_schema_version
+                          << text(" can_commit=", " Übernahme_möglich=") << (report.can_commit ? text("yes", "ja") : text("no", "nein")) << '\n'
+                          << text.detail(report.reason) << '\n';
                 if (report.can_commit) {
-                    std::cout << "no changes written; repeat with --commit to restore\n";
+                    std::cout << text("no changes written; repeat with --commit to restore\n", "Nichts geändert. Zur Wiederherstellung mit --commit wiederholen.\n");
                 }
             }
             return report.can_commit ? EXIT_SUCCESS : EXIT_FAILURE;
@@ -1668,9 +1678,9 @@ int main(int argc, char* argv[]) {
             if (json_output) {
                 print_stats_json(stats);
             } else {
-                std::cout << "database optimized" << (vacuum ? " and compacted" : "")
-                          << ": database_bytes=" << stats.file_bytes
-                          << " reclaimable_bytes=" << stats.reclaimable_bytes << '\n';
+                std::cout << text("database optimized", "Datenbank optimiert") << (vacuum ? text(" and compacted", " und komprimiert") : "")
+                          << text(": database_bytes=", ": Datenbank_Bytes=") << stats.file_bytes
+                          << text(" reclaimable_bytes=", " freigebbare_Bytes=") << stats.reclaimable_bytes << '\n';
             }
             return EXIT_SUCCESS;
         }
@@ -1680,7 +1690,7 @@ int main(int argc, char* argv[]) {
         if (json_output) {
             std::cerr << "{\"error\":" << json_string(error.what()) << "}\n";
         } else {
-            std::cerr << "error: " << error.what() << '\n';
+            std::cerr << text("error: ", "Fehler: ") << text.detail(error.what()) << '\n';
         }
         return EXIT_FAILURE;
     }

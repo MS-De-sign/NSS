@@ -1,5 +1,7 @@
 # NSS 1.4.18 – Sichere Satzrollen beim automatischen Lernen
 
+[English](release-1.4.18.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.18 härtet den Lernprozess gegen drei allgemeine Sprachfehler ab, die im
 Sonnen-Test sichtbar wurden. Die Regeln sind nicht auf Sonne oder Astronomie
 zugeschnitten. Sie gelten für jeden deutschen Quelltext.
@@ -90,4 +92,3 @@ ausgeführter Review-Commit schreibt bestätigte Aussagen in die Datenbank.
 - Prüfprompt: `nss-ollama-review-de-v30`
 - SQLite-Schema: unverändert `1`
 - Analyzer-, Review-, Lern- und MCP-Protokolle: unverändert
-

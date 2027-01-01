@@ -1,0 +1,527 @@
+{
+  "protocol": "nss-learn/2",
+  "source": {
+    "kind": "example",
+    "locator": "demo:energy",
+    "independence_key": "demo:energy",
+    "name": "Energie im Alltag",
+    "reliability": 0.9
+  },
+  "item": {
+    "external_ref": "network-v1",
+    "content_hash": "sha256:34c8fb8c4b40f853c6a5701e11f8b7311dc661040895cb521ed8a7d57100125a"
+  },
+  "claims": [
+    {
+      "subject_name": "Feuer",
+      "subject_type": "Vorgang",
+      "relation": "ERZEUGT",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Feuer",
+      "subject_type": "Vorgang",
+      "relation": "ERZEUGT",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Heizung",
+      "subject_type": "Technik",
+      "relation": "LIEFERT",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Heizkörper",
+      "subject_type": "Technik",
+      "relation": "GIBT_AB",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Heizkörper",
+      "subject_type": "Technik",
+      "relation": "TEIL_VON",
+      "object_name": "Heizung",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Heizkessel",
+      "subject_type": "Technik",
+      "relation": "TEIL_VON",
+      "object_name": "Heizung",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Ofen",
+      "subject_type": "Technik",
+      "relation": "GIBT_AB",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Ofen",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Brennstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Verbrennung",
+      "subject_type": "Vorgang",
+      "relation": "SETZT_FREI",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Verbrennung",
+      "subject_type": "Vorgang",
+      "relation": "BENOETIGT",
+      "object_name": "Sauerstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Verbrennung",
+      "subject_type": "Vorgang",
+      "relation": "BENOETIGT",
+      "object_name": "Brennstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Feuer",
+      "subject_type": "Vorgang",
+      "relation": "BASIERT_AUF",
+      "object_name": "Verbrennung",
+      "object_type": "Vorgang"
+    },
+    {
+      "subject_name": "Lagerfeuer",
+      "subject_type": "Alltag",
+      "relation": "UNTERART_VON",
+      "object_name": "Feuer",
+      "object_type": "Vorgang"
+    },
+    {
+      "subject_name": "Lagerfeuer",
+      "subject_type": "Alltag",
+      "relation": "VERWENDET",
+      "object_name": "Holz",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Kerze",
+      "subject_type": "Alltag",
+      "relation": "ENTHAELT",
+      "object_name": "Wachs",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Kerze",
+      "subject_type": "Alltag",
+      "relation": "GIBT_AB",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Kerze",
+      "subject_type": "Alltag",
+      "relation": "GIBT_AB",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Holz",
+      "subject_type": "Stoff",
+      "relation": "KANN_DIENEN_ALS",
+      "object_name": "Brennstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Kohle",
+      "subject_type": "Stoff",
+      "relation": "KANN_DIENEN_ALS",
+      "object_name": "Brennstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Wachs",
+      "subject_type": "Stoff",
+      "relation": "KANN_DIENEN_ALS",
+      "object_name": "Brennstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Reibung",
+      "subject_type": "Vorgang",
+      "relation": "KANN_ERZEUGEN",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Wärmespeicher",
+      "subject_type": "Technik",
+      "relation": "SPEICHERT",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Wasser",
+      "subject_type": "Stoff",
+      "relation": "KANN_AUFNEHMEN",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Wasser",
+      "subject_type": "Stoff",
+      "relation": "KANN_ABGEBEN",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Kondensation",
+      "subject_type": "Vorgang",
+      "relation": "SETZT_FREI",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Verdampfung",
+      "subject_type": "Vorgang",
+      "relation": "BENOETIGT",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Dampf",
+      "subject_type": "Stoff",
+      "relation": "VERBUNDEN_MIT",
+      "object_name": "Kondensation",
+      "object_type": "Vorgang"
+    },
+    {
+      "subject_name": "Dampf",
+      "subject_type": "Stoff",
+      "relation": "VERBUNDEN_MIT",
+      "object_name": "Verdampfung",
+      "object_type": "Vorgang"
+    },
+    {
+      "subject_name": "Wasserkocher",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Strom",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Wasserkocher",
+      "subject_type": "Technik",
+      "relation": "ENTHAELT",
+      "object_name": "Heizspirale",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Heizspirale",
+      "subject_type": "Technik",
+      "relation": "GIBT_AB",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Thermometer",
+      "subject_type": "Technik",
+      "relation": "MISST",
+      "object_name": "Temperatur",
+      "object_type": "Alltag"
+    },
+    {
+      "subject_name": "Heizung",
+      "subject_type": "Technik",
+      "relation": "BEEINFLUSST",
+      "object_name": "Temperatur",
+      "object_type": "Alltag"
+    },
+    {
+      "subject_name": "Sonne",
+      "subject_type": "Natur",
+      "relation": "STRAHLT_AUS",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Sonne",
+      "subject_type": "Natur",
+      "relation": "LIEFERT",
+      "object_name": "Sonnenenergie",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Sonnenkollektor",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Sonnenenergie",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Sonnenkollektor",
+      "subject_type": "Technik",
+      "relation": "LIEFERT",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Solarmodul",
+      "subject_type": "Technik",
+      "relation": "ENTHAELT",
+      "object_name": "Solarzelle",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Solarzelle",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Solarzelle",
+      "subject_type": "Technik",
+      "relation": "ERZEUGT",
+      "object_name": "Strom",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Lampe",
+      "subject_type": "Technik",
+      "relation": "ERZEUGT",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "LED",
+      "subject_type": "Technik",
+      "relation": "ERZEUGT",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Lichtsensor",
+      "subject_type": "Technik",
+      "relation": "ERFASST",
+      "object_name": "Helligkeit",
+      "object_type": "Alltag"
+    },
+    {
+      "subject_name": "Licht",
+      "subject_type": "Energie",
+      "relation": "BEEINFLUSST",
+      "object_name": "Helligkeit",
+      "object_type": "Alltag"
+    },
+    {
+      "subject_name": "Fotosynthese",
+      "subject_type": "Vorgang",
+      "relation": "BENOETIGT",
+      "object_name": "Licht",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Fotosynthese",
+      "subject_type": "Vorgang",
+      "relation": "BENOETIGT",
+      "object_name": "Wasser",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Fotosynthese",
+      "subject_type": "Vorgang",
+      "relation": "BENOETIGT",
+      "object_name": "Kohlenstoffdioxid",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Fotosynthese",
+      "subject_type": "Vorgang",
+      "relation": "SETZT_FREI",
+      "object_name": "Sauerstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Blatt",
+      "subject_type": "Natur",
+      "relation": "TEIL_VON",
+      "object_name": "Pflanze",
+      "object_type": "Natur"
+    },
+    {
+      "subject_name": "Pflanze",
+      "subject_type": "Natur",
+      "relation": "NIMMT_AUF",
+      "object_name": "Wasser",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Baum",
+      "subject_type": "Natur",
+      "relation": "UNTERART_VON",
+      "object_name": "Pflanze",
+      "object_type": "Natur"
+    },
+    {
+      "subject_name": "Baum",
+      "subject_type": "Natur",
+      "relation": "LIEFERT",
+      "object_name": "Holz",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Wald",
+      "subject_type": "Natur",
+      "relation": "ENTHAELT",
+      "object_name": "Baum",
+      "object_type": "Natur"
+    },
+    {
+      "subject_name": "Regen",
+      "subject_type": "Natur",
+      "relation": "LIEFERT",
+      "object_name": "Wasser",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Fluss",
+      "subject_type": "Natur",
+      "relation": "ENTHAELT",
+      "object_name": "Wasser",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Luft",
+      "subject_type": "Stoff",
+      "relation": "ENTHAELT",
+      "object_name": "Sauerstoff",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Wind",
+      "subject_type": "Natur",
+      "relation": "BEWEGT",
+      "object_name": "Windrad",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Windrad",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Windenergie",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Windrad",
+      "subject_type": "Technik",
+      "relation": "ENTHAELT",
+      "object_name": "Generator",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Generator",
+      "subject_type": "Technik",
+      "relation": "ERZEUGT",
+      "object_name": "Strom",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Generator",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Bewegungsenergie",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Fahrraddynamo",
+      "subject_type": "Technik",
+      "relation": "UNTERART_VON",
+      "object_name": "Generator",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Turbine",
+      "subject_type": "Technik",
+      "relation": "BEWEGT",
+      "object_name": "Generator",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Wasserrad",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Bewegungsenergie",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Elektromotor",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Strom",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Elektromotor",
+      "subject_type": "Technik",
+      "relation": "UNTERART_VON",
+      "object_name": "Motor",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Elektromotor",
+      "subject_type": "Technik",
+      "relation": "ERZEUGT",
+      "object_name": "Bewegungsenergie",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Ventilator",
+      "subject_type": "Technik",
+      "relation": "BEWEGT",
+      "object_name": "Luft",
+      "object_type": "Stoff"
+    },
+    {
+      "subject_name": "Ventilator",
+      "subject_type": "Technik",
+      "relation": "ENTHAELT",
+      "object_name": "Elektromotor",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Heizlüfter",
+      "subject_type": "Technik",
+      "relation": "ENTHAELT",
+      "object_name": "Ventilator",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Heizlüfter",
+      "subject_type": "Technik",
+      "relation": "ENTHAELT",
+      "object_name": "Heizspirale",
+      "object_type": "Technik"
+    },
+    {
+      "subject_name": "Wärmepumpe",
+      "subject_type": "Technik",
+      "relation": "VERWENDET",
+      "object_name": "Strom",
+      "object_type": "Energie"
+    },
+    {
+      "subject_name": "Wärmepumpe",
+      "subject_type": "Technik",
+      "relation": "LIEFERT",
+      "object_name": "Wärme",
+      "object_type": "Energie"
+    }
+  ]
+}

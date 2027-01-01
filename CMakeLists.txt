@@ -37,6 +37,9 @@ endif()
 
 add_executable(nss src/main.cpp)
 target_link_libraries(nss PRIVATE neurofs_core)
+if(MSVC)
+    target_compile_options(nss PRIVATE /utf-8)
+endif()
 if(WIN32)
     set(NSS_LEGACY_EXECUTABLE "neurofs.exe")
 else()
@@ -85,6 +88,11 @@ if(NSS_BUILD_TESTS)
         add_test(
             NAME neurofs_answer_tests
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/answer_tests.py
+                    --neurofs $<TARGET_FILE:nss>
+        )
+        add_test(
+            NAME nss_language_tests
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/language_tests.py
                     --neurofs $<TARGET_FILE:nss>
         )
         add_test(

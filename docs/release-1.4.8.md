@@ -1,5 +1,7 @@
 # NSS 1.4.8 – Gerichtete Zugehörigkeit und Kopularollen
 
+[English](release-1.4.8.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.8 verarbeitet die fünf offenen und mehrere zu streng abgelehnte Kandidaten
 des echten 1.4.7-Gras-Laufs. Die Erweiterungen sind allgemeine deutsche Satzregeln;
 sie enthalten keine Sonderliste für Gras, Getreide oder Botanik.

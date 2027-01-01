@@ -1,335 +1,285 @@
-# Installation und erste Schritte mit NSS 1.4.29
+# Vom ersten Start zum gespeicherten Wissen
 
-Diese Anleitung baut NSS, legt ein kleines getrenntes Wissensnetz an, fragt es
-ab und startet den Visualizer. Die Beispiele verwenden eine eigene Testdatenbank,
-damit eine vorhandene `knowledge.db` nicht verändert wird.
+[NSS 1.4.29](../README.md#deutsch) · [English](getting-started.en.md) · [Befehle und Optionen](manual.md)
 
-## Voraussetzungen
+Am Ende kannst du erklären, woher NSS eine Antwort hat. Wähle nach der Einrichtung einen der drei Wege. Jeder lässt sich mit einer eigenen leeren Datenbank ausprobieren.
 
-- CMake 3.20 oder neuer
-- C++17-kompatibler Compiler
-- Python 3
-- Git
+- [A · Zwei Sätze mit Ollama lernen](#a) führt durch Vorschau, Prüfung, Speichern und Abruf.
+- [B · Das Netz aus der Startseite öffnen](#b) lädt 57 Knoten und 73 Verbindungen ohne Modell.
+- [C · Verbindungen von Hand setzen](#c) zeigt, wie ein indirekter Treffer entsteht.
 
-Für die neue lokale Analyse freier Texte werden zusätzlich Ollama und ein lokal
-installiertes Modell benötigt. Der Core und der einfache Regel-Analyzer funktionieren
-weiterhin ohne Ollama.
+**Sprache wählen** · Ergänze bei Bedarf `--language german` oder `--language english`. Das gilt auch für Lernlauf, Prüfmenü und 3D-Ansicht. [Beispiele und Voreinstellungen](manual.md#language)
 
-SQLite wird aus `third_party/sqlite` mitgebaut und muss nicht separat installiert
-werden. Für Core und Visualizer sind keine npm-Pakete erforderlich.
+## 1. Installieren
 
-## Repository beziehen und bauen
+**Fertiges Paket** · Entpacke die zur Plattform passende ZIP- oder tar.gz-Datei vollständig. Wechsle in das Verzeichnis mit `VERSION`, `build` und `scripts`. Der Core ist enthalten. Für Analyse, Antworten, MCP und 3D-Ansicht brauchst du Python 3 (empfohlen ab 3.11) im Suchpfad. Gehe zu Schritt 2. Nur Weg A braucht zusätzlich Ollama.
 
-```bash
+**Quellcode** · Entpacke das Quellarchiv oder klone das Repository mit einem berechtigten Konto. In einer Kopie aus einem Archiv entfällt der Git-Schritt.
+
+~~~sh
 git clone https://github.com/MS-De-sign/NSS.git
 cd NSS
-```
+~~~
 
-Windows PowerShell:
+Nutze alle Befehle im Projektverzeichnis. SQLite ist im Quellcode enthalten. Die Beispiele benötigen keine zusätzlichen Python-Pakete.
 
-```powershell
+**Windows 11 mit PowerShell** · Installiere [Python](https://www.python.org/downloads/windows/) mit `python` im PATH, [CMake](https://cmake.org/download/) ab 3.20 und [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) mit „Desktopentwicklung mit C++“. Öffne danach ein neues Terminal. Ohne CMake unterstützt das Skript alternativ einen vorhandenen Zig-Compiler.
+
+~~~powershell
+python --version
 .\scripts\build.ps1 -Tests
-```
+.\scripts\nss.ps1 --help
+~~~
 
-Linux:
+**Linux** · Beispiel für Debian oder Ubuntu mit C++17-Compiler und CMake ab 3.20.
 
-```bash
+~~~sh
+sudo apt install git build-essential cmake python3
 sh scripts/build.sh --tests
-```
+sh scripts/nss.sh --help
+~~~
 
-Am Ende eines erfolgreichen Windows-Builds erscheint beispielsweise:
+~~~text
+NSS - Neural Storage System 1.4.29
+~~~
 
-```text
-All NSS tests passed.
-NSS 1.4.29 release end-to-end test passed.
-NSS core built: ...\build\Release\nss.exe
-```
+`--help` zeigt anschließend alle Core-Befehle. Bei einem fehlgeschlagenen Build zuerst die erste Compiler- oder Testfehlermeldung klären.
 
-## Eine getrennte Beispieldatenbank verwenden
+## 2. Eine getrennte Datenbank anlegen
 
-Windows:
+Lege für A, B oder C jeweils einen neuen Namen fest. Wähle einen noch freien Ordner. Ein vorhandener Ordner würde frühere Daten weiterverwenden. Führe diesen Block für jeden Versuch im selben Terminal wie die folgenden Befehle aus.
 
-```powershell
-$env:NSS_DB = Join-Path $PWD 'build\erste-schritte.db'
-```
+**PowerShell**
 
-Linux:
+~~~powershell
+$work = Join-Path $PWD 'build\lesson-a'
+New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
+$env:NSS_DB = Join-Path $work 'knowledge.db'
+$env:NSS_INGEST_HOME = Join-Path $work 'ingestion'
+$env:NSS_ACTIVITY_DIR = Join-Path $work 'activity'
+.\scripts\nss.ps1 database stats
+~~~
 
-```bash
-export NSS_DB="$PWD/build/erste-schritte.db"
-```
+**Linux**
 
-Die Starter verwenden nun diesen Pfad statt der normalen Benutzerdatenbank.
+~~~sh
+work="$PWD/build/lesson-a"
+mkdir -p "$PWD/build"
+mkdir "$work"
+export NSS_DB="$work/knowledge.db"
+export NSS_INGEST_HOME="$work/ingestion"
+export NSS_ACTIVITY_DIR="$work/activity"
+sh scripts/nss.sh database stats
+~~~
 
-Der Windows-Starter stellt PowerShell automatisch auf UTF-8. Anzeigenamen wie
-`Wärme`, `höchste Dichte` oder `Kühlmedium` benötigen daher kein vorheriges
-`chcp` und werden unverändert aus der Datenbank ausgegeben.
+~~~text
+schema=2 nodes=0 edges=0 sources=0 items=0 evidence=0
+~~~
 
-## Nodes und Beziehungen anlegen
+Bei „bereits vorhanden“ einen neuen Namen wählen und Schritt 2 wiederholen. `database stats` öffnet die Datei und legt das Schema automatisch an. Die zweite Ausgabezeile zeigt die Größe. `NSS_DB` enthält den Dateinamen, die zwei anderen Variablen trennen Prüflisten und Aktivitätsspuren vom normalen Betrieb. Nur `NSS_DB` zu setzen trennt die Prüflisten nicht. Das Testverzeichnis unter `build` kann beim Aufräumen verloren gehen. Nutze für dauerhaftes Wissen einen gesicherten Ordner außerhalb des Projekts.
 
-```powershell
-.\scripts\nss.ps1 node get-or-create concept Feuer
-.\scripts\nss.ps1 node get-or-create concept "Wärme"
-.\scripts\nss.ps1 node get-or-create concept Heizung
-.\scripts\nss.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
-.\scripts\nss.ps1 link create 3 2 ERZEUGT --weight 0.8 --confidence 0.95
-```
+<a id="a"></a>
 
-Beispielausgabe, gekürzt:
+## A · Einen vollständigen Text mit Ollama lernen
 
-```text
-node 1 [concept] Feuer
-node 2 [concept] Wärme
-node 3 [concept] Heizung
-created edge 1: 1 -[ERZEUGT]-> 2 weight=1 confidence=0.9
-created edge 2: 3 -[ERZEUGT]-> 2 weight=0.8 confidence=0.95
-```
+### A1. Modell bereitstellen
 
-Ein erneuter Aufruf mit ` feuer ` oder `FEUER` liefert wieder Node 1. Der zuerst
-gespeicherte Anzeigename `Feuer` bleibt erhalten.
+Installiere Ollama für [Windows](https://ollama.com/download/windows) oder [Linux](https://docs.ollama.com/linux). In beiden Terminals gelten dieselben Ollama-Befehle.
 
-## Wissen abrufen
-
-Direkte und indirekte Nachbarn:
-
-```powershell
-.\scripts\nss.ps1 recall 1 --depth 2
-```
-
-Beispielausgabe:
-
-```text
-2  concept  Wärme    ->ERZEUGT  score=0.9     depth=1
-3  concept  Heizung  <-ERZEUGT  score=0.5814  depth=2
-```
-
-Der zweite Score entsteht aus `0.9 × 0.8 × 0.95 × 0.85`. Der Pfad macht die
-Assoziation sichtbar, speichert aber niemals `Feuer IST Heizung`.
-
-Budgetierte Aktivierung:
-
-```powershell
-.\scripts\nss.ps1 activate 1 --depth 2 --budget 100 --limit 10
-```
-
-## Text analysieren und manuell zum Lernen freigeben
-
-```powershell
-.\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff."
-```
-
-Die erste Ausführung ist schreibgeschützt. Eine gekürzte Vorschau sieht so aus:
-
-```text
-committed: false
-claims: 2
-Feuer --ERZEUGT--> Licht
-Feuer --BENÖTIGT--> Sauerstoff
-```
-
-Für einen bewusst beaufsichtigten Import wird stattdessen ein fortsetzbarer
-Prüfauftrag angelegt:
-
-```powershell
-.\scripts\analyze.ps1 text "Feuer erzeugt Licht. Feuer benötigt Sauerstoff." --review
-.\scripts\analyze.ps1 review
-```
-
-Das Menü zeigt jede Aussage einzeln. `Erlauben` übernimmt sie in den späteren
-Lernbatch, `Bearbeiten` korrigiert Felder, `Ablehnen` hält sie nur im Prüfprotokoll,
-und `Später` lässt sie offen. Entscheidungen bleiben nach dem Beenden erhalten.
-Erst die abschließende Frage `Jetzt atomar lernen?` kann die Wissensdatenbank ändern.
-
-Ohne weitere Auswahl verwendet der Befehl den mitgelieferten Analyzer, der
-absichtlich nur einfache Satzmuster versteht. Der direkte `--commit`-Weg bleibt für
-kompatible Automationen erhalten, ist aber nicht der empfohlene menschliche Ablauf.
-
-### Vollständige Texte mit Ollama analysieren
-
-Nach der Installation von Ollama wird das empfohlene lokale Modell einmalig geladen:
-
-```powershell
+~~~sh
 ollama pull qwen3.5:9b
-```
+ollama list
+~~~
 
-Nun kann eine vollständige `.txt`-Datei automatisch in Abschnitte geteilt und
-analysiert werden:
+`ollama list` sollte [qwen3.5:9b](https://ollama.com/library/qwen3.5:9b) anzeigen. Falls der Dienst noch nicht läuft, starte `ollama serve` in einem zweiten Terminal. Das Modell ist ein getestetes Beispiel. Laufzeit und Qualität hängen von Modell und Rechner ab.
 
-```powershell
-.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
-```
+### A2. Kandidaten extrahieren und gegenlesen lassen
 
-Bei vielen Kandidaten kann die lokale automatische Vorprüfung die eindeutigen Fälle
-vorab entscheiden:
+Die [Beispieldatei](examples/learn.txt) enthält „Feuer erzeugt Wärme. Feuer erzeugt Licht.“ Später kannst du den Pfad durch eine eigene UTF-8-Textdatei ersetzen. Bewahre die Originaldatei unter demselben Pfad unverändert bis zur Abschlussprüfung auf.
 
-```powershell
-.\scripts\analyze.ps1 file .\wissen.txt `
-  --analyzer ollama `
-  --ollama-model qwen3.5:9b `
-  --ollama-timeout 900 `
-  --chunk-size 1600 `
-  --auto-review `
-  --review
-```
+~~~powershell
+.\scripts\analyze.ps1 file .\docs\examples\learn.txt --analyzer ollama --ollama-model qwen3.5:9b --ollama-timeout 900 --chunk-size 1600 --auto-review --review
+~~~
 
-Beispielausgabe, gekürzt:
+~~~sh
+sh scripts/analyze.sh file docs/examples/learn.txt --analyzer ollama --ollama-model qwen3.5:9b --ollama-timeout 900 --chunk-size 1600 --auto-review --review
+~~~
 
-```text
-Abschnitt 1/49: Gedächtnisabgleich (3 exakt, 5 mit Nachbarwissen)
-0001: preview (12 Kandidaten, 8 auto-bestätigt, 2 auto-abgelehnt, 2 offen)
-Lokale Auto-Prüfung: 8 bestätigt, 2 abgelehnt, 2 offen
-Gedächtnisabgleich: 4 neu, 3 bestätigt Vorwissen, 1 an Vorwissen angebunden
-Laufzeit gesamt: 00:14:37.482 (877.482 Sekunden)
-```
+NSS zerlegt lange Texte in Abschnitte. Pro Anfrage darf das lokale Modell hier bis zu 900 Sekunden antworten. Technische Prüfungen, vorhandenes Wissen und eine zweite Modellprüfung helfen beim Sortieren. Vorwissen kann passende Knoten liefern. Der Beleg muss im Text stehen. Der folgende Ausschnitt stammt aus dem Testlauf. Die Zahlen können abweichen.
 
-Nur die offenen Fälle müssen im folgenden Menü noch entschieden werden. Auch dieser
-Aufruf speichert erst beim später bestätigten Review-Abschluss Wissen.
+~~~text
+NSS-Ingestion review_required: 2 Kandidaten nicht gespeichert; Prüfung erforderlich
+  Endstand der Prüfliste nach Zusammenführung: 2 bestätigt, 0 abgelehnt, 0 offen
+  Gedächtnisabgleich: 2 neu
+~~~
 
-Wenn NSS-Prüfregeln aktualisiert wurden, muss die langsame Extraktion nicht erneut
-laufen. Die Kennung steht am Ende der vorherigen Ausgabe hinter `Prüfliste`:
+`0 offen` heißt, dass alle Kandidaten eine Entscheidung haben. Die Aussagen stehen weiterhin nur auf der Prüfliste. Die Job-ID ist der Teil vor `.review.json` in der Ausgabe. Mit `review list` findest du sie wieder.
 
-```powershell
-.\scripts\analyze.ps1 review recheck <job-id> `
-  --ollama-model qwen3.5:9b `
-  --ollama-timeout 900
-```
+### A3. Entscheidungen ansehen
 
-Dieser Befehl erzeugt eine neue Prüfliste, meldet `Erneute Extraktionen: 0` und
-lässt die ursprüngliche Liste unverändert.
+Ersetze in der Zuweisung den Beispielwert durch deine eigene Job-ID. Nutze in den folgenden Blöcken jeweils nur die Befehle für deine Plattform.
 
-Viele gleichartige neue Relationen lassen sich vor der Einzelprüfung gesammelt
-anzeigen und entscheiden:
+~~~powershell
+.\scripts\analyze.ps1 review list
+$job = 'fb1fdc07d8c7fe3e4a99'
+.\scripts\analyze.ps1 review show $job
+~~~
 
-```powershell
-.\scripts\analyze.ps1 review groups <job-id>
-.\scripts\analyze.ps1 review decide-group <job-id> KOOPERIERT_MIT `
-  --action map --relation VERBUNDEN_MIT
-```
+~~~sh
+sh scripts/analyze.sh review list
+job=fb1fdc07d8c7fe3e4a99
+sh scripts/analyze.sh review show "$job"
+~~~
 
-Ohne Parameter bietet `review` den Gruppenmodus automatisch als Auswahl an.
+~~~text
+Review fb1fdc07d8c7fe3e4a99: 0 offen / 2 gesamt
+  c0001-auto-accepted-0001  accept  Feuer --ERZEUGT--> Wärme
+  c0001-auto-accepted-0002  accept  Feuer --ERZEUGT--> Licht
+~~~
 
-Beispielausgabe:
+Offene oder zweifelhafte Punkte? Nutze `.\scripts\analyze.ps1 review interactive $job` bzw. `sh scripts/analyze.sh review interactive "$job"`. Vergleiche Subjekt, Richtung, Verneinung und Einschränkungen mit dem Satz. Aus „kann erzeugen“ darf kein sicheres „erzeugt“ werden. Bei fehlendem Beleg ablehnen, bei Unklarheit offen lassen. Im Menü kannst du auch speichern. Für diesen Ablauf beendest du es nach der Prüfung ohne Speicherung.
 
-```text
-NSS-Ingestion review_required: 3 Kandidaten nicht gespeichert; Prüfung erforderlich
-  0001: preview (3 Aussagen)
-    Feuer --ERZEUGT--> Wärme
-    Heizung --ERZEUGT--> Wärme
-    Feuer --BENOETIGT--> Sauerstoff
-  Prüfliste: ...\ingestion\<job-id>.review.json
-```
+### A4. Abschlussprüfung ausführen
 
-Auch diese Ausführung verändert die Wissensdatenbank nicht. Anschließend wird der
-Auftrag im Auswahlmenü geprüft:
+Sobald nichts mehr offen ist, prüfe die akzeptierten Aussagen gegen den Originaltext.
 
-```powershell
-.\scripts\analyze.ps1 review
-```
+~~~powershell
+.\scripts\analyze.ps1 review audit $job --ollama-model qwen3.5:9b --ollama-timeout 900
+(.\scripts\analyze.ps1 review show $job --json | ConvertFrom-Json).review | Select-Object pending_count, quality_audit_status, quality_audit_current
+~~~
 
-Beispielausgabe, gekürzt:
+~~~sh
+sh scripts/analyze.sh review audit "$job" --ollama-model qwen3.5:9b --ollama-timeout 900
+sh scripts/analyze.sh review show "$job" --json
+~~~
 
-```text
-Entscheidung 1 von 3 · c0001-claim-0001
-Beleg: „Feuer erzeugt Wärme.“
-Feuer --ERZEUGT--> Wärme
-Relationsbedeutung: POSITIV; GERICHTET; Modalität=asserted; Basis=ERZEUGT
-Prüffrage: Sagt der Beleg genau das angezeigte Tripel?
-[1] Ja, belegt – vorläufig übernehmen
-[2] Unklar/Fachwissen nötig – nicht lernen
-[3] Bearbeiten  [4] Falsch oder verdreht – ablehnen
-[5] Später  [Q] Beenden
-```
+~~~text
+Abschlussprüfung fb1fdc07d8c7fe3e4a99: 2 unauffällig, 0 wieder geöffnet
+  Abschlussprüfung bestanden; atomarer Commit ist freigegeben.
+~~~
 
-Der Review verlangt kein allgemeines Fachurteil. Prüfe nur, ob der zitierte Satz das
-Tripel ausdrücklich stützt. Bei Unsicherheit wird der Kandidat nicht gelernt. Eine
-Freigabe bleibt Evidenz der angegebenen Quelle und wird nicht zu einer absoluten
-Wahrheit erklärt.
+**Nur weitergehen**, wenn du mit den Aussagen einverstanden bist und `pending_count = 0`, `quality_audit_status = passed` und `quality_audit_current = true` gelten. Wurde etwas wieder geöffnet, kehre zu A3 zurück. Eine Änderung macht die alte Freigabe ungültig. Auch eine bestandene Prüfung garantiert keine sachliche Wahrheit.
 
-Die Quellenzuverlässigkeit stammt vom Benutzer beziehungsweise vom Importprozess,
-nicht vom Sprachmodell. Sie wird beim abschließenden Lernen abgefragt. Eine
-unbekannte Relation erhält zusätzliche Auswahlmöglichkeiten: vorhandener Relation
-zuordnen, neue globale Relation erlauben, bearbeiten, ablehnen oder zurückstellen.
+### A5. In die Datenbank schreiben
 
-Für die Quellenzuverlässigkeit dient folgende Skala als praktische Orientierung:
+`0.85` ist die für dieses Beispiel gewählte Quellenzuverlässigkeit. Bewerte bei echten Texten Herkunft und Qualität der Quelle separat. NSS übernimmt die freigegebenen Aussagen gemeinsam in einer Transaktion.
 
-| Wert | Typische Einordnung |
-|---:|---|
-| `1.00` | direkt geprüfte Primärquelle oder offizielle Messdaten |
-| `0.90–0.95` | sehr zuverlässige wissenschaftliche oder offizielle Fachquelle |
-| `0.80–0.89` | seriöse Sekundärquelle oder redigierte Enzyklopädie |
-| `0.60–0.79` | plausible Quelle mit begrenzter redaktioneller Prüfung |
-| `0.30–0.59` | unklare, meinungsbasierte oder schwach belegte Quelle |
-| `0.00–0.29` | unzuverlässige Quelle oder reine Testdaten |
+~~~powershell
+.\scripts\analyze.ps1 review commit $job --source-reliability 0.85
+.\scripts\nss.ps1 database stats
+.\scripts\ask.ps1 "Was erzeugt Feuer?"
+~~~
 
-Eine Wikipedia- oder vergleichbare Enzyklopädie-Seite kann beispielsweise mit
-`0.85` angesetzt werden. Die Skala bewertet die Herkunft als Ganzes, nicht die
-Sicherheit einer einzelnen extrahierten Aussage. Im Terminal muss ein Dezimalpunkt
-verwendet werden: `0.85`, nicht `0,85`.
+~~~sh
+sh scripts/analyze.sh review commit "$job" --source-reliability 0.85
+sh scripts/nss.sh database stats
+sh scripts/ask.sh "Was erzeugt Feuer?"
+~~~
 
-Ollama läuft standardmäßig lokal unter `http://127.0.0.1:11434`. Eine gemeinsame
-Verbindung zu `Wärme` erzeugt niemals eine Identität zwischen `Feuer` und `Heizung`.
-Alle Optionen und Sicherheitsgrenzen stehen in
-[`architecture-1.1.md`](architecture-1.1.md).
-
-## Eine Antwort aus der Datenbank erzeugen
-
-```powershell
-.\scripts\ask.ps1 "Was ist Feuer?" --depth 2 --limit 10
-```
-
-Beispielausgabe, abhängig vom gespeicherten Wissen:
-
-```text
+~~~text
+Gespeichert: 2 freigegebene Aussagen.
+schema=2 nodes=3 edges=2 sources=1 items=1 evidence=2
+NSS kennt zu „Feuer“ 2 direkte gespeicherte Beziehungen und 0 indirekte Assoziationen.
 Direkte Aussagen:
-- Feuer ERZEUGT Wärme. Confidence: 0.900.
-- Feuer ERZEUGT Licht. Confidence: ...
-Indirekte Assoziationen:
-- Feuer → Wärme ← Heizung. Dies ist kein direkter Fakt.
-```
+- Feuer erzeugt Wärme. (Confidence 0.639, Score 0.279)
+- Feuer erzeugt Licht. (Confidence 0.639, Score 0.279)
+~~~
 
-## Visualizer starten
+NSS hat einen gemeinsamen Knoten für Feuer und zwei Ergebnisse gespeichert. `ask` formuliert die Antwort aus dem Graphen. `evidence explain 1` erklärt die Bewertung der ersten Kante in dieser frischen Datenbank. Die Zahl ist eine Kanten-ID. Mehr zu diesen Werten in der [Befehlsreferenz](manual.md).
 
-Windows:
+### A6. Sicherung und Rücknahme testen
 
-```powershell
-.\scripts\start-visualizer.ps1 -Database $env:NSS_DB
-```
+Die folgenden Befehle erstellen eine Sicherung und zeigen zwei **Vorschauen**. Keine setzt Daten zurück.
 
-Linux:
+~~~powershell
+.\scripts\nss.ps1 database backup "$work\before.db"
+.\scripts\nss.ps1 database restore "$work\before.db"
+.\scripts\analyze.ps1 review rollback $job
+~~~
 
-```bash
+~~~sh
+sh scripts/nss.sh database backup "$work/before.db"
+sh scripts/nss.sh database restore "$work/before.db"
+sh scripts/analyze.sh review rollback "$job"
+~~~
+
+Der Testlauf meldete 2 Belege, 2 neue Kanten und 3 neue Knoten für die Rücknahme. Prüfe jede Vorschau. `review rollback JOB --commit` nimmt den gespeicherten Auftrag zurück, soweit sicher möglich. `database restore PFAD --commit` ersetzt die gesamte aktive Datenbank mit der Sicherung. Sichere Originaltexte und Prüflisten bei Bedarf separat.
+
+<a id="b"></a>
+
+## B · Das Beispielnetz aus der Startseite
+
+Wiederhole Schritt 2 mit `lesson-b`. Der [Lernplan](examples/network.json) ist ein didaktisches Modell zum Ausprobieren. Seine Aussagen sind vereinfacht und stammen aus einer einzigen Beispielquelle. Der Inhaltshash ist SHA-256 über die UTF-8-Darstellung von `claims` mit sortierten Objektschlüsseln, ohne zusätzliche Leerzeichen und mit unveränderten Umlauten.
+
+~~~powershell
+.\scripts\nss.ps1 learn batch .\docs\examples\network.json
+.\scripts\nss.ps1 learn batch .\docs\examples\network.json --commit
+.\scripts\nss.ps1 node resolve Wärme
+.\scripts\start-visualizer.ps1
+~~~
+
+~~~sh
+sh scripts/nss.sh learn batch docs/examples/network.json
+sh scripts/nss.sh learn batch docs/examples/network.json --commit
+sh scripts/nss.sh node resolve Wärme
 sh scripts/start-visualizer.sh
-```
+~~~
 
-Die Oberfläche ist anschließend standardmäßig unter
-`http://127.0.0.1:8765` erreichbar. Ist dieser Port durch eine andere Anwendung
-belegt, wählt der Starter automatisch den nächsten freien Port und zeigt die
-tatsächlich verwendete Adresse im Terminal an. Eine bereits laufende passende
-Visualizer-Instanz wird wiederverwendet. Der Modus **Letzte Anfrage** zeigt die Pfade
-der letzten Abfrage über MCP oder `ask.ps1`/`ask.sh`; **Live** zeigt längere
-Traversierungen während der Ausführung.
+~~~text
+learn batch preview: claims=73 new_nodes=57 new_edges=73 new_evidence=73 strengthened=0 weakened=0 unchanged=0
+~~~
 
-## MCP starten
+Die erste Zeile gehört zur Vorschau. Nach dem Import öffnet der Starter die lokale Adresse, üblicherweise `http://127.0.0.1:8765/`. Klicke auf Wärme, drehe die Ansicht durch Ziehen und zoome mit dem Mausrad. Blende links alle Bereiche aus und wähle gezielt einzelne aus.
 
-```powershell
-.\scripts\start-mcp.ps1
-```
+![Wärme im Beispielnetz](assets/nss-visualizer.png)
 
-beziehungsweise:
+**Live testen** · Lass den Server laufen. Öffne im Projektverzeichnis ein zweites Terminal und setze dort die drei Variablen aus Schritt 2 auf dieselben Pfade für `lesson-b`. Überspringe das Erstellen des Ordners. Wähle im Browser „Live“ und führe `.\scripts\ask.ps1 Wärme` bzw. `sh scripts/ask.sh Wärme` aus. „Letzte Anfrage“ spielt die Spur erneut ab. Ein einfacher `recall` ohne Spur reicht dafür nicht. Beenden mit Strg+C im Serverterminal.
 
-```bash
-sh scripts/start-mcp.sh
-```
+<a id="c"></a>
 
-MCP verwendet STDIO. Es wird deshalb gewöhnlich von einem MCP-fähigen Client
-gestartet und zeigt nicht selbst eine Chat-Oberfläche.
+## C · Drei Knoten und zwei Verbindungen
 
-## Nächste Schritte
+Wiederhole Schritt 2 mit `lesson-c`. Kontrolliere die ausgegebenen IDs vor dem Anlegen der Kanten. In einer leeren Datenbank heißen die drei Knoten 1, 2 und 3.
 
-- [Alle CLI-Befehle und Beispielausgaben](cli-1.0.md)
-- [Lokale Ollama-Textanalyse](architecture-1.1.md)
-- [Manuelle Lernprüfung](architecture-1.2.md)
-- [Lokale automatische Vorprüfung](architecture-1.3.md)
-- [Text-Ingestion und externe Analyzer](architecture-0.5.md)
-- [MCP- und Lernprotokolle](api-1.0.md)
-- [Datenbank prüfen, sichern und wiederherstellen](architecture-1.0.md)
+~~~powershell
+.\scripts\nss.ps1 node get-or-create concept Feuer
+.\scripts\nss.ps1 node get-or-create concept Wärme
+.\scripts\nss.ps1 node get-or-create concept Heizung
+.\scripts\nss.ps1 node get-or-create concept "  WÄRME  "
+.\scripts\nss.ps1 link create 1 2 ERZEUGT --weight 0.8 --confidence 1
+.\scripts\nss.ps1 link create 3 2 LIEFERT --weight 0.7 --confidence 1
+.\scripts\nss.ps1 recall 1 --depth 2
+.\scripts\nss.ps1 activate 1 --depth 2 --direction out
+~~~
+
+~~~sh
+sh scripts/nss.sh node get-or-create concept Feuer
+sh scripts/nss.sh node get-or-create concept Wärme
+sh scripts/nss.sh node get-or-create concept Heizung
+sh scripts/nss.sh node get-or-create concept "  WÄRME  "
+sh scripts/nss.sh link create 1 2 ERZEUGT --weight 0.8 --confidence 1
+sh scripts/nss.sh link create 3 2 LIEFERT --weight 0.7 --confidence 1
+sh scripts/nss.sh recall 1 --depth 2
+sh scripts/nss.sh activate 1 --depth 2 --direction out
+~~~
+
+~~~text
+node 2 [concept] Wärme
+2  concept  Wärme    ->ERZEUGT  …  score=0.8    depth=1
+3  concept  Heizung  <-LIEFERT  …  score=0.476  depth=2
+~~~
+
+Auszüge aus dem vierten Aufruf und `recall`. Der vierte Aufruf verwendet Knoten 2 erneut. Der zweite Treffer folgt der eingehenden Kante zurück zur Heizung. Sein Wert ist `0.8 × 1 × 0.7 × 1 × 0.85 = 0.476`. `activate --direction out` folgt nur ausgehenden gerichteten Kanten und erreicht in diesem Beispiel allein Wärme. Ein handgesetzter Link hat noch keine Quellenbelege.
+
+## Wenn etwas anders aussieht
+
+| Beobachtung | Ursache und nächster Schritt |
+|---|---|
+| Keine Treffer | `database stats` und `node resolve` prüfen. Haben beide Terminals dasselbe `NSS_DB`? |
+| Ein Umlaut sieht falsch aus | Erst die UTF-8-Ausgabe mit dem NSS-Starter prüfen. Vor einer tatsächlichen Reparatur `node repair list` und eine Sicherung verwenden. |
+| Ollama antwortet nicht | `ollama list`, Server und Modellnamen prüfen. Bei Zeitüberschreitung kleinere Abschnitte versuchen. Die Laufzeit gilt pro Anfrage. |
+| Prüfliste sofort wieder da | NSS kann gleiche Aufträge wiederverwenden. `recheck` prüft vorhandene Kandidaten. `--review --force` startet bei bestehender Prüfliste einen separaten Versuch. |
+| Keine Freigabe trotz null offener Punkte | Akzeptierte Aussagen, unveränderte Quelle und aktuelle Abschlussprüfung kontrollieren. Keine Aussagen allein für die Freigabe bestätigen. |
+| Live bleibt leer | Prüfe `NSS_ACTIVITY_DIR`, die aktive Datenbank und den tatsächlich ausgegebenen Port. Löse eine neue `ask`-Anfrage aus. |
+
+Weitere Details findest du im [Handbuch](manual.md) und im [Dokumentationsverzeichnis](README.md).

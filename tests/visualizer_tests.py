@@ -1,10 +1,11 @@
 import importlib.util
+import io
 import json
 import sqlite3
 import tempfile
 import threading
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -58,6 +59,19 @@ class VisualizerTests(unittest.TestCase):
                 self.assertIsNone(server)
                 self.assertEqual(state, "existing")
                 self.assertEqual(port, running.server_port)
+                for language, suffix, message in (
+                    ("english", "?language=english", "Reusing the existing instance."),
+                    ("german", "", "Die vorhandene Instanz wird verwendet."),
+                ):
+                    output = io.StringIO()
+                    with redirect_stdout(output):
+                        result = visualizer.main([
+                            "--language", language, "--no-browser", "--db", str(database),
+                            "--port", str(port), "--activity-dir", str(activity),
+                        ])
+                    self.assertEqual(result, 0)
+                    self.assertIn(f"http://127.0.0.1:{port}/{suffix}\n", output.getvalue())
+                    self.assertIn(message, output.getvalue())
             finally:
                 running.shutdown()
                 running.server_close()

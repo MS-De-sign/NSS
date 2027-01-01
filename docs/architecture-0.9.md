@@ -1,5 +1,7 @@
 # NeuroFS 0.9: gesteuerte assoziative Aktivierung
 
+[English](architecture-0.9.en.md) · [Dokumentation](README.md)
+
 Version 0.9 ergänzt den kompatiblen `recall`-Befehl um eine zweite, bewusst
 steuerbare Abrufart: `activate`. Sie ist für große Wissensnetze und die Übergabe
 eines kleinen, nachvollziehbaren Kontextes an eine KI gedacht.

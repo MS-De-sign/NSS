@@ -1,0 +1,43 @@
+Holz: Aufbau, Wasserhaushalt und Beziehungen zu Pilzen
+
+1. Ein Werkstoff mit mehreren Bestandteilen
+
+Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.
+
+Die verschiedenen Bestandteile erfüllen im natürlichen Verbund unterschiedliche Aufgaben. Ein Stück Holz ist deshalb weder reine Cellulose noch reines Lignin. Ein Name für einen Bestandteil bezeichnet nicht automatisch das gesamte Material. Auch die Angabe einer Baumart ersetzt keine Beschreibung des untersuchten Holzstücks und seines Zustands.
+
+2. Wasser aufnehmen und abgeben
+
+Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab. Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch. Auch verarbeitetes Holz kann deshalb auf Änderungen des Raumklimas reagieren.
+
+Wasser kann in der Zellwandsubstanz gebunden sein oder sich als freies Wasser in Zellhohlräumen befinden. Diese Unterscheidung ist für Maßänderungen wichtig. Die Bezeichnung trocken bedeutet im üblichen Gebrauch nicht zwangsläufig, dass überhaupt kein Wasser mehr vorhanden ist. Eine Feuchteangabe benötigt einen klaren Bezug zum Materialzustand.
+
+3. Quellen und Schwinden
+
+Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes. Wasseraufnahme in die Zellwände führt zum Quellen; Wasserabgabe aus den Zellwänden führt zum Schwinden. Ein Brett kann sich dabei auch verformen. Die Änderungen sind richtungsabhängig und fallen längs zur Faser gewöhnlich geringer aus als quer dazu.
+
+Daher genügt bei der Beschreibung einer Maßänderung nicht allein das Wort Feuchtigkeit. Entscheidend sind außerdem Ausgangszustand, Richtung und die betroffene Abmessung. Aus einer beobachteten Veränderung der Brettbreite folgt nicht dieselbe relative Veränderung der Brettlänge. Der Geltungsbereich einer Aussage muss erhalten bleiben.
+
+4. Wärmeleitung
+
+Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab. Entlang der Fasern wird Wärme anders geleitet als quer zu ihnen. Eine Wärmeleitfähigkeit ohne Angaben zum Zustand und zur Richtung ist deshalb nur begrenzt aussagekräftig. Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte.
+
+Wärmeleitung beschreibt den Transport von Wärme. Sie ist nicht gleichbedeutend mit einer Verbrennung. Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen. Für die Verwendung eines Materials müssen unterschiedliche Eigenschaften deshalb getrennt beurteilt werden. Eine günstige Eigenschaft in einem Bereich beweist nicht automatisch eine besondere Eignung für jede andere Aufgabe.
+
+5. Holzabbau durch spezialisierte Pilze
+
+Holzabbauende Pilze können Bestandteile des Holzes zerlegen. Die Pilzarten unterscheiden sich darin, welche Stoffe sie verwerten. Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück. Weißfäulepilze können dagegen auch Lignin abbauen. Die Unterscheidung betrifft die Art des Stoffabbaus und darf nicht auf die bloße Farbe eines Fruchtkörpers reduziert werden.
+
+Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich. Die Veränderung betrifft somit mehr als das Aussehen. Braunfäule kann sowohl am lebenden Baum als auch an totem Holz auftreten. Der Name eines Fäuletyps beschreibt einen Vorgang am Holz und ist keine Bezeichnung für den Werkstoff selbst.
+
+6. Bedingungen für Pilzwachstum
+
+Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen. Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein. Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls. Zwischen einer günstigen Wachstumsbedingung, dem tatsächlichen Vorkommen eines Organismus und einem entstandenen Schaden muss unterschieden werden.
+
+Eine konkrete Beurteilung braucht den jeweiligen Zusammenhang. Aus einer allgemeinen Aussage über holzzerstörende Pilze folgt nicht, dass alle Pilze Holz abbauen oder dass jedes feuchte Holzstück bereits geschädigt ist.
+
+7. Totes Holz als Lebensraum
+
+Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle. Dazu gehören bestimmte Pilze und Insekten. Seine Bedeutung im Wald endet deshalb nicht mit dem Absterben des Baumes. Am Holzabbau können auch Bakterien mitwirken. Verschiedene Organismen nutzen unterschiedliche Bestandteile oder unterschiedliche Stadien der Zersetzung.
+
+Die Begriffe Lebensraum und Nahrung beschreiben dabei verschiedene Beziehungen. Ein Organismus kann einen Hohlraum nutzen, ohne sämtliche Holzbestandteile verdauen zu können. Ebenso ist ein am Holz sichtbarer Pilzfruchtkörper nicht mit dem ganzen Holzstück identisch. Solche Unterschiede helfen, die Beteiligten und ihre jeweiligen Rollen getrennt zu beschreiben.

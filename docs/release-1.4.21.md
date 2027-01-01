@@ -1,5 +1,7 @@
 # NSS 1.4.21 – Begrenzte Rollen-Nachläufe und atomare Listen
 
+[English](release-1.4.21.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.21 behält die erfolgreiche Rollenreparatur aus 1.4.20 bei, begrenzt aber
 deren Kosten und verhindert einen neuen Typ unnötig zusammengesetzter Knoten.
 

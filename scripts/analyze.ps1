@@ -1,16 +1,19 @@
-param(
+﻿param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$CommandArguments
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'language.ps1')
+Initialize-NssConsole
 $repo = Split-Path -Parent $PSScriptRoot
 $analyzer = Join-Path $repo 'tools\nss_ingest.py'
 
 $python = if ($env:NSS_PYTHON) { $env:NSS_PYTHON } elseif ($env:NEUROFS_PYTHON) { $env:NEUROFS_PYTHON } else { 'python' }
 if (-not (Get-Command $python -ErrorAction SilentlyContinue)) {
-    throw 'Python 3 is required for the NSS ingestion layer.'
+    $language = Get-NssLanguage -Values $CommandArguments
+    throw (Get-NssMessage 'Python 3 is required for the NSS ingestion layer.' 'Python 3 fehlt. NSS_PYTHON auf die ausführbare Datei setzen.')
 }
 
-& $python $analyzer @CommandArguments
+& $python -X utf8 $analyzer @CommandArguments
 exit $LASTEXITCODE

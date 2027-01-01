@@ -1,5 +1,7 @@
 # NeuroFS 0.4: lokaler Betrieb und kontrolliertes Wachstum
 
+[English](architecture-0.4.en.md) · [Dokumentation](README.md)
+
 Version 0.4 verbindet den weiterhin KI-unabhängigen Core über einen lokalen
 MCP-Server mit Agenten wie Codex. Gleichzeitig macht sie das Wachstum der
 Wissensdatenbank sichtbar und wartbar.

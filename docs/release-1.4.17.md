@@ -1,5 +1,7 @@
 # NSS 1.4.17 – Kanonische Begriffe und Strahlungsbeziehungen
 
+[English](release-1.4.17.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.17 verbessert den Übergang zwischen einem neuen Text und dem bereits
 vorhandenen Wissensnetz. Ein Begriff soll nur einmal existieren und anschließend
 über viele belegte Beziehungen erreichbar sein. Gleichzeitig darf vorhandenes

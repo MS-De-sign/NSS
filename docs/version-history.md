@@ -1,10 +1,38 @@
 # Versionsverlauf von NSS – Neural Storage System
 
+[English](version-history.en.md) · [Dokumentation](README.md)
+
 Diese Datei hält die Entwicklungsschritte fest. Die GitHub-Startseite zeigt nur den
 aktuellen Stand, damit neue Leser nicht zuerst durch historische Details navigieren
 müssen.
 
 ## 1.4.29 – Unabhängige Abschlussprüfung
+
+- 16. Dezember: Audit v49 verwendet neutrale Kennungen auch im Antwortschema,
+  lesbare Kandidatenfelder und einen vollständigen Kategorienachweis bei
+  unveränderten Freigabegrenzen. Alle sieben ursprünglichen Holzbefunde bestehen
+  den neuen Lauf; insgesamt bestehen 20 von 25, fünf andere bleiben offen.
+  Die älteren Gegenproben enthielten verräterische Kennungen und waren deshalb
+  nicht vollständig blind. [Neue Messung und Grenzen](validation-wood-audit-20261216.md).
+
+- Fortsetzung Holz: `WIRD_EINGELAGERT_IN`, vollständige Änderungsereignisse,
+  getrennte Bedingungen benachbarter Sätze und mögliche Weitergabe ohne eigenen
+  Begleitvorgang. Zweitprüfung und Audit sehen überprüfbare Satzbezüge; der
+  Recheck verwendet den Originaltext statt neu zusammengesetzter Ausschnitte.
+  Extraktion v54, Zweitprüfung v76, Abschlussaudit v45; Qualitätsgrenzen unverändert.
+  [Ergebnisse und verbleibende Grenzen](validation-wood-final.md).
+
+- Holz-Nachprüfung: begrenzte Bestandteillisten, Eigenschaftsbesitzer, Zweckbezüge
+  und Modalität erhalten mehr belegtes Wissen. `KANN_AUFNEHMEN`, `KANN_ABGEBEN`
+  und `KANN_ZERLEGEN` ergänzen beide Kataloge. Allgemeine Klassifikationen bleiben
+  Kategoriezuordnungen. Extraktion v51, Zweitprüfung v71, Abschlussaudit v42;
+  unveränderte Qualitätsgrenzen. [Messwerte und Grenzen](validation-wood.md).
+
+- Nach der festen Stabilitätsmessung: vollständige Rückverweise in eng begrenzt
+  prüfbaren längeren Belegen, ohne Kürzung des Originalbelegs. Vorprüfung und
+  Audit sperren fehlende Prozessbedingungen gemeinsam. Unklare Zusatzsätze
+  bleiben zurückgestellt; alte Audit-Freigaben werden durch v41 ungültig.
+  [Beispiele](qualified-claims.md#rückverweise-innerhalb-längerer-belege).
 
 - Begrenzte Rückverweisketten erhalten den Aufgabenträger, den benannten Vorgang
   und dessen Geltungsbereich über mehrere Sätze. Vollständige Belege und eine

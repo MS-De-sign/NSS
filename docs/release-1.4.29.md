@@ -1,5 +1,7 @@
 # NSS 1.4.29 – unabhängige Abschlussprüfung vor dem Lernen
 
+[English](release-1.4.29.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.29 ergänzt den Ollama-Lernablauf um eine letzte, eigenständige
 Qualitätsprüfung. Ein vollständig entschiedener Ollama-Review kann nicht mehr direkt
 in `knowledge.db` geschrieben werden. Zuerst muss die Abschlussprüfung erfolgreich
@@ -28,10 +30,40 @@ Speicherung, erneuter identischer Lernaufruf und Mehrschritt-Abruf wurden in ein
 isolierten Datenbank getestet. Das ist kein Nachweis vollständiger automatischer
 Texterfassung; der Bericht benennt die verbliebenen Abdeckungs- und Kontextlücken.
 
-Der aktuelle Abschlussaudit verwendet `nss-quality-audit-de-v40`. Ergänzt sind
+Der aktuelle Abschlussaudit verwendet `nss-quality-audit-de-v49`. Ergänzt sind
 vollständige Satznachweise, begrenzte Nachprüfungen missverstandener Listen sowie
 ein Cache für identische Abdeckungsextraktionen. Der Cache ersetzt keine
 Qualitätsprüfung. `KANN_ERSCHWEREN` hält die Möglichkeit getrennt von `ERSCHWERT`.
+
+Die anschließende [Holz-Nachprüfung](validation-wood.md) ergänzt quellengebundene
+Bestandteillisten, Eigenschaftsbesitzer, Anforderungen mit Zweck und mögliche
+Stoffvorgänge. Allgemeine Kategorien werden nicht mehr als individuelle
+Instanzen interpretiert. Die lokale Zweitprüfung bestätigt im Vergleich 15 statt
+6 Aussagen; damals blieben zwei offen. Die [Fortsetzung mit Abschlussprüfung](validation-wood-final.md)
+ergänzt die Einlagerung, Änderungen unter einer Bedingung, fehlende Bestandteile
+und Wasserbeziehungen. Der Recheck bewahrt den verifizierten Originaltext samt
+Absatzgrenzen; rekonstruierte Satzbezüge helfen beiden lokalen Prüfstufen beim
+Lesen. Extraktion v54 und Zweitprüfung v76 verwenden unveränderte Qualitätsgrenzen.
+Der letzte Recheck bestätigt 23 Aussagen automatisch. Nach zwei ausdrücklichen
+Review-Entscheidungen prüft der vollständige Audit 25 Aussagen: 18 bestehen,
+sieben bleiben wegen Modellkonfidenz oder widersprüchlicher Quelleninterpretation
+offen. Der Lernjob ist damit noch nicht zum Commit freigegeben.
+
+Die [Nachprüfung vom 16. Dezember](validation-wood-audit-20261216.md) löst diese
+sieben Ausgangsfälle in einem vollständigen neuen Lauf. Insgesamt bestehen
+20 von 25 Aussagen; fünf andere werden wieder geöffnet, sodass die Speicherung
+weiterhin gesperrt bleibt. Neutrale Kennungen verhindern Hinweise auf frühere
+oder erwartete Urteile. Lesbare Kandidatenfelder, eine kürzere Prüfanweisung und
+ein begrenzter Kategorienachweis verändern weder Belege noch Konfidenzgrenzen.
+Die vorherigen Kontrollmessungen waren wegen aussagekräftiger Kennungen nicht
+vollständig blind; die neue Messung weist diese Einschränkung ausdrücklich aus.
+
+Die Nachbesserung nach der Stabilitätsmessung erkennt vollständige Rückverweise
+innerhalb eng begrenzt prüfbarer längerer Belege. Zusätzlich verwenden
+automatische Vorprüfung und Abschlussaudit dieselbe Kontrolle fehlender
+Prozessbedingungen. Der Review-Stand ist `nss-ollama-review-de-v70`;
+alte Audit-Freigaben werden nicht wiederverwendet.
+[Beispiele und Grenzen](qualified-claims.md#rückverweise-innerhalb-längerer-belege).
 
 Die Wiedergewinnung vollständiger Quellaussagen verbessert nun auch Fälle, bei
 denen die KI bereits einen ungeeigneten Vorschlag geliefert hatte. Ein vollständiger

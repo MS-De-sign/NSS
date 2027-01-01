@@ -1,23 +1,12 @@
-param(
+﻿param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$CommandArguments
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'language.ps1')
 
-# NSS writes UTF-8. Older Windows console code pages otherwise display valid
-# UTF-8 bytes as mojibake such as "W├ñrme". Configure both PowerShell's native
-# process encoding and the attached Windows console before starting the core.
-if ($env:OS -eq 'Windows_NT') {
-    $codePageTool = Get-Command 'chcp.com' -ErrorAction SilentlyContinue
-    if ($codePageTool) {
-        & $codePageTool.Source 65001 | Out-Null
-    }
-}
-$utf8 = [System.Text.UTF8Encoding]::new($false)
-$OutputEncoding = $utf8
-[Console]::InputEncoding = $utf8
-[Console]::OutputEncoding = $utf8
+Initialize-NssConsole
 
 $repo = Split-Path -Parent $PSScriptRoot
 $candidates = @(
@@ -29,7 +18,8 @@ $candidates = @(
 )
 $core = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $core) {
-    throw 'NSS core is not built. Run .\scripts\build.ps1 first.'
+    $language = Get-NssLanguage -Values $CommandArguments
+    throw (Get-NssMessage 'NSS core is not built. Run .\scripts\build.ps1 first.' 'NSS-Core fehlt. Zuerst .\scripts\build.ps1 ausführen.')
 }
 
 $newDefault = Join-Path $env:LOCALAPPDATA 'NSS\knowledge.db'

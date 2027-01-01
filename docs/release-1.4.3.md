@@ -1,5 +1,7 @@
 # NSS 1.4.3 – Quellengebundener Review und sicherer Rückbau
 
+[English](release-1.4.3.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.3 korrigiert eine gefährliche Schwäche des manuellen Lernablaufs: Ein
 Benutzer soll weder Fachwissen erraten noch eine nur ähnlich geschriebene Relation
 blind übernehmen müssen. Außerdem kann ein bereits atomar gelernter Review nun

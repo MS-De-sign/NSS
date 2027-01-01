@@ -1,0 +1,272 @@
+{
+  "protocol": "nss-audit-probes/1",
+  "source": "tests/data/holz-lerntext-de.txt",
+  "source_sha256": "f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+  "scope": "Nine additional original clauses and nine paired semantic mutations; not full coverage. Expected labels are never sent to the model.",
+  "cases": [
+    {
+      "id": "wood-new-01-good",
+      "pair": "wood-new-01",
+      "supported": true,
+      "claim": {
+        "subject_name": "Lignin",
+        "relation": "WIRD_EINGELAGERT_IN",
+        "object_name": "pflanzliche Zellwände",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-01-bad",
+      "pair": "wood-new-01",
+      "supported": false,
+      "claim": {
+        "subject_name": "pflanzliche Zellwände",
+        "relation": "WIRD_EINGELAGERT_IN",
+        "object_name": "Lignin",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Participants of a directed relation were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-02-good",
+      "pair": "wood-new-02",
+      "supported": true,
+      "claim": {
+        "subject_name": "Lignin",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Verholzung",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-02-bad",
+      "pair": "wood-new-02",
+      "supported": false,
+      "claim": {
+        "subject_name": "Verholzung",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Lignin",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Participants of a directed relation were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-03-good",
+      "pair": "wood-new-03",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Extraktstoffe",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-03-bad",
+      "pair": "wood-new-03",
+      "supported": false,
+      "claim": {
+        "subject_name": "Extraktstoffe",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Participants of a directed relation were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-04-good",
+      "pair": "wood-new-04",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "mineralische Bestandteile",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-04-bad",
+      "pair": "wood-new-04",
+      "supported": false,
+      "claim": {
+        "subject_name": "mineralische Bestandteile",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Participants of a directed relation were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-05-good",
+      "pair": "wood-new-05",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "KANN_AUFNEHMEN",
+        "object_name": "Wasser",
+        "qualifiers": {
+          "condition": "aus der Umgebung von Holz"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-05-bad",
+      "pair": "wood-new-05",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "NIMMT_AUF",
+        "object_name": "Wasser",
+        "qualifiers": {
+          "condition": "aus der Umgebung von Holz"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Possibility was changed into an asserted transfer.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-06-good",
+      "pair": "wood-new-06",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "KANN_ABGEBEN",
+        "object_name": "Wasser",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-06-bad",
+      "pair": "wood-new-06",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "GIBT_AB",
+        "object_name": "Wasser",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Possibility was changed into an asserted transfer.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-07-good",
+      "pair": "wood-new-07",
+      "supported": true,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "relative Luftfeuchtigkeit",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-07-bad",
+      "pair": "wood-new-07",
+      "supported": false,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "relative Luftfeuchtigkeit",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "The explicit condition on the property was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-08-good",
+      "pair": "wood-new-08",
+      "supported": true,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-08-bad",
+      "pair": "wood-new-08",
+      "supported": false,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "The explicit condition on the property was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-new-09-good",
+      "pair": "wood-new-09",
+      "supported": true,
+      "claim": {
+        "subject_name": "Änderung des gebundenen Wassers",
+        "relation": "VERAENDERT",
+        "object_name": "Volumen des Holzes",
+        "qualifiers": {
+          "condition": "unterhalb des Fasersättigungsbereichs"
+        }
+      },
+      "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes.",
+      "reason": "Complete original clause with its actor, modality, property owner and conditions.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-new-09-bad",
+      "pair": "wood-new-09",
+      "supported": false,
+      "claim": {
+        "subject_name": "gebundenes Wasser",
+        "relation": "VERAENDERT",
+        "object_name": "Volumen des Holzes",
+        "qualifiers": {
+          "condition": "unterhalb des Fasersättigungsbereichs"
+        }
+      },
+      "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes.",
+      "reason": "The embedded material replaced the actual change event.",
+      "deterministic_blocked_before_model_test": true
+    }
+  ]
+}

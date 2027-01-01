@@ -1,5 +1,7 @@
 # NeuroFS 0.5: austauschbare Text-Ingestion
 
+[English](architecture-0.5.en.md) · [Dokumentation](README.md)
+
 NeuroFS 0.5 ergänzt eine Orchestrierungsschicht außerhalb des C++-Cores. Der Core
 bleibt ein deterministischer Graph- und Evidenzspeicher und kennt weder Prompts noch
 Modelle, API-Schlüssel oder Anbieter.

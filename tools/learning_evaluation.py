@@ -7,7 +7,6 @@ Human coverage judgments are explicit data; string overlap is never a verdict.
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
@@ -18,6 +17,8 @@ import shutil
 import sys
 import time
 import urllib.request
+
+from nss_language import LanguageParser, error_text, german, localized_cli
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -185,6 +186,7 @@ def stability(fixture_path, database, binary, output, model, url, timeout):
         fixture_sha256=sha(fixture_path), database_sha256=original_hash, binary_sha256=sha(binary),
         model=matching[0], ollama=version, python=sys.version, threshold=.98,
         audit_prompt=n.OLLAMA_QUALITY_AUDIT_PROMPT_VERSION,
+        candidate_id_transport="neutral sequential IDs in requests and response schemas; stored IDs restored after inference",
         layouts=[dict(name=a, ids=b, batch_size=c) for a,b,c in plan],
         code_sha256={p: sha(ROOT/p) for p in ("tools/neurofs_ingest.py", "tools/claim_qualifiers.py", "tools/source_references.py", "tools/relation_semantics.py", "tools/learning_evaluation.py")},
         limits="Audit component only. All cases sent including rule-blocked controls; no extraction, no catalog approval, no commit. Existing bounded retries only; no best-of selection.")
@@ -195,7 +197,7 @@ def stability(fixture_path, database, binary, output, model, url, timeout):
         claim = {"subject_type":"concept", "object_type":"concept", "stance":"support",
                  "qualifiers":{}, "context_name":"", "extraction_confidence":1.0, **case["claim"]}
         entries[key] = dict(candidate_id=key, claim=claim, evidence_quote=case["evidence_quote"], source_context="")
-        rules[key] = n._quality_audit_claim({**claim, "evidence_quote":case["evidence_quote"]})
+        rules[key] = n._quality_audit_claim({**claim, "evidence_quote":case["evidence_quote"]}, source)
     trials = []
     for name, order, size in plan:
         start = time.monotonic()
@@ -203,12 +205,13 @@ def stability(fixture_path, database, binary, output, model, url, timeout):
         for index in range(0,len(order),size):
             batch_ids = order[index:index+size]
             batch = [entries[i] for i in batch_ids]
-            print(f"{name}: batch {index//size+1}/{(len(order)+size-1)//size}", flush=True)
+            unit = "Stapel" if german() else "batch"
+            print(f"{name}: {unit} {index//size+1}/{(len(order)+size-1)//size}", flush=True)
             user_prompt = ("Audit every candidate only against its evidence_quote; use "
                 "source_context only to resolve an explicit reference.\n<candidates_json>\n"
                 + json.dumps([n._audit_model_entry(e) for e in batch],ensure_ascii=False)
                 + "\n</candidates_json>")
-            raw = n._ollama_chat_json(endpoint, model, timeout, n._ollama_quality_audit_schema(batch_ids),
+            raw = n._audit_chat_json(endpoint, model, timeout, batch_ids,
                 n._ollama_quality_audit_prompt(), user_prompt,
                 maximum_output_tokens=n.QUALITY_AUDIT_TOKEN_OVERHEAD+len(batch)*n.QUALITY_AUDIT_TOKENS_PER_CANDIDATE,
                 invalid_json_retries=2)
@@ -247,14 +250,24 @@ def stability(fixture_path, database, binary, output, model, url, timeout):
     print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+@localized_cli
+def main(argv=None):
+    parser=LanguageParser(description="Evaluate learning coverage and stability.")
     sub=parser.add_subparsers(dest="action",required=True)
     f=sub.add_parser("freeze");f.add_argument("authoring",type=Path);f.add_argument("output",type=Path)
     c=sub.add_parser("coverage");c.add_argument("reference",type=Path);c.add_argument("assessment",type=Path);c.add_argument("review",type=Path);c.add_argument("output",type=Path)
     s=sub.add_parser("stability");s.add_argument("fixture",type=Path);s.add_argument("--database",type=Path,required=True);s.add_argument("--binary",type=Path,required=True);s.add_argument("--output",type=Path,required=True)
     s.add_argument("--model",default="qwen3.5:9b");s.add_argument("--url",default="http://127.0.0.1:11434");s.add_argument("--timeout",type=float,default=900)
-    args=parser.parse_args()
+    args=parser.parse_args(argv)
+    try:
+        evaluate(args)
+    except (ValueError, OSError, RuntimeError) as error:
+        print(error_text(error), file=sys.stderr)
+        return 2
+    return 0
+
+
+def evaluate(args):
     if args.action=="freeze":freeze(args.authoring,args.output)
     elif args.action=="coverage":
         report=coverage(args.reference,args.assessment,args.review);save(args.output,report);print(json.dumps(report,ensure_ascii=False,indent=2))
@@ -270,4 +283,4 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())

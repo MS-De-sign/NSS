@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 from contextlib import closing
 import errno
 import json
@@ -23,6 +22,9 @@ from urllib.request import urlopen
 
 UI_ROOT = Path(__file__).resolve().parent
 APP_ROOT = UI_ROOT.parent
+sys.path.insert(0, str(APP_ROOT / "tools"))
+from nss_language import LanguageParser, english, localized_cli
+
 NSS_VERSION = (APP_ROOT / "VERSION").read_text(encoding="utf-8").strip()
 NEUROFS_VERSION = NSS_VERSION  # Legacy import compatibility.
 
@@ -370,18 +372,20 @@ def create_visualizer_server(
                 raise
     raise OSError(
         errno.EADDRINUSE,
-        f"Kein freier Port zwischen {requested_port} und {requested_port + attempts - 1}",
+        (f"No free port between {requested_port} and {requested_port + attempts - 1}"
+         if english() else f"Kein freier Port zwischen {requested_port} und {requested_port + attempts - 1}"),
     )
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Start the local NSS 3D visualizer")
+@localized_cli
+def main(argv=None) -> int:
+    parser = LanguageParser(description="Start the local NSS 3D visualizer")
     parser.add_argument("--db", type=Path, default=Path(os.environ.get("NSS_DB", os.environ.get("NEUROFS_DB", DEFAULT_DB))))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--activity-dir", type=Path)
     parser.add_argument("--no-browser", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     database = args.db.expanduser().resolve()
     activity_dir = (
@@ -393,24 +397,28 @@ def main() -> int:
         args.host, args.port, database, activity_dir
     )
     url = f"http://{args.host}:{selected_port}/"
+    if english():
+        # Language belongs to the tab, including when another tab owns the server.
+        url += "?language=english"
     if state == "existing":
-        print(f"NSS 3D läuft bereits auf {url}")
-        print("Die vorhandene Instanz wird verwendet.")
+        print(f"NSS 3D is already running at {url}" if english() else f"NSS 3D läuft bereits auf {url}")
+        print("Reusing the existing instance." if english() else "Die vorhandene Instanz wird verwendet.")
         if not args.no_browser:
             webbrowser.open(url)
         return 0
     if selected_port != args.port and args.port != 0:
-        print(f"Port {args.port} ist bereits belegt; verwende stattdessen Port {selected_port}.")
-    print(f"NSS 3D läuft auf {url}")
-    print(f"Datenbank: {server.database}")
-    print(f"Aktivität: {server.activity_dir}")
-    print("Beenden mit Strg+C")
+        print(f"Port {args.port} is busy. Using port {selected_port}." if english()
+              else f"Port {args.port} ist bereits belegt. Verwende Port {selected_port}.")
+    print(f"NSS 3D is running at {url}" if english() else f"NSS 3D läuft auf {url}")
+    print(f"Database: {server.database}" if english() else f"Datenbank: {server.database}")
+    print(f"Activity: {server.activity_dir}" if english() else f"Aktivität: {server.activity_dir}")
+    print("Press Ctrl+C to stop" if english() else "Beenden mit Strg+C")
     if not args.no_browser:
         threading.Timer(0.35, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nNSS 3D beendet.")
+        print("\nNSS 3D stopped." if english() else "\nNSS 3D beendet.")
     finally:
         server.server_close()
     return 0

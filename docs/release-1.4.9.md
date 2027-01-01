@@ -1,5 +1,7 @@
 # NSS 1.4.9 – Engere Belegreichweite und weniger Dubletten
 
+[English](release-1.4.9.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.9 behebt vier Fehlerklassen aus dem echten 1.4.8-Graslauf. Die Regeln sind
 allgemeine Prüfungen deutscher Satzstruktur und enthalten keine Fachwortlisten für
 Gras, Wald oder Botanik.

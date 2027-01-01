@@ -2,3 +2,8 @@
 # Frozen evaluation inputs use byte hashes on Windows and Linux.
 tests/data/*.json text eol=lf
 tests/data/*.txt text eol=lf
+# Preserve exact bytes of the Windows-authored mushroom experiment snapshots.
+# Their hashes bind the actual run; Git must not normalize CRLF after measurement.
+tests/data/mushroom-*.json -text
+# Curated learning receipts contain hashes of these LF-authored review files.
+docs/learning/**/*.json text eol=lf

@@ -1,5 +1,7 @@
 # NSS 1.2.1 bis 1.4.29 – manuelle Lernprüfung
 
+[English](architecture-1.2.en.md) · [Dokumentation](README.md)
+
 NSS 1.2.1 setzt zwischen Analyzer und Wissensdatenbank eine menschliche
 Entscheidungsschicht. Ein lokales Sprachmodell darf weiterhin Kandidaten erzeugen,
 entscheidet aber nicht selbst, welche davon gelernt werden. Das Terminalmenü macht

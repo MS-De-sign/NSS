@@ -1,5 +1,7 @@
 # Stahl: eigenständiger Test mit 5.000 Wörtern
 
+[English](validation-steel-5000.en.md) · [Dokumentation](README.md)
+
 **Aktuelle Nachprüfung:** 50 statt 38 bestätigte und in der Testkopie gelernte
 Aussagen: 14 neu erschlossen, 36 erneut bestätigt, zwei frühere Aussagen wegen
 zu niedriger Audit-Konfidenz zurückgestellt. Die Qualitätsgrenzen sind unverändert.

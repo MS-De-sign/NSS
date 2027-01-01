@@ -1,0 +1,1265 @@
+{
+  "protocol": "nss-curated-source-review/1",
+  "date": "2026-12-09",
+  "reviewer": "Codex",
+  "method": "Each claim reviewed against the unchanged original text. This is separate from the automatic Ollama audit; original test reviews remain unchanged.",
+  "source": "tests/data/stahl-lerntext-de.txt",
+  "source_sha256": "82713227096494602702b0834aabafb50ebebeb772a765d897d0e4f224d56627",
+  "source_reliability": 0.6,
+  "reliability_reason": "AI-authored educational source; not an independent primary publication. This weight is not a calibrated truth probability.",
+  "independence_key": "nss-codex-authored-learning-texts",
+  "extraction_confidence": 0.99,
+  "extraction_confidence_reason": "Source-faithfulness assessment by Codex, not an Ollama score or a factual certainty guarantee.",
+  "entries": [
+    {
+      "id": "c0002-claim-0001",
+      "original_candidate": {
+        "subject_name": "Stahl",
+        "relation": "INSTANZ_VON",
+        "object_name": "Werkstoff",
+        "evidence_quote": "Eine Schraube ist ein Gegenstand, während Stahl ein Werkstoff ist."
+      },
+      "claim": {
+        "subject_name": "Stahl",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Werkstoff",
+        "subject_type": "material",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Eine Schraube ist ein Gegenstand, während Stahl ein Werkstoff ist.",
+      "review_reason": "Generische Kategoriezuordnung statt konkreter Einzelinstanz; keine Identitätsbehauptung.",
+      "section": 2
+    },
+    {
+      "id": "c0002-auto-rejected-0006",
+      "original_candidate": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Fertigung",
+        "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung."
+      },
+      "claim": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Fertigung",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 2
+    },
+    {
+      "id": "c0002-auto-rejected-0007",
+      "original_candidate": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reparaturen",
+        "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung."
+      },
+      "claim": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reparaturen",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 2
+    },
+    {
+      "id": "c0004-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Hochofen",
+        "relation": "ERZEUGT",
+        "object_name": "flüssiges Roheisen",
+        "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen."
+      },
+      "claim": {
+        "subject_name": "Hochofen",
+        "relation": "ERZEUGT",
+        "object_name": "flüssiges Roheisen",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Ein Hochofen erzeugt flüssiges Roheisen aus eisenhaltigen Einsatzstoffen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 4
+    },
+    {
+      "id": "c0004-auto-accepted-0002",
+      "original_candidate": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Bereitstellung von Wärme",
+        "qualifiers": {
+          "condition": "im traditionellen Hochofenprozess"
+        },
+        "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung."
+      },
+      "claim": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Bereitstellung von Wärme",
+        "qualifiers": {
+          "condition": "im traditionellen Hochofenprozess"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 4
+    },
+    {
+      "id": "c0004-auto-accepted-0003",
+      "original_candidate": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reduktion",
+        "qualifiers": {
+          "condition": "im traditionellen Hochofenprozess"
+        },
+        "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung."
+      },
+      "claim": {
+        "subject_name": "Koks",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Reduktion",
+        "qualifiers": {
+          "condition": "im traditionellen Hochofenprozess"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Koks übernimmt im traditionellen Hochofenprozess mehrere Aufgaben. Er trägt zur Bereitstellung von Wärme bei, unterstützt die Reduktion und bildet ein mechanisch belastbares Gerüst für die Durchströmung.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 4
+    },
+    {
+      "id": "c0006-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Elektrolichtbogenofen",
+        "relation": "VERWENDET",
+        "object_name": "elektrische Energie",
+        "evidence_quote": "Ein Elektrolichtbogenofen nutzt elektrische Energie zum Aufschmelzen metallischer Einsatzstoffe."
+      },
+      "claim": {
+        "subject_name": "Elektrolichtbogenofen",
+        "relation": "VERWENDET",
+        "object_name": "elektrische Energie",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Ein Elektrolichtbogenofen nutzt elektrische Energie zum Aufschmelzen metallischer Einsatzstoffe.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 6
+    },
+    {
+      "id": "c0013-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Abschreckmedium",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeabfuhr",
+        "evidence_quote": "Das Abschreckmedium beeinflusst die Wärmeabfuhr."
+      },
+      "claim": {
+        "subject_name": "Abschreckmedium",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeabfuhr",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Das Abschreckmedium beeinflusst die Wärmeabfuhr.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 13
+    },
+    {
+      "id": "c0014-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Anlassen",
+        "relation": "FOLGT_AUF",
+        "object_name": "Abschrecken",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken."
+      },
+      "claim": {
+        "subject_name": "Anlassen",
+        "relation": "FOLGT_AUF",
+        "object_name": "Abschrecken",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 14
+    },
+    {
+      "id": "c0018-claim-0001",
+      "original_candidate": {
+        "subject_name": "Schwer zugängliche Spalten",
+        "relation": "KANN_ERSCHWEREN",
+        "object_name": "Wartung",
+        "evidence_quote": "Schwer zugängliche Spalten können Wartung und Reinigung erschweren."
+      },
+      "claim": {
+        "subject_name": "Schwer zugängliche Spalten",
+        "relation": "KANN_ERSCHWEREN",
+        "object_name": "Wartung",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Schwer zugängliche Spalten können Wartung und Reinigung erschweren.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 18
+    },
+    {
+      "id": "c0018-claim-0002",
+      "original_candidate": {
+        "subject_name": "Schwer zugängliche Spalten",
+        "relation": "KANN_ERSCHWEREN",
+        "object_name": "Reinigung",
+        "evidence_quote": "Schwer zugängliche Spalten können Wartung und Reinigung erschweren."
+      },
+      "claim": {
+        "subject_name": "Schwer zugängliche Spalten",
+        "relation": "KANN_ERSCHWEREN",
+        "object_name": "Reinigung",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Schwer zugängliche Spalten können Wartung und Reinigung erschweren.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 18
+    },
+    {
+      "id": "c0023-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Kühlschmierstoffe",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Reibung",
+        "evidence_quote": "Kühlschmierstoffe können Wärme abführen, Reibung beeinflussen und den Abtransport von Spänen unterstützen."
+      },
+      "claim": {
+        "subject_name": "Kühlschmierstoffe",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Reibung",
+        "qualifiers": {
+          "condition": "bei der spanenden Bearbeitung"
+        },
+        "subject_type": "concept",
+        "object_type": "process",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kühlschmierstoffe können Wärme abführen, Reibung beeinflussen und den Abtransport von Spänen unterstützen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft. Geltungsbereich aus Abschnitt 23 erhalten.",
+      "section": 23
+    },
+    {
+      "id": "c0024-auto-accepted-0005",
+      "original_candidate": {
+        "subject_name": "Zugversuch",
+        "relation": "LIEFERT",
+        "object_name": "mechanische Kennwerte",
+        "evidence_quote": "Ein Zugversuch liefert mechanische Kennwerte."
+      },
+      "claim": {
+        "subject_name": "Zugversuch",
+        "relation": "LIEFERT",
+        "object_name": "mechanische Kennwerte",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Ein Zugversuch liefert mechanische Kennwerte.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 24
+    },
+    {
+      "id": "c0024-auto-accepted-0006",
+      "original_candidate": {
+        "subject_name": "Härteprüfung",
+        "relation": "BEWERTET",
+        "object_name": "Widerstand gegen das Eindringen eines Prüfkörpers",
+        "evidence_quote": "Eine Härteprüfung bewertet den Widerstand gegen das Eindringen eines Prüfkörpers."
+      },
+      "claim": {
+        "subject_name": "Härteprüfung",
+        "relation": "BEWERTET",
+        "object_name": "Widerstand gegen das Eindringen eines Prüfkörpers",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Eine Härteprüfung bewertet den Widerstand gegen das Eindringen eines Prüfkörpers.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 24
+    },
+    {
+      "id": "c0026-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Härte",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Verschleißverhalten",
+        "evidence_quote": "Härte kann das Verschleißverhalten beeinflussen, erklärt es aber nicht vollständig."
+      },
+      "claim": {
+        "subject_name": "Härte",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Verschleißverhalten",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Härte kann das Verschleißverhalten beeinflussen, erklärt es aber nicht vollständig.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 26
+    },
+    {
+      "id": "c0028-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Beschichtungen",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe."
+      },
+      "claim": {
+        "subject_name": "Beschichtung",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "qualifiers": {
+          "condition": "beim Stahlrecycling"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft. Beschichtungen wird als eindeutige Pluralform auf Beschichtung normalisiert. Geltungsbereich aus Abschnitt 28 erhalten.",
+      "section": 28
+    },
+    {
+      "id": "c0029-auto-accepted-0002",
+      "original_candidate": {
+        "subject_name": "Reduktionsmittel",
+        "relation": "BEEINFLUSST",
+        "object_name": "Emissionen",
+        "qualifiers": {
+          "condition": "Bei der Stahlherstellung"
+        },
+        "evidence_quote": "Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen."
+      },
+      "claim": {
+        "subject_name": "Reduktionsmittel",
+        "relation": "BEEINFLUSST",
+        "object_name": "Emissionen",
+        "qualifiers": {
+          "condition": "Bei der Stahlherstellung"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 29
+    },
+    {
+      "id": "c0029-auto-accepted-0003",
+      "original_candidate": {
+        "subject_name": "Energieversorgung",
+        "relation": "BEEINFLUSST",
+        "object_name": "Emissionen",
+        "qualifiers": {
+          "condition": "Bei der Stahlherstellung"
+        },
+        "evidence_quote": "Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen."
+      },
+      "claim": {
+        "subject_name": "Energieversorgung",
+        "relation": "BEEINFLUSST",
+        "object_name": "Emissionen",
+        "qualifiers": {
+          "condition": "Bei der Stahlherstellung"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Bei der Stahlherstellung beeinflussen Reduktionsmittel und Energieversorgung die Emissionen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 29
+    },
+    {
+      "id": "c0030-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "Ofen",
+        "relation": "VERWENDET",
+        "object_name": "Energie",
+        "evidence_quote": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion."
+      },
+      "claim": {
+        "subject_name": "Ofen",
+        "relation": "VERWENDET",
+        "object_name": "Energie",
+        "subject_type": "device",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 30
+    },
+    {
+      "id": "c0030-auto-accepted-0002",
+      "original_candidate": {
+        "subject_name": "Schmelze",
+        "relation": "ENTHAELT",
+        "object_name": "Elemente",
+        "evidence_quote": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion."
+      },
+      "claim": {
+        "subject_name": "Schmelze",
+        "relation": "ENTHAELT",
+        "object_name": "Elemente",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 30
+    },
+    {
+      "id": "c0030-auto-accepted-0004",
+      "original_candidate": {
+        "subject_name": "Beschichtung",
+        "relation": "SCHUETZT",
+        "object_name": "Oberfläche",
+        "evidence_quote": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion."
+      },
+      "claim": {
+        "subject_name": "Beschichtung",
+        "relation": "SCHUETZT",
+        "object_name": "Oberfläche",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Ein Ofen verwendet Energie, eine Schmelze enthält Elemente, eine Beschichtung schützt eine Oberfläche und ein Träger übernimmt eine Funktion in einer Konstruktion.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 30
+    },
+    {
+      "id": "c0031-auto-accepted-0001",
+      "original_candidate": {
+        "subject_name": "elektrische Energie",
+        "relation": "WANDELT_UM_IN",
+        "object_name": "Wärme",
+        "qualifiers": {
+          "condition": "im Ofen"
+        },
+        "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt."
+      },
+      "claim": {
+        "subject_name": "elektrische Energie",
+        "relation": "WANDELT_UM_IN",
+        "object_name": "Wärme",
+        "qualifiers": {
+          "condition": "im Elektrolichtbogenofen"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Die elektrische Energie wird im Ofen in Wärme umgewandelt.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft. Der in Abschnitt 6 genannte Ofen wird ausdrücklich aufgelöst.",
+      "section": 6
+    },
+    {
+      "id": "c0031-auto-accepted-0002",
+      "original_candidate": {
+        "subject_name": "Kaltwalzen",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Maßhaltigkeit eines Blechs",
+        "qualifiers": {},
+        "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen."
+      },
+      "claim": {
+        "subject_name": "Kaltwalzen",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Maßhaltigkeit eines Blechs",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 11
+    },
+    {
+      "id": "c0031-auto-accepted-0003",
+      "original_candidate": {
+        "subject_name": "Kaltwalzen",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Oberflächenbeschaffenheit eines Blechs",
+        "qualifiers": {},
+        "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen."
+      },
+      "claim": {
+        "subject_name": "Kaltwalzen",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Oberflächenbeschaffenheit eines Blechs",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kaltwalzen kann die Maßhaltigkeit und die Oberflächenbeschaffenheit eines Blechs beeinflussen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 11
+    },
+    {
+      "id": "c0031-auto-accepted-0004",
+      "original_candidate": {
+        "subject_name": "Duplexstähle",
+        "relation": "BESITZT",
+        "object_name": "ferritische Gefügeanteile",
+        "qualifiers": {},
+        "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile."
+      },
+      "claim": {
+        "subject_name": "Duplexstähle",
+        "relation": "BESITZT",
+        "object_name": "ferritische Gefügeanteile",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 16
+    },
+    {
+      "id": "c0031-auto-accepted-0005",
+      "original_candidate": {
+        "subject_name": "Duplexstähle",
+        "relation": "BESITZT",
+        "object_name": "austenitische Gefügeanteile",
+        "qualifiers": {},
+        "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile."
+      },
+      "claim": {
+        "subject_name": "Duplexstähle",
+        "relation": "BESITZT",
+        "object_name": "austenitische Gefügeanteile",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Duplexstähle besitzen ferritische und austenitische Gefügeanteile.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 16
+    },
+    {
+      "id": "c0031-auto-accepted-0006",
+      "original_candidate": {
+        "subject_name": "Schraube",
+        "relation": "INSTANZ_VON",
+        "object_name": "Gegenstand",
+        "qualifiers": {},
+        "evidence_quote": "Eine Schraube ist ein Gegenstand, während Stahl ein Werkstoff ist."
+      },
+      "claim": {
+        "subject_name": "Schraube",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Gegenstand",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Eine Schraube ist ein Gegenstand, während Stahl ein Werkstoff ist.",
+      "review_reason": "Generische Kategoriezuordnung statt konkreter Einzelinstanz; keine Identitätsbehauptung.",
+      "section": 2
+    },
+    {
+      "id": "c0031-auto-accepted-0007",
+      "original_candidate": {
+        "subject_name": "Stahlschraube",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Stahl",
+        "qualifiers": {},
+        "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist."
+      },
+      "claim": {
+        "subject_name": "Stahlschraube",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Stahl",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "material",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Eine Stahlschraube besteht aus Stahl, doch aus dieser Beziehung folgt nicht, dass Stahl eine Schraube ist.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 2
+    },
+    {
+      "id": "c0031-auto-accepted-0008",
+      "original_candidate": {
+        "subject_name": "verzinktes Stahlblech",
+        "relation": "BESITZT",
+        "object_name": "Stahlgrundwerkstoff",
+        "qualifiers": {},
+        "evidence_quote": "Ein verzinktes Stahlblech besitzt einen Stahlgrundwerkstoff und eine Zinkschicht."
+      },
+      "claim": {
+        "subject_name": "verzinktes Stahlblech",
+        "relation": "BESITZT",
+        "object_name": "Stahlgrundwerkstoff",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Ein verzinktes Stahlblech besitzt einen Stahlgrundwerkstoff und eine Zinkschicht.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 2
+    },
+    {
+      "id": "c0031-auto-accepted-0009",
+      "original_candidate": {
+        "subject_name": "verzinktes Stahlblech",
+        "relation": "BESITZT",
+        "object_name": "Zinkschicht",
+        "qualifiers": {},
+        "evidence_quote": "Ein verzinktes Stahlblech besitzt einen Stahlgrundwerkstoff und eine Zinkschicht."
+      },
+      "claim": {
+        "subject_name": "verzinktes Stahlblech",
+        "relation": "BESITZT",
+        "object_name": "Zinkschicht",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Ein verzinktes Stahlblech besitzt einen Stahlgrundwerkstoff und eine Zinkschicht.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 2
+    },
+    {
+      "id": "c0031-auto-accepted-0011",
+      "original_candidate": {
+        "subject_name": "Zementit",
+        "relation": "INSTANZ_VON",
+        "object_name": "Eisenkarbidphase",
+        "qualifiers": {},
+        "evidence_quote": "Zementit ist eine Eisenkarbidphase."
+      },
+      "claim": {
+        "subject_name": "Zementit",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Eisenkarbidphase",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Zementit ist eine Eisenkarbidphase.",
+      "review_reason": "Generische Kategoriezuordnung statt konkreter Einzelinstanz; keine Identitätsbehauptung.",
+      "section": 12
+    },
+    {
+      "id": "c0031-auto-accepted-0012",
+      "original_candidate": {
+        "subject_name": "Nickel",
+        "relation": "KANN_STABILISIEREN",
+        "object_name": "Austenit",
+        "qualifiers": {},
+        "evidence_quote": "Nickel kann Austenit stabilisieren."
+      },
+      "claim": {
+        "subject_name": "Nickel",
+        "relation": "KANN_STABILISIEREN",
+        "object_name": "Austenit",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Nickel kann Austenit stabilisieren.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 15
+    },
+    {
+      "id": "c0031-auto-accepted-0013",
+      "original_candidate": {
+        "subject_name": "Konstruktive Gestaltung",
+        "relation": "ERGAENZT",
+        "object_name": "Oberflächenschutz",
+        "qualifiers": {},
+        "evidence_quote": "Konstruktive Gestaltung ergänzt den Oberflächenschutz."
+      },
+      "claim": {
+        "subject_name": "Konstruktive Gestaltung",
+        "relation": "ERGAENZT",
+        "object_name": "Oberflächenschutz",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Konstruktive Gestaltung ergänzt den Oberflächenschutz.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 18
+    },
+    {
+      "id": "c0031-auto-accepted-0014",
+      "original_candidate": {
+        "subject_name": "Kerben",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen."
+      },
+      "claim": {
+        "subject_name": "Kerben",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 19
+    },
+    {
+      "id": "c0031-auto-accepted-0015",
+      "original_candidate": {
+        "subject_name": "Schweißnähte",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen."
+      },
+      "claim": {
+        "subject_name": "Schweißnähte",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 19
+    },
+    {
+      "id": "c0031-auto-accepted-0016",
+      "original_candidate": {
+        "subject_name": "Oberflächenzustand",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen."
+      },
+      "claim": {
+        "subject_name": "Oberflächenzustand",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 19
+    },
+    {
+      "id": "c0031-auto-accepted-0017",
+      "original_candidate": {
+        "subject_name": "Belastungsverlauf",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen."
+      },
+      "claim": {
+        "subject_name": "Belastungsverlauf",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "praktische Beanspruchbarkeit",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Kerben, Schweißnähte, Oberflächenzustand und Belastungsverlauf können die praktische Beanspruchbarkeit beeinflussen.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 19
+    },
+    {
+      "id": "c0031-auto-accepted-0018",
+      "original_candidate": {
+        "subject_name": "Messungen",
+        "relation": "ERGAENZT",
+        "object_name": "Sichtprüfung",
+        "qualifiers": {},
+        "evidence_quote": "Messungen ergänzen die Sichtprüfung."
+      },
+      "claim": {
+        "subject_name": "Messungen",
+        "relation": "ERGAENZT",
+        "object_name": "Sichtprüfung",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Messungen ergänzen die Sichtprüfung.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 23
+    },
+    {
+      "id": "c0031-auto-accepted-0019",
+      "original_candidate": {
+        "subject_name": "Anhaftungen",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "qualifiers": {},
+        "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe."
+      },
+      "claim": {
+        "subject_name": "Anhaftungen",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "qualifiers": {
+          "condition": "beim Stahlrecycling"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft. Geltungsbereich aus Abschnitt 28 erhalten.",
+      "section": 28
+    },
+    {
+      "id": "c0031-auto-accepted-0020",
+      "original_candidate": {
+        "subject_name": "Legierungselemente",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "qualifiers": {},
+        "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe."
+      },
+      "claim": {
+        "subject_name": "Legierungselemente",
+        "relation": "BEEINFLUSST",
+        "object_name": "Zusammensetzung der Einsatzstoffe",
+        "qualifiers": {
+          "condition": "beim Stahlrecycling"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beschichtungen, Anhaftungen und Legierungselemente beeinflussen die Zusammensetzung der Einsatzstoffe.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft. Geltungsbereich aus Abschnitt 28 erhalten.",
+      "section": 28
+    },
+    {
+      "id": "c0031-auto-accepted-0021",
+      "original_candidate": {
+        "subject_name": "längere Nutzungsdauer",
+        "relation": "KANN_VERRINGERN",
+        "object_name": "Ersatzbedarf",
+        "qualifiers": {},
+        "evidence_quote": "Eine längere Nutzungsdauer kann Ersatzbedarf verringern."
+      },
+      "claim": {
+        "subject_name": "längere Nutzungsdauer",
+        "relation": "KANN_VERRINGERN",
+        "object_name": "Ersatzbedarf",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Eine längere Nutzungsdauer kann Ersatzbedarf verringern.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 29
+    },
+    {
+      "id": "c0031-auto-accepted-0022",
+      "original_candidate": {
+        "subject_name": "Entwässerung",
+        "relation": "BEEINFLUSST",
+        "object_name": "Dauerhaftigkeit der Konstruktion",
+        "qualifiers": {},
+        "evidence_quote": "Eine Konstruktion muss während ihrer Nutzung zugänglich, überprüfbar und gegebenenfalls instandsetzbar bleiben. Entwässerung und Korrosionsschutz beeinflussen ihre Dauerhaftigkeit."
+      },
+      "claim": {
+        "subject_name": "Entwässerung",
+        "relation": "BEEINFLUSST",
+        "object_name": "Dauerhaftigkeit der Konstruktion",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Eine Konstruktion muss während ihrer Nutzung zugänglich, überprüfbar und gegebenenfalls instandsetzbar bleiben. Entwässerung und Korrosionsschutz beeinflussen ihre Dauerhaftigkeit.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 25
+    },
+    {
+      "id": "c0031-auto-accepted-0023",
+      "original_candidate": {
+        "subject_name": "Korrosionsschutz",
+        "relation": "BEEINFLUSST",
+        "object_name": "Dauerhaftigkeit der Konstruktion",
+        "qualifiers": {},
+        "evidence_quote": "Eine Konstruktion muss während ihrer Nutzung zugänglich, überprüfbar und gegebenenfalls instandsetzbar bleiben. Entwässerung und Korrosionsschutz beeinflussen ihre Dauerhaftigkeit."
+      },
+      "claim": {
+        "subject_name": "Korrosionsschutz",
+        "relation": "BEEINFLUSST",
+        "object_name": "Dauerhaftigkeit der Konstruktion",
+        "qualifiers": {},
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Eine Konstruktion muss während ihrer Nutzung zugänglich, überprüfbar und gegebenenfalls instandsetzbar bleiben. Entwässerung und Korrosionsschutz beeinflussen ihre Dauerhaftigkeit.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 25
+    },
+    {
+      "id": "c0031-auto-accepted-0024",
+      "original_candidate": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Zusammensetzung geeigneter Stähle",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab."
+      },
+      "claim": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Zusammensetzung geeigneter Stähle",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 13
+    },
+    {
+      "id": "c0031-auto-accepted-0025",
+      "original_candidate": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Bauteil",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab."
+      },
+      "claim": {
+        "subject_name": "erforderliche Temperatur",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Bauteil",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "subject_type": "concept",
+        "object_type": "technical_component",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 13
+    },
+    {
+      "id": "c0031-auto-accepted-0026",
+      "original_candidate": {
+        "subject_name": "Abkühlung",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Zusammensetzung geeigneter Stähle",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab."
+      },
+      "claim": {
+        "subject_name": "Abkühlung",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Zusammensetzung geeigneter Stähle",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 13
+    },
+    {
+      "id": "c0031-auto-accepted-0027",
+      "original_candidate": {
+        "subject_name": "Abkühlung",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Bauteil",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab."
+      },
+      "claim": {
+        "subject_name": "Abkühlung",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Bauteil",
+        "qualifiers": {
+          "condition": "Beim Härten geeigneter Stähle"
+        },
+        "subject_type": "concept",
+        "object_type": "technical_component",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Beim Härten geeigneter Stähle wird zunächst ein passender Ausgangszustand durch Erwärmen hergestellt. Anschließend folgt eine ausreichend schnelle Abkühlung. Unter geeigneten Bedingungen entsteht dabei Martensit. Die erforderliche Temperatur und Abkühlung hängen von der jeweiligen Zusammensetzung und vom Bauteil ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 13
+    },
+    {
+      "id": "c0031-auto-accepted-0028",
+      "original_candidate": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Dauer",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab."
+      },
+      "claim": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Dauer",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 14
+    },
+    {
+      "id": "c0031-auto-accepted-0029",
+      "original_candidate": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Stahlsorte",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab."
+      },
+      "claim": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Stahlsorte",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 14
+    },
+    {
+      "id": "c0031-claim-0002",
+      "original_candidate": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab."
+      },
+      "claim": {
+        "subject_name": "Wirkung des Anlassens",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": {
+          "condition": "bei vielen gehärteten Stählen"
+        },
+        "subject_type": "concept",
+        "object_type": "physical_quantity",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Das Anlassen folgt bei vielen gehärteten Stählen auf das Abschrecken. Dabei wird der Werkstoff erneut auf eine geeignete Temperatur erwärmt. Ziel ist eine abgestimmte Kombination von Eigenschaften. Häufig nimmt die Sprödigkeit ab, während sich Härte und Festigkeit verändern. Die Wirkung hängt von Temperatur, Dauer und Stahlsorte ab.",
+      "review_reason": "Belegte gerichtete Teilbeziehung; Originalbeleg, Rollen, Modalität und vorhandene Einschränkungen geprüft.",
+      "section": 14
+    },
+    {
+      "id": "steel-added-01",
+      "claim": {
+        "subject_name": "Werkstoffangabe",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Wiederverwendung",
+        "subject_type": "concept",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Werkstoffangabe hilft bei der Fertigung, bei Reparaturen und bei der späteren Wiederverwendung.",
+      "review_reason": "Die dritte ausdrücklich aufgezählte Verwendung ergänzt die zwei schon geprüften Teilbeziehungen.",
+      "section": 2
+    },
+    {
+      "id": "steel-added-02",
+      "claim": {
+        "subject_name": "Stahl",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Eisenlegierungen",
+        "subject_type": "material",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99,
+        "qualifiers": {}
+      },
+      "evidence_quote": "Stahl bezeichnet eine große Familie von Eisenlegierungen.",
+      "review_reason": "Kategoriezuordnung der Werkstofffamilie, keine Gleichsetzung mit allen Eisenlegierungen.",
+      "section": 1
+    },
+    {
+      "id": "steel-added-03",
+      "claim": {
+        "subject_name": "Stahl",
+        "relation": "ENTHAELT",
+        "object_name": "Eisen",
+        "qualifiers": {
+          "proportion": "predominantly"
+        },
+        "subject_type": "material",
+        "object_type": "concept",
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Stahl bezeichnet eine große Familie von Eisenlegierungen. Eisen bildet ihren Hauptbestandteil.",
+      "review_reason": "Ihr bezieht sich eindeutig auf die zuvor benannte Werkstofffamilie. Hauptbestandteil bleibt als überwiegender Anteil erhalten, ohne erfundene Prozentzahl.",
+      "section": 1
+    }
+  ],
+  "deferred": [
+    {
+      "scope": "Andere als die 50 erneut geprüften Baseline-Aussagen und drei genannten Ergänzungen",
+      "reason": "Nicht automatisch übernommen. Frühere Zurückstellungen und offene Testurteile bleiben bestehen; insbesondere unvollständig dargestellte Mengen, Vergleiche und Prozessbedingungen werden nicht pauschal freigegeben."
+    }
+  ]
+}

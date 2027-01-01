@@ -1,5 +1,7 @@
 # NSS 1.4.23 – Klammerphrasen und sichere wörtliche Aussagen
 
+[English](release-1.4.23.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.23 folgt aus dem ersten Sonnenlauf mit 1.4.22. Die Version behält dessen
 Schutz vor künstlich zusammengesetzten Begriffen, unterscheidet nun aber genauer
 zwischen getrennten Satzteilen und einer einzigen, durch eine Erklärung in

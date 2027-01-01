@@ -1,5 +1,7 @@
 # NSS 1.1 – abgesicherte lokale Textanalyse mit Ollama
 
+[English](architecture-1.1.en.md) · [Dokumentation](README.md)
+
 NSS 1.1 verbindet die bestehende Ingestion-Schicht mit einem lokal laufenden
 Ollama-Modell. Eine vollständige `.txt`-Datei wird automatisch in Abschnitte
 zerlegt. Das Modell erzeugt jedoch ausschließlich Kandidaten; es erhält niemals die

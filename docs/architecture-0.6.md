@@ -1,5 +1,7 @@
 # NeuroFS 0.6: nachvollziehbare Antworten aus dem Graphen
 
+[English](architecture-0.6.en.md) · [Dokumentation](README.md)
+
 NeuroFS 0.6 ergänzt eine deterministische Antwortschicht über dem bestehenden
 Multi-Hop-Recall. Sie formuliert keine freien Behauptungen, sondern trennt gespeicherte
 direkte Aussagen von nur während der Abfrage aktivierten indirekten Assoziationen.

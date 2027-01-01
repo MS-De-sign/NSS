@@ -1,5 +1,7 @@
 # NSS 1.3.1 – lokale automatische Vorprüfung
 
+[English](architecture-1.3.en.md) · [Dokumentation](README.md)
+
 NSS 1.3.1 verkürzt die manuelle Lernprüfung, ohne einem Sprachmodell direkten
 Schreibzugriff auf die Wissensdatenbank zu geben. Der neue Modus `--auto-review`
 verwendet zwei getrennte lokale Ollama-Durchläufe:

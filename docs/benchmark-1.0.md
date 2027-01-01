@@ -1,5 +1,7 @@
 # NSS 1.0 – reproduzierbare Größen- und Leistungsmessung
 
+[English](benchmark-1.0.en.md) · [Dokumentation](README.md)
+
 Das fünfte 1.0-Arbeitspaket liefert ein lokales Benchmark-Werkzeug, das niemals
 automatisch die normale NSS-Datenbank verwendet. `--database` ist Pflicht und
 eine vorhandene Datei wird abgelehnt. Dadurch müssen Messdaten bewusst in einer

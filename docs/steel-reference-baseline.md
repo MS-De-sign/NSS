@@ -1,5 +1,7 @@
 # Stahl: feste Quellenvergleichsliste
 
+[English](steel-reference-baseline.en.md) · [Dokumentation](README.md)
+
 90 Wissenseinheiten aus allen 30 Abschnitten. Diese von Codex erstellte Stichprobe ist weder eine vollständige Inventur noch eine unabhängige fachliche Begutachtung. Sie wurde vor der Zuordnung zu Ergebnis-IDs eingefroren; der Autor kannte vorherige Projektergebnisse. Die Bewertung bezieht sich nur auf Aussagen des Textes, nicht auf ihre externe wissenschaftliche Bestätigung.
 
 „Vollständig“ verlangt alle in der Einheit genannten Bestandteile. „Teilweise“ zählt nicht als vollständig; mehrere Kanten können gemeinsam eine Einheit abdecken. Aussagen außerhalb der Stichprobe sind dadurch nicht falsch.

@@ -2,6 +2,7 @@
 set -eu
 
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+. "$repo_dir/scripts/language.sh"
 core=${NSS_BIN:-${NEUROFS_BIN:-}}
 
 if [ -z "$core" ]; then
@@ -11,7 +12,7 @@ if [ -z "$core" ]; then
   done
 fi
 if [ -z "$core" ]; then
-  echo "NSS core is not built. Run: sh scripts/build.sh" >&2
+  nss_message "NSS core is not built. Run: sh scripts/build.sh" "NSS-Core fehlt. Zuerst sh scripts/build.sh ausführen." >&2
   exit 1
 fi
 

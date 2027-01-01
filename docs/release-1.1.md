@@ -1,5 +1,7 @@
 # NSS 1.1.0 – Neural Storage System
 
+[English](release-1.1.en.md) · [Dokumentation](README.md)
+
 Version 1.1 benennt NeuroFS in **NSS – Neural Storage System** um und ergänzt den
 stabilen 1.0-Core um eine abgesicherte lokale Ollama-Analyse.
 

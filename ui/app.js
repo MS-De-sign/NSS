@@ -1,6 +1,92 @@
 (() => {
   "use strict";
 
+  const isEnglish = new URLSearchParams(location.search).get("language") === "english";
+  const locale = isEnglish ? "en-US" : "de-DE";
+  const labels = {
+    "Neuron oder Verbindung suchen …": "Search neurons or connections …",
+    "Ansicht zurücksetzen": "Reset view",
+    "Aktualisieren": "Refresh",
+    "DEIN WISSENSRAUM": "YOUR KNOWLEDGE SPACE",
+    "Verbindungen,": "Connections",
+    "die denken.": "that think.",
+    "Jeder Lichtpunkt ist ein gespeichertes Konzept. Jede Linie zeigt eine echte Verbindung in deinem NSS.": "Each point of light is a stored concept. Each line shows a connection in your NSS.",
+    "Neuronen": "Neurons",
+    "Verbindungen": "Connections",
+    "Bereiche": "Categories",
+    "Alle zeigen": "Show all",
+    "Alle ausblenden": "Hide all",
+    "Alle Bereiche zeigen": "Show all categories",
+    "Alle Bereiche ausblenden": "Hide all categories",
+    "Mindeststärke": "Minimum strength",
+    "Alle": "All",
+    "Sehr stark": "Very strong",
+    "Ziehen zum Drehen": "Drag to rotate",
+    "Scrollen zum Zoomen (bis 25×)": "Scroll to zoom (up to 25×)",
+    "Interaktive 3D-Neuronenansicht": "Interactive 3D neuron view",
+    "Visualisierungsmodus": "Visualization mode",
+    "Gesamtnetz": "Full network",
+    "Letzte Anfrage": "Last query",
+    "Noch keine Anfrage": "No queries yet",
+    "NSS wartet auf eine Gedächtnisabfrage.": "NSS is waiting for a query.",
+    "Noch keine Neuronen": "No neurons yet",
+    "Speichere Wissen im Hauptchat über NSS. Neue Verbindungen erscheinen nach dem Aktualisieren hier.": "Save knowledge to NSS, then refresh to see new connections here.",
+    "BEREIT": "READY",
+    "wird geladen": "loading",
+    "Vergrößern": "Zoom in",
+    "Vergrößern (bis 25×)": "Zoom in (up to 25×)",
+    "Verkleinern": "Zoom out",
+    "Zentrieren": "Center",
+    "AUSGEWÄHLTES NEURON": "SELECTED NEURON",
+    "Entdecken": "Explore",
+    "Auswahl schließen": "Close selection",
+    "Wähle ein Neuron im Raum aus, um seine Beziehungen und Aktivität zu sehen.": "Select a neuron to see its connections and activity.",
+    "Unbekannt": "Unknown",
+    "AKTIV": "ACTIVE",
+    "Live-Aktivierung": "Live activation",
+    "Live-Wiedergabe": "Live replay",
+    "Fehler": "Error",
+    "Anfrage fehlgeschlagen": "Query failed",
+    "NSS-Aktivität konnte nicht geladen werden:": "Could not load NSS activity:",
+    "NSS-Graph konnte nicht geladen werden:": "Could not load the NSS graph:",
+    "Verbindung nicht möglich": "Unable to connect",
+    "Der lokale NSS-Server konnte die Graphdaten nicht laden": "The local NSS server could not load the graph",
+    "aktualisiert": "updated",
+    "Anzahl je Subjekt": "Count per subject",
+    "Stärke": "Strength",
+    "Anteil: überwiegend": "Proportion: predominantly",
+    "Wirkungsbezug: unmittelbar": "Effect: direct",
+    "Einschränkung": "Condition",
+    "Häufigkeit": "Frequency",
+    "Umfang Subjekt": "Subject quantity",
+    "Umfang Objekt": "Object quantity",
+    "Zugriffe": "Accesses",
+    "Stärkste Verbindungen": "Strongest connections",
+    "Dieses Neuron hat noch keine Verbindungen.": "This neuron has no connections yet.",
+    "Quelle": "Source"
+  };
+  const qualifiers = {
+    strong: "stark", weak: "schwach", barely: "kaum", often: "häufig",
+    particularly_often: "besonders häufig", rarely: "selten", sometimes: "manchmal",
+    many: "viele", some: "einige", few: "wenige"
+  };
+  const qualifier = value => isEnglish ? String(value).replaceAll("_", " ") : (qualifiers[value] ?? value);
+  const t = label => isEnglish ? (labels[label] ?? label) : label;
+
+  // Translate only the initial interface, before loading any stored graph data.
+  if (isEnglish) {
+    document.documentElement.lang = "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const label = node.data.trim();
+      if (Object.hasOwn(labels, label)) node.data = node.data.replace(label, t(label));
+    }
+    for (const attr of ["aria-label", "title", "placeholder"]) {
+      document.querySelectorAll(`[${attr}]`).forEach(el => el.setAttribute(attr, t(el.getAttribute(attr))));
+    }
+  }
+
   const canvas = document.querySelector("#graphCanvas");
   const stage = document.querySelector("#stage");
   const ctx = canvas.getContext("2d", { alpha: false });
@@ -29,7 +115,7 @@
   };
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
-  const typeLabel = type => type ? type.charAt(0).toUpperCase() + type.slice(1) : "Unbekannt";
+  const typeLabel = type => type ? type.charAt(0).toUpperCase() + type.slice(1) : t("Unbekannt");
 
   function activityRun() {
     if (state.mode === "last") return state.activity.latest;
@@ -66,25 +152,27 @@
       button.setAttribute("aria-pressed", String(active));
     });
     const running = state.activity.current?.status === "running";
-    els.connectionLabel.textContent = running ? "AKTIV" : "BEREIT";
+    els.connectionLabel.textContent = t(running ? "AKTIV" : "BEREIT");
     els.activityBanner.classList.toggle("running", run?.status === "running");
     els.activityBanner.classList.toggle("error", run?.status === "error");
     if (!activityMode) return;
     if (!run) {
-      els.activityTitle.textContent = "Noch keine Anfrage";
-      els.activityMeta.textContent = "NSS wartet auf eine Gedächtnisabfrage.";
+      els.activityTitle.textContent = t("Noch keine Anfrage");
+      els.activityMeta.textContent = t("NSS wartet auf eine Gedächtnisabfrage.");
       return;
     }
     const summary = run.summary || {};
-    const prefix = state.mode === "last" ? "Letzte Anfrage" :
-      run.status === "running" ? "Live-Aktivierung" : "Live-Wiedergabe";
+    const prefix = state.mode === "last" ? t("Letzte Anfrage") :
+      run.status === "running" ? t("Live-Aktivierung") : t("Live-Wiedergabe");
     els.activityTitle.textContent = `${prefix}: ${run.query || run.tool}`;
     if (run.status === "error") {
-      els.activityMeta.textContent = `Fehler: ${run.error || "Anfrage fehlgeschlagen"}`;
+      els.activityMeta.textContent = `${t("Fehler")}: ${run.error || t("Anfrage fehlgeschlagen")}`;
     } else {
       const evaluated = summary.evaluatedEdges ?? activityEvents(run).filter(event => event.kind === "edge").length;
       const accepted = summary.acceptedNodes ?? activityEvents(run).filter(event => event.accepted).length;
-      els.activityMeta.textContent = `${evaluated} Bahnen geprüft · ${accepted} Knoten aktiviert${summary.truncated ? " · Spur begrenzt" : ""}`;
+      els.activityMeta.textContent = isEnglish
+        ? `Paths checked: ${evaluated} · Nodes activated: ${accepted}${summary.truncated ? " · Trace limited" : ""}`
+        : `${evaluated} Bahnen geprüft · ${accepted} Knoten aktiviert${summary.truncated ? " · Spur begrenzt" : ""}`;
     }
   }
 
@@ -105,7 +193,7 @@
       if (state.mode !== "graph") { filterGraph(); updateStats(); }
       updateActivityBanner();
     } catch (error) {
-      console.error("NSS-Aktivität konnte nicht geladen werden:", error);
+      console.error(t("NSS-Aktivität konnte nicht geladen werden:"), error);
     }
   }
 
@@ -207,14 +295,14 @@
       renderFilters();
       filterGraph();
       updateStats();
-      els.lastUpdated.textContent = `aktualisiert ${new Date().toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"})}`;
+      els.lastUpdated.textContent = `${t("aktualisiert")} ${new Date().toLocaleTimeString(locale, {hour:"2-digit", minute:"2-digit"})}`;
       els.emptyState.hidden = graph.nodes.length !== 0;
     } catch (error) {
       state.loadError = error.message;
-      console.error("NSS-Graph konnte nicht geladen werden:", error);
+      console.error(t("NSS-Graph konnte nicht geladen werden:"), error);
       els.emptyState.hidden = false;
-      els.emptyState.querySelector("h2").textContent = "Verbindung nicht möglich";
-      els.emptyState.querySelector("p").textContent = `Der lokale NSS-Server konnte die Graphdaten nicht laden: ${error.message}`;
+      els.emptyState.querySelector("h2").textContent = t("Verbindung nicht möglich");
+      els.emptyState.querySelector("p").textContent = `${t("Der lokale NSS-Server konnte die Graphdaten nicht laden")}: ${error.message}`;
     } finally {
       els.refreshButton.classList.remove("loading");
     }
@@ -270,20 +358,20 @@
   function updateTypeToggleButton() {
     const types = [...new Set(state.graph.nodes.map(node => node.type))];
     const allEnabled = types.length > 0 && types.every(type => state.enabledTypes.has(type));
-    els.showAllButton.textContent = allEnabled ? "Alle ausblenden" : "Alle zeigen";
+    els.showAllButton.textContent = t(allEnabled ? "Alle ausblenden" : "Alle zeigen");
     els.showAllButton.setAttribute(
       "aria-label",
-      allEnabled ? "Alle Bereiche ausblenden" : "Alle Bereiche zeigen",
+      t(allEnabled ? "Alle Bereiche ausblenden" : "Alle Bereiche zeigen"),
     );
   }
 
   function updateStats() {
-    els.nodeCount.textContent = state.visibleNodes.length.toLocaleString("de-DE");
-    els.edgeCount.textContent = state.visibleEdges.length.toLocaleString("de-DE");
+    els.nodeCount.textContent = state.visibleNodes.length.toLocaleString(locale);
+    els.edgeCount.textContent = state.visibleEdges.length.toLocaleString(locale);
     const typeCount = state.mode === "graph"
       ? state.enabledTypes.size
       : new Set(state.visibleNodes.map(node => node.type)).size;
-    els.typeCount.textContent = typeCount.toLocaleString("de-DE");
+    els.typeCount.textContent = typeCount.toLocaleString(locale);
   }
 
   function resize() {
@@ -411,8 +499,8 @@
     state.selected = node;
     els.detailPanel.classList.toggle("open", Boolean(node));
     if (!node) {
-      els.detailName.textContent = "Entdecken";
-      els.detailContent.innerHTML = `<div class="placeholder-node"><span></span></div><p>Wähle ein Neuron im Raum aus, um seine Beziehungen und Aktivität zu sehen.</p>`;
+      els.detailName.textContent = t("Entdecken");
+      els.detailContent.innerHTML = `<div class="placeholder-node"><span></span></div><p>${t("Wähle ein Neuron im Raum aus, um seine Beziehungen und Aktivität zu sehen.")}</p>`;
       return;
     }
     els.detailName.textContent = node.name;
@@ -422,22 +510,29 @@
       const other = state.nodeMap.get(outgoing ? edge.target : edge.source);
       if (!other) return "";
       const q = edge.qualifiers || {};
-      const details = [q.count != null ? `Anzahl je Subjekt: ${q.count}` : "",
-        q.degree ? `Stärke: ${{strong:"stark", weak:"schwach", barely:"kaum"}[q.degree]}` : "",
-        q.proportion ? "Anteil: überwiegend" : "",
-        q.effect_scope ? "Wirkungsbezug: unmittelbar" : "",
-        q.condition ? `Einschränkung: ${q.condition}` : "",
-        q.frequency ? `Häufigkeit: ${{often:"häufig", particularly_often:"besonders häufig", rarely:"selten", sometimes:"manchmal"}[q.frequency]}` : "",
-        q.subject_quantifier ? `Umfang Subjekt: ${{many:"viele", some:"einige", few:"wenige"}[q.subject_quantifier]}` : "",
-        q.object_quantifier ? `Umfang Objekt: ${{many:"viele", some:"einige", few:"wenige"}[q.object_quantifier]}` : ""].filter(Boolean).join(" · ");
-      return `<button class="relation-item" type="button" data-node="${other.id}"><em>${Math.round(edgeStrength(edge)*100)}%</em><b>${outgoing ? "→" : "←"} ${escapeHtml(other.name)}</b><span>${escapeHtml(edge.relation)}${details ? ` · ${escapeHtml(details)}` : ""} · Confidence ${Math.round(edge.confidence*100)}%${edge.supportCount ? ` · ${edge.supportCount} Beleg${edge.supportCount === 1 ? "" : "e"}` : ""}</span></button>`;
+      const details = [q.count != null ? `${t("Anzahl je Subjekt")}: ${q.count}` : "",
+        q.degree ? `${t("Stärke")}: ${qualifier(q.degree)}` : "",
+        q.proportion ? t("Anteil: überwiegend") : "",
+        q.effect_scope ? t("Wirkungsbezug: unmittelbar") : "",
+        q.condition ? `${t("Einschränkung")}: ${q.condition}` : "",
+        q.frequency ? `${t("Häufigkeit")}: ${qualifier(q.frequency)}` : "",
+        q.subject_quantifier ? `${t("Umfang Subjekt")}: ${qualifier(q.subject_quantifier)}` : "",
+        q.object_quantifier ? `${t("Umfang Objekt")}: ${qualifier(q.object_quantifier)}` : ""].filter(Boolean).join(" · ");
+      const support = isEnglish ? `Sources: ${edge.supportCount}`
+        : `${edge.supportCount} Beleg${edge.supportCount === 1 ? "" : "e"}`;
+      const confidence = isEnglish ? "Confidence" : "Konfidenz";
+      return `<button class="relation-item" type="button" data-node="${other.id}">
+        <em>${Math.round(edgeStrength(edge)*100)}%</em>
+        <b>${outgoing ? "→" : "←"} ${escapeHtml(other.name)}</b>
+        <span>${escapeHtml(edge.relation)}${details ? ` · ${escapeHtml(details)}` : ""} · ${confidence} ${Math.round(edge.confidence*100)}%${edge.supportCount ? ` · ${support}` : ""}</span>
+      </button>`;
     }).join("");
     els.detailContent.innerHTML = `
       <div class="node-hero"><span class="node-portrait" style="filter:hue-rotate(${Math.round(hash(node.type)*250)}deg)"></span></div>
-      <div class="detail-meta"><span>${escapeHtml(typeLabel(node.type))}</span><span>${connected.length} Verbindungen</span><span>${node.activity} Zugriffe</span></div>
-      <div class="relation-heading">Stärkste Verbindungen</div>
-      <div class="relation-list">${relations || "<p>Dieses Neuron hat noch keine Verbindungen.</p>"}</div>
-      ${state.graph.meta.database ? `<div class="db-note">Quelle: ${escapeHtml(state.graph.meta.database)}</div>` : ""}`;
+      <div class="detail-meta"><span>${escapeHtml(typeLabel(node.type))}</span><span>${connected.length} ${t("Verbindungen")}</span><span>${node.activity} ${t("Zugriffe")}</span></div>
+      <div class="relation-heading">${t("Stärkste Verbindungen")}</div>
+      <div class="relation-list">${relations || `<p>${t("Dieses Neuron hat noch keine Verbindungen.")}</p>`}</div>
+      ${state.graph.meta.database ? `<div class="db-note">${t("Quelle")}: ${escapeHtml(state.graph.meta.database)}</div>` : ""}`;
     els.detailContent.querySelectorAll("[data-node]").forEach(button => button.addEventListener("click", () => focusNode(state.nodeMap.get(Number(button.dataset.node)))));
   }
 
@@ -475,7 +570,7 @@
       state.hovered = findNodeAt(x, y);
       canvas.style.cursor = state.hovered ? "pointer" : "grab";
       els.tooltip.hidden = !state.hovered;
-      if (state.hovered) { els.tooltip.innerHTML = `<b>${escapeHtml(state.hovered.name)}</b><span>${escapeHtml(typeLabel(state.hovered.type))} · ${state.hovered.degree} Verbindungen</span>`; els.tooltip.style.left = `${Math.min(state.width-220,x+14)}px`; els.tooltip.style.top = `${Math.max(8,y-10)}px`; }
+      if (state.hovered) { els.tooltip.innerHTML = `<b>${escapeHtml(state.hovered.name)}</b><span>${escapeHtml(typeLabel(state.hovered.type))} · ${state.hovered.degree} ${t("Verbindungen")}</span>`; els.tooltip.style.left = `${Math.min(state.width-220,x+14)}px`; els.tooltip.style.top = `${Math.max(8,y-10)}px`; }
     }
   });
   canvas.addEventListener("pointerup", event => { if (!state.moved) { const bounds=canvas.getBoundingClientRect(); selectNode(findNodeAt(event.clientX-bounds.left,event.clientY-bounds.top)); } state.dragging=false; });

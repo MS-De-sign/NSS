@@ -1,0 +1,153 @@
+{
+  "protocol": "nss-manual-coverage/1",
+  "assessor": "Codex",
+  "reference_sha256": "3da0a225f0e7d7ea7ded98c1936b53e528ffd4fc52f3b896dc53a9bd61aa5a64",
+  "review_sha256": "5c7e77c58a58db66ee213945e7aee73e543590c02d6ee87baf7090871885ef26",
+  "note": "Manuelle semantische Zuordnung. Kein externer Goldstandard; Teilbeziehungen zählen nicht als vollständig.",
+  "units": [
+    {
+      "id": "S01-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S01-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S01-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S02-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S02-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S02-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S03-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S03-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S03-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S04-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S04-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S04-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S05-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S05-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S05-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S06-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S06-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S06-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S07-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S07-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S07-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S08-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S08-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    },
+    {
+      "id": "S08-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nach dem Audit ist keine Aussage freigegeben; alle fünf zuvor akzeptierten Einträge sind wieder offen."
+    }
+  ]
+}

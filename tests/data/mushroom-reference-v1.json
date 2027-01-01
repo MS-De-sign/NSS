@@ -1,0 +1,202 @@
+{
+  "protocol": "nss-source-reference/1",
+  "source": "tests/data/pilze-lerntext-de.txt",
+  "source_sha256": "c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+  "provenance": "Codex-verfasster neuer Sachtext; Fakten anhand der im Bericht genannten Lehrquellen abgeglichen. Erwartete Einheiten vor Modellabfragen festgelegt. Kein externer oder verblindeter Goldstandard; keine vollständige Textinventur.",
+  "unit_rule": "Vollständig erfordert alle genannten Rollen, Mengen, Bedingungen und Teilbeziehungen. Teilweise zählt nicht als vollständig.",
+  "units": [
+    {
+      "id": "S01-1",
+      "section": 1,
+      "paragraph": 1,
+      "expected": "Pilze bilden ein eigenes Reich und sind weder Pflanzen noch Tiere.",
+      "feature": "classification",
+      "evidence_quote": "Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze."
+    },
+    {
+      "id": "S01-2",
+      "section": 1,
+      "paragraph": 1,
+      "expected": "Zellen von Pilzen besitzen einen Zellkern; ihre Zellwände enthalten Chitin.",
+      "feature": "owner",
+      "evidence_quote": "Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze."
+    },
+    {
+      "id": "S01-3",
+      "section": 1,
+      "paragraph": 2,
+      "expected": "Pilze betreiben keine Photosynthese und nutzen organische Verbindungen für ihren Stoffwechsel.",
+      "feature": "negation",
+      "evidence_quote": "Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung. Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen."
+    },
+    {
+      "id": "S02-1",
+      "section": 2,
+      "paragraph": 1,
+      "expected": "Viele Pilze wachsen als Hyphen; diese Fäden können sich verzweigen und zusammen ein Myzel bilden.",
+      "feature": "reference",
+      "evidence_quote": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus."
+    },
+    {
+      "id": "S02-2",
+      "section": 2,
+      "paragraph": 1,
+      "expected": "Das Myzel kann im Boden oder in Holz verborgen liegen.",
+      "feature": "possible",
+      "evidence_quote": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus."
+    },
+    {
+      "id": "S02-3",
+      "section": 2,
+      "paragraph": 2,
+      "expected": "Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen.",
+      "feature": "quantifier",
+      "evidence_quote": "Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen. Der bekannte Hut mit Stiel ist nur eine mögliche Form. Wenn ein Fruchtkörper verschwindet, beweist das allein nicht, dass auch das darunterliegende Myzel verschwunden ist. Geflecht und Fruchtkörper haben unterschiedliche Aufgaben."
+    },
+    {
+      "id": "S03-1",
+      "section": 3,
+      "paragraph": 1,
+      "expected": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf.",
+      "feature": "roles",
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge."
+    },
+    {
+      "id": "S03-2",
+      "section": 3,
+      "paragraph": 1,
+      "expected": "Viele Pilze geben Enzyme in ihre unmittelbare Umgebung ab; diese können große organische Moleküle in kleinere Bestandteile zerlegen.",
+      "feature": "reference",
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge."
+    },
+    {
+      "id": "S03-3",
+      "section": 3,
+      "paragraph": 1,
+      "expected": "Geeignete lösliche Produkte können nach dem äußeren Abbau durch die Zellmembran aufgenommen werden.",
+      "feature": "sequence",
+      "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge."
+    },
+    {
+      "id": "S04-1",
+      "section": 4,
+      "paragraph": 1,
+      "expected": "Zersetzende Pilze bauen abgestorbenes organisches Material ab, beispielsweise gefallene Blätter und abgestorbene Holzteile auf dem Waldboden.",
+      "feature": "scope",
+      "evidence_quote": "Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt."
+    },
+    {
+      "id": "S04-2",
+      "section": 4,
+      "paragraph": 1,
+      "expected": "Bei der Zersetzung werden gebundene Nährstoffe für andere Organismen wieder verfügbar.",
+      "feature": "condition",
+      "evidence_quote": "Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt."
+    },
+    {
+      "id": "S04-3",
+      "section": 4,
+      "paragraph": 1,
+      "expected": "Zersetzende Pilze tragen zum Stoffkreislauf bei; auch Bakterien und weitere Bodenorganismen wirken dabei mit.",
+      "feature": "conjunction",
+      "evidence_quote": "Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt."
+    },
+    {
+      "id": "S05-1",
+      "section": 5,
+      "paragraph": 1,
+      "expected": "Bei einer Mykorrhiza stehen Pilz und Pflanzenwurzel in enger Verbindung.",
+      "feature": "condition",
+      "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch."
+    },
+    {
+      "id": "S05-2",
+      "section": 5,
+      "paragraph": 1,
+      "expected": "Der Mykorrhizapilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen und erhält organische Kohlenstoffverbindungen aus ihrer Photosynthese.",
+      "feature": "reference",
+      "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch."
+    },
+    {
+      "id": "S05-3",
+      "section": 5,
+      "paragraph": 2,
+      "expected": "Die Vorteile einer Mykorrhiza hängen von beteiligten Organismen und Umweltbedingungen ab; der Pilz betreibt dadurch nicht selbst Photosynthese.",
+      "feature": "reference",
+      "evidence_quote": "Die Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze. Auch betreibt er dadurch nicht selbst Photosynthese. Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab. Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern."
+    },
+    {
+      "id": "S06-1",
+      "section": 6,
+      "paragraph": 1,
+      "expected": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+      "feature": "possible",
+      "evidence_quote": "Nicht jede Beziehung zwischen einem Pilz und einer Pflanze ist für beide Seiten vorteilhaft. Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind."
+    },
+    {
+      "id": "S06-2",
+      "section": 6,
+      "paragraph": 1,
+      "expected": "Parasitäre Pilze nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen.",
+      "feature": "reference",
+      "evidence_quote": "Nicht jede Beziehung zwischen einem Pilz und einer Pflanze ist für beide Seiten vorteilhaft. Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind."
+    },
+    {
+      "id": "S06-3",
+      "section": 6,
+      "paragraph": 2,
+      "expected": "Ein sichtbarer Schaden allein benennt seine Ursache nicht eindeutig.",
+      "feature": "negation",
+      "evidence_quote": "Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden. Ein sichtbarer Schaden allein benennt seine Ursache noch nicht eindeutig. Ebenso lässt sich die Ernährungsweise einer ganzen Pilzgruppe nicht aus einer einzigen Beobachtung ableiten."
+    },
+    {
+      "id": "S07-1",
+      "section": 7,
+      "paragraph": 1,
+      "expected": "Hefen sind einzellige Pilze.",
+      "feature": "classification",
+      "evidence_quote": "Hefen sind einzellige Pilze. Viele vermehren sich durch Knospung: An einer Mutterzelle wächst eine kleinere Tochterzelle heran. Das unterscheidet diese Wuchsform von einem ausgedehnten Geflecht aus Hyphen. Die Bezeichnung einzellig beschreibt den Aufbau und sagt nichts darüber aus, ob eine Art unter anderen Bedingungen auch verbundene Zellformen bilden kann."
+    },
+    {
+      "id": "S07-2",
+      "section": 7,
+      "paragraph": 1,
+      "expected": "Viele Hefen vermehren sich durch Knospung; eine kleinere Tochterzelle wächst an einer Mutterzelle heran.",
+      "feature": "quantifier",
+      "evidence_quote": "Hefen sind einzellige Pilze. Viele vermehren sich durch Knospung: An einer Mutterzelle wächst eine kleinere Tochterzelle heran. Das unterscheidet diese Wuchsform von einem ausgedehnten Geflecht aus Hyphen. Die Bezeichnung einzellig beschreibt den Aufbau und sagt nichts darüber aus, ob eine Art unter anderen Bedingungen auch verbundene Zellformen bilden kann."
+    },
+    {
+      "id": "S07-3",
+      "section": 7,
+      "paragraph": 2,
+      "expected": "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet. Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen.",
+      "feature": "condition",
+      "evidence_quote": "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet. Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen. Das Gas kann einen Teig lockern. Daraus folgt weder, dass sämtliche Pilze Backhefen sind, noch dass jede mikrobielle Veränderung von Lebensmitteln erwünscht ist."
+    },
+    {
+      "id": "S08-1",
+      "section": 8,
+      "paragraph": 1,
+      "expected": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+      "feature": "possible",
+      "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis."
+    },
+    {
+      "id": "S08-2",
+      "section": 8,
+      "paragraph": 1,
+      "expected": "Eine Spore ist kein Pflanzensamen.",
+      "feature": "negation",
+      "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis."
+    },
+    {
+      "id": "S08-3",
+      "section": 8,
+      "paragraph": 1,
+      "expected": "Neues Wachstum aus einer Spore hängt von geeigneten Bedingungen am Ankunftsort ab; Verbreitung garantiert keine Ansiedlung.",
+      "feature": "condition",
+      "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis."
+    }
+  ],
+  "authoring_sha256": "f8646ff007b0894ffaad4cc37254795bc30f99d70f44a73cfe04deed80e4d268"
+}

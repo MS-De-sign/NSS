@@ -1,5 +1,7 @@
 # NeuroFS 0.7: semantischer Relationskatalog
 
+[English](architecture-0.7.en.md) · [Dokumentation](README.md)
+
 Version 0.7 trennt grammatische Form von fachlicher Bedeutung. Ein Analyzer darf
 natürliche Formulierungen erkennen, speichert aber stabile Relationsnamen.
 

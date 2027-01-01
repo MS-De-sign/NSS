@@ -1,4 +1,5 @@
 -- Reference schema for new databases; use the NSS core for transactional upgrades.
+-- Referenzschema für neue Datenbanken. Für transaktionale Updates den NSS-Core verwenden.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS nodes (
@@ -44,9 +45,11 @@ CREATE TABLE IF NOT EXISTS edges (
     base_weight REAL NOT NULL DEFAULT 1.0,
     base_confidence REAL NOT NULL DEFAULT 1.0
         CHECK(base_confidence >= 0.0 AND base_confidence <= 1.0),
-    -- Vom Core kanonisiert/validiert: count, degree, condition, frequency,
+    -- Normalized and validated by the core / Vom Core vereinheitlicht und geprüft
+    -- count, degree, condition, frequency,
     -- subject_quantifier, object_quantifier, proportion, effect_scope.
     -- Werte und Relationsbeschränkungen siehe qualified-claims.md.
+    -- See qualified-claims.en.md for allowed values and relation constraints.
     qualifiers TEXT NOT NULL DEFAULT '{}'
         CHECK(json_valid(qualifiers) AND json_type(qualifiers) = 'object'),
     CHECK(source_node_id <> target_node_id),
@@ -71,6 +74,8 @@ CREATE TABLE IF NOT EXISTS relation_definitions (
 
 -- The Core seeds the built-in 0.7 catalog idempotently. Custom catalog rows may be
 -- added without changing existing edges.
+-- Der Core ergänzt den eingebauten 0.7-Katalog ohne Duplikate. Eigene Einträge
+-- lassen sich hinzufügen, ohne vorhandene Kanten zu verändern.
 
 CREATE TABLE IF NOT EXISTS information_sources (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -135,12 +140,13 @@ CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge
 CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
     ON edge_evidence(information_item_id, edge_id);
 
--- Lesende Beispiele (nicht automatisch ausgeführt):
+-- Read-only examples (not run automatically)
+-- Lesende Beispiele (nicht automatisch ausgeführt)
 --
--- Aktuelle Schema-Version:
+-- Current schema version / Aktuelle Schema-Version
 --   PRAGMA user_version;
 --
--- Gerichtete Aussagen mit Anzeigenamen:
+-- Directed claims with display names / Gerichtete Aussagen mit Anzeigenamen
 --   SELECT e.id, source.name, e.relation, target.name,
 --          e.weight, e.confidence, e.qualifiers
 --   FROM edges AS e
@@ -148,7 +154,7 @@ CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
 --   JOIN nodes AS target ON target.id = e.target_node_id
 --   ORDER BY e.id;
 --
--- Evidenz einer Edge einschließlich Quelle:
+-- Evidence and source for an edge / Belege einer Kante einschließlich Quelle
 --   SELECT ev.edge_id, ev.stance, ev.extraction_confidence,
 --          src.kind, src.locator, src.reliability
 --   FROM edge_evidence AS ev
@@ -156,5 +162,5 @@ CREATE INDEX IF NOT EXISTS idx_edge_evidence_item_edge
 --   JOIN information_sources AS src ON src.id = item.source_id
 --   WHERE ev.edge_id = 1;
 --
--- Integrität:
+-- Integrity / Integrität
 --   PRAGMA foreign_key_check;

@@ -1,5 +1,7 @@
 # NSS 1.4.16 – Sichere Neuläufe und gezielte Abdeckungsprüfung
 
+[English](release-1.4.16.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.16 verhindert, dass ein wiederholter Analysebefehl mehrere Minuten lokale
 KI-Zeit verbraucht und anschließend trotzdem die ältere Prüfliste anzeigt. Außerdem
 erhalten klar formulierte, im ersten Durchgang vollständig übersehene Quellsätze

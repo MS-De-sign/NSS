@@ -1,0 +1,652 @@
+{
+  "protocol": "nss-local-analysis-observation/1",
+  "source_sha256": "f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+  "manifest": {
+    "source_sha256": "f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+    "database_sha256": "047804eb77bb65871bc17c4226c4a60e18fe6b8367a6834b1ac6ccd2774f7a11",
+    "extraction_version": "nss-ollama-de-v50",
+    "review_version": "nss-ollama-review-de-v70",
+    "parameters": {
+      "model": "qwen3.5:9b",
+      "timeout": 900,
+      "chunk_size": 1600,
+      "threshold": 0.98,
+      "memory_context": true,
+      "commit": false,
+      "review_all": true
+    }
+  },
+  "job_id": "7781b8a4c925a02256ad",
+  "runtime_seconds": 111.478,
+  "counts": {
+    "review_item_count": 47,
+    "auto_accepted_count": 6,
+    "auto_rejected_count": 39,
+    "manual_review_count": 2,
+    "memory_comparison_counts": {
+      "contradicts_existing": 0,
+      "disabled": 0,
+      "new": 4,
+      "possible_alias": 0,
+      "related_existing": 5,
+      "supports_existing": 1,
+      "unavailable": 0,
+      "unclear": 0
+    }
+  },
+  "final_audit_run": false,
+  "stored_by_automatic_pipeline": false,
+  "items": [
+    {
+      "id": "c0001-auto-accepted-0001",
+      "decision": "accept",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Extraktstoffe",
+        "qualifiers": null,
+        "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile."
+      },
+      "reason": "The source explicitly states 'Holz enthält ... Extraktstoffe', directly supporting the ENTHAELT relation with no qualifiers needed."
+    },
+    {
+      "id": "c0001-auto-accepted-0002",
+      "decision": "accept",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "mineralische Bestandteile",
+        "qualifiers": null,
+        "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile."
+      },
+      "reason": "The source explicitly states 'Holz enthält ... mineralische Bestandteile', directly supporting the ENTHAELT relation with no qualifiers needed."
+    },
+    {
+      "id": "c0001-auto-accepted-0003",
+      "decision": "accept",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "INSTANZ_VON",
+        "object_name": "pflanzlicher Werkstoff",
+        "qualifiers": {},
+        "evidence_quote": "Holz ist ein pflanzlicher Werkstoff."
+      },
+      "reason": "The source explicitly states 'Holz ist ein pflanzlicher Werkstoff', supporting the INSTANZ_VON relation (instance of)."
+    },
+    {
+      "id": "c0001-auto-rejected-0001",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "IST_EIN",
+        "object_name": "Werkstoff",
+        "qualifiers": null,
+        "evidence_quote": "Holz ist ein pflanzlicher Werkstoff."
+      },
+      "reason": "identity relations from Ollama are technically blocked and require explicit curation; runtime relation IST_EIN has no matching predicate word in the evidence quote; proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+    },
+    {
+      "id": "c0001-auto-rejected-0002",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Cellulose",
+        "qualifiers": null,
+        "evidence_quote": "Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin."
+      },
+      "reason": "subject_name is not anchored in the evidence quote; BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+    },
+    {
+      "id": "c0001-auto-rejected-0003",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Hemicellulosen",
+        "qualifiers": null,
+        "evidence_quote": "...und Hemicellulosen..."
+      },
+      "reason": "evidence_quote is not an exact excerpt of the source chunk; BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+    },
+    {
+      "id": "c0001-auto-rejected-0004",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "BESTEHT_AUS",
+        "object_name": "Lignin",
+        "qualifiers": null,
+        "evidence_quote": "Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin."
+      },
+      "reason": "subject_name is not anchored in the evidence quote; BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+    },
+    {
+      "id": "c0001-auto-rejected-0005",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Cellulose",
+        "relation": "IST_EIN",
+        "object_name": "Kohlenhydrat",
+        "qualifiers": null,
+        "evidence_quote": "Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten."
+      },
+      "reason": "identity relations from Ollama are technically blocked and require explicit curation; runtime relation IST_EIN has no matching predicate word in the evidence quote; proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+    },
+    {
+      "id": "c0001-auto-rejected-0006",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "KANN_NIMMEN_AUF",
+        "object_name": "Wasser",
+        "qualifiers": null,
+        "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben."
+      },
+      "reason": "runtime relation KANN_NIMMEN_AUF has no matching predicate word in the evidence quote; proposed modal relation has no approved base predicate; map or approve the base meaning first"
+    },
+    {
+      "id": "c0001-auto-rejected-0007",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "KANN_GEBEN_AB",
+        "object_name": "Wasser",
+        "qualifiers": null,
+        "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben."
+      },
+      "reason": "runtime relation KANN_GEBEN_AB has no matching predicate word in the evidence quote; proposed modal relation has no approved base predicate; map or approve the base meaning first"
+    },
+    {
+      "id": "c0001-auto-rejected-0008",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Feuchtegleichgewicht des Holzes",
+        "relation": "HAEANGT_AB_VON",
+        "object_name": "relative Luftfeuchtigkeit",
+        "qualifiers": null,
+        "evidence_quote": "Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab."
+      },
+      "reason": "subject_name is not anchored in the evidence quote; subject_name: concept combines words from separate source phrases; runtime relation HAEANGT_AB_VON has no matching predicate word in the evidence quote; proposed relation is a spelling or tense variant of approved relation HAENGT_AB_VON"
+    },
+    {
+      "id": "c0001-auto-rejected-0009",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Feuchtegleichgewicht des Holzes",
+        "relation": "HAEANGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": null,
+        "evidence_quote": "Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab."
+      },
+      "reason": "subject_name is not anchored in the evidence quote; subject_name: concept combines words from separate source phrases; runtime relation HAEANGT_AB_VON has no matching predicate word in the evidence quote; proposed relation is a spelling or tense variant of approved relation HAENGT_AB_VON"
+    },
+    {
+      "id": "c0001-auto-rejected-0010",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "hygroskopisch",
+        "relation": "BESCHREIBT",
+        "object_name": "Fähigkeit zum Feuchteaustausch",
+        "qualifiers": null,
+        "evidence_quote": "Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch."
+      },
+      "reason": "subject_name: concept is a standalone adjective or untyped value; subject_name drops restrictive modifiers from the source noun phrase"
+    },
+    {
+      "id": "c0001-relation-0001",
+      "decision": "pending",
+      "category": "relation_proposal",
+      "candidate": {
+        "subject_name": "Lignin",
+        "relation": "WIRD_EINGELAGERT_IN",
+        "object_name": "pflanzliche Zellwände",
+        "qualifiers": null,
+        "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei."
+      },
+      "reason": "unknown relation requires an explicit human group decision"
+    },
+    {
+      "id": "c0002-auto-rejected-0001",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wasser",
+        "relation": "KANN_BEEINFLUSSEN",
+        "object_name": "Volumen des Holzes",
+        "qualifiers": null,
+        "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes."
+      },
+      "reason": "KANN_BEEINFLUSSEN lacks an explicit lexical cue in the evidence quote; subject_name drops restrictive modifiers from the source noun phrase"
+    },
+    {
+      "id": "c0002-auto-rejected-0002",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wasseraufnahme in die Zellwände",
+        "relation": "FUEHRT_ZU",
+        "object_name": "Quellen",
+        "qualifiers": null,
+        "evidence_quote": "Wasseraufnahme in die Zellwände führt zum Quellen; Wasserabgabe aus den Zellwänden führt zum Schwinden."
+      },
+      "reason": "FUEHRT_ZU lacks an explicit lexical cue in the evidence quote"
+    },
+    {
+      "id": "c0002-auto-rejected-0003",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wasserabgabe aus den Zellwänden",
+        "relation": "FUEHRT_ZU",
+        "object_name": "Schwinden",
+        "qualifiers": null,
+        "evidence_quote": "Wasseraufnahme in die Zellwände führt zum Quellen; Wasserabgabe aus den Zellwänden führt zum Schwinden."
+      },
+      "reason": "FUEHRT_ZU lacks an explicit lexical cue in the evidence quote"
+    },
+    {
+      "id": "c0002-auto-rejected-0004",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holz",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeleitfähigkeit",
+        "qualifiers": null,
+        "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; subject_name drops restrictive modifiers from the source noun phrase; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0005",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Rohdichte",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeleitfähigkeit",
+        "qualifiers": null,
+        "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; subject_name drops restrictive modifiers from the source noun phrase; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0006",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Feuchte",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeleitfähigkeit",
+        "qualifiers": null,
+        "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; subject_name drops restrictive modifiers from the source noun phrase; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0007",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Faserrichtung",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeleitfähigkeit",
+        "qualifiers": null,
+        "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0008",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wärmeleitfähigkeit",
+        "relation": "BEEINFLUSST",
+        "object_name": "Wärmeleitfähigkeit",
+        "qualifiers": null,
+        "evidence_quote": "Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte."
+      },
+      "reason": "subject and object resolve to the same concept; reflexive self-edges require an explicit curated model instead of a generated relation; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0009",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wasser",
+        "relation": "BEEINFLUSST",
+        "object_name": "Maßänderungen",
+        "qualifiers": null,
+        "evidence_quote": "Wasser kann in der Zellwandsubstanz gebunden sein oder sich als freies Wasser in Zellhohlräumen befinden. Diese Unterscheidung ist für Maßänderungen wichtig."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0010",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Feuchteangabe",
+        "relation": "BEEINFLUSST",
+        "object_name": "Materialzustand",
+        "qualifiers": null,
+        "evidence_quote": "Eine Feuchteangabe benötigt einen klaren Bezug zum Materialzustand."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0002-auto-rejected-0011",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wärmeleitfähigkeit",
+        "relation": "BEEINFLUSST",
+        "object_name": "Rohdichte",
+        "qualifiers": null,
+        "evidence_quote": "Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte."
+      },
+      "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue"
+    },
+    {
+      "id": "c0003-auto-accepted-0001",
+      "decision": "accept",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Wärmeleitung",
+        "relation": "BESCHREIBT",
+        "object_name": "Transport von Wärme",
+        "qualifiers": null,
+        "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme."
+      },
+      "reason": "The source explicitly states 'Wärmeleitung beschreibt den Transport von Wärme', directly supporting the candidate triple with no qualifiers or conditions to drop."
+    },
+    {
+      "id": "c0003-claim-0001",
+      "decision": "pending",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Fortgeschrittene Braunfäule",
+        "relation": "VERAENDERT",
+        "object_name": "Festigkeit des betroffenen Holzes",
+        "qualifiers": null,
+        "evidence_quote": "Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich."
+      },
+      "reason": "automatic acceptance blocked: relation has no deterministic automatic-acceptance rule"
+    },
+    {
+      "id": "c0003-auto-rejected-0001",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wärmeleitung",
+        "relation": "IST_NICHT_GLEICHBEDEUTEND_MIT",
+        "object_name": "Verbrennung",
+        "qualifiers": null,
+        "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme. Sie ist nicht gleichbedeutend mit einer Verbrennung."
+      },
+      "reason": "proposed relation contains more than three semantic words"
+    },
+    {
+      "id": "c0003-auto-rejected-0002",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Bauteil",
+        "relation": "KANN_VERWENDET_FUER",
+        "object_name": "Weitergeben von Wärme",
+        "qualifiers": null,
+        "evidence_quote": "Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen."
+      },
+      "reason": "object_name: concept combines words from separate source phrases; runtime relation KANN_VERWENDET_FUER has no matching predicate word in the evidence quote; proposed modal relation has no approved base predicate; map or approve the base meaning first"
+    },
+    {
+      "id": "c0003-auto-rejected-0003",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Bauteil",
+        "relation": "KANN_VERWENDET_FUER",
+        "object_name": "Brennen",
+        "qualifiers": null,
+        "evidence_quote": "Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen."
+      },
+      "reason": "runtime relation KANN_VERWENDET_FUER has no matching predicate word in the evidence quote; proposed modal relation has no approved base predicate; map or approve the base meaning first"
+    },
+    {
+      "id": "c0003-auto-rejected-0004",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holzabbauende Pilze",
+        "relation": "ZERLEGT",
+        "object_name": "Bestandteile des Holzes",
+        "qualifiers": null,
+        "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen."
+      },
+      "reason": "ZERLEGT does not follow the explicit subject and object roles"
+    },
+    {
+      "id": "c0003-auto-rejected-0005",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Braunfäulepilze",
+        "relation": "BAUT_AB",
+        "object_name": "Cellulose",
+        "qualifiers": null,
+        "evidence_quote": "Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück."
+      },
+      "reason": "runtime relation BAUT_AB has no matching predicate word in the evidence quote"
+    },
+    {
+      "id": "c0003-auto-rejected-0006",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Braunfäulepilze",
+        "relation": "BAUT_AB",
+        "object_name": "Hemicellulosen",
+        "qualifiers": null,
+        "evidence_quote": "Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück."
+      },
+      "reason": "runtime relation BAUT_AB has no matching predicate word in the evidence quote"
+    },
+    {
+      "id": "c0003-auto-rejected-0007",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Weißfäulepilze",
+        "relation": "BAUT_AB",
+        "object_name": "Lignin",
+        "qualifiers": null,
+        "evidence_quote": "Weißfäulepilze können dagegen auch Lignin abbauen."
+      },
+      "reason": "runtime relation BAUT_AB has no matching predicate word in the evidence quote; proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+    },
+    {
+      "id": "c0003-auto-rejected-0008",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Braunfäule",
+        "relation": "KANN_AUFTRETEN_IN",
+        "object_name": "lebenden Baum",
+        "qualifiers": null,
+        "evidence_quote": "Braunfäule kann sowohl am lebenden Baum als auch an totem Holz auftreten."
+      },
+      "reason": "runtime relation KANN_AUFTRETEN_IN has no matching predicate word in the evidence quote; proposed modal relation has no approved base predicate; map or approve the base meaning first"
+    },
+    {
+      "id": "c0003-auto-rejected-0009",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Name eines Fäuletyps",
+        "relation": "WIRD_BEZEICHNET_ALS",
+        "object_name": "Vorgang am Holz",
+        "qualifiers": null,
+        "evidence_quote": "Der Name eines Fäuletyps beschreibt einen Vorgang am Holz und ist keine Bezeichnung für den Werkstoff selbst."
+      },
+      "reason": "WIRD_BEZEICHNET_ALS lacks an explicit lexical cue in the evidence quote"
+    },
+    {
+      "id": "c0004-auto-accepted-0001",
+      "decision": "accept",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Totes Holz",
+        "relation": "DIENT_ALS",
+        "object_name": "Lebensraum",
+        "qualifiers": null,
+        "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle."
+      },
+      "reason": "The source explicitly states that dead wood serves various organisms as a habitat, supporting the claim that it serves as a 'Lebensraum'."
+    },
+    {
+      "id": "c0004-auto-accepted-0002",
+      "decision": "accept",
+      "category": "claim",
+      "candidate": {
+        "subject_name": "Totes Holz",
+        "relation": "DIENT_ALS",
+        "object_name": "Nahrungsquelle",
+        "qualifiers": null,
+        "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle."
+      },
+      "reason": "The source explicitly states that dead wood serves various organisms as a food source, supporting the claim that it serves as a 'Nahrungsquelle'."
+    },
+    {
+      "id": "c0004-auto-rejected-0001",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Dauerhaft feuchtes Holz",
+        "relation": "IST_EIN_LEBENSRUUM_FUER",
+        "object_name": "Holzzerstörende Pilze",
+        "qualifiers": null,
+        "evidence_quote": "Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein."
+      },
+      "reason": "object_name: concept combines words from separate source phrases; runtime relation IST_EIN_LEBENSRUUM_FUER has no matching predicate word in the evidence quote; proposed relation contains more than three semantic words"
+    },
+    {
+      "id": "c0004-auto-rejected-0002",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Wasser",
+        "relation": "IST_NICHT",
+        "object_name": "Pilz",
+        "qualifiers": null,
+        "evidence_quote": "Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls."
+      },
+      "reason": "runtime relation IST_NICHT has no matching predicate word in the evidence quote; proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+    },
+    {
+      "id": "c0004-auto-rejected-0003",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "ENTHAELT",
+        "object_name": "Organismen",
+        "qualifiers": null,
+        "evidence_quote": "Dazu gehören bestimmte Pilze und Insekten."
+      },
+      "reason": "subject_name is not anchored in the evidence quote; object_name is not anchored in the evidence quote; subject_name: concept combines words from separate source phrases; ENTHAELT lacks an explicit lexical cue in the evidence quote; subject_name drops restrictive modifiers from the source noun phrase"
+    },
+    {
+      "id": "c0004-auto-rejected-0004",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Bakterien",
+        "relation": "MITWIRKT_BEI",
+        "object_name": "Holzabbau",
+        "qualifiers": null,
+        "evidence_quote": "Am Holzabbau können auch Bakterien mitwirken."
+      },
+      "reason": "runtime relation MITWIRKT_BEI has no matching predicate word in the evidence quote; proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+    },
+    {
+      "id": "c0004-auto-rejected-0005",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Ein Organismus",
+        "relation": "VERWENDET",
+        "object_name": "Hohlraum",
+        "qualifiers": null,
+        "evidence_quote": "Ein Organismus kann einen Hohlraum nutzen, ohne sämtliche Holzbestandteile verdauen zu können."
+      },
+      "reason": "VERWENDET asserts a fact although the supporting sentence expresses only possibility or capability"
+    },
+    {
+      "id": "c0004-auto-rejected-0006",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Pilzfruchtkörper",
+        "relation": "IST_NICHT_IDENTISCH_MIT",
+        "object_name": "Holzstück",
+        "qualifiers": null,
+        "evidence_quote": "Ebenso ist ein am Holz sichtbarer Pilzfruchtkörper nicht mit dem ganzen Holzstück identisch."
+      },
+      "reason": "runtime relation IST_NICHT_IDENTISCH_MIT has no matching predicate word in the evidence quote; subject_name drops restrictive modifiers from the source noun phrase; proposed relation contains more than three semantic words"
+    },
+    {
+      "id": "c0004-auto-rejected-0007",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Lebensraum",
+        "relation": "BESCHREIBT",
+        "object_name": "Beziehung",
+        "qualifiers": null,
+        "evidence_quote": "Die Begriffe Lebensraum und Nahrung beschreiben dabei verschiedene Beziehungen."
+      },
+      "reason": "subject_name drops restrictive modifiers from the source noun phrase"
+    },
+    {
+      "id": "c0004-auto-rejected-0008",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "geeignetes Holz",
+        "qualifiers": null,
+        "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen."
+      },
+      "reason": "The source states that 'Holzzerstörende Pilze' (wood-decaying fungi) need suitable wood, not that the wood needs something. The candidate reverses the subject and object roles."
+    },
+    {
+      "id": "c0004-auto-rejected-0009",
+      "decision": "reject",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_name": "geeignetes Holz",
+        "relation": "BENOETIGT",
+        "object_name": "passende Feuchtigkeits- und Temperaturbedingungen",
+        "qualifiers": null,
+        "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen."
+      },
+      "reason": "The source states that 'Holzzerstörende Pilze' need suitable wood and conditions, not that the wood needs conditions. The candidate incorrectly assigns the subject to 'geeignetes Holz'."
+    }
+  ]
+}

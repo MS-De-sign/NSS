@@ -1,5 +1,7 @@
 # NSS 1.4.28 – lesbare UTF-8-Ausgabe unter Windows
 
+[English](release-1.4.28.en.md) · [Dokumentation](README.md)
+
 NSS speichert Knotennamen bereits als UTF-8. Eine Windows-Konsole mit älterer
 OEM-Codepage konnte diese korrekten Bytes dennoch falsch darstellen. Aus
 `Wärmekapazität` wurde dann beispielsweise `W├ñrmekapazit├ñt`. Die Datenbank war

@@ -1,5 +1,7 @@
 # NSS 1.4.15 – Vollständige Entstehungslisten und robuste Modellantworten
 
+[English](release-1.4.15.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.15 gewinnt korrekt belegtes Wissen zurück, das die strengen Schutzregeln
 von 1.4.14 noch unnötig verworfen hatten. Die automatische Annahme bleibt
 konservativ: Gelockert werden nur nachweisbare Fehlentscheidungen bei Listen,

@@ -1,5 +1,7 @@
 # NSS 1.2.0 – Manuelle Lernprüfung
 
+[English](release-1.2.en.md) · [Dokumentation](README.md)
+
 Version 1.2 führt einen beaufsichtigten Lernablauf ein. Analyzer-Kandidaten werden
 zunächst in einer getrennten Prüfliste gesammelt. Ein Terminalmenü lässt jede
 Aussage erlauben, bearbeiten, einer bekannten Relation zuordnen, ablehnen oder für

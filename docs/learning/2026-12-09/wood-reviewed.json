@@ -1,0 +1,663 @@
+{
+  "protocol": "nss-curated-source-review/1",
+  "date": "2026-12-09",
+  "reviewer": "Codex",
+  "method": "Direct source review, separate from the unchanged automatic Ollama review. Generic classes use category membership rather than instance identity.",
+  "source": "tests/data/holz-lerntext-de.txt",
+  "source_sha256": "f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+  "source_reliability": 0.6,
+  "reliability_reason": "AI-authored synthesis checked against the sources in wood.md; not independent of our other authored learning texts. Not a calibrated truth probability.",
+  "independence_key": "nss-codex-authored-learning-texts",
+  "extraction_confidence": 0.99,
+  "extraction_confidence_reason": "Codex source-faithfulness judgement; neither the model score nor a factual certainty guarantee.",
+  "entries": [
+    {
+      "id": "wood-01",
+      "section": 1,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Werkstoff",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "The generic material belongs to this broader category; it is not an individual instance or an identity."
+    },
+    {
+      "id": "wood-02",
+      "section": 1,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "ENTHAELT",
+        "object_name": "Cellulose",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Explicit essential constituent; ENTHAELT does not claim that this is the whole composition."
+    },
+    {
+      "id": "wood-03",
+      "section": 1,
+      "claim": {
+        "subject_name": "Zellwände des Holzes",
+        "subject_type": "concept",
+        "relation": "ENTHAELT",
+        "object_name": "Cellulose",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Diese Stoffe refers to the three preceding named constituents; the owner Holz is retained."
+    },
+    {
+      "id": "wood-04",
+      "section": 1,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "ENTHAELT",
+        "object_name": "Hemicellulosen",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Explicit essential constituent; ENTHAELT does not claim that this is the whole composition."
+    },
+    {
+      "id": "wood-05",
+      "section": 1,
+      "claim": {
+        "subject_name": "Zellwände des Holzes",
+        "subject_type": "concept",
+        "relation": "ENTHAELT",
+        "object_name": "Hemicellulosen",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Diese Stoffe refers to the three preceding named constituents; the owner Holz is retained."
+    },
+    {
+      "id": "wood-06",
+      "section": 1,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "ENTHAELT",
+        "object_name": "Lignin",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Explicit essential constituent; ENTHAELT does not claim that this is the whole composition."
+    },
+    {
+      "id": "wood-07",
+      "section": 1,
+      "claim": {
+        "subject_name": "Zellwände des Holzes",
+        "subject_type": "concept",
+        "relation": "ENTHAELT",
+        "object_name": "Lignin",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Diese Stoffe refers to the three preceding named constituents; the owner Holz is retained."
+    },
+    {
+      "id": "wood-08",
+      "section": 1,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "ENTHAELT",
+        "object_name": "Extraktstoffe",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Directly stated additional constituent, without a numerical or majority claim."
+    },
+    {
+      "id": "wood-09",
+      "section": 1,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "ENTHAELT",
+        "object_name": "mineralische Bestandteile",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Directly stated additional constituent, without a numerical or majority claim."
+    },
+    {
+      "id": "wood-10",
+      "section": 1,
+      "claim": {
+        "subject_name": "Zellwände des Holzes",
+        "subject_type": "concept",
+        "relation": "TEIL_VON",
+        "object_name": "Holz",
+        "object_type": "fuel",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Explicit possessive phrase identifies these cell walls as parts of the wood, not the walls of every organism."
+    },
+    {
+      "id": "wood-11",
+      "section": 1,
+      "claim": {
+        "subject_name": "Cellulose",
+        "subject_type": "concept",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Kohlenhydrate",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Explicit category membership, not identity."
+    },
+    {
+      "id": "wood-12",
+      "section": 1,
+      "claim": {
+        "subject_name": "Lignin",
+        "subject_type": "concept",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Verholzung",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "bei Einlagerung in pflanzliche Zellwände"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin. Diese Stoffe sind in den Zellwänden des Holzes miteinander verbunden. Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten. Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei. Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile. Die Mengenverhältnisse unterscheiden sich zwischen Baumarten; eine einzige Zusammensetzung beschreibt daher nicht jedes Holz gleich gut.",
+      "review_reason": "Explicit contribution in the context of its incorporation into plant cell walls."
+    },
+    {
+      "id": "wood-13",
+      "section": 2,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "KANN_AUFNEHMEN",
+        "object_name": "Wasser",
+        "object_type": "substance",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab. Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch. Auch verarbeitetes Holz kann deshalb auf Änderungen des Raumklimas reagieren.",
+      "review_reason": "The text explicitly describes a capability; the possible modality is preserved."
+    },
+    {
+      "id": "wood-14",
+      "section": 2,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "KANN_ABGEBEN",
+        "object_name": "Wasser",
+        "object_type": "substance",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab. Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch. Auch verarbeitetes Holz kann deshalb auf Änderungen des Raumklimas reagieren.",
+      "review_reason": "The text explicitly describes a capability; the possible modality is preserved."
+    },
+    {
+      "id": "wood-15",
+      "section": 2,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "BESITZT",
+        "object_name": "Feuchtegleichgewicht von Holz",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab. Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch. Auch verarbeitetes Holz kann deshalb auf Änderungen des Raumklimas reagieren.",
+      "review_reason": "The owner of sein Feuchtegleichgewicht is Holz; this structural property link does not assert a particular moisture value."
+    },
+    {
+      "id": "wood-16",
+      "section": 2,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "subject_type": "concept",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "relative Luftfeuchtigkeit",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab. Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch. Auch verarbeitetes Holz kann deshalb auf Änderungen des Raumklimas reagieren.",
+      "review_reason": "Resolve sein to Holz, retain the air-contact context and each explicit dependency."
+    },
+    {
+      "id": "wood-17",
+      "section": 2,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "subject_type": "concept",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "object_type": "physical_quantity",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab. Der Ausdruck hygroskopisch beschreibt diese Fähigkeit zum Feuchteaustausch. Auch verarbeitetes Holz kann deshalb auf Änderungen des Raumklimas reagieren.",
+      "review_reason": "Resolve sein to Holz, retain the air-contact context and each explicit dependency."
+    },
+    {
+      "id": "wood-18",
+      "section": 3,
+      "claim": {
+        "subject_name": "Wasseraufnahme in die Zellwände des Holzes",
+        "subject_type": "concept",
+        "relation": "FUEHRT_ZU",
+        "object_name": "Quellen von Holz",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "unterhalb des Fasersättigungsbereichs"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes. Wasseraufnahme in die Zellwände führt zum Quellen; Wasserabgabe aus den Zellwänden führt zum Schwinden. Ein Brett kann sich dabei auch verformen. Die Änderungen sind richtungsabhängig und fallen längs zur Faser gewöhnlich geringer aus als quer dazu.",
+      "review_reason": "Preserve the owner and the preceding fibre-saturation restriction."
+    },
+    {
+      "id": "wood-19",
+      "section": 3,
+      "claim": {
+        "subject_name": "Wasserabgabe aus den Zellwänden des Holzes",
+        "subject_type": "concept",
+        "relation": "FUEHRT_ZU",
+        "object_name": "Schwinden von Holz",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "unterhalb des Fasersättigungsbereichs"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes. Wasseraufnahme in die Zellwände führt zum Quellen; Wasserabgabe aus den Zellwänden führt zum Schwinden. Ein Brett kann sich dabei auch verformen. Die Änderungen sind richtungsabhängig und fallen längs zur Faser gewöhnlich geringer aus als quer dazu.",
+      "review_reason": "Preserve the owner and the preceding fibre-saturation restriction."
+    },
+    {
+      "id": "wood-20",
+      "section": 4,
+      "claim": {
+        "subject_name": "Holz",
+        "subject_type": "fuel",
+        "relation": "BESITZT",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab. Entlang der Fasern wird Wärme anders geleitet als quer zu ihnen. Eine Wärmeleitfähigkeit ohne Angaben zum Zustand und zur Richtung ist deshalb nur begrenzt aussagekräftig. Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte.",
+      "review_reason": "Explicit owned property; no constant value or comparison is inferred."
+    },
+    {
+      "id": "wood-21",
+      "section": 4,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "subject_type": "concept",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Rohdichte von Holz",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab. Entlang der Fasern wird Wärme anders geleitet als quer zu ihnen. Eine Wärmeleitfähigkeit ohne Angaben zum Zustand und zur Richtung ist deshalb nur begrenzt aussagekräftig. Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte.",
+      "review_reason": "The dependency and the wood owner are explicit; no reversed causal edge is inferred."
+    },
+    {
+      "id": "wood-22",
+      "section": 4,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "subject_type": "concept",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Feuchte von Holz",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab. Entlang der Fasern wird Wärme anders geleitet als quer zu ihnen. Eine Wärmeleitfähigkeit ohne Angaben zum Zustand und zur Richtung ist deshalb nur begrenzt aussagekräftig. Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte.",
+      "review_reason": "The dependency and the wood owner are explicit; no reversed causal edge is inferred."
+    },
+    {
+      "id": "wood-23",
+      "section": 4,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "subject_type": "concept",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Faserrichtung von Holz",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab. Entlang der Fasern wird Wärme anders geleitet als quer zu ihnen. Eine Wärmeleitfähigkeit ohne Angaben zum Zustand und zur Richtung ist deshalb nur begrenzt aussagekräftig. Bei vergleichbaren Bedingungen steigt die Wärmeleitfähigkeit mit zunehmender Rohdichte.",
+      "review_reason": "The dependency and the wood owner are explicit; no reversed causal edge is inferred."
+    },
+    {
+      "id": "wood-24",
+      "section": 4,
+      "claim": {
+        "subject_name": "Wärmeleitung",
+        "subject_type": "process",
+        "relation": "BESCHREIBT",
+        "object_name": "Transport von Wärme",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme. Sie ist nicht gleichbedeutend mit einer Verbrennung. Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen. Für die Verwendung eines Materials müssen unterschiedliche Eigenschaften deshalb getrennt beurteilt werden. Eine günstige Eigenschaft in einem Bereich beweist nicht automatisch eine besondere Eignung für jede andere Aufgabe.",
+      "review_reason": "Direct definition, without equating heat transport and combustion."
+    },
+    {
+      "id": "wood-25",
+      "section": 4,
+      "claim": {
+        "subject_name": "Bauteil",
+        "subject_type": "technical_component",
+        "relation": "KANN_ABGEBEN",
+        "object_name": "Wärme",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "ohne selbst zu brennen"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme. Sie ist nicht gleichbedeutend mit einer Verbrennung. Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen. Für die Verwendung eines Materials müssen unterschiedliche Eigenschaften deshalb getrennt beurteilt werden. Eine günstige Eigenschaft in einem Bereich beweist nicht automatisch eine besondere Eignung für jede andere Aufgabe.",
+      "review_reason": "Weitergeben is a transfer of heat, not heat production; possibility and absence of combustion are retained."
+    },
+    {
+      "id": "wood-26",
+      "section": 5,
+      "claim": {
+        "subject_name": "Holzabbauende Pilze",
+        "subject_type": "concept",
+        "relation": "KANN_ZERLEGEN",
+        "object_name": "Bestandteile des Holzes",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen. Die Pilzarten unterscheiden sich darin, welche Stoffe sie verwerten. Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück. Weißfäulepilze können dagegen auch Lignin abbauen. Die Unterscheidung betrifft die Art des Stoffabbaus und darf nicht auf die bloße Farbe eines Fruchtkörpers reduziert werden.",
+      "review_reason": "Preserves kann and the parts object; does not generalize to all fungi or complete destruction of all wood."
+    },
+    {
+      "id": "wood-27",
+      "section": 5,
+      "claim": {
+        "subject_name": "Bestandteile des Holzes",
+        "subject_type": "concept",
+        "relation": "TEIL_VON",
+        "object_name": "Holz",
+        "object_type": "fuel",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen. Die Pilzarten unterscheiden sich darin, welche Stoffe sie verwerten. Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück. Weißfäulepilze können dagegen auch Lignin abbauen. Die Unterscheidung betrifft die Art des Stoffabbaus und darf nicht auf die bloße Farbe eines Fruchtkörpers reduziert werden.",
+      "review_reason": "Explicit part-of phrase links the wood constituents to their material."
+    },
+    {
+      "id": "wood-28",
+      "section": 5,
+      "claim": {
+        "subject_name": "Holzabbauende Pilze",
+        "subject_type": "concept",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Pilze",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen. Die Pilzarten unterscheiden sich darin, welche Stoffe sie verwerten. Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück. Weißfäulepilze können dagegen auch Lignin abbauen. Die Unterscheidung betrifft die Art des Stoffabbaus und darf nicht auf die bloße Farbe eines Fruchtkörpers reduziert werden.",
+      "review_reason": "The restricted group is a group of fungi, not a taxonomic subspecies and not all fungi."
+    },
+    {
+      "id": "wood-29",
+      "section": 5,
+      "claim": {
+        "subject_name": "Weißfäulepilze",
+        "subject_type": "concept",
+        "relation": "KANN_ZERLEGEN",
+        "object_name": "Lignin",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen. Die Pilzarten unterscheiden sich darin, welche Stoffe sie verwerten. Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab; das Lignin bleibt dabei weitgehend zurück. Weißfäulepilze können dagegen auch Lignin abbauen. Die Unterscheidung betrifft die Art des Stoffabbaus und darf nicht auf die bloße Farbe eines Fruchtkörpers reduziert werden.",
+      "review_reason": "Abbauen here means chemical breakdown; retain the explicit capability rather than a universal actual occurrence."
+    },
+    {
+      "id": "wood-30",
+      "section": 5,
+      "claim": {
+        "subject_name": "Fortgeschrittene Braunfäule",
+        "subject_type": "concept",
+        "relation": "VERRINGERT",
+        "object_name": "Festigkeit des betroffenen Holzes",
+        "object_type": "concept",
+        "qualifiers": {
+          "degree": "strong"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich. Die Veränderung betrifft somit mehr als das Aussehen. Braunfäule kann sowohl am lebenden Baum als auch an totem Holz auftreten. Der Name eines Fäuletyps beschreibt einen Vorgang am Holz und ist keine Bezeichnung für den Werkstoff selbst.",
+      "review_reason": "Verringert is directional decrease; retain advanced stage, affected wood and erheblich."
+    },
+    {
+      "id": "wood-31",
+      "section": 6,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "subject_type": "concept",
+        "relation": "BENOETIGT",
+        "object_name": "geeignetes Holz",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen. Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein. Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls. Zwischen einer günstigen Wachstumsbedingung, dem tatsächlichen Vorkommen eines Organismus und einem entstandenen Schaden muss unterschieden werden.",
+      "review_reason": "The fungi require each stated condition for growth; split the conjunction without claiming any condition is sufficient alone."
+    },
+    {
+      "id": "wood-32",
+      "section": 6,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "subject_type": "concept",
+        "relation": "BENOETIGT",
+        "object_name": "passende Feuchtigkeitsbedingungen",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen. Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein. Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls. Zwischen einer günstigen Wachstumsbedingung, dem tatsächlichen Vorkommen eines Organismus und einem entstandenen Schaden muss unterschieden werden.",
+      "review_reason": "The fungi require each stated condition for growth; split the conjunction without claiming any condition is sufficient alone."
+    },
+    {
+      "id": "wood-33",
+      "section": 6,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "subject_type": "concept",
+        "relation": "BENOETIGT",
+        "object_name": "passende Temperaturbedingungen",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen. Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein. Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls. Zwischen einer günstigen Wachstumsbedingung, dem tatsächlichen Vorkommen eines Organismus und einem entstandenen Schaden muss unterschieden werden.",
+      "review_reason": "The fungi require each stated condition for growth; split the conjunction without claiming any condition is sufficient alone."
+    },
+    {
+      "id": "wood-34",
+      "section": 6,
+      "claim": {
+        "subject_name": "Dauerhaft feuchtes Holz",
+        "subject_type": "concept",
+        "relation": "KANN_DIENEN_ALS",
+        "object_name": "Lebensraum",
+        "object_type": "concept",
+        "qualifiers": {
+          "condition": "für holzzerstörende Pilze"
+        },
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen. Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein. Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls. Zwischen einer günstigen Wachstumsbedingung, dem tatsächlichen Vorkommen eines Organismus und einem entstandenen Schaden muss unterschieden werden.",
+      "review_reason": "Retain sustained moisture, the specific fungi and possible suitability; this is not evidence of actual infestation."
+    },
+    {
+      "id": "wood-35",
+      "section": 6,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "subject_type": "concept",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Pilze",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen. Dauerhaft feuchtes Holz kann deshalb ein günstiger Lebensraum für solche Pilze sein. Wasser allein ist aber kein Pilz und kein Nachweis eines bereits vorhandenen Befalls. Zwischen einer günstigen Wachstumsbedingung, dem tatsächlichen Vorkommen eines Organismus und einem entstandenen Schaden muss unterschieden werden.",
+      "review_reason": "The source explicitly identifies a restricted group of fungi; no equivalence with all fungi."
+    },
+    {
+      "id": "wood-36",
+      "section": 7,
+      "claim": {
+        "subject_name": "Totes Holz",
+        "subject_type": "concept",
+        "relation": "DIENT_ALS",
+        "object_name": "Lebensraum",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle. Dazu gehören bestimmte Pilze und Insekten. Seine Bedeutung im Wald endet deshalb nicht mit dem Absterben des Baumes. Am Holzabbau können auch Bakterien mitwirken. Verschiedene Organismen nutzen unterschiedliche Bestandteile oder unterschiedliche Stadien der Zersetzung.",
+      "review_reason": "Explicit role for organisms; does not imply suitability for every organism or equate habitat with food."
+    },
+    {
+      "id": "wood-37",
+      "section": 7,
+      "claim": {
+        "subject_name": "Totes Holz",
+        "subject_type": "concept",
+        "relation": "DIENT_ALS",
+        "object_name": "Nahrungsquelle",
+        "object_type": "concept",
+        "qualifiers": {},
+        "stance": "support",
+        "extraction_confidence": 0.99
+      },
+      "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle. Dazu gehören bestimmte Pilze und Insekten. Seine Bedeutung im Wald endet deshalb nicht mit dem Absterben des Baumes. Am Holzabbau können auch Bakterien mitwirken. Verschiedene Organismen nutzen unterschiedliche Bestandteile oder unterschiedliche Stadien der Zersetzung.",
+      "review_reason": "Explicit role for organisms; does not imply suitability for every organism or equate habitat with food."
+    }
+  ],
+  "deferred": [
+    {
+      "section": 5,
+      "topic": "Braunfäulepilze bauen vor allem Cellulose und Hemicellulosen ab",
+      "reason": "The predominance applies to the pair collectively. Two individually predominantly-qualified edges would alter the scope."
+    },
+    {
+      "section": 5,
+      "topic": "Braunfäule kann am lebenden Baum und an totem Holz auftreten",
+      "reason": "A suitable modal occurrence predicate has not been added; no asserted spatial edge substituted."
+    },
+    {
+      "section": 7,
+      "topic": "Bakterien können am Holzabbau mitwirken",
+      "reason": "No precise modal contribution predicate in this import. Do not substitute definite contribution or causal promotion."
+    },
+    {
+      "section": 1,
+      "topic": "Lignin wird in pflanzliche Zellwände eingelagert",
+      "reason": "The possible new transfer predicate is left for a separate reusable semantic review. Its contribution to lignification is retained."
+    },
+    {
+      "section": 4,
+      "topic": "Wärmeleitfähigkeit steigt mit der Rohdichte",
+      "reason": "The existing dependency is stored; no unsupported causal ERHOEHT edge is inferred from this comparative relationship."
+    },
+    {
+      "section": null,
+      "topic": "Negated identities and explanatory examples",
+      "reason": "No new identity or inferred negative relation is generated from didactic comparisons."
+    }
+  ]
+}

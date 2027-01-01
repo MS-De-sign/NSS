@@ -1,5 +1,7 @@
 # NSS 1.4.19 – Relativsatz-Passiv und genauere Satzrollen
 
+[English](release-1.4.19.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.19 verarbeitet die allgemeinen Sprachmuster, die der zweite große
 Sonnen-Test offengelegt hat. Die Regeln gelten unabhängig vom Thema des Textes.
 
@@ -110,4 +112,3 @@ Wissensdatenbank.
 - Prüfprompt: `nss-ollama-review-de-v31`
 - SQLite-Schema: unverändert `1`
 - Analyzer-, Review-, Lern- und MCP-Protokolle: unverändert
-

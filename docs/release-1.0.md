@@ -1,5 +1,7 @@
 # NeuroFS 1.0.0 – Release und Laufzeitpakete
 
+[English](release-1.0.en.md) · [Dokumentation](README.md)
+
 NeuroFS 1.0.0 schließt die erste stabile Core-Phase ab. Das Release umfasst
 Datenbanksicherheit, atomare Lernoperationen, stabile KI-Schnittstellen,
 nachvollziehbare Antworten, reproduzierbare Benchmarks und einen vollständigen

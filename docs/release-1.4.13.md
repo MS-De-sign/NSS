@@ -1,5 +1,7 @@
 # NSS 1.4.13 – Qualifizierte Aussagen und robuste Entstehungsursachen
 
+[English](release-1.4.13.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.13 verbessert die automatische Verarbeitung von Texten, deren Aussagen nur
 für eine genauer beschriebene Teilmenge gelten. Außerdem werden ausdrückliche
 Entstehungsursachen einheitlich und richtungsrichtig in den Graphen eingeordnet.

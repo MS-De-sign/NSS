@@ -1,5 +1,7 @@
 # NSS 1.2.1 – Review-Härtung aus dem Wetter-Praxistest
 
+[English](release-1.2.1.en.md) · [Dokumentation](README.md)
+
 Version 1.2.1 verbessert den in 1.2 eingeführten beaufsichtigten Lernablauf. Anlass
 war ein langer, listenreicher Wettertext: Der erste Lauf schützte die Datenbank zwar
 vor direktem Schreiben, erzeugte aber zu viele Satzfragmente, neue Relationsnamen

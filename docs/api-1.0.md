@@ -1,4 +1,8 @@
-# NSS 1.0 – stabile Lern- und Abrufschnittstellen
+# NSS · Lern- und Abrufschnittstellen
+
+[English](api-1.0.en.md) · [Dokumentation](README.md)
+
+[Aktuelle Befehlsreferenz](manual.md) · [Alle MCP-Werkzeuge](manual.md#mcp) · [Lernbeispiel mit Ollama](getting-started.md#a)
 
 NSS enthält absichtlich kein Sprachmodell. Ein vorgeschalteter Analyzer – etwa
 Codex, der lokale Ollama-Adapter, eine andere KI oder der mitgelieferte
@@ -13,7 +17,7 @@ gespeicherte Netz anschließend nachvollziehbar durchsuchen.
 Rohtext (nur beim Analyzer)
         ↓  neurofs-analyzer/1
 typisierte Claims
-        ↓  optional: nss-review/1 und menschliche Entscheidungen
+        ↓  bei Ollama: nss-review/1, Entscheidungen und Abschlussprüfung
 freigegebene Claims
         ↓  neurofs_learning_plan / learn batch
 schreibgeschützter Lernplan
@@ -33,6 +37,7 @@ Relations-, Identitäts- und Evidenzregeln wie beim späteren Schreiben.
 |---|---|---|
 | `neurofs-analyzer/1` | NSS → externer Analyzer | Quellenausschnitt und Metadaten zur Claim-Extraktion |
 | `neurofs-learn/1` | Client → C++-Core | Quelle, Informationseintrag und höchstens 500 Claims |
+| `nss-learn/2` | Client → C++-Core | Auch Aussagen mit strukturierten Einschränkungen in `qualifiers` |
 | `neurofs-learn-report/1` | C++-Core → Client | Vorschau oder Commit mit Änderungen und Claim-Ergebnissen |
 | `nss-learn-rollback-report/1` | C++-Core → Client | Validierte Vorschau oder atomarer Rückbau eines Lernobjekts |
 | `neurofs-ingest-report/1` | Analyzer-Orchestrator → Client | Mehrteiliger Analyseauftrag, Chunkstatus und Lernberichte |
@@ -47,8 +52,10 @@ eine neue Versionsnummer. Ein unbekanntes Eingabeprotokoll wird abgelehnt.
 
 `nss-review/1` ist kein Core-Wire-Protokoll und wird nicht über MCP übertragen. Es
 ist das lokale, fortsetzbare Dateiformat des NSS-1.2-Prüfmenüs. Erst beim Abschluss
-werden erlaubte Claims in einen unveränderten `neurofs-learn/1`-Batch übersetzt.
-Dadurch bleiben vorhandene Core-Clients kompatibel.
+übersetzt die Python-Brücke die freigegebenen Aussagen in einen Lernplan.
+Enthält eine Aussage das Feld `qualifiers`, wählt sie `nss-learn/2`.
+Ohne dieses Feld bleibt `neurofs-learn/1` gültig.
+Die [Beispiele für qualifizierte Aussagen](qualified-claims.md) zeigen das Format.
 
 `nss-review-progress/1` ist ein interner, an Job-ID, Inhaltshash, Analyzer-ID und
 Abschnittszahl gebundener Zwischenstand. Er enthält die bereits normalisierten
@@ -427,8 +434,8 @@ höchstens 500 Claims. Ohne `--commit` wird der vollständig berechnete Plan
 zurückgerollt:
 
 ```powershell
-.\scripts\nss.ps1 --json learn batch .\learn.json
-.\scripts\nss.ps1 --json learn batch .\learn.json --commit
+.\scripts\nss.ps1 --json learn batch .\docs\examples\network.json
+.\scripts\nss.ps1 --json learn batch .\docs\examples\network.json --commit
 ```
 
 Der Bericht enthält immer `committed`, `source`, `item`, `changes`, `claim_count`,
@@ -462,7 +469,8 @@ Wiederholungsaufruf ist idempotent.
 
 ## Identitäts- und Datenschutzgrenzen
 
-- Textinhalt wird nur gehasht und nicht in der Wissensdatenbank gespeichert.
+- Die Wissensdatenbank enthält Aussagen und Quellenangaben mit Inhaltshash.
+  Prüflisten können zusätzliche Originalzitate und lokale Dateipfade enthalten.
 - Ähnlichkeit, gemeinsame Nachbarn und indirekte Pfade erzeugen niemals Identität.
 - `Heizung → Wärme ← Feuer` bleibt eine Struktur aus zwei Aussagen und wird nicht zu
   `Heizung IST Feuer`.

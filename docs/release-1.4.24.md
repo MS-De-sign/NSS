@@ -1,5 +1,7 @@
 # NSS 1.4.24 – grammatische Rollen im Sonnenlauf
 
+[English](release-1.4.24.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.24 folgt aus dem Vergleich des zweiten großen Sonnenlaufs mit 1.4.23.
 Die Anzahl offener Kandidaten war bereits von 25 auf 19 gesunken. Zwei automatisch
 angenommene Aussagen zeigten jedoch, dass Wortnähe allein nicht genügt: Ein Begriff

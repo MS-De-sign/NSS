@@ -1,5 +1,7 @@
 # NSS 1.4.26 – wiederverwendbare Werte, Änderungen und Raumrelationen
 
+[English](release-1.4.26.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.26 folgt aus dem vollständigen Sonnenlauf mit 1.4.25. Der Lauf war
 sicher, ließ aber 19 Kandidaten offen. Der größte Teil davon war kein unbelegtes
 Wissen, sondern eine ausdrücklich formulierte Aussage mit einem bislang noch nicht

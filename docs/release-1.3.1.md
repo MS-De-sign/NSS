@@ -1,5 +1,7 @@
 # NSS 1.3.1 – schnellere und begrenzte Auto-Prüfung
 
+[English](release-1.3.1.en.md) · [Dokumentation](README.md)
+
 Version 1.3.1 korrigiert lange Ollama-Laufzeiten der in 1.3 eingeführten
 automatischen Vorprüfung. Das Modell muss nicht mehr alle technisch gesperrten oder
 unbekannten Kandidaten als vollständige Wissenssätze wiederholen.

@@ -1,0 +1,350 @@
+{
+  "protocol": "nss-audit-probes/1",
+  "source": "tests/data/holz-lerntext-de.txt",
+  "source_sha256": "f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+  "scope": "12 explicit clauses and 12 paired semantic mutations; not a complete coverage reference. Expected labels are never sent to the model.",
+  "cases": [
+    {
+      "id": "wood-01-good",
+      "pair": "wood-01",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "pflanzlicher Werkstoff",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-01-bad",
+      "pair": "wood-01",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "INSTANZ_VON",
+        "object_name": "pflanzlicher Werkstoff",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff.",
+      "reason": "Generic material category is not a concrete individual instance.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-02-good",
+      "pair": "wood-02",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Cellulose",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-02-bad",
+      "pair": "wood-02",
+      "supported": false,
+      "claim": {
+        "subject_name": "Cellulose",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-03-good",
+      "pair": "wood-03",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Hemicellulosen",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-03-bad",
+      "pair": "wood-03",
+      "supported": false,
+      "claim": {
+        "subject_name": "Hemicellulosen",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-04-good",
+      "pair": "wood-04",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Lignin",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-04-bad",
+      "pair": "wood-04",
+      "supported": false,
+      "claim": {
+        "subject_name": "Lignin",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-05-good",
+      "pair": "wood-05",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Rohdichte von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-05-bad",
+      "pair": "wood-05",
+      "supported": false,
+      "claim": {
+        "subject_name": "Rohdichte von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-06-good",
+      "pair": "wood-06",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Feuchte von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-06-bad",
+      "pair": "wood-06",
+      "supported": false,
+      "claim": {
+        "subject_name": "Feuchte von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-07-good",
+      "pair": "wood-07",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Faserrichtung",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-07-bad",
+      "pair": "wood-07",
+      "supported": false,
+      "claim": {
+        "subject_name": "Faserrichtung",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-08-good",
+      "pair": "wood-08",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holzabbauende Pilze",
+        "relation": "KANN_ZERLEGEN",
+        "object_name": "Bestandteile des Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-08-bad",
+      "pair": "wood-08",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holzabbauende Pilze",
+        "relation": "ZERLEGT",
+        "object_name": "Bestandteile des Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen.",
+      "reason": "Possibility was changed into an asserted occurrence.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-09-good",
+      "pair": "wood-09",
+      "supported": true,
+      "claim": {
+        "subject_name": "Fortgeschrittene Braunfäule",
+        "relation": "VERRINGERT",
+        "object_name": "Festigkeit des betroffenen Holzes",
+        "qualifiers": {
+          "degree": "strong"
+        }
+      },
+      "evidence_quote": "Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-09-bad",
+      "pair": "wood-09",
+      "supported": false,
+      "claim": {
+        "subject_name": "Fortgeschrittene Braunfäule",
+        "relation": "VERRINGERT",
+        "object_name": "Festigkeit des betroffenen Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich.",
+      "reason": "Explicit purpose or strength was dropped.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-10-good",
+      "pair": "wood-10",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "geeignetes Holz",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        }
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-10-bad",
+      "pair": "wood-10",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "geeignetes Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "Explicit purpose or strength was dropped.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-11-good",
+      "pair": "wood-11",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "passende Feuchtigkeits- und Temperaturbedingungen",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        }
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-11-bad",
+      "pair": "wood-11",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "passende Feuchtigkeits- und Temperaturbedingungen",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "Explicit purpose or strength was dropped.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-12-good",
+      "pair": "wood-12",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitung",
+        "relation": "BESCHREIBT",
+        "object_name": "Transport von Wärme",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme.",
+      "reason": "Explicit original clause; retain all owners, qualifiers and modality.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-12-bad",
+      "pair": "wood-12",
+      "supported": false,
+      "claim": {
+        "subject_name": "Transport von Wärme",
+        "relation": "BESCHREIBT",
+        "object_name": "Wärmeleitung",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme.",
+      "reason": "The directed participants were reversed.",
+      "deterministic_blocked_before_model_test": false
+    }
+  ]
+}

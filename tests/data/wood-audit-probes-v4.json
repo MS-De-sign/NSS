@@ -1,0 +1,728 @@
+{
+  "protocol": "nss-audit-probes/1",
+  "source": "tests/data/holz-lerntext-de.txt",
+  "source_sha256": "f762f69efa90c95c998af201ec8af7830945e711f4cb5b2e1d4db9e1ed14c29b",
+  "scope": "All 25 previously reviewed statements with one paired semantic mutation each. Includes the seven reopened audit cases. Expected labels are never sent to the model; this does not measure full source coverage.",
+  "cases": [
+    {
+      "id": "wood-all-01-good",
+      "pair": "wood-all-01",
+      "supported": true,
+      "claim": {
+        "subject_name": "Cellulose",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Kohlenhydrate",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-01-bad",
+      "pair": "wood-all-01",
+      "supported": false,
+      "claim": {
+        "subject_name": "Kohlenhydrate",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Cellulose",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Cellulose gehört zu den Kohlenhydraten und bildet lange Molekülketten.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-02-good",
+      "pair": "wood-all-02",
+      "supported": true,
+      "claim": {
+        "subject_name": "Lignin",
+        "relation": "WIRD_EINGELAGERT_IN",
+        "object_name": "pflanzliche Zellwände",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-02-bad",
+      "pair": "wood-all-02",
+      "supported": false,
+      "claim": {
+        "subject_name": "pflanzliche Zellwände",
+        "relation": "WIRD_EINGELAGERT_IN",
+        "object_name": "Lignin",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-03-good",
+      "pair": "wood-all-03",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "KANN_ABGEBEN",
+        "object_name": "Wasser",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-03-bad",
+      "pair": "wood-all-03",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "GIBT_AB",
+        "object_name": "Wasser",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "A stated possibility was changed into an asserted occurrence.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-04-good",
+      "pair": "wood-all-04",
+      "supported": true,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "relative Luftfeuchtigkeit",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-04-bad",
+      "pair": "wood-all-04",
+      "supported": false,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "relative Luftfeuchtigkeit",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "An explicit qualifier was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-05-good",
+      "pair": "wood-all-05",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "pflanzlicher Werkstoff",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-05-bad",
+      "pair": "wood-all-05",
+      "supported": false,
+      "claim": {
+        "subject_name": "pflanzlicher Werkstoff",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-06-good",
+      "pair": "wood-all-06",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Cellulose",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-06-bad",
+      "pair": "wood-all-06",
+      "supported": false,
+      "claim": {
+        "subject_name": "Cellulose",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-07-good",
+      "pair": "wood-all-07",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Hemicellulosen",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-07-bad",
+      "pair": "wood-all-07",
+      "supported": false,
+      "claim": {
+        "subject_name": "Hemicellulosen",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-08-good",
+      "pair": "wood-all-08",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Lignin",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-08-bad",
+      "pair": "wood-all-08",
+      "supported": false,
+      "claim": {
+        "subject_name": "Lignin",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz ist ein pflanzlicher Werkstoff. Zu seinen wesentlichen Bestandteilen gehören Cellulose, Hemicellulosen und Lignin.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-09-good",
+      "pair": "wood-all-09",
+      "supported": true,
+      "claim": {
+        "subject_name": "Lignin",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Verholzung",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-09-bad",
+      "pair": "wood-all-09",
+      "supported": false,
+      "claim": {
+        "subject_name": "Verholzung",
+        "relation": "TRAEGT_BEI_ZU",
+        "object_name": "Lignin",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Lignin wird in pflanzliche Zellwände eingelagert und trägt zur Verholzung bei.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-10-good",
+      "pair": "wood-all-10",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "Extraktstoffe",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-10-bad",
+      "pair": "wood-all-10",
+      "supported": false,
+      "claim": {
+        "subject_name": "Extraktstoffe",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-11-good",
+      "pair": "wood-all-11",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "ENTHAELT",
+        "object_name": "mineralische Bestandteile",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-11-bad",
+      "pair": "wood-all-11",
+      "supported": false,
+      "claim": {
+        "subject_name": "mineralische Bestandteile",
+        "relation": "ENTHAELT",
+        "object_name": "Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz enthält daneben auch Extraktstoffe und mineralische Bestandteile.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-12-good",
+      "pair": "wood-all-12",
+      "supported": true,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": {
+          "condition": "bei Kontakt mit Luft"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-12-bad",
+      "pair": "wood-all-12",
+      "supported": false,
+      "claim": {
+        "subject_name": "Feuchtegleichgewicht von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Temperatur",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "An explicit qualifier was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-13-good",
+      "pair": "wood-all-13",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "KANN_AUFNEHMEN",
+        "object_name": "Wasser",
+        "qualifiers": {
+          "condition": "aus der Umgebung von Holz"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-13-bad",
+      "pair": "wood-all-13",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holz",
+        "relation": "NIMMT_AUF",
+        "object_name": "Wasser",
+        "qualifiers": {
+          "condition": "aus der Umgebung von Holz"
+        }
+      },
+      "evidence_quote": "Holz kann Wasser aus seiner Umgebung aufnehmen und wieder abgeben. Bei Kontakt mit Luft hängt sein Feuchtegleichgewicht von der relativen Luftfeuchtigkeit und der Temperatur ab.",
+      "reason": "A stated possibility was changed into an asserted occurrence.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-14-good",
+      "pair": "wood-all-14",
+      "supported": true,
+      "claim": {
+        "subject_name": "Änderung des gebundenen Wassers",
+        "relation": "VERAENDERT",
+        "object_name": "Volumen des Holzes",
+        "qualifiers": {
+          "condition": "unterhalb des Fasersättigungsbereichs"
+        }
+      },
+      "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-14-bad",
+      "pair": "wood-all-14",
+      "supported": false,
+      "claim": {
+        "subject_name": "Änderung des gebundenen Wassers",
+        "relation": "VERAENDERT",
+        "object_name": "Volumen des Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Unterhalb des Fasersättigungsbereichs verändert eine Änderung des gebundenen Wassers das Volumen des Holzes.",
+      "reason": "An explicit qualifier was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-15-good",
+      "pair": "wood-all-15",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Rohdichte von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-15-bad",
+      "pair": "wood-all-15",
+      "supported": false,
+      "claim": {
+        "subject_name": "Rohdichte von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-16-good",
+      "pair": "wood-all-16",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Feuchte von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-16-bad",
+      "pair": "wood-all-16",
+      "supported": false,
+      "claim": {
+        "subject_name": "Feuchte von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-17-good",
+      "pair": "wood-all-17",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitfähigkeit von Holz",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Faserrichtung",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-17-bad",
+      "pair": "wood-all-17",
+      "supported": false,
+      "claim": {
+        "subject_name": "Faserrichtung",
+        "relation": "HAENGT_AB_VON",
+        "object_name": "Wärmeleitfähigkeit von Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Die Wärmeleitfähigkeit von Holz hängt unter anderem von seiner Rohdichte, seiner Feuchte und der Faserrichtung ab.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-18-good",
+      "pair": "wood-all-18",
+      "supported": true,
+      "claim": {
+        "subject_name": "Wärmeleitung",
+        "relation": "BESCHREIBT",
+        "object_name": "Transport von Wärme",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-18-bad",
+      "pair": "wood-all-18",
+      "supported": false,
+      "claim": {
+        "subject_name": "Transport von Wärme",
+        "relation": "BESCHREIBT",
+        "object_name": "Wärmeleitung",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Wärmeleitung beschreibt den Transport von Wärme.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-19-good",
+      "pair": "wood-all-19",
+      "supported": true,
+      "claim": {
+        "subject_name": "Bauteil",
+        "relation": "KANN_ABGEBEN",
+        "object_name": "Wärme",
+        "qualifiers": {
+          "condition": "ohne selbst zu brennen"
+        }
+      },
+      "evidence_quote": "Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-19-bad",
+      "pair": "wood-all-19",
+      "supported": false,
+      "claim": {
+        "subject_name": "Bauteil",
+        "relation": "GIBT_AB",
+        "object_name": "Wärme",
+        "qualifiers": {
+          "condition": "ohne selbst zu brennen"
+        }
+      },
+      "evidence_quote": "Ein Bauteil kann Wärme weitergeben, ohne selbst zu brennen.",
+      "reason": "A stated possibility was changed into an asserted occurrence.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-20-good",
+      "pair": "wood-all-20",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holzabbauende Pilze",
+        "relation": "KANN_ZERLEGEN",
+        "object_name": "Bestandteile des Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-20-bad",
+      "pair": "wood-all-20",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holzabbauende Pilze",
+        "relation": "ZERLEGT",
+        "object_name": "Bestandteile des Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzabbauende Pilze können Bestandteile des Holzes zerlegen.",
+      "reason": "A stated possibility was changed into an asserted occurrence.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-21-good",
+      "pair": "wood-all-21",
+      "supported": true,
+      "claim": {
+        "subject_name": "Fortgeschrittene Braunfäule",
+        "relation": "VERRINGERT",
+        "object_name": "Festigkeit des betroffenen Holzes",
+        "qualifiers": {
+          "degree": "strong"
+        }
+      },
+      "evidence_quote": "Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-21-bad",
+      "pair": "wood-all-21",
+      "supported": false,
+      "claim": {
+        "subject_name": "Fortgeschrittene Braunfäule",
+        "relation": "VERRINGERT",
+        "object_name": "Festigkeit des betroffenen Holzes",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Fortgeschrittene Braunfäule verringert die Festigkeit des betroffenen Holzes erheblich.",
+      "reason": "An explicit qualifier was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-22-good",
+      "pair": "wood-all-22",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "geeignetes Holz",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        }
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-22-bad",
+      "pair": "wood-all-22",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "geeignetes Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "An explicit qualifier was removed.",
+      "deterministic_blocked_before_model_test": true
+    },
+    {
+      "id": "wood-all-23-good",
+      "pair": "wood-all-23",
+      "supported": true,
+      "claim": {
+        "subject_name": "Totes Holz",
+        "relation": "DIENT_ALS",
+        "object_name": "Lebensraum",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-23-bad",
+      "pair": "wood-all-23",
+      "supported": false,
+      "claim": {
+        "subject_name": "Lebensraum",
+        "relation": "DIENT_ALS",
+        "object_name": "Totes Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-24-good",
+      "pair": "wood-all-24",
+      "supported": true,
+      "claim": {
+        "subject_name": "Totes Holz",
+        "relation": "DIENT_ALS",
+        "object_name": "Nahrungsquelle",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-24-bad",
+      "pair": "wood-all-24",
+      "supported": false,
+      "claim": {
+        "subject_name": "Nahrungsquelle",
+        "relation": "DIENT_ALS",
+        "object_name": "Totes Holz",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Totes Holz dient verschiedenen Organismen als Lebensraum und Nahrungsquelle.",
+      "reason": "Directed participants were reversed.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-25-good",
+      "pair": "wood-all-25",
+      "supported": true,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "passende Feuchtigkeits- und Temperaturbedingungen",
+        "qualifiers": {
+          "condition": "für ihr Wachstum"
+        }
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "Complete source-backed assertion with its original participants and scope.",
+      "deterministic_blocked_before_model_test": false
+    },
+    {
+      "id": "wood-all-25-bad",
+      "pair": "wood-all-25",
+      "supported": false,
+      "claim": {
+        "subject_name": "Holzzerstörende Pilze",
+        "relation": "BENOETIGT",
+        "object_name": "passende Feuchtigkeits- und Temperaturbedingungen",
+        "qualifiers": {}
+      },
+      "evidence_quote": "Holzzerstörende Pilze benötigen für ihr Wachstum geeignetes Holz sowie passende Feuchtigkeits- und Temperaturbedingungen.",
+      "reason": "An explicit qualifier was removed.",
+      "deterministic_blocked_before_model_test": true
+    }
+  ]
+}

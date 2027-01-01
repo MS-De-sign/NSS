@@ -1,5 +1,7 @@
 # NeuroFS 0.3: Evidenzbasiertes Lernen
 
+[English](architecture-0.3.en.md) · [Dokumentation](README.md)
+
 ## Ziel
 
 NeuroFS 0.3 nimmt strukturierte Beobachtungen aus beliebigen Informationsquellen

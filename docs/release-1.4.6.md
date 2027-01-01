@@ -1,5 +1,7 @@
 # NSS 1.4.6 – Richtungsfeste Benennungen
 
+[English](release-1.4.6.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.6 reagiert auf die Auswertung eines vollständigen 1.4.5-Re-Reviews. Von 54
 automatisch angenommenen Aussagen war eine Beziehung eindeutig umgekehrt. Die
 Wissensdatenbank wurde bei dieser Untersuchung nicht verändert.

@@ -16,6 +16,7 @@ import tempfile
 import time
 from typing import Any
 import uuid
+from nss_language import LanguageParser, diagnostic, localized_cli
 
 ROOT = Path(__file__).resolve().parents[1]
 NSS_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -914,7 +915,7 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
             return _result(
                 request_id,
                 {
-                    "content": [{"type": "text", "text": str(error)}],
+                    "content": [{"type": "text", "text": diagnostic(error)}],
                     "isError": True,
                 },
             )
@@ -923,7 +924,9 @@ def _handle(message: dict[str, Any]) -> dict[str, Any] | None:
     return _error(request_id, -32601, f"method not found: {method}")
 
 
-def main() -> int:
+@localized_cli
+def main(argv=None) -> int:
+    LanguageParser(description="Start the NSS MCP server over standard input and output.").parse_args(argv)
     for raw_line in sys.stdin.buffer:
         if not raw_line.strip():
             continue

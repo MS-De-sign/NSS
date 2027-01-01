@@ -1,10 +1,18 @@
+﻿[CmdletBinding(PositionalBinding=$false)]
 param(
     [string]$Database,
     [int]$Port = 8765,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [Parameter(ValueFromRemainingArguments=$true)][string[]]$Options
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'language.ps1')
+Initialize-NssConsole
+$parsed = Get-NssOptions -Values $Options -MaxPositionals 2
+$language = $parsed.Language
+if ($parsed.Positionals.Count) { $Database = $parsed.Positionals[0] }
+if ($parsed.Positionals.Count -gt 1) { $Port = [int]$parsed.Positionals[1] }
 $repo = Split-Path -Parent $PSScriptRoot
 $server = Join-Path $repo 'ui\server.py'
 $databasePath = if ($Database) {
@@ -24,9 +32,14 @@ $databasePath = if ($Database) {
 }
 
 $arguments = @($server, '--db', $databasePath, '--port', $Port)
+if ($language) { $arguments += @('--language', $language) }
 if ($NoBrowser) {
     $arguments += '--no-browser'
 }
 
-& python -X utf8 -u @arguments
+$python = if ($env:NSS_PYTHON) { $env:NSS_PYTHON } elseif ($env:NEUROFS_PYTHON) { $env:NEUROFS_PYTHON } else { 'python' }
+if (-not (Get-Command $python -ErrorAction SilentlyContinue)) {
+    throw (Get-NssMessage 'Python 3 is required for the visualizer.' 'Die 3D-Ansicht erfordert Python 3.')
+}
+& $python -X utf8 -u @arguments
 exit $LASTEXITCODE

@@ -1,0 +1,1839 @@
+{
+  "protocol": "nss-curated-learning-receipt/1",
+  "date": "2026-12-09",
+  "destination": "real local NSS knowledge database",
+  "mode": "Codex source review followed by MCP learning_plan and remember_batch",
+  "automatic_audit_pass_claimed": false,
+  "old_schema": 1,
+  "new_schema": 2,
+  "counts": {
+    "nodes": 1316,
+    "edges": 1004,
+    "information_sources": 16,
+    "information_items": 38,
+    "edge_evidence": 1016
+  },
+  "table_checks": {
+    "nodes": {
+      "previous_records_unchanged": 1202,
+      "new_records": 114
+    },
+    "edges": {
+      "previous_records_unchanged": 919,
+      "new_records": 85
+    },
+    "information_sources": {
+      "previous_records_unchanged": 14,
+      "new_records": 2
+    },
+    "information_items": {
+      "previous_records_unchanged": 36,
+      "new_records": 2
+    },
+    "edge_evidence": {
+      "previous_records_unchanged": 931,
+      "new_records": 85
+    },
+    "node_aliases": {
+      "previous_records_unchanged": 0,
+      "new_records": 0
+    }
+  },
+  "full_integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "all_stored_claims_verified": true,
+  "reused_existing_nodes": {
+    "Stahl": {
+      "id": 294,
+      "type": "material",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Reibung": {
+      "id": 516,
+      "type": "process",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Ofen": {
+      "id": 234,
+      "type": "device",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Energie": {
+      "id": 1166,
+      "type": "concept",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Wärme": {
+      "id": 424,
+      "type": "concept",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Bauteil": {
+      "id": 218,
+      "type": "technical_component",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Abkühlung": {
+      "id": 886,
+      "type": "concept",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Temperatur": {
+      "id": 205,
+      "type": "physical_quantity",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Lebewesen": {
+      "id": 1254,
+      "type": "concept",
+      "reason": "exact name and reviewed matching meaning"
+    },
+    "Kohlenstoffdioxid": {
+      "id": 23,
+      "type": "substance",
+      "reason": "exact name and reviewed matching meaning"
+    }
+  },
+  "batches": {
+    "steel": {
+      "committed": true,
+      "claim_count": 53,
+      "source_id": 16,
+      "information_item_id": 38,
+      "external_ref": "curated-foundation-20261209-v1",
+      "source": "tests/data/stahl-lerntext-de.txt",
+      "content_hash": "sha256:82713227096494602702b0834aabafb50ebebeb772a765d897d0e4f224d56627",
+      "source_reliability": 0.6,
+      "independence_key": "nss-codex-authored-learning-texts",
+      "changes": {
+        "source_created": true,
+        "item_created": true,
+        "new_nodes": 73,
+        "new_edges": 53,
+        "new_evidence": 53,
+        "strengthened": 0,
+        "weakened": 0,
+        "unchanged": 0
+      },
+      "review_sha256": "42c721634d003a31759038abeae6c3609d660deb914f3bc78272c3768c8aa5a5",
+      "claims": [
+        {
+          "review_entry": "c0002-claim-0001",
+          "edge_id": 983,
+          "evidence_id": 1003,
+          "subject": {
+            "id": 294,
+            "type": "material",
+            "name": "Stahl",
+            "normalized_name": "stahl"
+          },
+          "object": {
+            "id": 1273,
+            "type": "concept",
+            "name": "Werkstoff",
+            "normalized_name": "werkstoff"
+          },
+          "relation": "IST_ZUGEORDNET_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0002-auto-rejected-0006",
+          "edge_id": 984,
+          "evidence_id": 1004,
+          "subject": {
+            "id": 1274,
+            "type": "concept",
+            "name": "Werkstoffangabe",
+            "normalized_name": "werkstoffangabe"
+          },
+          "object": {
+            "id": 1275,
+            "type": "concept",
+            "name": "Fertigung",
+            "normalized_name": "fertigung"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0002-auto-rejected-0007",
+          "edge_id": 985,
+          "evidence_id": 1005,
+          "subject": {
+            "id": 1274,
+            "type": "concept",
+            "name": "Werkstoffangabe",
+            "normalized_name": "werkstoffangabe"
+          },
+          "object": {
+            "id": 1276,
+            "type": "concept",
+            "name": "Reparaturen",
+            "normalized_name": "reparaturen"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0004-auto-accepted-0001",
+          "edge_id": 986,
+          "evidence_id": 1006,
+          "subject": {
+            "id": 1277,
+            "type": "concept",
+            "name": "Hochofen",
+            "normalized_name": "hochofen"
+          },
+          "object": {
+            "id": 1278,
+            "type": "concept",
+            "name": "flüssiges Roheisen",
+            "normalized_name": "flüssiges roheisen"
+          },
+          "relation": "ERZEUGT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0004-auto-accepted-0002",
+          "edge_id": 987,
+          "evidence_id": 1007,
+          "subject": {
+            "id": 1279,
+            "type": "concept",
+            "name": "Koks",
+            "normalized_name": "koks"
+          },
+          "object": {
+            "id": 1280,
+            "type": "concept",
+            "name": "Bereitstellung von Wärme",
+            "normalized_name": "bereitstellung von wärme"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {
+            "condition": "im traditionellen Hochofenprozess"
+          }
+        },
+        {
+          "review_entry": "c0004-auto-accepted-0003",
+          "edge_id": 988,
+          "evidence_id": 1008,
+          "subject": {
+            "id": 1279,
+            "type": "concept",
+            "name": "Koks",
+            "normalized_name": "koks"
+          },
+          "object": {
+            "id": 1281,
+            "type": "concept",
+            "name": "Reduktion",
+            "normalized_name": "reduktion"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {
+            "condition": "im traditionellen Hochofenprozess"
+          }
+        },
+        {
+          "review_entry": "c0006-auto-accepted-0001",
+          "edge_id": 989,
+          "evidence_id": 1009,
+          "subject": {
+            "id": 1282,
+            "type": "concept",
+            "name": "Elektrolichtbogenofen",
+            "normalized_name": "elektrolichtbogenofen"
+          },
+          "object": {
+            "id": 1283,
+            "type": "concept",
+            "name": "elektrische Energie",
+            "normalized_name": "elektrische energie"
+          },
+          "relation": "VERWENDET",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0013-auto-accepted-0001",
+          "edge_id": 990,
+          "evidence_id": 1010,
+          "subject": {
+            "id": 1284,
+            "type": "concept",
+            "name": "Abschreckmedium",
+            "normalized_name": "abschreckmedium"
+          },
+          "object": {
+            "id": 1285,
+            "type": "concept",
+            "name": "Wärmeabfuhr",
+            "normalized_name": "wärmeabfuhr"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0014-auto-accepted-0001",
+          "edge_id": 991,
+          "evidence_id": 1011,
+          "subject": {
+            "id": 1286,
+            "type": "concept",
+            "name": "Anlassen",
+            "normalized_name": "anlassen"
+          },
+          "object": {
+            "id": 1287,
+            "type": "concept",
+            "name": "Abschrecken",
+            "normalized_name": "abschrecken"
+          },
+          "relation": "FOLGT_AUF",
+          "qualifiers": {
+            "condition": "bei vielen gehärteten Stählen"
+          }
+        },
+        {
+          "review_entry": "c0018-claim-0001",
+          "edge_id": 992,
+          "evidence_id": 1012,
+          "subject": {
+            "id": 1288,
+            "type": "concept",
+            "name": "Schwer zugängliche Spalten",
+            "normalized_name": "schwer zugängliche spalten"
+          },
+          "object": {
+            "id": 1289,
+            "type": "concept",
+            "name": "Wartung",
+            "normalized_name": "wartung"
+          },
+          "relation": "KANN_ERSCHWEREN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0018-claim-0002",
+          "edge_id": 993,
+          "evidence_id": 1013,
+          "subject": {
+            "id": 1288,
+            "type": "concept",
+            "name": "Schwer zugängliche Spalten",
+            "normalized_name": "schwer zugängliche spalten"
+          },
+          "object": {
+            "id": 1290,
+            "type": "concept",
+            "name": "Reinigung",
+            "normalized_name": "reinigung"
+          },
+          "relation": "KANN_ERSCHWEREN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0023-auto-accepted-0001",
+          "edge_id": 994,
+          "evidence_id": 1014,
+          "subject": {
+            "id": 1291,
+            "type": "concept",
+            "name": "Kühlschmierstoffe",
+            "normalized_name": "kühlschmierstoffe"
+          },
+          "object": {
+            "id": 516,
+            "type": "process",
+            "name": "Reibung",
+            "normalized_name": "reibung"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {
+            "condition": "bei der spanenden Bearbeitung"
+          }
+        },
+        {
+          "review_entry": "c0024-auto-accepted-0005",
+          "edge_id": 995,
+          "evidence_id": 1015,
+          "subject": {
+            "id": 1292,
+            "type": "concept",
+            "name": "Zugversuch",
+            "normalized_name": "zugversuch"
+          },
+          "object": {
+            "id": 1293,
+            "type": "concept",
+            "name": "mechanische Kennwerte",
+            "normalized_name": "mechanische kennwerte"
+          },
+          "relation": "LIEFERT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0024-auto-accepted-0006",
+          "edge_id": 996,
+          "evidence_id": 1016,
+          "subject": {
+            "id": 1294,
+            "type": "concept",
+            "name": "Härteprüfung",
+            "normalized_name": "härteprüfung"
+          },
+          "object": {
+            "id": 1295,
+            "type": "concept",
+            "name": "Widerstand gegen das Eindringen eines Prüfkörpers",
+            "normalized_name": "widerstand gegen das eindringen eines prüfkörpers"
+          },
+          "relation": "BEWERTET",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0026-auto-accepted-0001",
+          "edge_id": 997,
+          "evidence_id": 1017,
+          "subject": {
+            "id": 1296,
+            "type": "concept",
+            "name": "Härte",
+            "normalized_name": "härte"
+          },
+          "object": {
+            "id": 1297,
+            "type": "concept",
+            "name": "Verschleißverhalten",
+            "normalized_name": "verschleißverhalten"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0028-auto-accepted-0001",
+          "edge_id": 998,
+          "evidence_id": 1018,
+          "subject": {
+            "id": 1298,
+            "type": "concept",
+            "name": "Beschichtung",
+            "normalized_name": "beschichtung"
+          },
+          "object": {
+            "id": 1299,
+            "type": "concept",
+            "name": "Zusammensetzung der Einsatzstoffe",
+            "normalized_name": "zusammensetzung der einsatzstoffe"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {
+            "condition": "beim Stahlrecycling"
+          }
+        },
+        {
+          "review_entry": "c0029-auto-accepted-0002",
+          "edge_id": 999,
+          "evidence_id": 1019,
+          "subject": {
+            "id": 1300,
+            "type": "concept",
+            "name": "Reduktionsmittel",
+            "normalized_name": "reduktionsmittel"
+          },
+          "object": {
+            "id": 1301,
+            "type": "concept",
+            "name": "Emissionen",
+            "normalized_name": "emissionen"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {
+            "condition": "Bei der Stahlherstellung"
+          }
+        },
+        {
+          "review_entry": "c0029-auto-accepted-0003",
+          "edge_id": 1000,
+          "evidence_id": 1020,
+          "subject": {
+            "id": 1302,
+            "type": "concept",
+            "name": "Energieversorgung",
+            "normalized_name": "energieversorgung"
+          },
+          "object": {
+            "id": 1301,
+            "type": "concept",
+            "name": "Emissionen",
+            "normalized_name": "emissionen"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {
+            "condition": "Bei der Stahlherstellung"
+          }
+        },
+        {
+          "review_entry": "c0030-auto-accepted-0001",
+          "edge_id": 1001,
+          "evidence_id": 1021,
+          "subject": {
+            "id": 234,
+            "type": "device",
+            "name": "Ofen",
+            "normalized_name": "ofen"
+          },
+          "object": {
+            "id": 1166,
+            "type": "concept",
+            "name": "Energie",
+            "normalized_name": "energie"
+          },
+          "relation": "VERWENDET",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0030-auto-accepted-0002",
+          "edge_id": 1002,
+          "evidence_id": 1022,
+          "subject": {
+            "id": 1303,
+            "type": "concept",
+            "name": "Schmelze",
+            "normalized_name": "schmelze"
+          },
+          "object": {
+            "id": 1304,
+            "type": "concept",
+            "name": "Elemente",
+            "normalized_name": "elemente"
+          },
+          "relation": "ENTHAELT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0030-auto-accepted-0004",
+          "edge_id": 1003,
+          "evidence_id": 1023,
+          "subject": {
+            "id": 1298,
+            "type": "concept",
+            "name": "Beschichtung",
+            "normalized_name": "beschichtung"
+          },
+          "object": {
+            "id": 1305,
+            "type": "concept",
+            "name": "Oberfläche",
+            "normalized_name": "oberfläche"
+          },
+          "relation": "SCHUETZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0001",
+          "edge_id": 1004,
+          "evidence_id": 1024,
+          "subject": {
+            "id": 1283,
+            "type": "concept",
+            "name": "elektrische Energie",
+            "normalized_name": "elektrische energie"
+          },
+          "object": {
+            "id": 424,
+            "type": "concept",
+            "name": "Wärme",
+            "normalized_name": "wärme"
+          },
+          "relation": "WANDELT_UM_IN",
+          "qualifiers": {
+            "condition": "im Elektrolichtbogenofen"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0002",
+          "edge_id": 1005,
+          "evidence_id": 1025,
+          "subject": {
+            "id": 1306,
+            "type": "concept",
+            "name": "Kaltwalzen",
+            "normalized_name": "kaltwalzen"
+          },
+          "object": {
+            "id": 1307,
+            "type": "concept",
+            "name": "Maßhaltigkeit eines Blechs",
+            "normalized_name": "maßhaltigkeit eines blechs"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0003",
+          "edge_id": 1006,
+          "evidence_id": 1026,
+          "subject": {
+            "id": 1306,
+            "type": "concept",
+            "name": "Kaltwalzen",
+            "normalized_name": "kaltwalzen"
+          },
+          "object": {
+            "id": 1308,
+            "type": "concept",
+            "name": "Oberflächenbeschaffenheit eines Blechs",
+            "normalized_name": "oberflächenbeschaffenheit eines blechs"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0004",
+          "edge_id": 1007,
+          "evidence_id": 1027,
+          "subject": {
+            "id": 1309,
+            "type": "concept",
+            "name": "Duplexstähle",
+            "normalized_name": "duplexstähle"
+          },
+          "object": {
+            "id": 1310,
+            "type": "concept",
+            "name": "ferritische Gefügeanteile",
+            "normalized_name": "ferritische gefügeanteile"
+          },
+          "relation": "BESITZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0005",
+          "edge_id": 1008,
+          "evidence_id": 1028,
+          "subject": {
+            "id": 1309,
+            "type": "concept",
+            "name": "Duplexstähle",
+            "normalized_name": "duplexstähle"
+          },
+          "object": {
+            "id": 1311,
+            "type": "concept",
+            "name": "austenitische Gefügeanteile",
+            "normalized_name": "austenitische gefügeanteile"
+          },
+          "relation": "BESITZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0006",
+          "edge_id": 1009,
+          "evidence_id": 1029,
+          "subject": {
+            "id": 1312,
+            "type": "concept",
+            "name": "Schraube",
+            "normalized_name": "schraube"
+          },
+          "object": {
+            "id": 1313,
+            "type": "concept",
+            "name": "Gegenstand",
+            "normalized_name": "gegenstand"
+          },
+          "relation": "IST_ZUGEORDNET_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0007",
+          "edge_id": 1010,
+          "evidence_id": 1030,
+          "subject": {
+            "id": 1314,
+            "type": "concept",
+            "name": "Stahlschraube",
+            "normalized_name": "stahlschraube"
+          },
+          "object": {
+            "id": 294,
+            "type": "material",
+            "name": "Stahl",
+            "normalized_name": "stahl"
+          },
+          "relation": "BESTEHT_AUS",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0008",
+          "edge_id": 1011,
+          "evidence_id": 1031,
+          "subject": {
+            "id": 1315,
+            "type": "concept",
+            "name": "verzinktes Stahlblech",
+            "normalized_name": "verzinktes stahlblech"
+          },
+          "object": {
+            "id": 1316,
+            "type": "concept",
+            "name": "Stahlgrundwerkstoff",
+            "normalized_name": "stahlgrundwerkstoff"
+          },
+          "relation": "BESITZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0009",
+          "edge_id": 1012,
+          "evidence_id": 1032,
+          "subject": {
+            "id": 1315,
+            "type": "concept",
+            "name": "verzinktes Stahlblech",
+            "normalized_name": "verzinktes stahlblech"
+          },
+          "object": {
+            "id": 1317,
+            "type": "concept",
+            "name": "Zinkschicht",
+            "normalized_name": "zinkschicht"
+          },
+          "relation": "BESITZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0011",
+          "edge_id": 1013,
+          "evidence_id": 1033,
+          "subject": {
+            "id": 1318,
+            "type": "concept",
+            "name": "Zementit",
+            "normalized_name": "zementit"
+          },
+          "object": {
+            "id": 1319,
+            "type": "concept",
+            "name": "Eisenkarbidphase",
+            "normalized_name": "eisenkarbidphase"
+          },
+          "relation": "IST_ZUGEORDNET_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0012",
+          "edge_id": 1014,
+          "evidence_id": 1034,
+          "subject": {
+            "id": 1320,
+            "type": "concept",
+            "name": "Nickel",
+            "normalized_name": "nickel"
+          },
+          "object": {
+            "id": 1321,
+            "type": "concept",
+            "name": "Austenit",
+            "normalized_name": "austenit"
+          },
+          "relation": "KANN_STABILISIEREN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0013",
+          "edge_id": 1015,
+          "evidence_id": 1035,
+          "subject": {
+            "id": 1322,
+            "type": "concept",
+            "name": "Konstruktive Gestaltung",
+            "normalized_name": "konstruktive gestaltung"
+          },
+          "object": {
+            "id": 1323,
+            "type": "concept",
+            "name": "Oberflächenschutz",
+            "normalized_name": "oberflächenschutz"
+          },
+          "relation": "ERGAENZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0014",
+          "edge_id": 1016,
+          "evidence_id": 1036,
+          "subject": {
+            "id": 1324,
+            "type": "concept",
+            "name": "Kerben",
+            "normalized_name": "kerben"
+          },
+          "object": {
+            "id": 1325,
+            "type": "concept",
+            "name": "praktische Beanspruchbarkeit",
+            "normalized_name": "praktische beanspruchbarkeit"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0015",
+          "edge_id": 1017,
+          "evidence_id": 1037,
+          "subject": {
+            "id": 1326,
+            "type": "concept",
+            "name": "Schweißnähte",
+            "normalized_name": "schweißnähte"
+          },
+          "object": {
+            "id": 1325,
+            "type": "concept",
+            "name": "praktische Beanspruchbarkeit",
+            "normalized_name": "praktische beanspruchbarkeit"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0016",
+          "edge_id": 1018,
+          "evidence_id": 1038,
+          "subject": {
+            "id": 1327,
+            "type": "concept",
+            "name": "Oberflächenzustand",
+            "normalized_name": "oberflächenzustand"
+          },
+          "object": {
+            "id": 1325,
+            "type": "concept",
+            "name": "praktische Beanspruchbarkeit",
+            "normalized_name": "praktische beanspruchbarkeit"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0017",
+          "edge_id": 1019,
+          "evidence_id": 1039,
+          "subject": {
+            "id": 1328,
+            "type": "concept",
+            "name": "Belastungsverlauf",
+            "normalized_name": "belastungsverlauf"
+          },
+          "object": {
+            "id": 1325,
+            "type": "concept",
+            "name": "praktische Beanspruchbarkeit",
+            "normalized_name": "praktische beanspruchbarkeit"
+          },
+          "relation": "KANN_BEEINFLUSSEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0018",
+          "edge_id": 1020,
+          "evidence_id": 1040,
+          "subject": {
+            "id": 1329,
+            "type": "concept",
+            "name": "Messungen",
+            "normalized_name": "messungen"
+          },
+          "object": {
+            "id": 1330,
+            "type": "concept",
+            "name": "Sichtprüfung",
+            "normalized_name": "sichtprüfung"
+          },
+          "relation": "ERGAENZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0019",
+          "edge_id": 1021,
+          "evidence_id": 1041,
+          "subject": {
+            "id": 1331,
+            "type": "concept",
+            "name": "Anhaftungen",
+            "normalized_name": "anhaftungen"
+          },
+          "object": {
+            "id": 1299,
+            "type": "concept",
+            "name": "Zusammensetzung der Einsatzstoffe",
+            "normalized_name": "zusammensetzung der einsatzstoffe"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {
+            "condition": "beim Stahlrecycling"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0020",
+          "edge_id": 1022,
+          "evidence_id": 1042,
+          "subject": {
+            "id": 1332,
+            "type": "concept",
+            "name": "Legierungselemente",
+            "normalized_name": "legierungselemente"
+          },
+          "object": {
+            "id": 1299,
+            "type": "concept",
+            "name": "Zusammensetzung der Einsatzstoffe",
+            "normalized_name": "zusammensetzung der einsatzstoffe"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {
+            "condition": "beim Stahlrecycling"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0021",
+          "edge_id": 1023,
+          "evidence_id": 1043,
+          "subject": {
+            "id": 1333,
+            "type": "concept",
+            "name": "längere Nutzungsdauer",
+            "normalized_name": "längere nutzungsdauer"
+          },
+          "object": {
+            "id": 1334,
+            "type": "concept",
+            "name": "Ersatzbedarf",
+            "normalized_name": "ersatzbedarf"
+          },
+          "relation": "KANN_VERRINGERN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0022",
+          "edge_id": 1024,
+          "evidence_id": 1044,
+          "subject": {
+            "id": 1335,
+            "type": "concept",
+            "name": "Entwässerung",
+            "normalized_name": "entwässerung"
+          },
+          "object": {
+            "id": 1336,
+            "type": "concept",
+            "name": "Dauerhaftigkeit der Konstruktion",
+            "normalized_name": "dauerhaftigkeit der konstruktion"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0023",
+          "edge_id": 1025,
+          "evidence_id": 1045,
+          "subject": {
+            "id": 1337,
+            "type": "concept",
+            "name": "Korrosionsschutz",
+            "normalized_name": "korrosionsschutz"
+          },
+          "object": {
+            "id": 1336,
+            "type": "concept",
+            "name": "Dauerhaftigkeit der Konstruktion",
+            "normalized_name": "dauerhaftigkeit der konstruktion"
+          },
+          "relation": "BEEINFLUSST",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0024",
+          "edge_id": 1026,
+          "evidence_id": 1046,
+          "subject": {
+            "id": 1338,
+            "type": "concept",
+            "name": "erforderliche Temperatur",
+            "normalized_name": "erforderliche temperatur"
+          },
+          "object": {
+            "id": 1339,
+            "type": "concept",
+            "name": "Zusammensetzung geeigneter Stähle",
+            "normalized_name": "zusammensetzung geeigneter stähle"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "Beim Härten geeigneter Stähle"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0025",
+          "edge_id": 1027,
+          "evidence_id": 1047,
+          "subject": {
+            "id": 1338,
+            "type": "concept",
+            "name": "erforderliche Temperatur",
+            "normalized_name": "erforderliche temperatur"
+          },
+          "object": {
+            "id": 218,
+            "type": "technical_component",
+            "name": "Bauteil",
+            "normalized_name": "bauteil"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "Beim Härten geeigneter Stähle"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0026",
+          "edge_id": 1028,
+          "evidence_id": 1048,
+          "subject": {
+            "id": 886,
+            "type": "concept",
+            "name": "Abkühlung",
+            "normalized_name": "abkühlung"
+          },
+          "object": {
+            "id": 1339,
+            "type": "concept",
+            "name": "Zusammensetzung geeigneter Stähle",
+            "normalized_name": "zusammensetzung geeigneter stähle"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "Beim Härten geeigneter Stähle"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0027",
+          "edge_id": 1029,
+          "evidence_id": 1049,
+          "subject": {
+            "id": 886,
+            "type": "concept",
+            "name": "Abkühlung",
+            "normalized_name": "abkühlung"
+          },
+          "object": {
+            "id": 218,
+            "type": "technical_component",
+            "name": "Bauteil",
+            "normalized_name": "bauteil"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "Beim Härten geeigneter Stähle"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0028",
+          "edge_id": 1030,
+          "evidence_id": 1050,
+          "subject": {
+            "id": 1340,
+            "type": "concept",
+            "name": "Wirkung des Anlassens",
+            "normalized_name": "wirkung des anlassens"
+          },
+          "object": {
+            "id": 1341,
+            "type": "concept",
+            "name": "Dauer",
+            "normalized_name": "dauer"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "bei vielen gehärteten Stählen"
+          }
+        },
+        {
+          "review_entry": "c0031-auto-accepted-0029",
+          "edge_id": 1031,
+          "evidence_id": 1051,
+          "subject": {
+            "id": 1340,
+            "type": "concept",
+            "name": "Wirkung des Anlassens",
+            "normalized_name": "wirkung des anlassens"
+          },
+          "object": {
+            "id": 1342,
+            "type": "concept",
+            "name": "Stahlsorte",
+            "normalized_name": "stahlsorte"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "bei vielen gehärteten Stählen"
+          }
+        },
+        {
+          "review_entry": "c0031-claim-0002",
+          "edge_id": 1032,
+          "evidence_id": 1052,
+          "subject": {
+            "id": 1340,
+            "type": "concept",
+            "name": "Wirkung des Anlassens",
+            "normalized_name": "wirkung des anlassens"
+          },
+          "object": {
+            "id": 205,
+            "type": "physical_quantity",
+            "name": "Temperatur",
+            "normalized_name": "temperatur"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {
+            "condition": "bei vielen gehärteten Stählen"
+          }
+        },
+        {
+          "review_entry": "steel-added-01",
+          "edge_id": 1033,
+          "evidence_id": 1053,
+          "subject": {
+            "id": 1274,
+            "type": "concept",
+            "name": "Werkstoffangabe",
+            "normalized_name": "werkstoffangabe"
+          },
+          "object": {
+            "id": 1343,
+            "type": "concept",
+            "name": "Wiederverwendung",
+            "normalized_name": "wiederverwendung"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "steel-added-02",
+          "edge_id": 1034,
+          "evidence_id": 1054,
+          "subject": {
+            "id": 294,
+            "type": "material",
+            "name": "Stahl",
+            "normalized_name": "stahl"
+          },
+          "object": {
+            "id": 1344,
+            "type": "concept",
+            "name": "Eisenlegierungen",
+            "normalized_name": "eisenlegierungen"
+          },
+          "relation": "IST_ZUGEORDNET_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "steel-added-03",
+          "edge_id": 1035,
+          "evidence_id": 1055,
+          "subject": {
+            "id": 294,
+            "type": "material",
+            "name": "Stahl",
+            "normalized_name": "stahl"
+          },
+          "object": {
+            "id": 1345,
+            "type": "concept",
+            "name": "Eisen",
+            "normalized_name": "eisen"
+          },
+          "relation": "ENTHAELT",
+          "qualifiers": {
+            "proportion": "predominantly"
+          }
+        }
+      ]
+    },
+    "mushrooms": {
+      "committed": true,
+      "claim_count": 32,
+      "source_id": 17,
+      "information_item_id": 39,
+      "external_ref": "curated-foundation-20261209-v1",
+      "source": "tests/data/pilze-lerntext-de.txt",
+      "content_hash": "sha256:c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+      "source_reliability": 0.6,
+      "independence_key": "nss-codex-authored-learning-texts",
+      "changes": {
+        "source_created": true,
+        "item_created": true,
+        "new_nodes": 41,
+        "new_edges": 32,
+        "new_evidence": 32,
+        "strengthened": 0,
+        "weakened": 0,
+        "unchanged": 0
+      },
+      "review_sha256": "75539126b40bdc8553e36480a4cf985d09c0f90ccdad63215eb0b103269fcbcd",
+      "claims": [
+        {
+          "review_entry": "mushroom-01",
+          "edge_id": 1036,
+          "evidence_id": 1056,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1254,
+            "type": "concept",
+            "name": "Lebewesen",
+            "normalized_name": "lebewesen"
+          },
+          "relation": "IST_ZUGEORDNET_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-02",
+          "edge_id": 1037,
+          "evidence_id": 1057,
+          "subject": {
+            "id": 1347,
+            "type": "concept",
+            "name": "Zellen von Pilzen",
+            "normalized_name": "zellen von pilzen"
+          },
+          "object": {
+            "id": 1348,
+            "type": "concept",
+            "name": "Zellkern",
+            "normalized_name": "zellkern"
+          },
+          "relation": "BESITZT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-03",
+          "edge_id": 1038,
+          "evidence_id": 1058,
+          "subject": {
+            "id": 1349,
+            "type": "concept",
+            "name": "Zellwände von Pilzen",
+            "normalized_name": "zellwände von pilzen"
+          },
+          "object": {
+            "id": 1350,
+            "type": "concept",
+            "name": "Chitin",
+            "normalized_name": "chitin"
+          },
+          "relation": "ENTHAELT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-04",
+          "edge_id": 1039,
+          "evidence_id": 1059,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1351,
+            "type": "concept",
+            "name": "organische Verbindungen",
+            "normalized_name": "organische verbindungen"
+          },
+          "relation": "VERWENDET",
+          "qualifiers": {
+            "condition": "für ihren Stoffwechsel"
+          }
+        },
+        {
+          "review_entry": "mushroom-05",
+          "edge_id": 1040,
+          "evidence_id": 1060,
+          "subject": {
+            "id": 1352,
+            "type": "concept",
+            "name": "Myzel",
+            "normalized_name": "myzel"
+          },
+          "object": {
+            "id": 1353,
+            "type": "concept",
+            "name": "Hyphen",
+            "normalized_name": "hyphen"
+          },
+          "relation": "BESTEHT_AUS",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-06",
+          "edge_id": 1041,
+          "evidence_id": 1061,
+          "subject": {
+            "id": 1354,
+            "type": "concept",
+            "name": "Fruchtkörper",
+            "normalized_name": "fruchtkörper"
+          },
+          "object": {
+            "id": 1355,
+            "type": "concept",
+            "name": "Bildung von Sporen",
+            "normalized_name": "bildung von sporen"
+          },
+          "relation": "DIENT_ZU",
+          "qualifiers": {
+            "condition": "bei vielen Pilzen"
+          }
+        },
+        {
+          "review_entry": "mushroom-07",
+          "edge_id": 1042,
+          "evidence_id": 1062,
+          "subject": {
+            "id": 1354,
+            "type": "concept",
+            "name": "Fruchtkörper",
+            "normalized_name": "fruchtkörper"
+          },
+          "object": {
+            "id": 1356,
+            "type": "concept",
+            "name": "Verbreitung von Sporen",
+            "normalized_name": "verbreitung von sporen"
+          },
+          "relation": "DIENT_ZU",
+          "qualifiers": {
+            "condition": "bei vielen Pilzen"
+          }
+        },
+        {
+          "review_entry": "mushroom-08",
+          "edge_id": 1043,
+          "evidence_id": 1063,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1357,
+            "type": "concept",
+            "name": "gelöste Nährstoffe",
+            "normalized_name": "gelöste nährstoffe"
+          },
+          "relation": "NIMMT_AUF",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-09",
+          "edge_id": 1044,
+          "evidence_id": 1064,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1358,
+            "type": "concept",
+            "name": "Enzyme",
+            "normalized_name": "enzyme"
+          },
+          "relation": "GIBT_AB",
+          "qualifiers": {
+            "subject_quantifier": "many"
+          }
+        },
+        {
+          "review_entry": "mushroom-10",
+          "edge_id": 1045,
+          "evidence_id": 1065,
+          "subject": {
+            "id": 1359,
+            "type": "concept",
+            "name": "Zersetzende Pilze",
+            "normalized_name": "zersetzende pilze"
+          },
+          "object": {
+            "id": 1360,
+            "type": "concept",
+            "name": "abgestorbenes organisches Material",
+            "normalized_name": "abgestorbenes organisches material"
+          },
+          "relation": "ZERLEGT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-11",
+          "edge_id": 1046,
+          "evidence_id": 1066,
+          "subject": {
+            "id": 1359,
+            "type": "concept",
+            "name": "Zersetzende Pilze",
+            "normalized_name": "zersetzende pilze"
+          },
+          "object": {
+            "id": 1361,
+            "type": "concept",
+            "name": "Stoffkreislauf",
+            "normalized_name": "stoffkreislauf"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-12",
+          "edge_id": 1047,
+          "evidence_id": 1067,
+          "subject": {
+            "id": 1362,
+            "type": "concept",
+            "name": "Bakterien",
+            "normalized_name": "bakterien"
+          },
+          "object": {
+            "id": 1361,
+            "type": "concept",
+            "name": "Stoffkreislauf",
+            "normalized_name": "stoffkreislauf"
+          },
+          "relation": "TRAEGT_BEI_ZU",
+          "qualifiers": {
+            "condition": "bei der Zersetzung"
+          }
+        },
+        {
+          "review_entry": "mushroom-13",
+          "edge_id": 1048,
+          "evidence_id": 1068,
+          "subject": {
+            "id": 1363,
+            "type": "concept",
+            "name": "Totes Holz",
+            "normalized_name": "totes holz"
+          },
+          "object": {
+            "id": 1364,
+            "type": "concept",
+            "name": "Lebensraum",
+            "normalized_name": "lebensraum"
+          },
+          "relation": "DIENT_ALS",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-14",
+          "edge_id": 1049,
+          "evidence_id": 1069,
+          "subject": {
+            "id": 1363,
+            "type": "concept",
+            "name": "Totes Holz",
+            "normalized_name": "totes holz"
+          },
+          "object": {
+            "id": 1365,
+            "type": "concept",
+            "name": "Nährstoffquelle",
+            "normalized_name": "nährstoffquelle"
+          },
+          "relation": "DIENT_ALS",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-15",
+          "edge_id": 1050,
+          "evidence_id": 1070,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1366,
+            "type": "concept",
+            "name": "Pflanzenwurzel",
+            "normalized_name": "pflanzenwurzel"
+          },
+          "relation": "VERBUNDEN_MIT",
+          "qualifiers": {
+            "condition": "bei einer Mykorrhiza"
+          }
+        },
+        {
+          "review_entry": "mushroom-16",
+          "edge_id": 1051,
+          "evidence_id": 1071,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1367,
+            "type": "concept",
+            "name": "Versorgung der Pflanze mit Wasser",
+            "normalized_name": "versorgung der pflanze mit wasser"
+          },
+          "relation": "KANN_FOERDERN",
+          "qualifiers": {
+            "condition": "bei einer Mykorrhiza"
+          }
+        },
+        {
+          "review_entry": "mushroom-17",
+          "edge_id": 1052,
+          "evidence_id": 1072,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1368,
+            "type": "concept",
+            "name": "Versorgung der Pflanze mit mineralischen Nährstoffen",
+            "normalized_name": "versorgung der pflanze mit mineralischen nährstoffen"
+          },
+          "relation": "KANN_FOERDERN",
+          "qualifiers": {
+            "condition": "bei einer Mykorrhiza"
+          }
+        },
+        {
+          "review_entry": "mushroom-18",
+          "edge_id": 1053,
+          "evidence_id": 1073,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1369,
+            "type": "concept",
+            "name": "organische Kohlenstoffverbindungen",
+            "normalized_name": "organische kohlenstoffverbindungen"
+          },
+          "relation": "NIMMT_AUF",
+          "qualifiers": {
+            "condition": "bei einer Mykorrhiza"
+          }
+        },
+        {
+          "review_entry": "mushroom-19",
+          "edge_id": 1054,
+          "evidence_id": 1074,
+          "subject": {
+            "id": 1370,
+            "type": "concept",
+            "name": "Photosynthese der Pflanze",
+            "normalized_name": "photosynthese der pflanze"
+          },
+          "object": {
+            "id": 1369,
+            "type": "concept",
+            "name": "organische Kohlenstoffverbindungen",
+            "normalized_name": "organische kohlenstoffverbindungen"
+          },
+          "relation": "ERZEUGT",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-20",
+          "edge_id": 1055,
+          "evidence_id": 1075,
+          "subject": {
+            "id": 1371,
+            "type": "concept",
+            "name": "Vorteile einer Mykorrhiza",
+            "normalized_name": "vorteile einer mykorrhiza"
+          },
+          "object": {
+            "id": 1372,
+            "type": "concept",
+            "name": "beteiligte Organismen",
+            "normalized_name": "beteiligte organismen"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-21",
+          "edge_id": 1056,
+          "evidence_id": 1076,
+          "subject": {
+            "id": 1371,
+            "type": "concept",
+            "name": "Vorteile einer Mykorrhiza",
+            "normalized_name": "vorteile einer mykorrhiza"
+          },
+          "object": {
+            "id": 1373,
+            "type": "concept",
+            "name": "Umweltbedingungen",
+            "normalized_name": "umweltbedingungen"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-22",
+          "edge_id": 1057,
+          "evidence_id": 1077,
+          "subject": {
+            "id": 1374,
+            "type": "concept",
+            "name": "Parasitäre Pilze",
+            "normalized_name": "parasitäre pilze"
+          },
+          "object": {
+            "id": 1375,
+            "type": "concept",
+            "name": "Pflanzenkrankheiten",
+            "normalized_name": "pflanzenkrankheiten"
+          },
+          "relation": "KANN_VERURSACHEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-23",
+          "edge_id": 1058,
+          "evidence_id": 1078,
+          "subject": {
+            "id": 1374,
+            "type": "concept",
+            "name": "Parasitäre Pilze",
+            "normalized_name": "parasitäre pilze"
+          },
+          "object": {
+            "id": 1376,
+            "type": "concept",
+            "name": "lebendes Gewebe",
+            "normalized_name": "lebendes gewebe"
+          },
+          "relation": "VERWENDET",
+          "qualifiers": {
+            "condition": "als Nährstoffquelle"
+          }
+        },
+        {
+          "review_entry": "mushroom-24",
+          "edge_id": 1059,
+          "evidence_id": 1079,
+          "subject": {
+            "id": 1374,
+            "type": "concept",
+            "name": "Parasitäre Pilze",
+            "normalized_name": "parasitäre pilze"
+          },
+          "object": {
+            "id": 1377,
+            "type": "concept",
+            "name": "Wirt",
+            "normalized_name": "wirt"
+          },
+          "relation": "KANN_SCHAEDIGEN",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-25",
+          "edge_id": 1060,
+          "evidence_id": 1080,
+          "subject": {
+            "id": 1378,
+            "type": "concept",
+            "name": "Hefen",
+            "normalized_name": "hefen"
+          },
+          "object": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "relation": "IST_ZUGEORDNET_ZU",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-26",
+          "edge_id": 1061,
+          "evidence_id": 1081,
+          "subject": {
+            "id": 1378,
+            "type": "concept",
+            "name": "Hefen",
+            "normalized_name": "hefen"
+          },
+          "object": {
+            "id": 1379,
+            "type": "concept",
+            "name": "Einzelligkeit",
+            "normalized_name": "einzelligkeit"
+          },
+          "relation": "GEKENNZEICHNET_DURCH",
+          "qualifiers": {}
+        },
+        {
+          "review_entry": "mushroom-27",
+          "edge_id": 1062,
+          "evidence_id": 1082,
+          "subject": {
+            "id": 1378,
+            "type": "concept",
+            "name": "Hefen",
+            "normalized_name": "hefen"
+          },
+          "object": {
+            "id": 1380,
+            "type": "concept",
+            "name": "Knospung",
+            "normalized_name": "knospung"
+          },
+          "relation": "FUEHRT_AUS",
+          "qualifiers": {
+            "subject_quantifier": "many"
+          }
+        },
+        {
+          "review_entry": "mushroom-28",
+          "edge_id": 1063,
+          "evidence_id": 1083,
+          "subject": {
+            "id": 1378,
+            "type": "concept",
+            "name": "Hefen",
+            "normalized_name": "hefen"
+          },
+          "object": {
+            "id": 1381,
+            "type": "concept",
+            "name": "Lebensmittelherstellung",
+            "normalized_name": "lebensmittelherstellung"
+          },
+          "relation": "WIRD_VERWENDET_FUER",
+          "qualifiers": {
+            "subject_quantifier": "some"
+          }
+        },
+        {
+          "review_entry": "mushroom-29",
+          "edge_id": 1064,
+          "evidence_id": 1084,
+          "subject": {
+            "id": 1382,
+            "type": "concept",
+            "name": "Backhefe",
+            "normalized_name": "backhefe"
+          },
+          "object": {
+            "id": 23,
+            "type": "substance",
+            "name": "Kohlenstoffdioxid",
+            "normalized_name": "kohlenstoffdioxid"
+          },
+          "relation": "KANN_ERZEUGEN",
+          "qualifiers": {
+            "condition": "bei der alkoholischen Gärung von Zucker"
+          }
+        },
+        {
+          "review_entry": "mushroom-30",
+          "edge_id": 1065,
+          "evidence_id": 1085,
+          "subject": {
+            "id": 1382,
+            "type": "concept",
+            "name": "Backhefe",
+            "normalized_name": "backhefe"
+          },
+          "object": {
+            "id": 1383,
+            "type": "concept",
+            "name": "Ethanol",
+            "normalized_name": "ethanol"
+          },
+          "relation": "KANN_ERZEUGEN",
+          "qualifiers": {
+            "condition": "bei der alkoholischen Gärung von Zucker"
+          }
+        },
+        {
+          "review_entry": "mushroom-31",
+          "edge_id": 1066,
+          "evidence_id": 1086,
+          "subject": {
+            "id": 1346,
+            "type": "concept",
+            "name": "Pilze",
+            "normalized_name": "pilze"
+          },
+          "object": {
+            "id": 1384,
+            "type": "concept",
+            "name": "Sporen",
+            "normalized_name": "sporen"
+          },
+          "relation": "ERZEUGT",
+          "qualifiers": {
+            "subject_quantifier": "many"
+          }
+        },
+        {
+          "review_entry": "mushroom-32",
+          "edge_id": 1067,
+          "evidence_id": 1087,
+          "subject": {
+            "id": 1385,
+            "type": "concept",
+            "name": "Wachstum aus einer Pilzspore",
+            "normalized_name": "wachstum aus einer pilzspore"
+          },
+          "object": {
+            "id": 1386,
+            "type": "concept",
+            "name": "geeignete Bedingungen am Ankunftsort",
+            "normalized_name": "geeignete bedingungen am ankunftsort"
+          },
+          "relation": "HAENGT_AB_VON",
+          "qualifiers": {}
+        }
+      ]
+    }
+  },
+  "backups": {
+    "before": {
+      "path": "build/curated-learning-20261209/before-learning.db",
+      "sha256": "a3d4b28a3e7ed26d35cf16f0d2d51dfec3b0b480d67445be0b78fca0f27a4dda"
+    },
+    "after": {
+      "path": "build/curated-learning-20261209/after-learning.db",
+      "sha256": "5334b14cf7cb6115545ebcd71f81f03725b5194313ced53413066e0c5a94bf16"
+    }
+  },
+  "note": "The first backup predates the supported schema migration. All old records in the listed tables are byte-for-byte unchanged in their original columns. Snapshots precede retrieval checks, which may update access metadata. Original Ollama review decisions are not overwritten."
+}

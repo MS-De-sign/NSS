@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -15,12 +16,39 @@ import tempfile
 import zipfile
 
 
+def check_documentation(root: Path) -> None:
+    docs = root / "docs"
+    index = (docs / "README.md").read_text(encoding="utf-8")
+    pages = {p: p.read_text(encoding="utf-8") for p in (root / "README.md", *docs.rglob("*.md"))}
+    anchors = {}
+    for path, body in pages.items():
+        ids = set(re.findall(r'<a id="([^"]+)"', body))
+        for title in re.findall(r"^#+ (.+)$", body, re.MULTILINE):
+            ids.add(re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-"))
+        anchors[path] = ids
+        if path in (root / "README.md", docs / "README.md"):
+            continue
+        sibling = path.stem[:-3] + ".md" if path.name.endswith(".en.md") else path.stem + ".en.md"
+        assert f"]({sibling})" in body, (path, sibling)
+        assert f"]({path.relative_to(docs).as_posix()})" in index, path
+    for path, body in pages.items():
+        for link in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", body):
+            if re.match(r"[a-z]+:", link):
+                continue
+            name, _, fragment = link.partition("#")
+            target = (path.parent / name).resolve() if name else path
+            assert target.is_relative_to(root) and target.is_file(), (path, link)
+            if fragment:
+                assert fragment in anchors[target], (path, link)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--neurofs", required=True)
     arguments = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     version = (repo / "VERSION").read_text(encoding="utf-8").strip()
+    check_documentation(repo)
 
     with tempfile.TemporaryDirectory(prefix="neurofs-package-test-") as temporary:
         root = Path(temporary)
@@ -85,6 +113,12 @@ def main() -> int:
             prefix + "README.md",
             prefix + "scripts/nss.ps1",
             prefix + "scripts/nss.sh",
+            prefix + "scripts/language.ps1",
+            prefix + "scripts/language.sh",
+            prefix + "tools/nss_language.py",
+            prefix + "tools/nss_messages.py",
+            prefix + "tools/nss_diagnostics.py",
+            prefix + "tools/nss_relations.py",
             prefix + "scripts/neurofs.ps1",
             prefix + "scripts/neurofs.sh",
             prefix + "tools/nss_mcp.py",
@@ -97,6 +131,15 @@ def main() -> int:
             prefix + "ui/index.html",
             prefix + "docs/architecture-1.0.md",
             prefix + "docs/architecture-1.1.md",
+            prefix + "docs/getting-started.md",
+            prefix + "docs/getting-started.en.md",
+            prefix + "docs/manual.md",
+            prefix + "docs/manual.en.md",
+            prefix + "docs/assets/nss-visualizer.png",
+            prefix + "docs/assets/nss-visualizer.en.png",
+            prefix + "docs/assets/bitcoin.svg",
+            prefix + "docs/examples/network.json",
+            prefix + "docs/examples/learn.txt",
         }
         if os.name == "nt":
             required.add(prefix + "build/Release/nss.exe")
@@ -113,6 +156,9 @@ def main() -> int:
         assert not any("__pycache__" in name for name in names)
 
         package_root = root / "extracted" / package_name
+        check_documentation(package_root.resolve())
+        for page in (repo / "docs").rglob("*.md"):
+            assert (package_root / page.relative_to(repo)).is_file(), page
         packaged_core = (
             package_root / "build" / "Release" / "nss.exe"
             if os.name == "nt"
@@ -141,9 +187,26 @@ def main() -> int:
         assert version_result.returncode == 0, version_result.stderr
         assert json.loads(version_result.stdout.decode("utf-8"))["schema_version"] == 2
 
+        # A fresh install must reproduce the graph shown in both quick starts.
+        demo = [
+            str(packaged_core), "--db", str(runtime_database), "learn", "batch",
+            str(package_root / "docs" / "examples" / "network.json"),
+        ]
+        for flags, status in [([], "preview"), (["--commit"], "committed")]:
+            output = subprocess.check_output(demo + flags).decode("utf-8")
+            assert f"learn batch {status}: claims=73 new_nodes=57 new_edges=73" in output
+        lesson = package_root / "docs" / "examples" / "learn.txt"
+        assert lesson.read_text(encoding="utf-8").strip() == "Feuer erzeugt Wärme. Feuer erzeugt Licht."
+
         mcp_environment = environment.copy()
         mcp_environment["NSS_BIN"] = str(packaged_core)
         mcp_environment["NSS_DB"] = str(runtime_database)
+        mcp_environment["NSS_ACTIVITY_DIR"] = str(root / "activity")
+        answer = subprocess.check_output(
+            [sys.executable, "-X", "utf8", str(package_root / "tools" / "nss_answer.py"),
+             "What is Feuer?", "--language", "english"], env=mcp_environment
+        ).decode("utf-8")
+        assert "Feuer produces Wärme." in answer, answer
         mcp = subprocess.Popen(
             [sys.executable, str(package_root / "tools" / "neurofs_mcp.py")],
             stdin=subprocess.PIPE,

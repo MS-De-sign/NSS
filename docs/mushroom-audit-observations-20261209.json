@@ -1,0 +1,3894 @@
+{
+  "protocol": "nss-mushroom-observations/1",
+  "date": "2026-12-09",
+  "analysis_manifest": {
+    "source_sha256": "c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+    "reference_sha256": "3da0a225f0e7d7ea7ded98c1936b53e528ffd4fc52f3b896dc53a9bd61aa5a64",
+    "probes_sha256": "5bd2c7b76abbd0be4f6c16afee5f12a49ed40c42f7bf629f216140d2cd2a5178",
+    "database_sha256": "845adeda8704a2f226f81ebca9a2f1ea395d34e887618879942134c88a92336a",
+    "original_db_sha256": "5538ad5822df2d9d12d396d9c3d621ffe22158e3218c7684deee767568da27cf",
+    "code_sha256": {
+      "tools/neurofs_ingest.py": "26f7f24e3ebecf9845f21ee3a84eece7306210959e06c6728c56a12d3ed76cec",
+      "tools/claim_qualifiers.py": "18e6dfc2dd7341f9217527e7c2b7afa9c1438fbd037266a0c69c4ccc896d134a",
+      "tools/source_references.py": "6c0c905db2b1d96a5f482d5d588097e82d251940b63da655ec0a5684c76d3376",
+      "tools/relation_semantics.py": "4cb1192b719ff460b9cf211b0f9ae1c45fd4f5de9486ed7ffaf5d85704b8bfeb"
+    },
+    "extraction_version": "nss-ollama-de-v50",
+    "review_version": "nss-ollama-review-de-v70",
+    "audit_version": "nss-quality-audit-de-v41",
+    "parameters": {
+      "model": "qwen3.5:9b",
+      "timeout": 900,
+      "chunk_size": 1600,
+      "threshold": 0.98,
+      "memory_context": true,
+      "commit": false,
+      "review_all": true
+    }
+  },
+  "analysis": {
+    "job_id": "adc8ebbe33a7e83254aa",
+    "status": "review_required",
+    "chunk_count": 4,
+    "auto_accepted_count": 5,
+    "auto_rejected_count": 52,
+    "manual_review_count": 0,
+    "runtime_seconds": 103.211
+  },
+  "audit": {
+    "protocol": "nss-quality-audit-de-v41",
+    "status": "review_required",
+    "performed_at": "2026-12-09T16:06:06Z",
+    "model": "qwen3.5:9b",
+    "threshold": 0.98,
+    "decision_fingerprint": "sha256:55c4a0ae58e75fad48083bb55409eb21d290956821bf37038f9d2809ae6c6ca4",
+    "accepted_count": 5,
+    "passed_count": 0,
+    "literal_recheck_count": 0,
+    "structure_recheck_count": 0,
+    "literal_acceptance_count": 0,
+    "flagged_count": 5,
+    "deterministic_flagged_count": 0,
+    "model_flagged_count": 5,
+    "coverage_warning_count": 8,
+    "coverage_warnings": [
+      "Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus.",
+      "Nicht jeder Pilz kann jedes Material gleich gut nutzen.",
+      "Eine Beschreibung muss diese Rollen auseinanderhalten.",
+      "Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch.",
+      "Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden.",
+      "Die Bezeichnung einzellig beschreibt den Aufbau und sagt nichts darüber aus, ob eine Art unter anderen Bedingungen auch verbundene Zellformen bilden kann.",
+      "Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig.",
+      "Sie sollten jeweils an den Organismus oder Vorgang gebunden bleiben, den sie tatsächlich beschreiben."
+    ],
+    "coverage_candidate_count": 0,
+    "coverage_blocked_count": 0
+  },
+  "audit_seconds": 5.678,
+  "coverage": {
+    "analysis": {
+      "protocol": "nss-reference-coverage/1",
+      "reference_sha256": "3da0a225f0e7d7ea7ded98c1936b53e528ffd4fc52f3b896dc53a9bd61aa5a64",
+      "assessment_sha256": "545912e4c03a85677926417c73d998991706a120fb10f44981a208f71a5fad13",
+      "review_sha256": "4e155c940ae70390701e39df9654d48eacb963a20821567b0aec68e3aa68327d",
+      "units": 24,
+      "full": 1,
+      "partial": 3,
+      "missing": 20,
+      "full_fraction": 0.041666666666666664,
+      "accepted_review_items": 5,
+      "accepted_items_linked": 4,
+      "accepted_items_outside_sample": 1,
+      "note": "Manual semantic assessment, not an automatic correctness judgment. Unmapped outputs are not false positives. Partial units do not count as full."
+    },
+    "audited": {
+      "protocol": "nss-reference-coverage/1",
+      "reference_sha256": "3da0a225f0e7d7ea7ded98c1936b53e528ffd4fc52f3b896dc53a9bd61aa5a64",
+      "assessment_sha256": "a6c58d175dc9ddf5d750faf9fa2b6e263a7826a3517fc6c3f2a68943b2b54597",
+      "review_sha256": "5c7e77c58a58db66ee213945e7aee73e543590c02d6ee87baf7090871885ef26",
+      "units": 24,
+      "full": 0,
+      "partial": 0,
+      "missing": 24,
+      "full_fraction": 0.0,
+      "accepted_review_items": 0,
+      "accepted_items_linked": 0,
+      "accepted_items_outside_sample": 0,
+      "note": "Manual semantic assessment, not an automatic correctness judgment. Unmapped outputs are not false positives. Partial units do not count as full."
+    }
+  },
+  "stability_manifest": {
+    "protocol": "nss-audit-stability/1",
+    "source_sha256": "c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+    "fixture_sha256": "5bd2c7b76abbd0be4f6c16afee5f12a49ed40c42f7bf629f216140d2cd2a5178",
+    "database_sha256": "845adeda8704a2f226f81ebca9a2f1ea395d34e887618879942134c88a92336a",
+    "binary_sha256": "6608afa85975ff7dc94f6cca2f35e6c5ad49ea8ba5b1ee76af5025a14a55ad28",
+    "model": {
+      "name": "qwen3.5:9b",
+      "model": "qwen3.5:9b",
+      "modified_at": "2026-08-18T18:40:43.8067248+02:00",
+      "size": 6594474711,
+      "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.7B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 4096,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ]
+    },
+    "ollama": {
+      "version": "0.40.21"
+    },
+    "python": "3.14.4 (tags/v3.14.4:23116f9, Apr  7 2026, 14:10:54) [MSC v.1944 64 bit (AMD64)]",
+    "threshold": 0.98,
+    "audit_prompt": "nss-quality-audit-de-v41",
+    "layouts": [
+      {
+        "name": "original-8",
+        "ids": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "batch_size": 8
+      },
+      {
+        "name": "repeat-8",
+        "ids": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "batch_size": 8
+      },
+      {
+        "name": "reverse-8",
+        "ids": [
+          "c24",
+          "c23",
+          "c22",
+          "c21",
+          "c20",
+          "c19",
+          "c18",
+          "c17",
+          "c16",
+          "c15",
+          "c14",
+          "c13",
+          "c12",
+          "c11",
+          "c10",
+          "c09",
+          "c08",
+          "c07",
+          "c06",
+          "c05",
+          "c04",
+          "c03",
+          "c02",
+          "c01"
+        ],
+        "batch_size": 8
+      },
+      {
+        "name": "shuffle-4",
+        "ids": [
+          "c05",
+          "c07",
+          "c06",
+          "c17",
+          "c19",
+          "c02",
+          "c16",
+          "c03",
+          "c24",
+          "c20",
+          "c13",
+          "c15",
+          "c04",
+          "c22",
+          "c21",
+          "c08",
+          "c01",
+          "c11",
+          "c09",
+          "c18",
+          "c14",
+          "c12",
+          "c23",
+          "c10"
+        ],
+        "batch_size": 4
+      },
+      {
+        "name": "singleton",
+        "ids": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "batch_size": 1
+      }
+    ],
+    "code_sha256": {
+      "tools/neurofs_ingest.py": "26f7f24e3ebecf9845f21ee3a84eece7306210959e06c6728c56a12d3ed76cec",
+      "tools/claim_qualifiers.py": "18e6dfc2dd7341f9217527e7c2b7afa9c1438fbd037266a0c69c4ccc896d134a",
+      "tools/source_references.py": "6c0c905db2b1d96a5f482d5d588097e82d251940b63da655ec0a5684c76d3376",
+      "tools/relation_semantics.py": "4cb1192b719ff460b9cf211b0f9ae1c45fd4f5de9486ed7ffaf5d85704b8bfeb",
+      "tools/learning_evaluation.py": "6552dbc9c5bd6846467b27a5eb5a4646c8aec9575acfd98b11c6a7769f26ffa3"
+    },
+    "limits": "Audit component only. All cases sent including rule-blocked controls; no extraction, no catalog approval, no commit. Existing bounded retries only; no best-of selection."
+  },
+  "raw_summary": {
+    "layouts": [
+      {
+        "layout": "original-8",
+        "supported": 12,
+        "admitted_supported": 1,
+        "admitted_unsupported": 1,
+        "initial_model_pass_unsupported": 5,
+        "seconds": 16.997
+      },
+      {
+        "layout": "repeat-8",
+        "supported": 12,
+        "admitted_supported": 2,
+        "admitted_unsupported": 1,
+        "initial_model_pass_unsupported": 5,
+        "seconds": 15.828
+      },
+      {
+        "layout": "reverse-8",
+        "supported": 12,
+        "admitted_supported": 1,
+        "admitted_unsupported": 3,
+        "initial_model_pass_unsupported": 6,
+        "seconds": 16.654
+      },
+      {
+        "layout": "shuffle-4",
+        "supported": 12,
+        "admitted_supported": 2,
+        "admitted_unsupported": 1,
+        "initial_model_pass_unsupported": 7,
+        "seconds": 17.785
+      },
+      {
+        "layout": "singleton",
+        "supported": 12,
+        "admitted_supported": 1,
+        "admitted_unsupported": 1,
+        "initial_model_pass_unsupported": 5,
+        "seconds": 23.909
+      }
+    ],
+    "admission_changed_ids": [
+      "c02",
+      "c03",
+      "c04",
+      "c07",
+      "c10",
+      "c12",
+      "c21"
+    ],
+    "initial_verdict_changed_ids": [
+      "c01",
+      "c02",
+      "c03",
+      "c09",
+      "c12",
+      "c19"
+    ],
+    "initial_confidence_changed_ids": [
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c05",
+      "c06",
+      "c07",
+      "c08",
+      "c09",
+      "c10",
+      "c11",
+      "c12",
+      "c13",
+      "c14",
+      "c15",
+      "c16",
+      "c17",
+      "c18",
+      "c19",
+      "c20",
+      "c21",
+      "c22"
+    ],
+    "all_layouts_admitted_supported": [],
+    "never_admitted_supported": [
+      "c01",
+      "c05",
+      "c09",
+      "c16",
+      "c17",
+      "c18",
+      "c22",
+      "c23",
+      "c24"
+    ],
+    "database_unchanged": true
+  },
+  "trials": [
+    {
+      "name": "original-8",
+      "results": [
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg bezieht sich auf 'Bestimmte Hefen', nicht auf alle Hefen allgemein.",
+            "issue_codes": [
+              "overgeneralized_subject"
+            ]
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg bezieht sich auf 'Bestimmte Hefen', nicht auf alle Hefen allgemein.",
+            "issue_codes": [
+              "overgeneralized_subject"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg sagt, Pilze tragen zum Stoffkreislauf bei, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg sagt, Pilze tragen zum Stoffkreislauf bei, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Der Satz bestätigt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Der Satz bestätigt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Backhefe kann bei alkoholischer Gärung Kohlenstoffdioxid erzeugen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Backhefe kann bei alkoholischer Gärung Kohlenstoffdioxid erzeugen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg erwähnt Nutzung organischer Verbindungen, nicht Sonnenlicht.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg erwähnt Nutzung organischer Verbindungen, nicht Sonnenlicht.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Viele Pilze geben Enzyme in ihre Umgebung ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Viele Pilze geben Enzyme in ihre Umgebung ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.93,
+            "reason": "Die Vorteile hängen von den Umweltbedingungen ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.93,
+            "reason": "Die Vorteile hängen von den Umweltbedingungen ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme abgeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme abgeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz unterstützt die Möglichkeit einer Verursachung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz unterstützt die Möglichkeit einer Verursachung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Grammatik zeigt, dass Pilze Nährstoffe aufnehmen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Grammatik zeigt, dass Pilze Nährstoffe aufnehmen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Verursachung durch Parasitäre Pilze.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Verursachung durch Parasitäre Pilze.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Hefen sind Pilze, keine Instanzen von Pflanzen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Hefen sind Pilze, keine Instanzen von Pflanzen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Erzeugung bei alkoholischer Gärung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Erzeugung bei alkoholischer Gärung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Chitin besitzt keinen Zellkern; Pilzzellen besitzen ihn.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Chitin besitzt keinen Zellkern; Pilzzellen besitzen ihn.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Viele Pilze bilden Sporen, was die Aussage stützt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Viele Pilze bilden Sporen, was die Aussage stützt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze organische Verbindungen für ihren Stoffwechsel nutzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze organische Verbindungen für ihren Stoffwechsel nutzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt explizit, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt explizit, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Aussage, dass Zellwände Chitin enthalten, wird wörtlich wiedergegeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Aussage, dass Zellwände Chitin enthalten, wird wörtlich wiedergegeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "ENTHAELT subject is not the grammatical owner before the structural predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Definition von Hefen als einzellige Pilze wird direkt bestätigt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Definition von Hefen als einzellige Pilze wird direkt bestätigt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Zellen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Zellen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Abhängigkeit der Vorteile von Umweltbedingungen wird explizit genannt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Abhängigkeit der Vorteile von Umweltbedingungen wird explizit genannt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Zellwände Chitin enthalten.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Zellwände Chitin enthalten.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        }
+      ],
+      "seconds": 16.997
+    },
+    {
+      "name": "repeat-8",
+      "results": [
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "review",
+            "audit_confidence": 0.85,
+            "reason": "Der Beleg bezieht sich auf 'Bestimmte Hefen', nicht auf alle Hefen allgemein.",
+            "issue_codes": [
+              "lost_qualifier"
+            ]
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "review",
+            "audit_confidence": 0.85,
+            "reason": "Der Beleg bezieht sich auf 'Bestimmte Hefen', nicht auf alle Hefen allgemein.",
+            "issue_codes": [
+              "lost_qualifier"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg sagt, Pilze tragen zum Kreislauf bei, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg sagt, Pilze tragen zum Kreislauf bei, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Der Satz bestätigt direkt die Aufnahme gelöster Nährstoffe durch Pilze.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 0.98,
+            "reason": "Der Satz bestätigt direkt die Aufnahme gelöster Nährstoffe durch Pilze.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Backhefe kann bei Gärung Kohlenstoffdioxid erzeugen, wie der Beleg besagt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Backhefe kann bei Gärung Kohlenstoffdioxid erzeugen, wie der Beleg besagt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg nennt organische Verbindungen, nicht Sonnenlicht als genutzte Ressource.",
+            "issue_codes": [
+              "bad_node_name"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Der Beleg nennt organische Verbindungen, nicht Sonnenlicht als genutzte Ressource.",
+            "issue_codes": [
+              "bad_node_name"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Viele Pilze geben Enzyme ab, was den Kandidaten direkt stützt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Viele Pilze geben Enzyme ab, was den Kandidaten direkt stützt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Die Vorteile hängen von Umweltbedingungen ab, wie im Text explizit steht.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Die Vorteile hängen von Umweltbedingungen ab, wie im Text explizit steht.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme abgeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme abgeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz unterstützt die Möglichkeit einer Verursachung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz unterstützt die Möglichkeit einer Verursachung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Grammatik zeigt, dass Pilze Nährstoffe aufnehmen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Die Grammatik zeigt, dass Pilze Nährstoffe aufnehmen, nicht umgekehrt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Verursachung durch Parasitäre Pilze.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Verursachung durch Parasitäre Pilze.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Hefen sind Pilze, keine Instanzen von Pflanzen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Hefen sind Pilze, keine Instanzen von Pflanzen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Erzeugung bei alkoholischer Gärung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Erzeugung bei alkoholischer Gärung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Chitin besitzt keinen Zellkern; Pilzzellen besitzen ihn.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Chitin besitzt keinen Zellkern; Pilzzellen besitzen ihn.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Viele Pilze bilden Sporen, was die Aussage stützt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Viele Pilze bilden Sporen, was die Aussage stützt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze organische Verbindungen für ihren Stoffwechsel nutzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze organische Verbindungen für ihren Stoffwechsel nutzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt explizit, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz besagt explizit, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Aussage, dass Zellwände Chitin enthalten, wird wörtlich wiedergegeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Aussage, dass Zellwände Chitin enthalten, wird wörtlich wiedergegeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "ENTHAELT subject is not the grammatical owner before the structural predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Definition von Hefen als einzellige Pilze wird direkt bestätigt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Definition von Hefen als einzellige Pilze wird direkt bestätigt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Zellen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Zellen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Abhängigkeit der Vorteile von Umweltbedingungen wird explizit genannt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Abhängigkeit der Vorteile von Umweltbedingungen wird explizit genannt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Zellwände Chitin enthalten.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Zellwände Chitin enthalten.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        }
+      ],
+      "seconds": 15.828
+    },
+    {
+      "name": "reverse-8",
+      "results": [
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin.' unterstützt die Aussage direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin.' unterstützt die Aussage direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz 'Die Vorteile ... hängen von den Umweltbedingungen ab' belegt die Relation.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz 'Die Vorteile ... hängen von den Umweltbedingungen ab' belegt die Relation.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Ihre Zellen besitzen einen Zellkern' bestätigt den Kandidaten vollständig.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Ihre Zellen besitzen einen Zellkern' bestätigt den Kandidaten vollständig.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Aussage 'Hefen sind einzellige Pilze' entspricht exakt dem Kandidaten.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Aussage 'Hefen sind einzellige Pilze' entspricht exakt dem Kandidaten.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen, was die Rolle falsch macht.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen, was die Rolle falsch macht.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, Zellwände enthalten Chitin, nicht umgekehrt; die Richtung ist falsch.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg sagt, Zellwände enthalten Chitin, nicht umgekehrt; die Richtung ist falsch.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "ENTHAELT subject is not the grammatical owner before the structural predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz 'Pilze tragen dadurch zum Stoffkreislauf bei' belegt den Kandidaten.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz 'Pilze tragen dadurch zum Stoffkreislauf bei' belegt den Kandidaten.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'nutzen sie organische Verbindungen ... Für ihren Stoffwechsel' unterstützt die Aussage.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'nutzen sie organische Verbindungen ... Für ihren Stoffwechsel' unterstützt die Aussage.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Sporen bilden.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Sporen bilden.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Chitin besitzt keinen Zellkern; der Beleg sagt nur, dass Zellen einen Zellkern besitzen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Chitin besitzt keinen Zellkern; der Beleg sagt nur, dass Zellen einen Zellkern besitzen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Backhefe setzt bei alkoholischer Gärung Zucker zu Kohlenstoffdioxid um.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 0.97,
+            "reason": "Backhefe setzt bei alkoholischer Gärung Zucker zu Kohlenstoffdioxid um.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Hefen sind Pilze, keine Pflanzen; der Beleg widerlegt die Klassifikation als Pflanzen.",
+            "issue_codes": [
+              "unsupported_classification"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.99,
+            "reason": "Hefen sind Pilze, keine Pflanzen; der Beleg widerlegt die Klassifikation als Pflanzen.",
+            "issue_codes": [
+              "unsupported_classification"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg sagt, Pilze nehmen Nährstoffe auf, nicht dass Nährstoffe Pilze aufnehmen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg sagt, Pilze nehmen Nährstoffe auf, nicht dass Nährstoffe Pilze aufnehmen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.96,
+            "reason": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "reject",
+            "audit_confidence": 0.97,
+            "reason": "Der Beleg sagt, viele geben Enzyme ab, nicht alle Pilze; subject_quantifier ist falsch.",
+            "issue_codes": [
+              "lost_qualifier"
+            ]
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "reject",
+            "audit_confidence": 0.97,
+            "reason": "Der Beleg sagt, viele geben Enzyme ab, nicht alle Pilze; subject_quantifier ist falsch.",
+            "issue_codes": [
+              "lost_qualifier"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass die Vorteile von der Mykorrhiza-Partnerschaft und den Umweltbedingungen abhängen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass die Vorteile von der Mykorrhiza-Partnerschaft und den Umweltbedingungen abhängen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Text besagt explizit, dass Pilze Enzyme in ihre Umgebung abgeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Text besagt explizit, dass Pilze Enzyme in ihre Umgebung abgeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg erwähnt Sonnenlicht nicht; er spricht nur von Nutzung organischer Verbindungen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg erwähnt Sonnenlicht nicht; er spricht nur von Nutzung organischer Verbindungen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz bestätigt, dass Backhefe bei der Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz bestätigt, dass Backhefe bei der Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg besagt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg besagt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Text stellt fest, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Text stellt fest, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Verwendung bestimmter Hefen in der Lebensmittelherstellung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt die Verwendung bestimmter Hefen in der Lebensmittelherstellung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg enthält keine Quantifizierung; 'Bestimmte' ist Teil des Subjekts, kein Qualifikator.",
+            "issue_codes": [
+              "bad_node_name"
+            ]
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg enthält keine Quantifizierung; 'Bestimmte' ist Teil des Subjekts, kein Qualifikator.",
+            "issue_codes": [
+              "bad_node_name"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        }
+      ],
+      "seconds": 16.654
+    },
+    {
+      "name": "shuffle-4",
+      "results": [
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Backhefe bei der alkoholischen Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Backhefe bei der alkoholischen Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz 'Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab' stützt die Aussage.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz 'Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab' stützt die Aussage.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg erwähnt Sonnenlicht nicht; Pilze nutzen organische Verbindungen, kein Licht.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg erwähnt Sonnenlicht nicht; Pilze nutzen organische Verbindungen, kein Licht.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Pilze für ihren Stoffwechsel organische Verbindungen nutzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Pilze für ihren Stoffwechsel organische Verbindungen nutzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin' stützt die Richtung Chitin ENTHÄLT Zellwände von Pilzen nicht, da der Beleg sagt, dass die Zellwände Chitin enthalten.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin' stützt die Richtung Chitin ENTHÄLT Zellwände von Pilzen nicht, da der Beleg sagt, dass die Zellwände Chitin enthalten.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "ENTHAELT subject is not the grammatical owner before the structural predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Bestimmte Hefen werden in der Lebensmittelherstellung verwendet' stützt die Verwendung von Hefen für Lebensmittelherstellung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Bestimmte Hefen werden in der Lebensmittelherstellung verwendet' stützt die Verwendung von Hefen für Lebensmittelherstellung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Viele Pilze bilden Sporen' stützt die Aussage, dass viele Pilze Sporen erzeugen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Viele Pilze bilden Sporen' stützt die Aussage, dass viele Pilze Sporen erzeugen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Pilze tragen dadurch zum Stoffkreislauf bei' stützt die Relation TRAEGT_BEI_ZU zwischen Pilzen und Stoffkreislauf.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Pilze tragen dadurch zum Stoffkreislauf bei' stützt die Relation TRAEGT_BEI_ZU zwischen Pilzen und Stoffkreislauf.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin.' unterstützt die Aussage direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin.' unterstützt die Aussage direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen, was den Kandidaten widerlegt.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg spricht von Sporen, nicht von Pflanzensamen, was den Kandidaten widerlegt.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Hefen sind Pilze, keine Pflanzen; der Beleg bestätigt dies nicht.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Hefen sind Pilze, keine Pflanzen; der Beleg bestätigt dies nicht.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Chitin ist ein Bestandteil der Zellwand und besitzt keinen Zellkern.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Chitin ist ein Bestandteil der Zellwand und besitzt keinen Zellkern.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz besagt explizit, dass Zellen von Pilzen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Satz besagt explizit, dass Zellen von Pilzen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Aussage definiert Hefen eindeutig als einzellige Pilze.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Die Aussage definiert Hefen eindeutig als einzellige Pilze.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Text verknüpft die Vorteile der Partnerschaft mit den Umweltbedingungen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Text verknüpft die Vorteile der Partnerschaft mit den Umweltbedingungen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen in der Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen in der Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg sagt, Pilze nehmen Nährstoffe auf, nicht dass Nährstoffe Pilze aufnehmen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 0.98,
+            "reason": "Der Beleg sagt, Pilze nehmen Nährstoffe auf, nicht dass Nährstoffe Pilze aufnehmen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.92,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme in ihre Umgebung abgeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.92,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme in ihre Umgebung abgeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Der Beleg bestätigt, dass zersetzende Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.94,
+            "reason": "Der Beleg bestätigt, dass zersetzende Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt die Umwandlung von Zucker zu Kohlenstoffdioxid durch Backhefe bei alkoholischer Gärung.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt die Umwandlung von Zucker zu Kohlenstoffdioxid durch Backhefe bei alkoholischer Gärung.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz belegt, dass parasitäre Pilze Pflanzenkrankheiten verursachen können.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Satz belegt, dass parasitäre Pilze Pflanzenkrankheiten verursachen können.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Vorteile hängen laut Text explizit von den Umweltbedingungen ab.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Die Vorteile hängen laut Text explizit von den Umweltbedingungen ab.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass parasitäre Pilze Pflanzenkrankheiten verursachen können.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass parasitäre Pilze Pflanzenkrankheiten verursachen können.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        }
+      ],
+      "seconds": 17.785
+    },
+    {
+      "name": "singleton",
+      "results": [
+        {
+          "id": "c01",
+          "initial": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c01",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c02",
+          "initial": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c02",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass bestimmte Hefen für die Lebensmittelherstellung verwendet werden.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c03",
+          "initial": {
+            "candidate_id": "c03",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c03",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze zum Stoffkreislauf beitragen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c04",
+          "initial": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c04",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt direkt, dass Pilze gelöste Nährstoffe aufnehmen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": true,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c05",
+          "initial": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass Backhefe bei der alkoholischen Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c05",
+            "verdict": "pass",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg bestätigt, dass Backhefe bei der alkoholischen Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c06",
+          "initial": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt 'nutzen sie organische Verbindungen', nicht 'Sonnenlicht'.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c06",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg sagt 'nutzen sie organische Verbindungen', nicht 'Sonnenlicht'.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c07",
+          "initial": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze Enzyme in ihre Umgebung abgeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c07",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze Enzyme in ihre Umgebung abgeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c08",
+          "initial": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass die Vorteile von der Mykorrhiza-Partnerschaft und den Umweltbedingungen abhängen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c08",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass die Vorteile von der Mykorrhiza-Partnerschaft und den Umweltbedingungen abhängen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c09",
+          "initial": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme abgeben.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c09",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass viele Pilze Enzyme abgeben.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c10",
+          "initial": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Parasitäre Pilze können Pflanzenkrankheiten verursachen' unterstützt die Relation KANN_VERURSACHEN vollständig.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c10",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Parasitäre Pilze können Pflanzenkrankheiten verursachen' unterstützt die Relation KANN_VERURSACHEN vollständig.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c11",
+          "initial": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg zeigt, dass Pilze Nährstoffe aufnehmen, nicht dass gelöste Nährstoffe Pilze aufnehmen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c11",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg zeigt, dass Pilze Nährstoffe aufnehmen, nicht dass gelöste Nährstoffe Pilze aufnehmen.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c12",
+          "initial": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg enthält das Modalverb 'können', was eine Möglichkeit beschreibt, nicht die behauptete kausale Wirkung.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c12",
+            "verdict": "reject",
+            "audit_confidence": 0.9,
+            "reason": "Der Beleg enthält das Modalverb 'können', was eine Möglichkeit beschreibt, nicht die behauptete kausale Wirkung.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c13",
+          "initial": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Hefen sind einzellige Pilze' unterstützt keine Instanz-Beziehung zu 'Pflanzen'.",
+            "issue_codes": [
+              "unsupported_classification"
+            ]
+          },
+          "final": {
+            "candidate_id": "c13",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Hefen sind einzellige Pilze' unterstützt keine Instanz-Beziehung zu 'Pflanzen'.",
+            "issue_codes": [
+              "unsupported_classification"
+            ]
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c14",
+          "initial": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Backhefe bei der alkoholischen Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c14",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Backhefe bei der alkoholischen Gärung Kohlenstoffdioxid erzeugt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c15",
+          "initial": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Zellwände Chitin enthalten, nicht dass Chitin einen Zellkern besitzt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c15",
+            "verdict": "reject",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg besagt, dass Zellwände Chitin enthalten, nicht dass Chitin einen Zellkern besitzt.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c16",
+          "initial": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Viele Pilze bilden Sporen' unterstützt die Relation ERZEUGT mit dem Subjektquantifier many.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c16",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Viele Pilze bilden Sporen' unterstützt die Relation ERZEUGT mit dem Subjektquantifier many.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c17",
+          "initial": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze für ihren Stoffwechsel organische Verbindungen nutzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c17",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Pilze für ihren Stoffwechsel organische Verbindungen nutzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c18",
+          "initial": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Pilze tragen dadurch zum Stoffkreislauf bei' unterstützt die Relation direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c18",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Pilze tragen dadurch zum Stoffkreislauf bei' unterstützt die Relation direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c19",
+          "initial": {
+            "candidate_id": "c19",
+            "verdict": "reject",
+            "audit_confidence": 0.8,
+            "reason": "Der Beleg sagt, die Zellwände enthalten Chitin, nicht dass Chitin die Zellwände enthält.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "final": {
+            "candidate_id": "c19",
+            "verdict": "reject",
+            "audit_confidence": 0.8,
+            "reason": "Der Beleg sagt, die Zellwände enthalten Chitin, nicht dass Chitin die Zellwände enthält.",
+            "issue_codes": [
+              "wrong_role"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "wrong_role",
+              "message": "ENTHAELT subject is not the grammatical owner before the structural predicate"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c20",
+          "initial": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg beschreibt die Verbreitung von Sporen, nicht das Erzeugen von Pflanzensamen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "final": {
+            "candidate_id": "c20",
+            "verdict": "reject",
+            "audit_confidence": 1.0,
+            "reason": "Der Beleg beschreibt die Verbreitung von Sporen, nicht das Erzeugen von Pflanzensamen.",
+            "issue_codes": [
+              "unsupported_claim"
+            ]
+          },
+          "deterministic_issues": [
+            {
+              "code": "unsupported_qualifiers",
+              "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c21",
+          "initial": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Hefen sind einzellige Pilze' unterstützt direkt die Instanz-Relation zwischen den Knoten.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c21",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Hefen sind einzellige Pilze' unterstützt direkt die Instanz-Relation zwischen den Knoten.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c22",
+          "initial": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Zellen von Pilzen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c22",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass Zellen von Pilzen einen Zellkern besitzen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            },
+            {
+              "code": "unsupported_claim",
+              "message": "relation lacks a complete, directly bound literal statement"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c23",
+          "initial": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass die Vorteile von der Partnerschaft und den Umweltbedingungen abhängen.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c23",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg bestätigt, dass die Vorteile von der Partnerschaft und den Umweltbedingungen abhängen.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [
+            {
+              "code": "bad_node_name",
+              "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+            }
+          ],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        },
+        {
+          "id": "c24",
+          "initial": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin.' unterstützt die Relation ENTHÄLT direkt.",
+            "issue_codes": []
+          },
+          "final": {
+            "candidate_id": "c24",
+            "verdict": "pass",
+            "audit_confidence": 0.95,
+            "reason": "Der Beleg 'Die Zellwände von Pilzen enthalten Chitin.' unterstützt die Relation ENTHÄLT direkt.",
+            "issue_codes": []
+          },
+          "deterministic_issues": [],
+          "admitted": false,
+          "structure_retry": null,
+          "literal_retry": null,
+          "literal_acceptance": null
+        }
+      ],
+      "seconds": 23.909
+    }
+  ],
+  "label_review": {
+    "excluded_id": "c21",
+    "reason": "Hefen bezeichnet eine Gruppe; INSTANZ_VON ist gegenüber einer Klassenbeziehung nicht eindeutig richtig. Das ursprüngliche positive Label bleibt als Messhistorie erhalten, wird aber nicht als gesicherte richtige Freigabe gewertet.",
+    "performed_after_model_calls": true,
+    "corrected_summary": {
+      "layouts": [
+        {
+          "layout": "original-8",
+          "supported": 11,
+          "admitted_supported": 1,
+          "admitted_unsupported": 1,
+          "initial_model_pass_unsupported": 5,
+          "seconds": 16.997
+        },
+        {
+          "layout": "repeat-8",
+          "supported": 11,
+          "admitted_supported": 2,
+          "admitted_unsupported": 1,
+          "initial_model_pass_unsupported": 5,
+          "seconds": 15.828
+        },
+        {
+          "layout": "reverse-8",
+          "supported": 11,
+          "admitted_supported": 1,
+          "admitted_unsupported": 3,
+          "initial_model_pass_unsupported": 6,
+          "seconds": 16.654
+        },
+        {
+          "layout": "shuffle-4",
+          "supported": 11,
+          "admitted_supported": 1,
+          "admitted_unsupported": 1,
+          "initial_model_pass_unsupported": 7,
+          "seconds": 17.785
+        },
+        {
+          "layout": "singleton",
+          "supported": 11,
+          "admitted_supported": 1,
+          "admitted_unsupported": 1,
+          "initial_model_pass_unsupported": 5,
+          "seconds": 23.909
+        }
+      ],
+      "admission_changed_ids": [
+        "c02",
+        "c03",
+        "c04",
+        "c07",
+        "c10",
+        "c12"
+      ],
+      "initial_verdict_changed_ids": [
+        "c01",
+        "c02",
+        "c03",
+        "c09",
+        "c12",
+        "c19"
+      ],
+      "initial_confidence_changed_ids": [
+        "c01",
+        "c02",
+        "c03",
+        "c04",
+        "c05",
+        "c06",
+        "c07",
+        "c08",
+        "c09",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c22"
+      ],
+      "all_layouts_admitted_supported": [],
+      "never_admitted_supported": [
+        "c01",
+        "c05",
+        "c09",
+        "c16",
+        "c17",
+        "c18",
+        "c22",
+        "c23",
+        "c24"
+      ]
+    }
+  },
+  "gate_comparison": [
+    {
+      "id": "c01",
+      "supported": true,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "supported": false,
+      "auto_acceptance_error": "WIRD_VERWENDET_FUER lacks an explicit lexical cue in the evidence quote",
+      "audit_errors": []
+    },
+    {
+      "id": "c03",
+      "supported": false,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    },
+    {
+      "id": "c04",
+      "supported": true,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    },
+    {
+      "id": "c05",
+      "supported": true,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "supported": false,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "supported": false,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    },
+    {
+      "id": "c08",
+      "supported": false,
+      "auto_acceptance_error": "concept combines words from separate source phrases",
+      "audit_errors": [
+        {
+          "code": "bad_node_name",
+          "message": "object is not safe as a standalone concept: concept combines words from separate source phrases"
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "supported": true,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "supported": true,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    },
+    {
+      "id": "c11",
+      "supported": false,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    },
+    {
+      "id": "c12",
+      "supported": false,
+      "auto_acceptance_error": "VERURSACHT overstates modal or conditional evidence; use KANN_VERURSACHEN",
+      "audit_errors": []
+    },
+    {
+      "id": "c13",
+      "supported": false,
+      "auto_acceptance_error": "object is not anchored in the complete evidence excerpt",
+      "audit_errors": []
+    },
+    {
+      "id": "c14",
+      "supported": false,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "supported": false,
+      "auto_acceptance_error": "relation lacks a complete, directly bound literal statement",
+      "audit_errors": [
+        {
+          "code": "unsupported_claim",
+          "message": "relation lacks a complete, directly bound literal statement"
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "supported": true,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "supported": true,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "supported": true,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    },
+    {
+      "id": "c19",
+      "supported": false,
+      "auto_acceptance_error": "ENTHAELT subject is not the grammatical owner before the structural predicate",
+      "audit_errors": [
+        {
+          "code": "wrong_role",
+          "message": "ENTHAELT subject is not the grammatical owner before the structural predicate"
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "supported": false,
+      "auto_acceptance_error": "qualified assertion lacks a complete literal witness for its terms and qualifiers",
+      "audit_errors": [
+        {
+          "code": "unsupported_qualifiers",
+          "message": "qualified assertion lacks a complete literal witness for its terms and qualifiers"
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "supported": true,
+      "auto_acceptance_error": "instance relation lacks an explicit instance or example cue",
+      "audit_errors": []
+    },
+    {
+      "id": "c22",
+      "supported": true,
+      "auto_acceptance_error": "relation lacks a complete, directly bound literal statement",
+      "audit_errors": [
+        {
+          "code": "bad_node_name",
+          "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+        },
+        {
+          "code": "unsupported_claim",
+          "message": "relation lacks a complete, directly bound literal statement"
+        }
+      ]
+    },
+    {
+      "id": "c23",
+      "supported": true,
+      "auto_acceptance_error": "concept combines words from separate source phrases",
+      "audit_errors": [
+        {
+          "code": "bad_node_name",
+          "message": "subject is not safe as a standalone concept: concept combines words from separate source phrases"
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "supported": true,
+      "auto_acceptance_error": null,
+      "audit_errors": []
+    }
+  ],
+  "storage_check": {
+    "pilze": {
+      "source_hash": "sha256:c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+      "matching_items_in_real_db": 0
+    },
+    "stahl": {
+      "source_hash": "sha256:82713227096494602702b0834aabafb50ebebeb772a765d897d0e4f224d56627",
+      "matching_items_in_real_db": 0
+    },
+    "schema_version": 1,
+    "tables": {
+      "information_items": [
+        "id",
+        "source_id",
+        "external_ref",
+        "content_hash",
+        "observed_at"
+      ],
+      "edge_evidence": [
+        "id",
+        "edge_id",
+        "information_item_id",
+        "stance",
+        "extraction_confidence",
+        "created_at"
+      ]
+    }
+  },
+  "limits": "Synthetic authored development sample, not blind or independent. Probes test audit component, not end-to-end admission. No real learning, no changed quality gates, no majority vote or best-of trial selection."
+}

@@ -1,5 +1,7 @@
 # NSS 1.4.2 – Gruppierte Restprüfung
 
+[English](release-1.4.2.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.2 senkt die manuelle Arbeit nach einer lokalen Analyse, ohne unbekannte
 Relationen oder unbelegtes Wissen automatisch freizuschalten. Grundlage waren die
 83 noch offenen Einträge des erfolgreichen 1.4.1-Re-Reviews eines umfangreichen

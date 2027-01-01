@@ -1,0 +1,161 @@
+{
+  "protocol": "nss-manual-coverage/1",
+  "assessor": "Codex",
+  "reference_sha256": "3da0a225f0e7d7ea7ded98c1936b53e528ffd4fc52f3b896dc53a9bd61aa5a64",
+  "review_sha256": "4e155c940ae70390701e39df9654d48eacb963a20821567b0aec68e3aa68327d",
+  "note": "Manuelle semantische Zuordnung. Kein externer Goldstandard; Teilbeziehungen zählen nicht als vollständig.",
+  "units": [
+    {
+      "id": "S01-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Keine akzeptierte Aussage zum eigenen Reich oder zur Abgrenzung von Pflanzen und Tieren."
+    },
+    {
+      "id": "S01-2",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0001-auto-accepted-0001"
+      ],
+      "reason": "Chitin in den Zellwänden vorhanden; Zellkern und der zugehörige Zellbesitzer fehlen."
+    },
+    {
+      "id": "S01-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Weder die verneinte Photosynthese noch die Stoffwechselnutzung ist als akzeptierte Beziehung vorhanden."
+    },
+    {
+      "id": "S02-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Hyphen, Verzweigung und Myzelbildung einschließlich viele/können fehlen."
+    },
+    {
+      "id": "S02-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Die möglichen alternativen Orte des Myzels fehlen."
+    },
+    {
+      "id": "S02-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Fruchtkörperzwecke und Beschränkung auf viele Pilze fehlen."
+    },
+    {
+      "id": "S03-1",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0002-auto-accepted-0001"
+      ],
+      "reason": "Aufnahme gelöster Nährstoffe vorhanden; der in der Referenz ausdrücklich genannte Weg über die Zelloberfläche fehlt."
+    },
+    {
+      "id": "S03-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Enzymabgabe einschließlich viele und anschließende mögliche Zerlegung fehlen."
+    },
+    {
+      "id": "S03-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Zeitliche Reihenfolge und Aufnahme geeigneter löslicher Produkte fehlen."
+    },
+    {
+      "id": "S04-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "BAUT_AB wurde trotz direktem Quellensatz gesperrt; Beispiele fehlen ebenfalls."
+    },
+    {
+      "id": "S04-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Nährstoffverfügbarkeit bei der Zersetzung fehlt."
+    },
+    {
+      "id": "S04-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "TRAGT_BEI_ZU wurde als Schreibvariante zurückgestellt; weitere beteiligte Organismen fehlen."
+    },
+    {
+      "id": "S05-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Die Mykorrhizaverbindung wurde nicht als akzeptierte Beziehung dargestellt."
+    },
+    {
+      "id": "S05-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Mögliche Versorgungsunterstützung und Gegenleistung mit korrekten Rollen fehlen."
+    },
+    {
+      "id": "S05-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Abhängigkeiten der Vorteile und verneinte Photosynthese des Pilzes fehlen."
+    },
+    {
+      "id": "S06-1",
+      "status": "full",
+      "accepted_item_ids": [
+        "c0003-auto-accepted-0001"
+      ],
+      "reason": "Subjekt, mögliche Verursachung und Pflanzenkrankheiten vollständig in der akzeptierten Kante enthalten."
+    },
+    {
+      "id": "S06-2",
+      "status": "partial",
+      "accepted_item_ids": [
+        "c0003-auto-accepted-0002"
+      ],
+      "reason": "Mögliche Schädigung des Wirts vorhanden; lebendes Gewebe als Nährstoffquelle fehlt."
+    },
+    {
+      "id": "S06-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Die Grenze der Ursachenbestimmung aus sichtbarem Schaden fehlt."
+    },
+    {
+      "id": "S07-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Hefen als einzellige Pilze fehlt; der abgelehnte Kandidat UNTERART_VON verliert außerdem einzellig."
+    },
+    {
+      "id": "S07-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Knospung einschließlich viele und Mutter-/Tochterzellbezug fehlen."
+    },
+    {
+      "id": "S07-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Eingeschränkte Lebensmittelverwendung und bedingte mögliche Umwandlung mit beiden Produkten fehlen."
+    },
+    {
+      "id": "S08-1",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Sporenbildung mit viele und mögliche Verbreitungswege fehlen."
+    },
+    {
+      "id": "S08-2",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Die verneinte Gleichsetzung wurde mit ungeeignetem Relationsnamen zurückgestellt."
+    },
+    {
+      "id": "S08-3",
+      "status": "missing",
+      "accepted_item_ids": [],
+      "reason": "Die akzeptierte Kante nennt nur neues Wachstum; die Herkunft aus einer Spore fehlt im strukturierten Subjekt/Kontext. Die fehlende Ansiedlungsgarantie fehlt ebenfalls. Kein belastbarer Treffer für diese Referenzeinheit."
+    }
+  ]
+}

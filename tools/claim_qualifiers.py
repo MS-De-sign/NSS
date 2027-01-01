@@ -6,6 +6,7 @@ import re
 from decimal import Decimal
 from typing import Any
 import source_references
+from nss_language import english
 
 
 QUANTIFIERS = {"viele": "many", "einige": "some", "manche": "some", "wenige": "few"}
@@ -58,6 +59,16 @@ def key(value: Any, relation: str) -> str:
 
 
 def label(value: dict[str, Any]) -> str:
+    if english():
+        names = {
+            "count": "Count per subject", "degree": "Degree", "proportion": "Proportion",
+            "effect_scope": "Effect scope", "condition": "Condition", "frequency": "Frequency",
+            "subject_quantifier": "Subject quantifier", "object_quantifier": "Object quantifier",
+        }
+        return "; ".join(
+            f"{name}: {value[key] if key == 'condition' else str(value[key]).replace('_', ' ')}"
+            for key, name in names.items() if key in value
+        )
     parts = []
     if "count" in value:
         parts.append(f"Anzahl je Subjekt: {value['count']}")
@@ -573,10 +584,10 @@ def _finite_clause_witnesses(quote: str) -> list[dict[str, Any]]:
         r"(?P<object>"+noun+r")(?: aus "+noun+r")?\.",text)
     if production:return [witness(production['subject'],'ERZEUGT',production['object'])]
     simple_class=re.fullmatch(article+r"(?P<subject>"+noun+r") ist eine? (?P<object>"+noun+r")\.",text)
-    if simple_class:return [witness(simple_class['subject'],'INSTANZ_VON',simple_class['object'])]
+    if simple_class:return [witness(simple_class['subject'],'IST_ZUGEORDNET_ZU',simple_class['object'])]
     classification=re.fullmatch(r"Eine? (?P<a>"+noun+r") ist eine? (?P<b>"+noun+
         r"), während (?P<c>"+noun+r") eine? (?P<d>"+noun+r") ist\.",text)
-    if classification:return [witness(classification[s],'INSTANZ_VON',classification[o]) for s,o in (('a','b'),('c','d'))]
+    if classification:return [witness(classification[s],'IST_ZUGEORDNET_ZU',classification[o]) for s,o in (('a','b'),('c','d'))]
     # Each coordinated clause has its own explicit subject and finite verb.
     clauses=re.split(r", (?=eine? )| und (?=eine? )",text.rstrip('.'))
     result=[]
@@ -587,6 +598,32 @@ def _finite_clause_witnesses(quote: str) -> list[dict[str, Any]]:
         if not m:return []
         if verbs[m['verb']]:result.append(witness(m['subject'],verbs[m['verb']],m['object']))
     return result
+
+
+def audit_membership_witness(claim: dict[str, Any]) -> bool:
+    """Complete category clause, with a bounded independent second predicate.
+
+    Check the supplied category name, never guess a lemma or emit a new claim.
+    German dative plural may add -n to a category ending in -e; this licenses
+    category membership only, never individual identity or a quantity change.
+    """
+    if (claim.get('relation') != 'IST_ZUGEORDNET_ZU' or claim.get('qualifiers')
+            or claim.get('stance', 'support') != 'support' or claim.get('context_name')):
+        return False
+    subject, obj = (str(claim.get(k, '')) for k in ('subject_name', 'object_name'))
+    if not all(re.fullmatch(r'[A-ZÄÖÜ][a-zäöüß]+', name) for name in (subject, obj)):
+        return False
+    if any(name.casefold() in source_references.UNNAMED for name in (subject, obj)):
+        return False
+    quote = ' '.join(str(claim.get('evidence_quote', '')).split())
+    if source_references.FRAME_BLOCKED.search(quote):
+        return False
+    # The entire second predicate must be parsed. No arbitrary suffix is cut off;
+    # a following condition, attribution, negation or further sentence is excluded.
+    category = re.escape(obj) + ('n?' if obj.endswith('e') else '')
+    pattern = (re.escape(subject) + r' gehört zu den ' + category
+               + r'(?: und bildet ' + source_references.NOUN + r')?\.')
+    return re.fullmatch(pattern, quote) is not None
 
 
 def audit_witnesses(quote: str) -> list[dict[str, Any]]:
@@ -712,6 +749,11 @@ def scope_error(claim: dict[str, Any]) -> str | None:
     # A full parsed object cannot be shortened to its head (or its owner). The
     # complete alternative may be recovered separately; this candidate stays bad.
     obj = str(claim.get('object_name','')).casefold()
+    classes = [w for w in _finite_clause_witnesses(quote) if w['relation']=='IST_ZUGEORDNET_ZU']
+    if classes and claim.get('relation') in {'IST_ZUGEORDNET_ZU','INSTANZ_VON'}:
+        if not any(all(claim.get(k,{} if k=='qualifiers' else '')==w[k]
+                       for k in ('subject_name','relation','object_name','qualifiers')) for w in classes):
+            return 'copula category membership does not establish an individual instance or different roles'
     for w in _finite_clause_witnesses(quote):
         if (w['relation']==claim.get('relation') and w['subject_name']==claim.get('subject_name')
                 and obj and w['object_name'].casefold().endswith(' '+obj)):
@@ -1003,12 +1045,17 @@ def complete_witness(claim: dict[str, Any]) -> bool:
     quote = str(claim.get("evidence_quote", ""))
     normalized_quote = " ".join(quote.split())
     witnesses = literal_candidates(quote)
+    # A parsed copula establishes category membership, not individual identity.
+    # Retain exactly the same finite-clause evidence and its existing exclusions.
+    witnesses.extend({k:v for k,v in w.items() if k != 'rule'}
+                     for w in _finite_clause_witnesses(quote)
+                     if w['relation'] == 'IST_ZUGEORDNET_ZU')
     for excerpt, candidates in contextual_witnesses(quote):
         if excerpt == normalized_quote:
             witnesses.extend(candidates)
     expected = {key: claim.get(key) for key in ("subject_name", "relation", "object_name")}
     expected["qualifiers"] = q
-    return expected in witnesses
+    return expected in witnesses or source_references.structure({**claim, 'qualifiers': q}) is not None
 
 
 def evidence_error(claim: dict[str, Any]) -> str | None:

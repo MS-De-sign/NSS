@@ -1,5 +1,7 @@
 # NSS 1.4.11 – Beleggebundene Relationen und feste Wirkungsrollen
 
+[English](release-1.4.11.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.11 härtet den lokalen Lernprozess anhand des erneuten großen Waldlaufs ab.
 Die Version verhindert insbesondere, dass eine bereits bekannte Relation allein
 wegen ihres Namens oder eines früheren Wissensgebiets auf einen unpassenden Satz

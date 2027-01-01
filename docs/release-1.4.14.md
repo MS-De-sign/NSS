@@ -1,5 +1,7 @@
 # NSS 1.4.14 – Vollständige Aussagen und konsistente Zweitprüfung
 
+[English](release-1.4.14.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.14 härtet den lokalen Lernprozess gegen verkürzte Satzteile und eine
 seltene, aber gefährliche Inkonsistenz der lokalen KI ab. Ziel bleibt, einen Text
 weitgehend automatisch zu prüfen, ohne aus einem richtigen Satz eine zu allgemeine

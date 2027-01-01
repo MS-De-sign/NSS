@@ -1,5 +1,7 @@
 # NSS 1.4.10 – Satzrollen und verlustfreie Aussagebedeutung
 
+[English](release-1.4.10.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.10 härtet den lokalen Lernprozess anhand des großen Wald-Testlaufs ab.
 Die Version ändert weder das Datenbankschema noch die Bedienung des Analysebefehls.
 Sie verbessert die technische Entscheidung darüber, welche Modellkandidaten sicher

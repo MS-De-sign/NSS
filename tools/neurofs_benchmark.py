@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import argparse
+from nss_language import LanguageParser, diagnostic, error_text, german, localized_cli
 import json
 import math
 import os
@@ -335,6 +335,13 @@ def _write_report(report: dict[str, Any], json_output: bool) -> None:
         )
         return
     storage = report["storage"]
+    if german():
+        print(f"Knoten={storage['nodes']} Kanten={storage['edges']} Datenbank_Bytes={storage['total_bytes']}")
+        print(f"Abruf Median={report['recall']['median_ms']:.3f} ms p95={report['recall']['p95_ms']:.3f} ms")
+        print(f"Aktivierung Median={report['activation']['median_ms']:.3f} ms "
+              f"p95={report['activation']['p95_ms']:.3f} ms "
+              f"geprüft={report['activation']['evaluated_edges']}/{report['parameters']['activation_budget']}")
+        return
     print(
         f"nodes={storage['nodes']} edges={storage['edges']} "
         f"database_bytes={storage['total_bytes']}"
@@ -351,8 +358,9 @@ def _write_report(report: dict[str, Any], json_output: bool) -> None:
     )
 
 
+@localized_cli
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser = LanguageParser(
         description="Create isolated NSS scale fixtures and measure recall/activation."
     )
     parser.add_argument("mode", choices=("create", "learn", "measure"))
@@ -397,10 +405,10 @@ def main(argv: list[str] | None = None) -> int:
     except (BenchmarkError, OSError, sqlite3.Error, ValueError) as error:
         if arguments.json:
             sys.stderr.buffer.write(
-                json.dumps({"error": str(error)}, ensure_ascii=False).encode("utf-8") + b"\n"
+                json.dumps({"error": diagnostic(error)}, ensure_ascii=False).encode("utf-8") + b"\n"
             )
         else:
-            print(f"error: {error}", file=sys.stderr)
+            print(error_text(error), file=sys.stderr)
         return 2
 
 

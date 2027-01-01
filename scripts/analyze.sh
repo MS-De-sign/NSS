@@ -2,9 +2,10 @@
 set -eu
 
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+. "$repo_dir/scripts/language.sh"
 python=${NSS_PYTHON:-${NEUROFS_PYTHON:-python3}}
 command -v "$python" >/dev/null 2>&1 || {
-  echo "Python 3 was not found. Set NSS_PYTHON to its executable." >&2
+  nss_message "Python 3 was not found. Set NSS_PYTHON to its executable." "Python 3 fehlt. NSS_PYTHON auf die ausführbare Datei setzen." >&2
   exit 1
 }
 exec "$python" "$repo_dir/tools/nss_ingest.py" "$@"

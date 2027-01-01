@@ -1,5 +1,7 @@
 # NSS-Datenbankschema
 
+[English](database-schema.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.29 verwendet Schema-Version `2`. Sie ergänzt strukturierte Eigenschaften
 an Aussagen (`edges.qualifiers`), etwa die Anzahl von Atomen pro Molekül. Beim
 Öffnen werden ältere Versionen `0` und `1` transaktional migriert. Vorhandene Kanten

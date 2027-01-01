@@ -1,5 +1,7 @@
 # NSS 1.4.20 – Vollständige Nominalphrasen und Rollen-Nachlauf
 
+[English](release-1.4.20.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.20 härtet den lokalen Lernprozess gegen zwei allgemeine Quellen von
 falschen Kanten ab: eingebettete Substantive, die irrtümlich das Hauptprädikat
 übernehmen, und zu allgemeine Kurzformen bei späteren Pronomenbezügen.

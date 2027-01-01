@@ -1,5 +1,7 @@
 # NSS 1.4.7 – Breitere Sprachabdeckung ohne Sicherheitsverlust
 
+[English](release-1.4.7.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.7 härtet den lokalen Lernprozess an einem kurzen Text über Gras ab. Das
 Ziel ist nicht, diesen einen Themenbereich speziell zu behandeln. Die neuen Regeln
 beschreiben allgemeine deutsche Satzmuster und gelten ebenso für andere Inhalte.
@@ -109,4 +111,3 @@ Ohne einen anschließenden Review-Commit bleibt `knowledge.db` unverändert.
 - Prüfprompt: `nss-ollama-review-de-v15`
 - SQLite-Schema: unverändert Version 1
 - öffentliche Lern-, Review-, Analyzer- und MCP-Protokolle: unverändert
-

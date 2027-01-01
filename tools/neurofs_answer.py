@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 from contextlib import closing
 import json
 import claim_qualifiers
@@ -12,6 +11,8 @@ import re
 import sqlite3
 import sys
 from typing import Any, Callable
+from nss_language import LanguageParser, diagnostic, english, german, error_text, localized_cli
+from nss_relations import english_predicate
 
 
 class AnswerError(RuntimeError):
@@ -41,6 +42,10 @@ def question_subject(question: str) -> str:
     if not value:
         raise AnswerError("question is empty")
     patterns = (
+        r"^what\s+is\s+(.+?)\s+connected\s+to\s*[?!.]*$",
+        r"^(?:what\s+is|explain|describe|what\s+causes|where\s+is)\s+(.+?)\s*[?!.]*$",
+        r"^what\s+does\s+(.+?)\s+(?:produce|cause|generate)\s*[?!.]*$",
+        r"^what\s+relationships\s+does\s+(.+?)\s+have\s*[?!.]*$",
         r"^was\s+ist\s+(.+?)\s*[?!.]*$",
         r"^erkl(?:ä|ae)re\s+mir\s*,?\s*was\s+(.+?)\s+ist\s*[?!.]*$",
         r"^(?:erkl(?:ä|ae)re|beschreibe)\s+(?:mir\s+)?(.+?)\s*[?!.]*$",
@@ -62,6 +67,9 @@ def question_profile(question: str) -> dict[str, Any]:
     """Infer a conservative graph focus without claiming new knowledge."""
     value = _normalized(question)
     rules = (
+        (r"^what causes ", "causal", "in"),
+        (r"^what does .+ (?:produce|generate|cause)[?!.]*$", "causal", "out"),
+        (r"^where is ", "spatial", "out"),
         (r"^(?:was verursacht|wodurch|warum)", "causal", "in"),
         (r"^(?:was erzeugt|was bewirkt|wozu führt)", "causal", "out"),
         (r"^(?:woraus|welche bestandteile)", "structural", "both"),
@@ -242,6 +250,11 @@ def _statement(edge: dict[str, Any], nodes: dict[int, dict[str, Any]]) -> str:
     template = RELATION_TEMPLATES.get(relation.upper())
     details = claim_qualifiers.label(edge.get("qualifiers", {}))
     suffix = f" [{details}]" if details else ""
+    if english():
+        predicate = english_predicate(relation)
+        if predicate:
+            return f"{subject} {predicate} {object_name}." + suffix
+        return f"{subject} — {relation} → {object_name}." + suffix
     if template:
         return template.format(subject=subject, object=object_name) + suffix
     phrase = relation.replace("_", " ").strip().lower()
@@ -259,7 +272,7 @@ def _path_text(
     for edge_id in path_edge_ids:
         edge = edges.get(edge_id)
         if edge is None:
-            text += f" --Kante {edge_id}→ ?"
+            text += f" --{'edge' if english() else 'Kante'} {edge_id}→ ?"
             break
         relation = edge["relation"]
         details = claim_qualifiers.label(edge.get("qualifiers", {}))
@@ -342,7 +355,8 @@ def answer_question(
             "status": "unknown",
             "question": question,
             "subject": subject,
-            "answer_text": f"NSS kennt keinen Begriff mit dem Namen „{subject}“.",
+            "answer_text": (f"NSS has no concept named “{subject}”." if english()
+                            else f"NSS kennt keinen Begriff mit dem Namen „{subject}“."),
             "candidates": [],
         }
     if len(matches) > 1:
@@ -353,7 +367,8 @@ def answer_question(
             "status": "ambiguous",
             "question": question,
             "subject": subject,
-            "answer_text": f"„{subject}“ ist mehrdeutig. Verfügbare Typen: {types}.",
+            "answer_text": (f"“{subject}” is ambiguous. Available types: {types}." if english()
+                            else f"„{subject}“ ist mehrdeutig. Verfügbare Typen: {types}."),
             "candidates": candidates,
         }
 
@@ -447,30 +462,41 @@ def answer_question(
         else:
             indirect.append(entry)
 
-    lines = [
-        f"NSS kennt zu „{focus['name']}“ {len(direct)} direkte gespeicherte Beziehungen und "
-        f"{len(indirect)} indirekte Assoziationen."
-    ]
+    if english():
+        lines = [
+            f"NSS found {len(direct)} stored direct relationship{'s' if len(direct) != 1 else ''} "
+            f"and {len(indirect)} indirect association{'s' if len(indirect) != 1 else ''} "
+            f"for “{focus['name']}”."
+        ]
+    else:
+        lines = [
+            f"NSS kennt zu „{focus['name']}“ {len(direct)} direkte gespeicherte "
+            f"Beziehung{'en' if len(direct) != 1 else ''} und {len(indirect)} indirekte "
+            f"Assoziation{'en' if len(indirect) != 1 else ''}."
+        ]
+    confidence_label = "Konfidenz" if german() else "Confidence"
+    score_label = "Wert" if german() else "Score"
     if direct:
-        lines.append("Direkte Aussagen:")
+        lines.append("Direct statements:" if english() else "Direkte Aussagen:")
         for entry in direct:
             contradiction_note = ""
             if entry["evidence_summary"]["contradiction_count"]:
-                contradiction_note = (
-                    f", Widersprüche: {entry['evidence_summary']['contradiction_count']}"
-                )
+                label = "Contradictions" if english() else "Widersprüche"
+                contradiction_note = f", {label}: {entry['evidence_summary']['contradiction_count']}"
             lines.append(
-                f"- {entry['statement']} (Confidence {entry['confidence']:.3f}, "
-                f"Score {entry['score']:.3f}{contradiction_note})"
+                f"- {entry['statement']} ({confidence_label} {entry['confidence']:.3f}, "
+                f"{score_label} {entry['score']:.3f}{contradiction_note})"
             )
     if indirect:
-        lines.append("Indirekte Assoziationen; sie sind keine Identitätsaussagen:")
+        lines.append("Indirect associations do not imply identity:" if english()
+                     else "Indirekte Assoziationen; sie sind keine Identitätsaussagen:")
         lines.extend(
-            f"- {entry['node']['name']}: {entry['path']} (Score {entry['score']:.3f})"
+            f"- {entry['node']['name']}: {entry['path']} ({score_label} {entry['score']:.3f})"
             for entry in indirect
         )
     if not direct and not indirect:
-        lines.append("Für diesen Begriff sind noch keine abrufbaren Beziehungen gespeichert.")
+        lines.append("No relationships are available for this concept." if english()
+                     else "Für diesen Begriff sind noch keine abrufbaren Beziehungen gespeichert.")
 
     sources: list[dict[str, Any]] = []
     seen_sources: set[tuple[int, str]] = set()
@@ -567,8 +593,9 @@ def _write_utf8(value: str, *, error: bool = False) -> None:
     stream.buffer.flush()
 
 
+@localized_cli
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Answer a question from the local NSS graph.")
+    parser = LanguageParser(description="Answer a question from the local NSS graph.")
     parser.add_argument("question")
     parser.add_argument("--node-type")
     parser.add_argument("--depth", type=int, default=2)
@@ -604,9 +631,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result["status"] == "ok" else 2
     except (AnswerError, OSError, RuntimeError, ValueError) as error:
         if arguments.json:
-            _write_utf8(json.dumps({"error": str(error)}, ensure_ascii=False, separators=(",", ":")), error=True)
+            _write_utf8(json.dumps({"error": diagnostic(error)}, ensure_ascii=False, separators=(",", ":")), error=True)
         else:
-            _write_utf8(f"error: {error}", error=True)
+            _write_utf8(error_text(error), error=True)
         return 1
 
 

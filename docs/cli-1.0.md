@@ -1,8 +1,14 @@
 # NSS 1.4.29 – CLI-Befehle mit Beispielen
 
+[English](cli-1.0.en.md) · [Dokumentation](README.md)
+
+[Befehlsreferenz](manual.md) · [English reference](manual.en.md) · [Vom leeren Ordner bis zum ersten Abruf](getting-started.md)
+
 Dieses Dokument erklärt die öffentlichen Befehle des C++-Cores und die mitgelieferten
 Starter. Ausgaben sind repräsentativ und teilweise gekürzt. IDs, Scores, Zeitstempel
 und Dateigrößen hängen von der Datenbank ab.
+
+**Ausgabesprache** · `.\scripts\nss.ps1 database stats --language german` zeigt unter anderem `Knoten` und `Kanten`. `sh scripts/nss.sh database stats --language english` zeigt `nodes` und `edges`. [Sprachwahl für alle Starter](manual.md#language)
 
 ## Aufruf, Datenbank und JSON
 
@@ -72,7 +78,7 @@ Anzeigename bleibt erhalten.
 ```
 
 ```text
-1  concept  Feuer
+node 1 [concept] Feuer
 ```
 
 ### Typübergreifend auflösen
@@ -84,7 +90,7 @@ Anzeigename bleibt erhalten.
 
 Beispiel für einen eindeutigen Treffer:
 
-```json
+```text
 node 2 [concept] Wärme via=canonical
 ```
 

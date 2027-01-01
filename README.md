@@ -1,770 +1,197 @@
-# NSS – Neural Storage System
+The English version is at the top and the [German version is below](#deutsch).<br>
+Oben steht die englische Fassung und [weiter unten die deutsche](#deutsch).
 
-**Aktueller Stand: 1.4.29**
+# NSS · Neural Storage System
 
-> Eine assoziative Speicherarchitektur, die von neuronalen Netzwerken inspiriert
-> ist, speichert Daten nicht über feste Speicheradressen, sondern über deren Inhalt
-> und neuronale Verbindungen.
+**1.4.29** · Windows & Linux · C++17 · SQLite · Python · Optional local Ollama
 
-NSS ist ein experimenteller, lokaler Wissensspeicher. Begriffe werden als Nodes und
-belegte, gerichtete Beziehungen als Edges gespeichert. So entstehen zunächst auch
-voneinander getrennte Wissensbereiche, die erst durch spätere Quellen verbunden
-werden.
+## English
+
+**NSS is a local, associative knowledge store.** It connects concepts by meaning and keeps the evidence for each learned statement. Start with one idea, follow the relationships and see which sources led to an answer.
+
+[Install and learn your first text](docs/getting-started.en.md) · [Command reference](docs/manual.en.md) · [Detailed command examples](docs/cli-1.0.en.md) · [Documentation index](docs/README.md)
+
+### Project status · 1.4.29
+
+**Available now.** NSS stores knowledge locally, retrieves direct and indirect connections and shows the paths in 3D. A local Ollama model can propose claims from a text. NSS checks the evidence before an approved set can be saved in one transaction. The interface supports English and German. The current learning tests use German texts.
+
+**Why we test so many different topics.** Each topic brings out different kinds of relationships. A text about fire describes what produces heat, one about steel explains what an alloy contains, and one about fungi describes what they need to grow. Wording matters, too. “This wood can absorb water” describes a possibility. “This wood is absorbing water” describes something happening now.
+
+When the model misses or misinterprets a relationship, we use that example to expand the NSS relation catalog, refine the instructions for the local model and improve how NSS checks each claim against its source. We then test those changes on unfamiliar topics. By release, we want NSS to recognize as many relationships and ways of expressing them as possible. The goal is to reduce manual corrections so you can focus on unclear evidence and genuinely new relationships.
+
+**Under review.** How much do candidate order and batch size affect the result? In the [wood audit on 16 December 2026](docs/validation-wood-audit-20261216.en.md), **20 of 25 selected claims passed**. Five went back to review, so NSS blocked that import. In a separate test with five arrangements, NSS blocked all 25 deliberately altered claims every time. The number of supported claims it accepted ranged from **4 to 22 out of 25**.
+
+**Next.** We plan to revisit the five cases, including dead wood as a habitat and what wood-decaying fungi need to grow. Then we'll repeat the tests in different orders and try an unfamiliar topic. The aim is to retain more supported knowledge without lowering the approval thresholds. [How we measure coverage and consistency](docs/learning-evaluation.en.md)
+
+**Output language** · Add `--language english` or `--language german` to any launcher. The [language guide](docs/manual.en.md#language) explains what changes and which values come directly from the graph.
+
+### Why store knowledge this way?
+
+What connects a fire and a heater? In the sample graph, both lead to a single node for heat.
 
 ```text
-Feuer ──ERZEUGT────────> Wärme <────────ERZEUGT── Heizung
-
-Baum ──BESTEHT_AUS────> Stamm
-  └────BENOETIGT──────> Wasser
+Fire ──produces──▶ Heat ◀──supplies── Heater
 ```
 
-Dass `Feuer` und `Heizung` beide Wärme erzeugen, macht sie nicht identisch. Und ein
-neuer Bereich über Bäume benötigt keinerlei Verbindung zu Feuer. NSS folgt damit
-einem offenen Weltmodell: neue Themen und neue Konzepte sind jederzeit zulässig.
+- **Reuse concepts.** One typed node can participate in many statements. Following the path above does not make a heater a fire.
+- **Check the evidence.** Inspect the source, supporting and contradicting observations and the confidence of a connection. A strong association alone cannot prove a claim.
+- **Control what gets learned.** Use a local model to propose relationships from text. Review the wording, run a final audit and decide when to save. The knowledge lives in a SQLite file. You can query it with Ollama turned off.
+- **Connect other software.** Use the command line, JSON or the MCP server to retrieve context and follow paths across multiple connections.
 
-Das Projekt hieß bis Version 1.0 **NeuroFS**. NSS 1.4 übernimmt vorhandene
-NeuroFS-Datenbanken und hält die alten Starter, Umgebungsvariablen und stabilen
-1.0-Protokollkennungen als Kompatibilitätsbrücke verfügbar.
+### From a text to an answer · What is fire?
 
-## Was Version 1.4.29 enthält
+Our first learning test used a text describing fire as visible combustion that releases heat and light. The [short practice text](docs/examples/learn.txt) distills that idea into two sentences.
 
-Neu in 1.4.29:
+> Feuer erzeugt Wärme. Feuer erzeugt Licht.<br>
+> Fire produces heat. Fire produces light.
 
-- [Moleküle, Anzahlen und Zusammensetzungen](docs/qualified-claims.md) mit
-  strukturierten Aussageeigenschaften; Schema 2 erhält bestehende Daten beim Upgrade,
+After [review and approval](docs/getting-started.en.md#a), NSS stores two relationships that share one fire node. The [sample network](docs/examples/network.json) adds more information about combustion, campfires and heating. Here is how NSS answers “What is fire?” using that larger graph.
 
-- Ollama-basierte Review-Aufträge benötigen vor dem Speichern eine unabhängige
-  Abschlussprüfung mit `review audit`,
-- feste Qualitätsregeln erkennen unter anderem verlorene Bedingungen,
-  Einschränkungen, Mengen und Vergleiche, falsche Satzrollen, Teil-/Ganzes-,
-  Zustands-/Orts- und Molekül-/Stoff-Verwechslungen sowie ungeeignete Knotennamen,
-- dieselben Regeln sperren bekannte Fehler bereits vor der automatischen Bestätigung;
-  auch ein direkter Ollama-Aufruf mit `--commit` führt zunächst in die Prüfliste,
-- eindeutige Angaben wie Messbedingungen und Näherungen werden aus dem Beleg ergänzt;
-  `review recheck --pending-only` prüft gezielt die noch offenen Kandidaten,
-- ausdrücklich mögliche Verwendungen erhalten `KANN_DIENEN_ALS`; Eigenschaften,
-  Regelung und Mengenentsprechungen werden mit vollständigem Beleg geprüft,
-- eine eindeutig genannte Messskala und gemeinsam genannte Eigenschaftsbesitzer
-  können aus dem Beleg ergänzt werden; eng begrenzte Audit-Nachprüfungen ändern
-  die Freigabeschwelle nicht,
-- ein letzter lokaler Ollama-Lauf prüft die übrigen freigegebenen Aussagen noch
-  einmal gegen den exakten Beleg; Nachbarsatz-Kontext dient nur zur Auflösung einer
-  ausdrücklichen Referenz,
-- nur auffällige Kandidaten werden wieder geöffnet; sichere und bereits abgelehnte
-  Entscheidungen bleiben unverändert,
-- jede spätere Bearbeitung macht die alte Abschlussprüfung ungültig, sodass keine
-  veraltete Freigabe zum atomaren Commit verwendet werden kann,
-- die Prüfung lässt übersehene, beziehungsreiche Quellsätze gezielt erneut
-  extrahieren und ergänzt sichere neue Kandidaten ausschließlich als offene
-  Review-Punkte.
+<details>
+<summary>Load the sample network in a separate database</summary>
 
-Die Grundlage aus 1.4.28 bleibt erhalten:
-
-- der Windows-PowerShell-Starter stellt die Konsole vor dem Core-Aufruf
-  automatisch auf UTF-8 um,
-- direkte Aufrufe von `nss.exe` aktivieren unter Windows ebenfalls die
-  UTF-8-Konsolencodierung,
-- Anzeigenamen mit Umlauten bleiben dadurch in `recall`, `activate`,
-  `node find` und den übrigen Textausgaben lesbar,
-- ein Windows-End-to-End-Test prüft den vollständigen Starterpfad mit
-  `Wärmekapazität`,
-- Datenbankschema, Scores, Lernlogik und öffentliche Protokolle bleiben
-  unverändert.
-
-Die Grundlage aus 1.4.27 bleibt erhalten:
-
-- der Lern-Core verwendet bei einem generischen `concept` genau einen bereits
-  vorhandenen, exakt gleichnamigen Spezialknoten wieder, etwa `Wasser [substance]`,
-- mehrere gleichnamige Knoten unterschiedlicher Typen werden nicht erraten,
-  sondern bleiben als sichtbare Mehrdeutigkeit zur Prüfung offen,
-- `node duplicate list` zeigt bereits vorhandene typübergreifende Namensdubletten,
-- `node merge` erlaubt eine typübergreifende Zusammenführung nur mit
-  `--allow-cross-type`; ohne zusätzliche Vorschau und `--commit` wird nichts
-  verändert,
-- auch mit Freigabe bleiben unterschiedliche Namen, entstehende Selbstkanten und
-  widersprüchliche Evidenz technisch gesperrt,
-- Schema 1 und alle stabilen Lern-, Review- und MCP-Protokolle bleiben kompatibel.
-
-Die Grundlage aus 1.4.26 bleibt erhalten:
-
-- zehn allgemeine Relationsformen für Werte, Änderungen, räumliche Lage,
-  Transformation und Fertigstellung ergänzen den geprüften Katalog,
-- `X hat sich um Y erhöht` wird als `X --ERHOEHT_SICH_UM--> Y` gespeichert und
-  nicht mehr mit dem transitiven `ERHOEHT` verwechselt,
-- ein wörtliches Ziel wie `Neutrinos erreichen die Erde` wird zu `ERREICHT`,
-  während unvollständige Von-bis-Bereiche weiterhin gesperrt bleiben,
-- generierte Selbstkanten wie `Sonne --WIRD_ROETLICHER--> Sonne` werden technisch
-  abgelehnt,
-- Einschränkungen wie `im Mittel` dürfen nicht mehr unbemerkt aus einer
-  Zeitaussage verschwinden,
-- passive `ABSORBIERT`- und ausdrückliche `WIRD_GEMESSEN_MIT`-Aussagen können nach
-  allen Richtungs- und Belegprüfungen ab `0.95` angenommen werden.
-
-Die Grundlage aus 1.4.25 bleibt erhalten:
-
-- eindeutige Kurzformen werden auf ihren vollständig qualifizierten Vorgänger
-  zurückgeführt, etwa `Ionisationsgrad` auf `Ionisationsgrad von Wasserstoff`,
-- `Linien` kann in einer belegten Benennung auf die zuvor ausdrücklich genannten
-  `Absorptionslinien` normalisiert werden,
-- ein besessener Begriff übernimmt nicht mehr die Kausalrelation des übergeordneten
-  Ereignisses: `Entwicklung des Teleskops` bleibt vom `Teleskop` getrennt,
-- Ortszusätze werden aus einem Streuungsmechanismus entfernt, sodass der
-  wiederverwendbare Knoten `Rayleigh-Streuung` entsteht,
-- widersprüchliche Modellurteile zu passiver Absorption und ausdrücklich belegter
-  Ähnlichkeit lösen eine gezielte Wiederholungsprüfung aus,
-- eindeutig gerichtete `AEHNELT`- und `HAENGT_AB_VON`-Aussagen dürfen nach allen
-  technischen Prüfungen ab `0.95` angenommen werden.
-
-Die Grundlage aus 1.4.24 bleibt erhalten:
-
-- `BASIERT_AUF` wird an den grammatischen Eigentümer von `beruht auf` gebunden;
-  der Gegenstand hinter `auf` kann nicht selbst zum Subjekt werden,
-- bei passiver Streuung bleibt der direkt mit `durch` eingeführte Mechanismus vom
-  Ort der Streuung getrennt,
-- verschachtelte Genitivangaben werden nicht zu allgemeineren direkten Orten
-  hochgestuft,
-- `X wird über Y bestimmt` wird als Messmethode
-  `X --WIRD_GEMESSEN_MIT--> Y` und nicht als Ursache gespeichert,
-- eindeutig gerichtete Untersuchungs- und Benennungsaussagen dürfen nach allen
-  technischen Prüfungen ab `0.95` automatisch angenommen werden,
-- die Konsistenzprüfung wiederholt Modellentscheidungen nur noch bei einer
-  tatsächlich widersprüchlichen Begründung.
-
-Die Grundlage aus 1.4.23 bleibt erhalten:
-
-- erklärende Klammerzusätze dürfen eine zusammenhängende Nominalphrase
-  unterbrechen, ohne daraus einen allgemeineren Begriff zu erzeugen,
-- mehrteilige Adjektivformen werden auch dann geprüft, wenn vor dem Substantiv
-  mehrere Adjektive stehen; `heiße innere Kern` bleibt gesperrt,
-- `ANALYSIERT` sowie passive Formen wie `WIRD_UNTERSUCHT_VON` werden auf die
-  stabile aktive Relation `UNTERSUCHT` abgebildet,
-- eindeutig gebundene Einflüsse, Zeitdauern und aktive Formulierungen
-  `löste … aus` können nach positiver lokaler Prüfung ab `0.95` angenommen werden,
-- widersprüchliche Modellablehnungen ausdrücklicher Benennungen lösen zuverlässiger
-  eine gezielte Einzelprüfung aus.
-
-Die Grundlage aus 1.4.22 bleibt erhalten:
-
-- mehrteilige Knotennamen müssen aus einer zusammenhängenden Quellphrase stammen;
-  aus getrennten Satzteilen wird beispielsweise kein künstliches
-  `kurzwellige Strahlung` zusammengesetzt,
-- grammatisch beschädigte Adjektivketten wie `feine dunklen Streifen` werden vor
-  dem Lernen gesperrt,
-- sichere Aufzählungen behalten ihre Gruppenzugehörigkeit auch dann, wenn die
-  lokale Zweitprüfung den Belegausschnitt erweitert,
-- ausdrückliche Benennungen wie `nach Milanković benannte Zyklen` dürfen weiterhin
-  in die wiederverwendbare Form `Milanković-Zyklen` überführt werden.
-
-Die Grundlage aus 1.4.21 bleibt erhalten:
-
-- Rollen-Nachläufe werden nur noch für passive Einflussfehler, eingebettete
-  Attributbegriffe und zu allgemeine anaphorische Benennungen gestartet,
-- pro Abschnitt werden höchstens zwei solcher Reparatursätze erneut analysiert,
-- allgemeine Modifierfehler lösen keinen kostspieligen Wiederholungsdurchgang aus,
-- gemeinsame Listenpräfixe werden nicht mehr Teil des ersten Knotens:
-  `Instrumente EVE, HMI und AIA` erzeugt `EVE`, `HMI` und `AIA`.
-
-Die Grundlage aus 1.4.20 bleibt erhalten:
-
-- ein Substantiv innerhalb eines attributiven Zusatzes wird nicht mehr zum
-  Satzsubjekt gemacht: In `die durch X freigesetzte Energie beruht auf Y` gehört
-  `BASIERT_AUF` zur vollständigen Energiephrase und nicht zu `X`,
-- kurze Wiederaufnahmen wie `Linien ... sie werden ... genannt` müssen den
-  genauesten zuvor ausdrücklich genannten Begriff verwenden,
-- Rollenfehler, die technisch blockiert wurden, lösen einmalig eine gezielte
-  Nachextraktion des betroffenen Quellsatzes aus,
-- dadurch kann NSS nach dem sicheren Verwerfen eines falschen Knotens den
-  richtigen Satzgegenstand noch im selben Analyselauf gewinnen.
-
-Die Grundlage aus 1.4.19 bleibt erhalten:
-
-- passive Absorption funktioniert nun auch in Relativsätzen und Aufzählungen wie
-  `Ultraviolett und Röntgenstrahlung, die von der Erdatmosphäre absorbiert werden`,
-- bei passivem `beeinflusst` wird der tatsächliche Satzgegenstand verwendet und
-  nicht ein zuvor genannter Ort oder Oberbegriff,
-- `tritt auf` bleibt von der Bewegungsform `tritt ... ein` getrennt,
-- kasusabhängige Fragmente wie `schalenförmigen Zonen` werden nicht als
-  eigenständige Knotennamen gelernt,
-- `beinhaltet`, `löst ... aus` und `analysiert von` werden auf die stabilen
-  Relationen `ENTHAELT`, `VERURSACHT` und `UNTERSUCHT` abgebildet,
-- Vergangenheitsformen wie `BERECHNETE`, `BEZWEIFELTE` und `VOLLENDETE` werden
-  als stabile, zeitunabhängige Relationsnamen vorgeschlagen.
-
-Die Grundlage aus 1.4.18 bleibt erhalten:
-
-- passive Absorptionssätze erhalten immer die aktive Graph-Richtung: Aus
-  `Strahlung wird in der Chromosphäre absorbiert` entsteht
-  `Chromosphäre --ABSORBIERT--> Strahlung`,
-- relative Benennungen werden an ihren direkten Bezugsbegriff gebunden; eine
-  Explosion kann `Helium-Blitz` heißen, ohne dass jede Heliumfusion so heißt,
-- grammatisch beschädigte Knotennamen wie `strahlende Rest der Sonne` werden vor
-  dem automatischen Lernen gesperrt,
-- Extraktion, technische Prüfung und lokale Zweitprüfung verwenden dieselben
-  Richtungs- und Sprachregeln.
-
-Die Grundlage aus 1.4.17 bleibt erhalten:
-
-- bereits gespeicherte Begriffe, die im aktuellen Text wörtlich vorkommen, werden
-  dem ersten Ollama-Durchgang als reine Schreibhinweise mitgegeben; dadurch kann
-  beispielsweise derselbe Knoten `Wärme` wiederverwendet werden,
-- Hinweise aus dem Gedächtnis bleiben ausdrücklich ohne Beweiskraft und erzeugen
-  keine Verbindung, die nicht im Quelltext belegt ist,
-- zusammengesetzte Begriffe bleiben getrennt: `Wärmeleitfähigkeit` wird nicht nur
-  wegen des vorhandenen Knotens `Wärme` auf diesen reduziert,
-- `STRAHLT_AUS`, `ABSORBIERT`, `STREUT` und `WIRD_GESTREUT_DURCH` ergänzen den
-  allgemeinen Relationskatalog für Energie-, Licht- und Strahlungswissen,
-- optisches `gestreut` kann nicht mehr als Steuerungsrelation `gesteuert`
-  eingeordnet werden,
-- `beruht auf`, `erfolgt durch`, `liegt in`, `freisetzt` und typische
-  Ausstrahlungsformen werden auf stabile vorhandene Relationsbedeutungen abgebildet.
-
-Die Grundlage aus 1.4.16 bleibt erhalten:
-
-- ein unveränderter Analyseaufruf mit vorhandener Prüfliste beendet sich sofort,
-  statt Ollama mehrere Minuten erneut arbeiten zu lassen und das neue Ergebnis
-  anschließend zu verwerfen,
-- `--force` erzeugt für einen echten Neulauf eine neue Kennung wie `…-r2`; die
-  ältere Prüfliste bleibt vollständig erhalten,
-- eine allgemeine Abdeckungsprüfung erkennt Quellsätze mit klaren Relationssignalen,
-  zu denen die erste Extraktion überhaupt keinen Kandidaten geliefert hat,
-- nur diese übersehenen Sätze gehen in einen gezielten Ollama-Nachlauf; sämtliche
-  normalen Beleg-, Richtungs- und Zweitprüfungen bleiben danach unverändert aktiv,
-- Terminal und JSON-Bericht zeigen Zahl der nachgeprüften Quellsätze und Nachläufe.
-
-Die Grundlage aus 1.4.15 bleibt erhalten:
-
-- Entstehungslisten behalten jetzt auch den zweiten und jeden folgenden Eintrag;
-  `Bruchgebirge` und `Schollengebirge` werden nicht mehr als vermeintlich
-  verkürzte Subjekte verworfen,
-- der vorherige Textabschnitt steht der Belegprüfung als begrenzter Kontext zur
-  Verfügung, sodass ein `sie` direkt hinter einer Abschnittsgrenze sicher aufgelöst
-  werden kann,
-- eine wegen des Tokenlimits beendete Ollama-Antwort wird auch dann wiederholt,
-  wenn ihr JSON formal bereits gültig aussieht,
-- abgeschnittene Begründungen der lokalen Zweitprüfung lösen ebenfalls genau eine
-  Einzelprüfung aus,
-- paraphrasiert die Zweitprüfung einen bereits exakt validierten Beleg, bleibt der
-  wortgetreue Originalbeleg erhalten,
-- `STEHT_FUER` und `STEHEN_FUER` werden beleg- und richtungsgeprüft auf die
-  vorhandene Relation `STELLT_DAR` abgebildet,
-- der finale Gebirge-Re-Review entschied 14 Aussagen positiv und 114 negativ;
-  0 Kandidaten blieben offen, Laufzeit 39,591 Sekunden, keine neue Extraktion und
-  kein Datenbank-Commit.
-
-Die Grundlage aus 1.4.14 bleibt erhalten:
-
-- auch teilweise erhaltene Subjekte werden gesperrt, wenn weitere einschränkende
-  Angaben fehlen,
-- ein Adjektivzweig aus einem gemeinsamen Genitivobjekt wird nicht mehr als
-  selbstständiges Ziel einer Wirkung übernommen,
-- mehrzeilige Pronomenbelege werden beim Re-Review am tatsächlichen Originalsatz
-  verankert und nicht an einem früheren gleichnamigen Begriff,
-- eindeutig gebundene `VERHINDERT`- und Entstehungsursachen dürfen nach allen
-  deterministischen Prüfungen ab 0,95 übernommen werden,
-- widerspricht die Entscheidung der lokalen KI ihrer eigenen Begründung, prüft NSS
-  genau diesen Kandidaten einmal separat erneut,
-- der echte Gebirge-Re-Review entschied 12 Aussagen positiv und 121 negativ;
-  0 Kandidaten blieben offen, Laufzeit 28,777 Sekunden, keine neue Extraktion und
-  kein Datenbank-Commit.
-
-Die Grundlage aus 1.4.13 bleibt erhalten:
-
-- universelle Mengenwörter werden aus wiederverwendbaren Knotennamen entfernt,
-- ausdrückliche Entstehungssätze erhalten die aktive Richtung
-  `Ursache --VERURSACHT--> Ergebnis`,
-- nicht atomar darstellbare Ortsbereiche und halbe `von … bis …`-Aussagen bleiben
-  gesperrt,
-- die erste lokale Extraktion priorisiert wenige hochwertige Kandidaten.
-
-Die Grundlage aus 1.4.12 bleibt erhalten:
-
-- passive Formulierungen werden in eine einheitliche aktive Graph-Richtung überführt,
-- allgemeine Wirkungsrelationen ersetzen satzspezifische Relationsnamen,
-- Relationsnamen mit eingebauten Zeit-, Häufigkeits- oder Objektangaben werden
-  technisch gesperrt,
-- Ursache-Subjekte müssen das tatsächliche Prädikat besitzen und Zahlen werden an
-  vollständigen Zahlgrenzen geprüft,
-- wörtlich gebundene `DIENT_ZU`- und `HAT_VORRANG_VOR`-Aussagen können nach
-  positiver lokaler Zweitprüfung ab 0,95 sicher übernommen werden.
-
-Die Grundlage aus 1.4.11 bleibt erhalten:
-
-- bekannte Relationsnamen gelten nur noch als Vokabular, nicht als Beleg; eine
-  Feuer-Relation kann dadurch nicht mehr auf einen bloßen Waldvergleich überspringen,
-- `FUEHRT_ZU` und `KANN_FUEHREN_ZU` prüfen Ursache und Folge auch bei
-  vorangestellter Folge und deutschen Verbklammern,
-- `WIRD_GEPRAEGT_VON` bleibt an sein tatsächliches Bezugswort gebunden und darf
-  weder frühere Aufzählungsteile noch spätere Genitivbesitzer übernehmen,
-- alleinstehende Platzhalter wie `Ausdruck`, `Form` oder `Entwicklung` werden nicht
-  als selbstständige Wissensknoten aus einer automatischen Analyse übernommen,
-- koordinierte Eigennamen wie `Forschungsanstalt für Wald, Schnee und Landschaft`
-  bleiben ein Begriff; `Schnee` und `Landschaft` werden nicht zu falschen Akteuren,
-- häufige Varianten `GEPRAEGT_DURCH` und `VERMINDERN` werden auf bestehende
-  Relationsbedeutungen abgebildet.
-
-Die Grundlage aus 1.4.10 bleibt erhalten:
-
-- die automatische Übernahme verlangt eine engere wörtliche Verankerung von
-  Subjekt und Objekt; bloß ähnliche Wortanfänge reichen nicht mehr,
-- Definitionskontext, einschränkende Wörter wie `kaum` und grammatische Rollen
-  bleiben erhalten oder der Kandidat wird sicher gesperrt,
-- behauptete und nur mögliche Wirkungen werden pro Prädikat unterschieden; ein
-  späteres `kann` schwächt keine zuvor ausdrücklich behauptete Ursache,
-- sichere Sprachvarianten wie `heißt`, `wächst in`, `dominiert von` und
-  `übt Einfluss auf` werden auf vorhandene Relationen abgebildet,
-- zusammengesetzte Aufzählungen wie `Mimosen- und Caesalpinaceen-Arten` werden
-  zu zwei vollständigen, atomaren Begriffen ergänzt,
-- ungeeignete Relationsformen aus Hilfsverben, Adjektiven oder infiniten
-  Passivkonstruktionen werden vor dem lokalen Review aussortiert.
-
-Die Grundlage aus 1.4.9 bleibt erhalten:
-
-- bei vorangestellten Benennungen mit anschließender Liste bleibt der direkt
-  beschriebene Begriff vom Inhalt der Liste getrennt,
-- ungerichtete Formulierungen wie `X ändert sich` dürfen keinen benachbarten Begriff
-  als erfundenes Relationsziel erhalten,
-- rein grammatische unbestimmte Artikel werden kontrolliert aus Knotennamen entfernt,
-- zwei gleichbedeutende Kandidaten aus demselben Beleg werden auf die wörtlich
-  enthaltene, präzisere Form reduziert; echte Aufzählungen bleiben vollständig.
-
-Die Grundlage aus 1.4.8 bleibt erhalten:
-
-- eindeutige Formulierungen `X gehört zu Y` erhalten eine feste grammatische
-  Richtungsprüfung und können automatisch bestätigt werden,
-- `Alle X sind Y` und `X ist eine Familie von Y` werden als
-  `UNTERART_VON` statt als unscharfe Zugehörigkeit eingeordnet,
-- `X wird Y genannt` wird zuverlässig als `WIRD_BEZEICHNET_ALS` erkannt,
-- Rollen in Kopulasätzen wie `X ist Lebensgrundlage ...` und vorangestellte
-  Rollen wie `Als Y sind X ...` werden als `DIENT_ALS` behandelt,
-- `genutzt` wird auch in Modalformen erkannt; nicht darstellbare Möglichkeiten
-  werden technisch abgelehnt, statt als sichere Aussage im Review zu landen.
-
-Die Grundlage aus 1.4.7 bleibt erhalten:
-
-- Verwendungsformulierungen unterscheiden nun zwischen einer Rolle (`DIENT_ALS`)
-  und einem Zweck (`WIRD_VERWENDET_FUER`),
-- Modalwörter gelten nur für das zugehörige Prädikat; ein späteres `kann` macht
-  eine vorherige belegte Verwendung nicht mehr nachträglich unsicher,
-- getrennte Verbformen wie `trat ... auf` sowie Zugehörigkeitsformen wie
-  `gehört zu` werden zuverlässiger erkannt,
-- `GEHOERT_ZU` wird kompatibel auf `IST_ZUGEORDNET_ZU` abgebildet,
-- zusätzliche Rollenprüfungen verhindern, dass Begriffe aus einem Nebensatz
-  fälschlich zum Subjekt einer Verwendungsbeziehung werden.
-
-Zusätzlich bleibt die Grundlage aus 1.4.6 erhalten:
-
-- die automatische Prüfung kontrolliert bei `WIRD_BEZEICHNET_ALS`, welcher Begriff
-  tatsächlich hinter `als` als Bezeichnung steht,
-- aus `Diese Systeme werden als Supercomputer bezeichnet` kann dadurch nicht mehr
-  die vertauschte Aussage `Supercomputer --WIRD_BEZEICHNET_ALS--> Systeme` entstehen,
-- die Richtungsregel gilt sowohl in der ersten technischen Prüfung als auch nach
-  einer Zustimmung des lokalen Zweitprüfers,
-- korrekte aktive, passive und vorangestellte Formulierungen bleiben zulässig.
-
-Zusätzlich bleibt die Grundlage aus 1.4.5 erhalten:
-
-- ein Datei-Re-Review lädt zwingend die unveränderte Originaldatei und vergleicht
-  ihren SHA-256-Hash mit dem ursprünglichen Analyseauftrag,
-- ältere, mit `...` verkürzte Belege werden nur dann repariert, wenn NSS genau einen
-  passenden vollständigen Originalsatz findet; andernfalls bleiben sie gesperrt,
-- Satzteile wie `zwischen Servern und Clients` bleiben ein gemeinsamer Bestandteil
-  des beschriebenen Vorgangs und werden nicht zu falschen Einzelobjekten zerlegt,
-- unaufgelöste Bezüge wie `solche Systeme`, `dieses Prinzip`, `beide Ansätze`,
-  `Ideen` oder `Technologie` dürfen nicht mehr automatisch gelernt werden,
-- Formulierungen wie `kann steuern` oder `kann erfassen` dürfen nicht als sichere
-  Aussagen `STEUERT` beziehungsweise `ERFASST` passieren,
-- Prüflisten speichern für neue Analysen zusätzlich Abschnittsgröße und -anzahl,
-  damit spätere Kontrollen die ursprüngliche Aufteilung nachvollziehen können.
-
-Zusätzlich bleibt die Grundlage aus 1.4.4 erhalten:
-
-- häufige grammatische Varianten wie `ENTWICKELTE`, `ENTWICKELTEN`, `NUTZT`
-  oder `VERWENDETE` werden auf wenige stabile Relationsnamen zurückgeführt,
-- allgemeine technische Relationen wie `ENTWICKELT`, `VERWENDET`, `SPEICHERT`,
-  `VERARBEITET`, `FUEHRT_AUS`, `STEUERT` und `KOMBINIERT` gehören zum geprüften
-  Grundkatalog,
-- eindeutig aufgelöste Pronomen erhalten einen zusammenhängenden Beleg aus
-  Antezedenz- und Folgesatz, statt wegen des verkürzten Einzelsatzes auszuscheiden,
-- eine zusätzliche deterministische Schranke prüft jede vom Modell vorgeschlagene
-  automatische Annahme; Custom-Relationen bleiben immer menschlich zu bestätigen,
-- Relationswörter dürfen keine Objekte aus untergeordneten Zweck- oder
-  Mengenformulierungen übernehmen,
-- der Laufabschluss zeigt ausschließlich den tatsächlichen Endstand der
-  zusammengeführten Prüfliste.
-
-Die Grundlage aus 1.4.3 bleibt erhalten:
-
-- ein Review fragt nur noch, ob der gezeigte Quellbeleg das Tripel tatsächlich
-  aussagt; der Benutzer muss keine allgemeine fachliche Wahrheit erraten,
-- unsichere Aussagen können vorsorglich nicht gelernt werden; eine einzelne Quelle
-  bleibt Evidenz dieser Quelle und wird nicht als absolute Wahrheit behandelt,
-- Relationsvorschläge werden ausdrücklich nur noch als textähnlich bezeichnet,
-  besitzen keinen gefährlichen Standardwert und müssen samt Bedeutung und Richtung
-  bestätigt werden,
-- Polarität, Modalität, Basisrelation und Richtung werden im Review verständlich
-  angezeigt und bei neuen Custom-Relationen ausdrücklich abgefragt,
-- negative Custom-Relationen benötigen eine vorhandene positive Basisrelation;
-  unbrauchbar kurze Beschreibungen werden abgelehnt,
-- abgeschlossene Review-Imports lassen sich zuerst als exakter Plan prüfen und dann
-  mit automatischer Sicherung atomar zurückrollen,
-- der Kurzaufruf `review <job-id>` öffnet denselben Auftrag wie
-  `review interactive <job-id>`.
-
-Die Grundlage aus 1.4.2 bleibt erhalten:
-
-- offene Relationsvorschläge nach Relationsname gruppiert anzeigen und entscheiden,
-- eine geprüfte Zuordnung, Ablehnung oder Relationsfreigabe gemeinsam auf alle
-  Kandidaten derselben Gruppe anwenden,
-- auch unbekannte Relationsvorschläge durch die lokale Zweitprüfung auf
-  Quelltreue kontrollieren; das Modell berät nur und darf sie weder automatisch
-  freischalten noch verwerfen,
-- eindeutig belegte strukturelle Aufzählungen ab 0,95 Prüfsicherheit übernehmen,
-- zusätzliche Sperren gegen Präpositions-, Pronomen-, Zeit- und Zahlenfragmente,
-- strengere Subjektprüfung bei `ENTHAELT` und `BESTEHT_AUS`, damit der Name eines
-  Besitzers nicht zum handelnden Begriff wird,
-- Bindung von Relationswort und Objekt im selben Satzteil, damit ein früheres
-  `umfasst` nicht fälschlich ein Objekt eines späteren Verbs übernimmt,
-- Re-Review ohne erneute Extraktion mit drei begrenzten JSON-Versuchen und sicherem
-  manuellen Rückfall je betroffenem Kandidaten.
-
-Die Grundlage aus 1.4 bleibt erhalten:
-
-- unabhängige erste Wissensextraktion ohne Beeinflussung durch vorhandene Daten,
-- anschließender read-only Vergleich jedes vorvalidierten Kandidaten mit dem bereits
-  gelernten NSS-Netz,
-- streng begrenzter Gedächtnisausschnitt aus exakten Knoten-/Alias-Treffern, einer
-  vorhandenen gleichen Kante und höchstens acht stärksten Nachbarkanten,
-- getrennte Einordnung als neu, bestätigend, widersprechend, angebunden, möglicher
-  Alias oder unklar,
-- automatische manuelle Sperre für Widersprüche, mögliche Aliasse und unklare
-  Gedächtnisvergleiche,
-- sichtbare Gedächtnisklassifikation im Terminal, Review und JSON-Bericht,
-- keine Identitätskante und keine neue Fachkante allein aus Ähnlichkeit oder
-  gemeinsamem Nachbarwissen,
-
-- beschleunigte Auto-Prüfung ausschließlich vorvalidierter Aussagen,
-- kompakte Prüfantworten in Paketen von höchstens acht Kandidaten,
-- begrenzte Ollama-Ausgabelänge gegen endlose strukturierte Antworten,
-- automatische Wiederholung unvollständiger JSON-Antworten mit wachsendem Limit,
-- automatische Unterteilung eines zu ausgabereichen Textabschnitts,
-- textlängenabhängige Obergrenze für die Zahl extrahierter Claims,
-- fortsetzbarer Zwischenstand nach jedem vollständig analysierten Abschnitt,
-- sichtbarer Fortschritt für Extraktion und Zweitprüfung je Textabschnitt,
-- Gesamtlaufzeit am Ende jedes Analyse- und Local-Review-Laufs,
-- optionale lokale Zweitprüfung vorvalidierter Ollama-Kandidaten,
-- automatische Freigabe nur bei unverändertem Wissenssatz, vollständigem Beleg und
-  sehr hoher Prüfsicherheit,
-- deterministische Richtungs- und Rollenprüfung für besonders fehleranfällige
-  Relationen wie Ortsangabe, Empfehlung und Zweck,
-- Modalitätsschutz: bedingte oder mögliche Belege können keine sichere Kante erzeugen,
-- automatische Kanonisierung ausdrücklich möglicher Aussagen wie `führen können`
-  zu `KANN_FUEHREN_ZU`,
-- präzise Trennung von `WIRD_GEPRAEGT_VON`/`WIRD_BESTIMMT_VON` und
-  `DIENT_ALS`/`DIENT_ZU`,
-- belegtreuer Zitatabgleich trotz Groß-/Kleinschreibung oder typografischer Abweichung;
-  gespeichert wird immer der exakte Originalausschnitt,
-- konservative Zerlegung eindeutig erkennbarer Begriffslisten in atomare Aussagen,
-- Konsistenzschutz gegen Zweitprüfungen, deren Entscheidung ihrer Begründung widerspricht,
-- Normalisierung sicherer Relationsvarianten sowie Sperren für katalognahe
-  Schreibfehler und nichtkanonische Plural-/Infinitivformen,
-- Sperren für vage Verweise, nicht sicher trennbare Listen und eingebettete Beispiele,
-- konservative Singular-/Plural-Erkennung für doppelte Kandidaten desselben Imports,
-- automatische Ablehnung eindeutig falscher oder doppelter Kandidaten,
-- manuelle Auswahl nur noch für unsichere, widersprüchliche oder zu ändernde Aussagen,
-- getrennt wählbares Ollama-Modell für Extraktion und Prüfung,
-- listen- und zeilenbewusste Aufteilung langer Quellen,
-- zusätzlicher Bedeutungs-, Negations- und Beleganker-Schutz,
-- sichtbarer Quellkontext und Vorschläge aus dem vorhandenen Relationskatalog,
-- Filter sowie Sammelablehnung bereits technisch gesperrter Kandidaten,
-- nachvollziehbar verworfene Review-Aufträge ohne Dateilöschung,
-- korrekte Kandidatenzahlen getrennt nach Review-Kategorie,
-- manuelle Lernprüfung als leicht bedienbares Auswahlmenü im Terminal,
-- getrennte Entscheidungen für jeden vorgeschlagenen Wissenssatz,
-- Erlauben, Bearbeiten, Zuordnen, Ablehnen und Zurückstellen,
-- fortsetzbare Prüfaufträge ohne Änderung der Wissensdatenbank,
-- abschließendes atomares Lernen aller freigegebenen Aussagen,
-- maschinenlesbare Befehle für Skripte und andere Programme,
-- lokaler Ollama-Analyzer für vollständige `.txt`-Dateien,
-- automatische, deterministische Aufteilung langer Texte,
-- exaktes Quellzitat zu jedem Ollama-Claim,
-- geschlossener Katalog für automatisch speicherbare Relationen,
-- Prüfliste statt Datenbankänderung bei unbekannten oder fehlerhaften Claims,
-- Kontextschutz für historische, theoretische, philosophische und angebliche Aussagen,
-- kontrollierte Freigabe neuer Relationstypen,
-- atomare Blockierung eines Imports, sobald eine Prüfung erforderlich ist,
-- neues Binary `nss` und neue Starter `nss.ps1` beziehungsweise `nss.sh`,
-- kompatibler Zugriff auf vorhandene NeuroFS-Daten.
-
-Ein Sprachmodell darf nur Kandidaten erzeugen. Quellenkennung, Inhaltshash,
-Reliability, Identitätsregeln und die endgültige Schreibentscheidung kontrolliert
-NSS.
-
-## Schnellstart
-
-Benötigt werden CMake ab 3.20, ein C++17-Compiler, Python 3 und Git. SQLite ist im
-Repository enthalten.
-
-```bash
-git clone https://github.com/MS-De-sign/NSS.git
-cd NSS
-```
-
-Windows:
+After [installation](docs/getting-started.en.md), open a new terminal in the project folder. Choose the commands for your platform and check the preview before importing with `--commit`. Keep this terminal open for the query and the simulator.
 
 ```powershell
-.\scripts\build.ps1 -Tests
-.\scripts\nss.ps1 database version
+$env:NSS_DB = Join-Path $PWD 'build\demo\knowledge.db'
+.\scripts\nss.ps1 learn batch .\docs\examples\network.json
+.\scripts\nss.ps1 learn batch .\docs\examples\network.json --commit
 ```
 
-Linux:
-
-```bash
-sh scripts/build.sh --tests
-sh scripts/nss.sh database version
+```sh
+export NSS_DB="$PWD/build/demo/knowledge.db"
+sh scripts/nss.sh learn batch docs/examples/network.json
+sh scripts/nss.sh learn batch docs/examples/network.json --commit
 ```
 
-Beispielausgabe, gekürzt:
+</details>
+
+Run `.\scripts\ask.ps1 "What is Feuer?" --limit 6 --language english` in PowerShell or `sh scripts/ask.sh "What is Feuer?" --limit 6 --language english` on Linux.
+
+**Actual English output** · The sample stores its concepts in German. Search for `Feuer` (fire) to find `Wärme` (heat), `Licht` (light) and the indirect connection to `Heizung` (heater). The arrows show the stored relation keys.
 
 ```text
-schema_version=2 supported_schema_version=2
+NSS found 4 stored direct relationships and 2 indirect associations for “Feuer”.
+Direct statements:
+- Feuer produces Wärme. (Confidence 0.644, Score 0.288)
+- Feuer produces Licht. (Confidence 0.644, Score 0.288)
+- Feuer is based on Verbrennung. (Confidence 0.644, Score 0.288)
+- Lagerfeuer is a type of Feuer. (Confidence 0.644, Score 0.288)
+Indirect associations do not imply identity:
+- Heizung: Feuer --ERZEUGT→ Wärme ←LIEFERT-- Heizung (Score 0.071)
+- Heizkörper: Feuer --ERZEUGT→ Wärme ←GIBT_AB-- Heizkörper (Score 0.071)
 ```
 
-Neue Standarddatenbanken liegen unter Windows in
-`%LOCALAPPDATA%\NSS\knowledge.db` und unter Linux in
-`${XDG_DATA_HOME:-$HOME/.local/share}/nss/knowledge.db`. Existiert nur der alte
-NeuroFS-Pfad, verwendet NSS automatisch diese Datenbank weiter.
+**Why does a heater appear?** NSS follows the path from fire to heat, then looks at what else supplies heat. The heater appears as an indirect result. The query leaves the stored facts unchanged. Confidence describes the evidence for a relationship. Score ranks a result for this query.
 
-## Wissen manuell anlegen und abrufen
+### Explore the 3D simulator
 
-```powershell
-.\scripts\nss.ps1 node get-or-create concept Feuer
-.\scripts\nss.ps1 node get-or-create concept "Wärme"
-.\scripts\nss.ps1 link create 1 2 ERZEUGT --weight 1 --confidence 0.9
-.\scripts\nss.ps1 recall 1 --depth 2
-```
+In the same terminal, run `.\scripts\start-visualizer.ps1 --language english` on Windows or `sh scripts/start-visualizer.sh --language english` on Linux. Choose **Last query** to replay the fire query or select **Wärme** in **Full network** to explore the shared node.
 
-Beispielausgabe, gekürzt:
+![NSS 3D showing the heat node linked to fire, heating, water and other concepts](docs/assets/nss-visualizer.en.png)
+
+*The sample graph has 57 nodes and 73 connections. Heat has 15 connections.* Drag to rotate, scroll to zoom and filter by category. Choose **Live** to follow new queries from `ask`.
+
+### Buy me a coffee
+
+If NSS helps you, you can support development with Bitcoin. Scan the QR code or copy the address.
+
+![Bitcoin payment QR code](docs/assets/bitcoin.svg)
+
+`bc1qpclt6ghd2r6pdwwkknkvmg9qxeuxnzvv7d9xzz`
+
+---
+
+## Deutsch
+
+**NSS ist ein lokaler, assoziativer Wissensspeicher.** Er verknüpft Begriffe über ihre Bedeutung und hält fest, worauf eine gelernte Aussage beruht. Du kannst bei einem Begriff anfangen, seinen Verbindungen folgen und die Quellen einer Antwort prüfen.
+
+[Installieren und den ersten Text lernen](docs/getting-started.md) · [Befehlsreferenz](docs/manual.md) · [Ausführliche Befehlsbeispiele](docs/cli-1.0.md) · [Gesamte Dokumentation](docs/README.md)
+
+### Projektstand · 1.4.29
+
+**Heute verfügbar.** NSS speichert Wissen lokal, findet direkte und indirekte Verbindungen und zeigt die Wege im 3D-Simulator. Ein lokales Ollama-Modell kann aus einem Text Aussagen vorschlagen. NSS prüft die Belege, bevor sich die freigegebenen Aussagen gemeinsam speichern lassen. Die Oberfläche unterstützt Deutsch und Englisch. Für die aktuellen Lerntests verwenden wir deutsche Texte.
+
+**Warum wir mit so unterschiedlichen Texten testen.** Jedes Thema bringt andere Arten von Beziehungen ins Spiel. Ein Text über Feuer beschreibt, was Wärme erzeugt. Ein Text über Stahl erklärt, welche Stoffe eine Legierung enthält. Bei Pilzen erfahren wir, was sie zum Wachsen brauchen. Auch die Formulierung zählt. „Dieses Holz kann Wasser aufnehmen“ beschreibt eine Möglichkeit. „Dieses Holz nimmt gerade Wasser auf“ beschreibt einen laufenden Vorgang.
+
+Wenn das Modell eine Beziehung übersieht oder falsch deutet, nutzen wir das Beispiel, um den Relationskatalog von NSS zu erweitern, die Anweisungen für das lokale Modell zu präzisieren und die Prüfung am Originaltext zu verbessern. An neuen Themen testen wir dann, ob die Änderungen auch dort funktionieren. Bis zur Veröffentlichung soll NSS möglichst viele Beziehungen und ihre unterschiedlichen Formulierungen erkennen. So hast du beim Einlernen neuer Texte weniger Handarbeit und kannst dich auf unklare Belege und wirklich neue Beziehungen konzentrieren.
+
+**Was wir gerade prüfen.** Wie stark hängt das Ergebnis davon ab, in welcher Reihenfolge und in welchen Gruppengrößen das Modell die Aussagen erhält? Bei der [Abschlussprüfung zum Holztext am 16. Dezember 2026](docs/validation-wood-audit-20261216.md) bestanden **20 von 25 ausgewählten Aussagen**. Fünf gingen zurück in die Prüfung. Deshalb blieb dieser Import gesperrt. In einem separaten Test mit fünf Anordnungen blockierte NSS jedes Mal alle 25 absichtlich verfälschten Aussagen. Von den 25 belegten Aussagen gab NSS je nach Anordnung **4 bis 22** frei.
+
+**Was wir danach angehen.** Wir wollen die fünf Fälle klären. Dabei geht es unter anderem um Totholz als Lebensraum und die Wachstumsbedingungen holzzerstörender Pilze. Danach wiederholen wir die Tests in wechselnder Reihenfolge und mit einem neuen Thema. Ziel ist, mehr belegtes Wissen zu übernehmen, ohne die Freigabegrenzen zu senken. [So messen wir Abdeckung und Zuverlässigkeit](docs/learning-evaluation.md)
+
+**Ausgabesprache** · Mit `--language german` oder `--language english` wählst du die Sprache pro Aufruf. Die [Sprachoptionen](docs/manual.md#language) zeigen, welche Angaben direkt aus der Datenbank kommen.
+
+### Wozu ein Wissensnetz?
+
+Was verbindet Feuer und Heizung? Im Beispiel führen beide zum selben Knoten für Wärme.
 
 ```text
-node 1 [concept] Feuer
-node 2 [concept] Wärme
-created edge 1: 1 -[ERZEUGT]-> 2 weight=1 confidence=0.9
-2  concept  Wärme  ->ERZEUGT  score=0.9  depth=1
+Feuer ──erzeugt──▶ Wärme ◀──liefert── Heizung
 ```
 
-## Vollständige Texte lokal analysieren
+- **Begriffe wiederverwenden.** Ein Knoten eines bestimmten Typs kann in vielen Aussagen vorkommen. Über Wärme findest du einen Zusammenhang zwischen Feuer und Heizung. Die beiden Begriffe bleiben eigenständig.
+- **Belege nachvollziehen.** Prüfe, welche Quellen eine Aussage stützen oder ihr widersprechen und wie sicher die Verbindung bewertet wird. Eine starke Assoziation allein beweist keine Aussage.
+- **Selbst über das Lernen entscheiden.** Ein lokales Modell kann aus Texten Beziehungen vorschlagen. Du prüfst die Formulierung, startest die Abschlussprüfung und entscheidest, wann gespeichert wird. Das Wissen liegt in einer SQLite-Datei und lässt sich auch bei ausgeschaltetem Ollama abrufen.
+- **Andere Programme anbinden.** Über Kommandozeile, JSON und den MCP-Server können Anwendungen Kontext abrufen und mehrstufige Verbindungen verfolgen.
 
-Das empfohlene lokale Modell wird einmalig mit Ollama geladen:
+### Vom Text zur Antwort · Was ist Feuer?
+
+Unser erster Feuertext beschreibt Feuer als sichtbare Erscheinung einer Verbrennung, bei der Wärme und Licht frei werden. Für den [mitgelieferten Übungstext](docs/examples/learn.txt) haben wir diesen Gedanken in zwei Sätze gefasst.
+
+> Feuer erzeugt Wärme. Feuer erzeugt Licht.
+
+Nach der [Prüfung und Freigabe](docs/getting-started.md#a) speichert NSS zwei Beziehungen mit einem gemeinsamen Knoten für Feuer. Das [Beispielnetz](docs/examples/network.json) enthält zusätzlich Wissen über Verbrennung, Lagerfeuer und Heizungen. So fällt die Antwort im größeren Netz aus.
+
+<details>
+<summary>Beispielnetz in eine eigene Datenbank laden</summary>
+
+Öffne nach der [Installation](docs/getting-started.md) ein neues Terminal im Projektordner. Wähle die Befehle für dein Betriebssystem und prüfe die Vorschau vor der Übernahme mit `--commit`. Lass das Terminal für die Frage und den Simulator geöffnet.
 
 ```powershell
-ollama pull qwen3.5:9b
+$env:NSS_DB = Join-Path $PWD 'build\demo\knowledge.db'
+.\scripts\nss.ps1 learn batch .\docs\examples\network.json
+.\scripts\nss.ps1 learn batch .\docs\examples\network.json --commit
 ```
 
-Anschließend wird eine Textdatei für die manuelle Prüfung vorbereitet:
-
-```powershell
-.\scripts\analyze.ps1 file .\wissen.txt --analyzer ollama --review
+```sh
+export NSS_DB="$PWD/build/demo/knowledge.db"
+sh scripts/nss.sh learn batch docs/examples/network.json
+sh scripts/nss.sh learn batch docs/examples/network.json --commit
 ```
 
-Für große Textmengen kann NSS die eindeutigen Fälle vorher lokal aussortieren:
+</details>
 
-```powershell
-.\scripts\analyze.ps1 file .\wissen.txt `
-  --analyzer ollama `
-  --ollama-model qwen3.5:9b `
-  --ollama-timeout 900 `
-  --chunk-size 1600 `
-  --auto-review `
-  --review
-```
+Frage in PowerShell mit `.\scripts\ask.ps1 "Was ist Feuer?" --limit 6 --language german` oder unter Linux mit `sh scripts/ask.sh "Was ist Feuer?" --limit 6 --language german`.
 
-Beispielausgabe, gekürzt:
+**Originalausgabe von NSS** · `--limit 6` begrenzt die Antwort auf sechs Treffer.
 
 ```text
-Abschnitt 1/49: Gedächtnisabgleich (2 exakt, 3 mit Nachbarwissen)
-NSS-Ingestion review_required: 3 Kandidaten nicht gespeichert; Prüfung erforderlich
-  Gedächtnisabgleich: 1 neu, 1 bestätigt Vorwissen, 1 an Vorwissen angebunden
-  Prüfliste: ...\ingestion\<job-id>.review.json
+NSS kennt zu „Feuer“ 4 direkte gespeicherte Beziehungen und 2 indirekte Assoziationen.
+Direkte Aussagen:
+- Feuer erzeugt Wärme. (Konfidenz 0.644, Wert 0.288)
+- Feuer erzeugt Licht. (Konfidenz 0.644, Wert 0.288)
+- Feuer basiert auf Verbrennung. (Konfidenz 0.644, Wert 0.288)
+- Lagerfeuer ist eine Unterart von Feuer. (Konfidenz 0.644, Wert 0.288)
+Indirekte Assoziationen; sie sind keine Identitätsaussagen:
+- Heizung: Feuer --ERZEUGT→ Wärme ←LIEFERT-- Heizung (Wert 0.071)
+- Heizkörper: Feuer --ERZEUGT→ Wärme ←GIBT_AB-- Heizkörper (Wert 0.071)
 ```
 
-Eine vorhandene Prüfliste kann mit neuen Prüfregeln erneut bewertet werden, ohne
-den Text noch einmal zu extrahieren:
+**Warum taucht die Heizung auf?** NSS folgt der Verbindung von Feuer zu Wärme und findet dort auch die Heizung, die Wärme liefert. Sie erscheint deshalb als indirekter Treffer. Die gespeicherten Aussagen bleiben unverändert. „Konfidenz“ zeigt, wie sicher NSS eine Beziehung anhand ihrer Belege bewertet. Der „Wert“ bestimmt die Reihenfolge der Treffer für diese Frage.
 
-```powershell
-.\scripts\analyze.ps1 review recheck <job-id> `
-  --ollama-model qwen3.5:9b `
-  --ollama-timeout 900
-```
+### Den 3D-Simulator ausprobieren
 
-NSS legt dafür eine neue abgeleitete Prüfliste an und lässt das Original
-unverändert. Der Re-Review führt ausschließlich Gedächtnisabgleich und lokale
-Zweitprüfung aus; die Zahl erneuter Extraktionen ist `0`.
+Starte im selben Terminal unter Windows `.\scripts\start-visualizer.ps1` oder unter Linux `sh scripts/start-visualizer.sh`. Wähle **Letzte Anfrage**, um die Frage nach Feuer nachzuvollziehen, oder klicke im **Gesamtnetz** auf **Wärme**, um den gemeinsamen Knoten zu erkunden.
 
-Offene Relationsvorschläge können anschließend gruppiert betrachtet werden:
+![NSS 3D zeigt die Verbindungen von Wärme zu Feuer, Heizung, Wasser und weiteren Begriffen](docs/assets/nss-visualizer.png)
 
-```powershell
-.\scripts\analyze.ps1 review groups <job-id>
-.\scripts\analyze.ps1 review decide-group <job-id> KOOPERIERT_MIT `
-  --action map --relation VERBUNDEN_MIT
-```
+*Das Beispielnetz enthält 57 Knoten und 73 Verbindungen. Wärme hat 15 Verbindungen.* Ziehen dreht das Netz, das Mausrad zoomt. Links kannst du Kategorien filtern. **Live** zeigt neue Anfragen über `ask`.
 
-Im interaktiven Review bietet NSS diesen Gruppenmodus automatisch vor den
-Einzelentscheidungen an. Eine Gruppenentscheidung wird erst übernommen, nachdem
-alle betroffenen Kandidaten mit der gewählten Relation validiert wurden.
+### Buy me a coffee · Einen Kaffee spendieren
 
-Das Auswahlmenü zeigt danach jede Aussage einzeln:
+Wenn dir NSS hilft, kannst du die Entwicklung mit Bitcoin unterstützen. Scanne den QR-Code oder kopiere die Empfangsadresse.
 
-```powershell
-.\scripts\analyze.ps1 review
-```
+![QR-Code für eine Bitcoin-Spende](docs/assets/bitcoin.svg)
 
-```text
-Entscheidung 1 von 3 · c0001-claim-0001
-Beleg: „Feuer erzeugt Wärme.“
-Feuer --ERZEUGT--> Wärme
-Relationsbedeutung: POSITIV; GERICHTET; Modalität=asserted; Basis=ERZEUGT
-Prüffrage: Sagt der Beleg genau das angezeigte Tripel?
-[1] Ja, belegt – vorläufig übernehmen
-[2] Unklar/Fachwissen nötig – nicht lernen
-[3] Bearbeiten  [4] Falsch oder verdreht – ablehnen
-[5] Später  [Q] Beenden
-```
-
-Bei `--auto-review` sind sichere Kandidaten in der Prüfliste bereits entschieden;
-das Menü zeigt nur die verbleibenden Zweifelsfälle. NSS speichert Entscheidungen
-sofort in der Prüfliste, aber noch nicht als Wissen.
-Der Auftrag kann daher beendet und später fortgesetzt werden. Erst nachdem alle
-Kandidaten entschieden wurden, fragt das Menü nach Quellenzuverlässigkeit und einer
-abschließenden Bestätigung. Die freigegebenen Aussagen werden dann gemeinsam in
-einer Transaktion gelernt.
-
-Als Orientierung gilt beispielsweise `1.00` für eine direkt geprüfte Primärquelle,
-`0.90–0.95` für eine sehr zuverlässige Fachquelle und `0.80–0.89` für eine seriöse
-Sekundärquelle. Eine redigierte Enzyklopädie kann typischerweise mit `0.85`
-eingestuft werden. Die vollständige Skala steht in
-[`docs/getting-started.md`](docs/getting-started.md).
-
-Taucht eine unbekannte Relation auf, kann sie einer vorhandenen Relation zugeordnet,
-bearbeitet, abgelehnt oder nach einer zusätzlichen globalen Bestätigung in den
-Relationskatalog aufgenommen werden. Eine unbestätigte Identitätsbehauptung wie
-`Heizung IST Feuer` bleibt auch im Menü technisch gesperrt.
-
-Angezeigte ähnliche Relationsnamen sind nur lexikalische Treffer. NSS wählt keinen
-davon vor und zeigt vor jeder Zuordnung Bedeutung, Polarität und Richtung. Eine
-Freigabe bedeutet lediglich, dass die Quelle das Tripel stützt; bei fachlicher
-Unsicherheit wird vorsorglich nicht gelernt.
-
-Für bestehende automatisierte Abläufe bleibt `--commit` kompatibel. Dieser direkte
-Pfad speichert ausschließlich vollständig validierte Batches und blockiert den
-gesamten Import, sobald eine Prüfung nötig ist. Für menschlich beaufsichtigtes
-Lernen ist `--review` der empfohlene Weg.
-
-Ein blockierter direkter Import sieht beispielsweise so aus:
-
-```text
-NSS-Ingestion review_required: 1 Kandidat nicht gespeichert; Prüfung erforderlich
-  0001: review_required (1 Kandidat, 0 vorvalidiert)
-    RELATIONSVORSCHLAG: Biene --BESTAEUBT--> Blüte
-  Prüfliste: ...\ingestion\<job-id>.review.json
-```
-
-Nach fachlicher Freigabe kann ein kurzer neuer Relationstyp in den Laufzeitkatalog
-aufgenommen werden:
-
-```powershell
-.\scripts\nss.ps1 relation add BESTAEUBT `
-  --family biological `
-  --base BESTAEUBT `
-  --inverse WIRD_BESTAEUBT_VON `
-  --description "Überträgt Pollen auf eine Blüte" `
-  --commit
-```
-
-```text
-added relation BESTAEUBT family=biological base=BESTAEUBT
-```
-
-Danach kann derselbe Text erneut analysiert werden. Unbegrenzte neue Konzepte sind
-immer erlaubt; kontrolliert wird nur, ob eine Beziehung belegt, atomar, gerichtet
-und semantisch verständlich ist.
-
-## Kompatibilität mit NeuroFS 1.0
-
-Bevorzugte neue Namen:
-
-```text
-nss / nss.exe
-scripts/nss.ps1
-scripts/nss.sh
-NSS_BIN, NSS_DB, NSS_PYTHON, NSS_ACTIVITY_DIR
-```
-
-Weiterhin akzeptierte alte Namen:
-
-```text
-neurofs / neurofs.exe
-scripts/neurofs.ps1
-scripts/neurofs.sh
-NEUROFS_BIN, NEUROFS_DB, NEUROFS_PYTHON, NEUROFS_ACTIVITY_DIR
-```
-
-Die maschinenlesbaren Protokollkennungen `neurofs-learn/1`,
-`neurofs-answer/1` und verwandte 1.0-IDs bleiben in 1.3 absichtlich stabil. Eine
-Umbenennung dieser IDs würde bestehende Clients ohne fachlichen Nutzen brechen.
-
-## Dokumentation
-
-Die ausführliche Dokumentation befindet sich unter [`docs/`](docs/):
-
-- [Dokumentationsübersicht](docs/README.md)
-- [Installation und erste Schritte](docs/getting-started.md)
-- [CLI-Befehle mit Beispielen](docs/cli-1.0.md)
-- [Gedächtnisgestütztes Lernen in NSS 1.4](docs/architecture-1.4.md)
-- [Lokale automatische Vorprüfung in NSS 1.3.1](docs/architecture-1.3.md)
-- [Manuelle Lernprüfung in NSS 1.2.1](docs/architecture-1.2.md)
-- [Abgesicherte lokale Ollama-Analyse](docs/architecture-1.1.md)
-- [Architektur des stabilen 1.0-Cores](docs/architecture-1.0.md)
-- [Lern- und Abrufschnittstellen](docs/api-1.0.md)
-- [Datenbankschema](docs/database-schema.md)
-- [NSS-1.2.1-Release](docs/release-1.2.1.md)
-- [NSS-1.3-Release](docs/release-1.3.md)
-- [NSS-1.3.1-Release](docs/release-1.3.1.md)
-- [NSS-1.4-Release](docs/release-1.4.md)
-- [NSS-1.4.1-Release](docs/release-1.4.1.md)
-- [NSS-1.4.2-Release](docs/release-1.4.2.md)
-- [NSS-1.4.3-Release](docs/release-1.4.3.md)
-- [NSS-1.4.4-Release](docs/release-1.4.4.md)
-- [NSS-1.4.5-Release](docs/release-1.4.5.md)
-- [NSS-1.4.6-Release](docs/release-1.4.6.md)
-- [NSS-1.4.7-Release](docs/release-1.4.7.md)
-- [NSS-1.4.8-Release](docs/release-1.4.8.md)
-- [NSS-1.4.9-Release](docs/release-1.4.9.md)
-- [NSS-1.4.10-Release](docs/release-1.4.10.md)
-- [NSS-1.4.11-Release](docs/release-1.4.11.md)
-- [NSS-1.4.12-Release](docs/release-1.4.12.md)
-- [NSS-1.4.13-Release](docs/release-1.4.13.md)
-- [NSS-1.4.14-Release](docs/release-1.4.14.md)
-- [NSS-1.4.15-Release](docs/release-1.4.15.md)
-- [NSS-1.4.16-Release](docs/release-1.4.16.md)
-- [NSS-1.4.17-Release](docs/release-1.4.17.md)
-- [NSS-1.4.18-Release](docs/release-1.4.18.md)
-- [NSS-1.4.19-Release](docs/release-1.4.19.md)
-- [NSS-1.4.20-Release](docs/release-1.4.20.md)
-- [NSS-1.4.21-Release](docs/release-1.4.21.md)
-- [NSS-1.4.22-Release](docs/release-1.4.22.md)
-- [NSS-1.4.23-Release](docs/release-1.4.23.md)
-- [NSS-1.4.24-Release](docs/release-1.4.24.md)
-- [NSS-1.4.25-Release](docs/release-1.4.25.md)
-- [NSS-1.4.26-Release](docs/release-1.4.26.md)
-- [NSS-1.4.27-Release](docs/release-1.4.27.md)
-- [NSS-1.4.29-Release](docs/release-1.4.29.md)
-- [Versionsverlauf](docs/version-history.md)
-
-## Projektstatus
-
-NSS 1.4.29 ist eine stabile experimentelle Basis, aber kein Wahrheitsautomat. Ziel ist
-ein kleiner, schneller und überprüfbarer Wissensspeicher, dessen Quellen, Aussagen,
-Widersprüche und Aktivierungspfade Menschen und Programme nachvollziehen können.
-
-SQLite ist gemeinfrei. Die eingebundene Amalgamation stammt von
-[sqlite.org](https://sqlite.org/download.html).
+`bc1qpclt6ghd2r6pdwwkknkvmg9qxeuxnzvv7d9xzz`

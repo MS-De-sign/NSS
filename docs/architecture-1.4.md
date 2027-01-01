@@ -1,5 +1,7 @@
 # NSS 1.4 – gedächtnisgestütztes Lernen
 
+[English](architecture-1.4.en.md) · [Dokumentation](README.md)
+
 NSS 1.4 ordnet neue, aus einer Quelle extrahierte Aussagen in das bereits gelernte
 Wissensnetz ein. Das vorhandene Netz ersetzt dabei weder den Quelltext noch die
 Prüfung. Es dient ausschließlich als begrenzte Orientierung für die zweite lokale

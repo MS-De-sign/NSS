@@ -1,5 +1,7 @@
 # NSS 1.4.12 – Wiederverwendbare Relationen und aktive Graph-Richtung
 
+[English](release-1.4.12.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.12 reduziert die manuelle Nacharbeit eines großen, thematisch gemischten
 Textes weiter. Im Mittelpunkt stehen stabile Relationsnamen, eindeutige
 Richtungen und die Unterscheidung zwischen einem wirklich falschen Kandidaten und

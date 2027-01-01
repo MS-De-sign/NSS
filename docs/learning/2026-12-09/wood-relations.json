@@ -1,0 +1,40 @@
+{
+  "protocol": "nss-curated-relation-review/1",
+  "date": "2026-12-09",
+  "reason": "Reviewed possibility forms of existing predicates. No alias, inverse, transitivity or identity is inferred.",
+  "relations": [
+    {
+      "name": "KANN_AUFNEHMEN",
+      "family": "transfer",
+      "base_relation": "NIMMT_AUF",
+      "description": "Kann einen Stoff oder Energie aufnehmen",
+      "modality": "possible",
+      "polarity": "positive",
+      "directionality": "directed",
+      "inverse_relation": "",
+      "transitive": false
+    },
+    {
+      "name": "KANN_ABGEBEN",
+      "family": "transfer",
+      "base_relation": "GIBT_AB",
+      "description": "Kann einen Stoff oder Energie abgeben",
+      "modality": "possible",
+      "polarity": "positive",
+      "directionality": "directed",
+      "inverse_relation": "",
+      "transitive": false
+    },
+    {
+      "name": "KANN_ZERLEGEN",
+      "family": "transformation",
+      "base_relation": "ZERLEGT",
+      "description": "Kann etwas in getrennte Bestandteile zerlegen",
+      "modality": "possible",
+      "polarity": "positive",
+      "directionality": "directed",
+      "inverse_relation": "",
+      "transitive": false
+    }
+  ]
+}

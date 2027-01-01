@@ -1,0 +1,153 @@
+{
+  "protocol": "nss-reference-authoring/1",
+  "source": "tests/data/pilze-lerntext-de.txt",
+  "source_sha256": "c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+  "provenance": "Codex-verfasster neuer Sachtext; Fakten anhand der im Bericht genannten Lehrquellen abgeglichen. Erwartete Einheiten vor Modellabfragen festgelegt. Kein externer oder verblindeter Goldstandard; keine vollständige Textinventur.",
+  "unit_rule": "Vollständig erfordert alle genannten Rollen, Mengen, Bedingungen und Teilbeziehungen. Teilweise zählt nicht als vollständig.",
+  "units": [
+    [
+      1,
+      1,
+      "Pilze bilden ein eigenes Reich und sind weder Pflanzen noch Tiere.",
+      "classification"
+    ],
+    [
+      1,
+      1,
+      "Zellen von Pilzen besitzen einen Zellkern; ihre Zellwände enthalten Chitin.",
+      "owner"
+    ],
+    [
+      1,
+      2,
+      "Pilze betreiben keine Photosynthese und nutzen organische Verbindungen für ihren Stoffwechsel.",
+      "negation"
+    ],
+    [
+      2,
+      1,
+      "Viele Pilze wachsen als Hyphen; diese Fäden können sich verzweigen und zusammen ein Myzel bilden.",
+      "reference"
+    ],
+    [
+      2,
+      1,
+      "Das Myzel kann im Boden oder in Holz verborgen liegen.",
+      "possible"
+    ],
+    [
+      2,
+      2,
+      "Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen.",
+      "quantifier"
+    ],
+    [
+      3,
+      1,
+      "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf.",
+      "roles"
+    ],
+    [
+      3,
+      1,
+      "Viele Pilze geben Enzyme in ihre unmittelbare Umgebung ab; diese können große organische Moleküle in kleinere Bestandteile zerlegen.",
+      "reference"
+    ],
+    [
+      3,
+      1,
+      "Geeignete lösliche Produkte können nach dem äußeren Abbau durch die Zellmembran aufgenommen werden.",
+      "sequence"
+    ],
+    [
+      4,
+      1,
+      "Zersetzende Pilze bauen abgestorbenes organisches Material ab, beispielsweise gefallene Blätter und abgestorbene Holzteile auf dem Waldboden.",
+      "scope"
+    ],
+    [
+      4,
+      1,
+      "Bei der Zersetzung werden gebundene Nährstoffe für andere Organismen wieder verfügbar.",
+      "condition"
+    ],
+    [
+      4,
+      1,
+      "Zersetzende Pilze tragen zum Stoffkreislauf bei; auch Bakterien und weitere Bodenorganismen wirken dabei mit.",
+      "conjunction"
+    ],
+    [
+      5,
+      1,
+      "Bei einer Mykorrhiza stehen Pilz und Pflanzenwurzel in enger Verbindung.",
+      "condition"
+    ],
+    [
+      5,
+      1,
+      "Der Mykorrhizapilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen und erhält organische Kohlenstoffverbindungen aus ihrer Photosynthese.",
+      "reference"
+    ],
+    [
+      5,
+      2,
+      "Die Vorteile einer Mykorrhiza hängen von beteiligten Organismen und Umweltbedingungen ab; der Pilz betreibt dadurch nicht selbst Photosynthese.",
+      "reference"
+    ],
+    [
+      6,
+      1,
+      "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+      "possible"
+    ],
+    [
+      6,
+      1,
+      "Parasitäre Pilze nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen.",
+      "reference"
+    ],
+    [
+      6,
+      2,
+      "Ein sichtbarer Schaden allein benennt seine Ursache nicht eindeutig.",
+      "negation"
+    ],
+    [
+      7,
+      1,
+      "Hefen sind einzellige Pilze.",
+      "classification"
+    ],
+    [
+      7,
+      1,
+      "Viele Hefen vermehren sich durch Knospung; eine kleinere Tochterzelle wächst an einer Mutterzelle heran.",
+      "quantifier"
+    ],
+    [
+      7,
+      2,
+      "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet. Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen.",
+      "condition"
+    ],
+    [
+      8,
+      1,
+      "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+      "possible"
+    ],
+    [
+      8,
+      1,
+      "Eine Spore ist kein Pflanzensamen.",
+      "negation"
+    ],
+    [
+      8,
+      1,
+      "Neues Wachstum aus einer Spore hängt von geeigneten Bedingungen am Ankunftsort ab; Verbreitung garantiert keine Ansiedlung.",
+      "condition"
+    ]
+  ]
+}

@@ -1,5 +1,7 @@
 # NSS 1.4.22 – Zusammenhängende Begriffe und stabile Listenprüfung
 
+[English](release-1.4.22.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.22 härtet den automatischen Lernpfad anhand des Sonnen-Referenzlaufs ab.
 Die Version verhindert zwei Arten künstlicher Knotennamen und repariert zugleich
 die automatische Freigabe eindeutig belegter Aufzählungen.

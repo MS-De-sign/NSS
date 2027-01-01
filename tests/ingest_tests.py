@@ -528,7 +528,7 @@ def main() -> int:
              patch.object(ingestion, "_save_state"), \
              patch.object(ingestion, "_verified_original_review_source", return_value=modal_claim["evidence_quote"]), \
              patch.object(ingestion, "_active_relation_names", return_value=set(ingestion.relation_semantics.CATALOG)), \
-             patch.object(ingestion, "_ollama_chat_json", side_effect=[initial, second]) as mocked:
+             patch.object(ingestion, "_audit_chat_json", side_effect=[initial, second]) as mocked:
             result = ingestion.audit_review("modal-audit-test", base_url="http://unused", model="test",
                                             timeout_seconds=1, threshold=0.98)
         assert result["audit"]["passed_count"] == passes, result
@@ -541,7 +541,7 @@ def main() -> int:
          patch.object(ingestion, "_save_state"), \
          patch.object(ingestion, "_verified_original_review_source", return_value=modal_claim["evidence_quote"]), \
          patch.object(ingestion, "_active_relation_names", return_value=set(ingestion.relation_semantics.CATALOG)), \
-         patch.object(ingestion, "_ollama_chat_json", side_effect=[audit_reply(), {"decisions": []}]):
+         patch.object(ingestion, "_audit_chat_json", side_effect=[audit_reply(), {"decisions": []}]):
         try:
             ingestion.audit_review("modal-audit-test", base_url="http://unused", model="test", timeout_seconds=1, threshold=0.98)
             raise AssertionError("Invalid retry must not release the audit")
@@ -571,7 +571,7 @@ def main() -> int:
     ):
         entry = {"candidate_id": "modal", "claim": {**modal_claim, "subject_name": subject, "relation": relation, "object_name": object_name},
                  "evidence_quote": quote}
-        with patch.object(ingestion, "_ollama_chat_json", return_value=audit_reply(0.995)) as mocked:
+        with patch.object(ingestion, "_audit_chat_json", return_value=audit_reply(0.995)) as mocked:
             _, metadata = ingestion._retry_literal_audit(entry, audit_reply()["decisions"][0], endpoint="http://unused",
                 model="test", timeout_seconds=1, threshold=0.98)
         assert mocked.called == eligible
@@ -1024,7 +1024,7 @@ def main() -> int:
             }
         ],
     )
-    assert classification_screen["claims"][0]["relation"] == "INSTANZ_VON"
+    assert classification_screen["claims"][0]["relation"] == "IST_ZUGEORDNET_ZU"
     assert ingestion._automatic_acceptance_error(
         {
             "subject_name": "Cloud Computing",
@@ -5682,7 +5682,7 @@ def main() -> int:
                     ).encode("utf-8")
                     self.send_response(200)
                 else:
-                    if "independent final quality auditor" in request["messages"][0]["content"]:
+                    if '"audit_confidence"' in json.dumps(request["format"]):
                         encoded_candidates = user_text.split(
                             "<candidates_json>\n", 1
                         )[1].split("\n</candidates_json>", 1)[0]
@@ -6061,8 +6061,7 @@ def main() -> int:
                             ]
                     if (
                         "second-pass verifier" not in request["messages"][0]["content"]
-                        and "independent final quality auditor"
-                        not in request["messages"][0]["content"]
+                        and '"audit_confidence"' not in json.dumps(request["format"])
                     ):
                         content = json.dumps(
                             {"claims": claims},
@@ -6102,7 +6101,7 @@ def main() -> int:
             assert ollama_preview["status"] == "preview"
             assert ollama_preview["proposed_claims"] == 2
             assert ollama_preview["analyzer_id"].startswith(
-                "ollama:nss-ollama-de-v50:"
+                f"ollama:{ingestion.OLLAMA_PROMPT_VERSION}:"
             )
             assert ollama_preview["chunks"][0]["claims"][1]["subject_name"] == "Heizung"
             assert "Feuer erzeugt Wärme" in ollama_preview["chunks"][0]["claims"][0][
@@ -6320,7 +6319,7 @@ def main() -> int:
             assert auto_review["auto_rejected_count"] == 1
             assert auto_review["manual_review_count"] == 1
             assert auto_review["review_item_count"] == 3
-            assert "nss-ollama-review-de-v69" in auto_review["analyzer_id"]
+            assert ingestion.OLLAMA_REVIEW_PROMPT_VERSION in auto_review["analyzer_id"]
             assert "memory=nss-memory-context/2" in auto_review["analyzer_id"]
             auto_job = auto_review["job_id"]
             auto_show = run_ingest("review", "show", auto_job)
@@ -6993,9 +6992,7 @@ def main() -> int:
             assert final_audit["runtime_seconds"] >= 0
             audit_requests = ollama_requests[audit_request_start:]
             assert len(audit_requests) == 1
-            assert "independent final quality auditor" in audit_requests[0][
-                "messages"
-            ][0]["content"]
+            assert '"audit_confidence"' in json.dumps(audit_requests[0]["format"])
             assert audit_requests[0]["format"]["required"] == ["decisions"]
             audit_user_text = audit_requests[0]["messages"][1]["content"]
             audit_payload = json.loads(

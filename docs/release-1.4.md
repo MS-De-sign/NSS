@@ -1,5 +1,7 @@
 # NSS 1.4.0 – gedächtnisgestütztes Einordnen
 
+[English](release-1.4.en.md) · [Dokumentation](README.md)
+
 NSS 1.4 ergänzt den lokalen Lernablauf um einen kontrollierten Vergleich mit dem
 bereits gespeicherten Wissensnetz. Die erste Extraktion bleibt unabhängig; erst
 vorvalidierte Kandidaten erhalten einen kleinen read-only Gedächtnisausschnitt.

@@ -1,0 +1,1591 @@
+{
+  "protocol": "nss-evaluation-snapshot/1",
+  "read_only": true,
+  "note": "Portable selected-field export for evaluation only; not an ingestion job. Raw file hash binds the original local result.",
+  "raw_sha256": "15cd604a275fab7e162ca191a35bb6b14a23287fd015e89defa61d7251e8a495",
+  "job_id": "adc8ebbe33a7e83254aa",
+  "source": "tests/data/pilze-lerntext-de.txt",
+  "source_sha256": "c4613281b382c38cab2ba3b09dce0f9a41ae2fe3a2edd928d7d4c52bf9dbfaa3",
+  "items": [
+    {
+      "id": "c0001-auto-accepted-0001",
+      "category": "claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Zellwände von Pilzen",
+        "relation": "ENTHAELT",
+        "relation_semantics": {
+          "name": "ENTHAELT",
+          "family": "structural",
+          "base_relation": "ENTHAELT",
+          "modality": "asserted",
+          "polarity": "positive",
+          "directionality": "directed",
+          "inverse_relation": "TEIL_VON",
+          "transitive": false
+        },
+        "object_type": "concept",
+        "object_name": "Chitin",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Zellwände von Pilzen enthalten Chitin.",
+        "source_context": "Pilze: verborgene Organismen mit unterschiedlichen Lebensweisen 1. Ein eigenes Reich Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze. Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie"
+      },
+      "issues": [],
+      "decision": {
+        "action": "accept",
+        "automatic": true,
+        "claim": {
+          "subject_type": "concept",
+          "subject_name": "Zellwände von Pilzen",
+          "relation": "ENTHAELT",
+          "relation_semantics": {
+            "name": "ENTHAELT",
+            "family": "structural",
+            "base_relation": "ENTHAELT",
+            "modality": "asserted",
+            "polarity": "positive",
+            "directionality": "directed",
+            "inverse_relation": "TEIL_VON",
+            "transitive": false
+          },
+          "object_type": "concept",
+          "object_name": "Chitin",
+          "stance": "support",
+          "extraction_confidence": 1.0,
+          "evidence_quote": "Die Zellwände von Pilzen enthalten Chitin.",
+          "source_context": "Pilze: verborgene Organismen mit unterschiedlichen Lebensweisen 1. Ein eigenes Reich Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze. Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie"
+        }
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0001",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "INSTANZ_VON",
+        "object_type": "concept",
+        "object_name": "Lebewesen",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Pilze bilden ein eigenes Reich der Lebewesen.",
+        "source_context": "Pilze: verborgene Organismen mit unterschiedlichen Lebensweisen 1. Ein eigenes Reich Pilze bilden ein eigenes Reich der Lebewesen. Sie sind weder Pflanzen noch Tiere. Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Die Zellwände von Pilzen enthalten Chitin. Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen."
+      },
+      "issues": [
+        "instance relation lacks an explicit instance or example cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "instance relation lacks an explicit instance or example cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0002",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Gestalt von Pilzarten",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen.",
+        "source_context": "Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze. Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung. Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen."
+      },
+      "issues": [
+        "object_name: concept combines words from separate source phrases",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name: concept combines words from separate source phrases; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0003",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Lebensweise von Pilzarten",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen.",
+        "source_context": "Aus diesem gemeinsamen Bestandteil folgt jedoch nicht, dass alle Pilzarten dieselbe Gestalt oder Lebensweise besitzen. Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze. Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung. Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen."
+      },
+      "issues": [
+        "object_name: concept combines words from separate source phrases",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name: concept combines words from separate source phrases; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0004",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Fruchtkörper",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Klassifikation als Pflanze",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze.",
+        "source_context": "Auch die äußerliche Ähnlichkeit eines Fruchtkörpers mit einem kleinen Gewächs macht einen Pilz nicht zu einer Pflanze. Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung. Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen."
+      },
+      "issues": [
+        "object_name is not anchored in the evidence quote",
+        "object_name: concept combines words from separate source phrases",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "subject_name drops restrictive modifiers from the source noun phrase",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name is not anchored in the evidence quote; object_name: concept combines words from separate source phrases; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; subject_name drops restrictive modifiers from the source noun phrase; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0005",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Photosynthese",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Pilze betreiben keine Photosynthese.",
+        "source_context": "Pilze betreiben keine Photosynthese. Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung. Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen. 2. Geflecht und Fruchtkörper Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden."
+      },
+      "issues": [
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0006",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Stoffwechsel von Pilzen",
+        "relation": "BENOETIGT",
+        "object_type": "concept",
+        "object_name": "organische Verbindungen aus ihrer Umgebung",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung.",
+        "source_context": "Für ihren Stoffwechsel nutzen sie organische Verbindungen aus ihrer Umgebung. Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen. 2. Geflecht und Fruchtkörper Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden."
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote",
+        "subject_name: concept combines words from separate source phrases",
+        "BENOETIGT lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote; subject_name: concept combines words from separate source phrases; BENOETIGT lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0007",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Herkunft von Stoffen für Pilze",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "abgestorbenem Material",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen.",
+        "source_context": "Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen. 2. Geflecht und Fruchtkörper Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst."
+      },
+      "issues": [
+        "subject_name: concept combines words from separate source phrases",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name: concept combines words from separate source phrases; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0008",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Herkunft von Stoffen für Pilze",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "lebenden Partner",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen.",
+        "source_context": "Die Herkunft dieser Stoffe kann sehr verschieden sein: Sie können beispielsweise aus abgestorbenem Material oder von einem lebenden Partner stammen. 2. Geflecht und Fruchtkörper Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst."
+      },
+      "issues": [
+        "subject_name: concept combines words from separate source phrases",
+        "object_name: concept name drops a grammatical determiner or case context but keeps its dependent adjective declension",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name: concept combines words from separate source phrases; object_name: concept name drops a grammatical determiner or case context but keeps its dependent adjective declension; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0009",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Viele Pilze",
+        "relation": "WACHSEN_ALS",
+        "object_type": "concept",
+        "object_name": "feine Fäden",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden.",
+        "source_context": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus."
+      },
+      "issues": [
+        "proposed relation uses a plural or infinitive predicate form"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation uses a plural or infinitive predicate form",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0010",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Viele Pilze",
+        "relation": "WACHSEN_ALS",
+        "object_type": "concept",
+        "object_name": "Hyphen genannt werden",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden.",
+        "source_context": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus."
+      },
+      "issues": [
+        "object_name: concept name ends in a lowercase clause fragment instead of a noun",
+        "proposed relation uses a plural or infinitive predicate form"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name: concept name ends in a lowercase clause fragment instead of a noun; proposed relation uses a plural or infinitive predicate form",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0011",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Hyphen",
+        "relation": "BILDEN_ZUSAMMEN",
+        "object_type": "concept",
+        "object_name": "Myzel",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden.",
+        "source_context": "Viele Pilze wachsen als feine Fäden, die Hyphen genannt werden. Diese können sich verzweigen und zusammen ein Myzel bilden. Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus. Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen."
+      },
+      "issues": [
+        "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0012",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Geflecht",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Untergrund",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst.",
+        "source_context": "Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus. Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen. Der bekannte Hut mit Stiel ist nur eine mögliche Form."
+      },
+      "issues": [
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0013",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Geflecht",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "in dem der Pilz wächst",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst.",
+        "source_context": "Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus. Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen. Der bekannte Hut mit Stiel ist nur eine mögliche Form."
+      },
+      "issues": [
+        "object_name: concept name begins with a detached prepositional fragment",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name: concept name begins with a detached prepositional fragment; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0014",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Geflecht",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Boden",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen.",
+        "source_context": "Ein solches Geflecht erschließt den Untergrund, in dem der Pilz wächst. Es kann im Boden oder in Holz verborgen liegen. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus. Ein Fruchtkörper dient bei vielen Pilzen der Bildung und Verbreitung von Sporen. Der bekannte Hut mit Stiel ist nur eine mögliche Form."
+      },
+      "issues": [
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0015",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Zellen",
+        "relation": "BESTEHT_AUS",
+        "object_type": "concept",
+        "object_name": "Zellkern",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp.",
+        "source_context": "Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus."
+      },
+      "issues": [
+        "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote",
+        "subject_name drops restrictive modifiers from the source noun phrase"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote; subject_name drops restrictive modifiers from the source noun phrase",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0001-auto-rejected-0016",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Zellen",
+        "relation": "IST_ZUGEORDNET_ZU",
+        "object_type": "concept",
+        "object_name": "eukaryotischer Zelltyp",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp.",
+        "source_context": "Ihre Zellen besitzen einen Zellkern und gehören damit zum eukaryotischen Zelltyp. Deshalb entspricht der oberirdisch sichtbare Teil nicht unbedingt der gesamten Ausdehnung des Organismus."
+      },
+      "issues": [
+        "subject_name drops restrictive modifiers from the source noun phrase"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name drops restrictive modifiers from the source noun phrase",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-accepted-0001",
+      "category": "claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "NIMMT_AUF",
+        "relation_semantics": {
+          "name": "NIMMT_AUF",
+          "family": "transfer",
+          "base_relation": "NIMMT_AUF",
+          "modality": "asserted",
+          "polarity": "positive",
+          "directionality": "directed",
+          "inverse_relation": "GIBT_AB",
+          "transitive": false
+        },
+        "object_type": "concept",
+        "object_name": "gelöste Nährstoffe",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf.",
+        "source_context": "3. Nahrung außerhalb der Zelle aufschließen Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge."
+      },
+      "issues": [],
+      "decision": {
+        "action": "accept",
+        "automatic": true,
+        "claim": {
+          "subject_type": "concept",
+          "subject_name": "Pilze",
+          "relation": "NIMMT_AUF",
+          "relation_semantics": {
+            "name": "NIMMT_AUF",
+            "family": "transfer",
+            "base_relation": "NIMMT_AUF",
+            "modality": "asserted",
+            "polarity": "positive",
+            "directionality": "directed",
+            "inverse_relation": "GIBT_AB",
+            "transitive": false
+          },
+          "object_type": "concept",
+          "object_name": "gelöste Nährstoffe",
+          "stance": "support",
+          "extraction_confidence": 1.0,
+          "evidence_quote": "Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf.",
+          "source_context": "3. Nahrung außerhalb der Zelle aufschließen Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge."
+        }
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0001",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Viele Pilze",
+        "relation": "GIBT_AB",
+        "object_type": "concept",
+        "object_name": "Enzyme",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab.",
+        "source_context": "3. Nahrung außerhalb der Zelle aufschließen Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge. Nicht jeder Pilz kann jedes Material gleich gut nutzen."
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0002",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Enzyme",
+        "relation": "ZERLEGT",
+        "object_type": "concept",
+        "object_name": "große organische Moleküle",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen.",
+        "source_context": "3. Nahrung außerhalb der Zelle aufschließen Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge. Nicht jeder Pilz kann jedes Material gleich gut nutzen."
+      },
+      "issues": [
+        "ZERLEGT does not follow the explicit subject and object roles"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "ZERLEGT does not follow the explicit subject and object roles",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0003",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "lösliche Produkte",
+        "relation": "NIMMT_AUF",
+        "object_type": "concept",
+        "object_name": "Zellmembran",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden.",
+        "source_context": "3. Nahrung außerhalb der Zelle aufschließen Pilze nehmen gelöste Nährstoffe über ihre Zelloberfläche auf. Viele geben dazu Enzyme in ihre unmittelbare Umgebung ab. Diese können große organische Moleküle in kleinere Bestandteile zerlegen. Erst geeignete lösliche Produkte können anschließend durch die Zellmembran aufgenommen werden. Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge. Nicht jeder Pilz kann jedes Material gleich gut nutzen. Welche Stoffe verfügbar werden, hängt auch von den vorhandenen Enzymen ab. Die Nahrung eines Pilzes ist weder mit"
+      },
+      "issues": [
+        "NIMMT_AUF lacks an explicit lexical cue in the evidence quote",
+        "subject_name drops restrictive modifiers from the source noun phrase"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "NIMMT_AUF lacks an explicit lexical cue in the evidence quote; subject_name drops restrictive modifiers from the source noun phrase",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0004",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Abbau außerhalb der Zelle",
+        "relation": "IST_UNTERSCHIEDLICH_VON",
+        "object_type": "concept",
+        "object_name": "Aufnahme in die Zelle",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge.",
+        "source_context": "Der Abbau außerhalb der Zelle und die Aufnahme in die Zelle sind somit unterschiedliche Vorgänge. Nicht jeder Pilz kann jedes Material gleich gut nutzen. Welche Stoffe verfügbar werden, hängt auch von den vorhandenen Enzymen ab. Die Nahrung eines Pilzes ist weder mit den abgegebenen Enzymen noch mit der Zellwand gleichzusetzen. Eine Beschreibung muss diese Rollen auseinanderhalten."
+      },
+      "issues": [
+        "proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0005",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Nahrung eines Pilzes",
+        "relation": "IST_UNTERSCHIEDLICH_VON",
+        "object_type": "concept",
+        "object_name": "abgegebenen Enzymen",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Nahrung eines Pilzes ist weder mit den abgegebenen Enzymen noch mit der Zellwand gleichzusetzen.",
+        "source_context": "Die Nahrung eines Pilzes ist weder mit den abgegebenen Enzymen noch mit der Zellwand gleichzusetzen. Eine Beschreibung muss diese Rollen auseinanderhalten. 4. Zersetzung und Kreisläufe Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar."
+      },
+      "issues": [
+        "object_name: concept name drops a grammatical determiner or case context but keeps its dependent adjective declension",
+        "runtime relation IST_UNTERSCHIEDLICH_VON has no matching predicate word in the evidence quote",
+        "proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name: concept name drops a grammatical determiner or case context but keeps its dependent adjective declension; runtime relation IST_UNTERSCHIEDLICH_VON has no matching predicate word in the evidence quote; proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0006",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Nahrung eines Pilzes",
+        "relation": "IST_UNTERSCHIEDLICH_VON",
+        "object_type": "concept",
+        "object_name": "Zellwand",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Nahrung eines Pilzes ist weder mit den abgegebenen Enzymen noch mit der Zellwand gleichzusetzen.",
+        "source_context": "Die Nahrung eines Pilzes ist weder mit den abgegebenen Enzymen noch mit der Zellwand gleichzusetzen. Eine Beschreibung muss diese Rollen auseinanderhalten. 4. Zersetzung und Kreisläufe Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar."
+      },
+      "issues": [
+        "runtime relation IST_UNTERSCHIEDLICH_VON has no matching predicate word in the evidence quote",
+        "proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "runtime relation IST_UNTERSCHIEDLICH_VON has no matching predicate word in the evidence quote; proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0007",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Zersetzende Pilze",
+        "relation": "BAUT_AB",
+        "object_type": "concept",
+        "object_name": "abgestorbenes organisches Material",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Zersetzende Pilze bauen abgestorbenes organisches Material ab.",
+        "source_context": "Zersetzende Pilze bauen abgestorbenes organisches Material ab. Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt."
+      },
+      "issues": [
+        "runtime relation BAUT_AB has no matching predicate word in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "runtime relation BAUT_AB has no matching predicate word in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0008",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Waldboden",
+        "relation": "ENTHAELT",
+        "object_type": "concept",
+        "object_name": "gefallene Blätter",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören.",
+        "source_context": "Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt. Totes Holz ist daher mehr als ein Gegenstand, der langsam seine Form verliert."
+      },
+      "issues": [
+        "ENTHAELT lacks an explicit lexical cue in the evidence quote",
+        "ENTHAELT cue does not govern the proposed object in the same structural clause"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "ENTHAELT lacks an explicit lexical cue in the evidence quote; ENTHAELT cue does not govern the proposed object in the same structural clause",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0009",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Waldboden",
+        "relation": "ENTHAELT",
+        "object_type": "concept",
+        "object_name": "abgestorbene Holzteile",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören.",
+        "source_context": "Auf dem Waldboden können dazu gefallene Blätter und abgestorbene Holzteile gehören. Bei der Zersetzung werden gebundene Nährstoffe wieder für andere Organismen verfügbar. Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt. Totes Holz ist daher mehr als ein Gegenstand, der langsam seine Form verliert."
+      },
+      "issues": [
+        "ENTHAELT lacks an explicit lexical cue in the evidence quote",
+        "ENTHAELT cue does not govern the proposed object in the same structural clause"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "ENTHAELT lacks an explicit lexical cue in the evidence quote; ENTHAELT cue does not govern the proposed object in the same structural clause",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0002-auto-rejected-0010",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "TRAGT_BEI_ZU",
+        "object_type": "concept",
+        "object_name": "Stoffkreislauf",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Pilze tragen dadurch zum Stoffkreislauf bei.",
+        "source_context": "Pilze tragen dadurch zum Stoffkreislauf bei. Dabei wirken auch Bakterien und weitere Bodenorganismen mit; die Aufgabe wird nicht von Pilzen allein erfüllt. Totes Holz ist daher mehr als ein Gegenstand, der langsam seine Form verliert. Es bildet zugleich einen Lebensraum und eine Nährstoffquelle. Ein Pilz, der dort wächst, muss aber nicht dieselben Stoffe abbauen können wie jede andere auf Holz vorkommende Art."
+      },
+      "issues": [
+        "proposed relation is a spelling or tense variant of approved relation TRAEGT_BEI_ZU"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation is a spelling or tense variant of approved relation TRAEGT_BEI_ZU",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-accepted-0001",
+      "category": "claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Parasitäre Pilze",
+        "relation": "KANN_VERURSACHEN",
+        "relation_semantics": {
+          "name": "KANN_VERURSACHEN",
+          "family": "causal",
+          "base_relation": "VERURSACHT",
+          "modality": "possible",
+          "polarity": "positive",
+          "directionality": "directed",
+          "inverse_relation": "KANN_VERURSACHT_WERDEN_DURCH",
+          "transitive": false
+        },
+        "object_type": "concept",
+        "object_name": "Pflanzenkrankheiten",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+        "source_context": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden."
+      },
+      "issues": [],
+      "decision": {
+        "action": "accept",
+        "automatic": true,
+        "claim": {
+          "subject_type": "concept",
+          "subject_name": "Parasitäre Pilze",
+          "relation": "KANN_VERURSACHEN",
+          "relation_semantics": {
+            "name": "KANN_VERURSACHEN",
+            "family": "causal",
+            "base_relation": "VERURSACHT",
+            "modality": "possible",
+            "polarity": "positive",
+            "directionality": "directed",
+            "inverse_relation": "KANN_VERURSACHT_WERDEN_DURCH",
+            "transitive": false
+          },
+          "object_type": "concept",
+          "object_name": "Pflanzenkrankheiten",
+          "stance": "support",
+          "extraction_confidence": 1.0,
+          "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen.",
+          "source_context": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden."
+        }
+      }
+    },
+    {
+      "id": "c0003-auto-accepted-0002",
+      "category": "claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Parasitäre Pilze",
+        "relation": "KANN_SCHAEDIGEN",
+        "relation_semantics": {
+          "name": "KANN_SCHAEDIGEN",
+          "family": "influence",
+          "base_relation": "SCHAEDIGT",
+          "modality": "possible",
+          "polarity": "positive",
+          "directionality": "directed",
+          "inverse_relation": "",
+          "transitive": false
+        },
+        "object_type": "concept",
+        "object_name": "Wirt",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen.",
+        "source_context": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden."
+      },
+      "issues": [],
+      "decision": {
+        "action": "accept",
+        "automatic": true,
+        "claim": {
+          "subject_type": "concept",
+          "subject_name": "Parasitäre Pilze",
+          "relation": "KANN_SCHAEDIGEN",
+          "relation_semantics": {
+            "name": "KANN_SCHAEDIGEN",
+            "family": "influence",
+            "base_relation": "SCHAEDIGT",
+            "modality": "possible",
+            "polarity": "positive",
+            "directionality": "directed",
+            "inverse_relation": "",
+            "transitive": false
+          },
+          "object_type": "concept",
+          "object_name": "Wirt",
+          "stance": "support",
+          "extraction_confidence": 1.0,
+          "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen.",
+          "source_context": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden."
+        }
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0001",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilz",
+        "relation": "BESTEHT_AUS",
+        "object_type": "concept",
+        "object_name": "Pilz",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch."
+      },
+      "issues": [
+        "subject and object resolve to the same concept; reflexive self-edges require an explicit curated model instead of a generated relation",
+        "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject and object resolve to the same concept; reflexive self-edges require an explicit curated model instead of a generated relation; BESTEHT_AUS lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0002",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pflanzenwurzel in Mykorrhiza",
+        "relation": "BESTEHT_AUS",
+        "object_type": "concept",
+        "object_name": "Pilz",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch."
+      },
+      "issues": [
+        "subject_name: concept combines words from separate source phrases",
+        "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name: concept combines words from separate source phrases; BESTEHT_AUS lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0003",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilz",
+        "relation": "BESTEHT_AUS",
+        "object_type": "concept",
+        "object_name": "Pflanzenwurzel",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch."
+      },
+      "issues": [
+        "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0004",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pflanzenwurzel in Mykorrhiza",
+        "relation": "BESTEHT_AUS",
+        "object_type": "concept",
+        "object_name": "Pflanzenwurzel",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch."
+      },
+      "issues": [
+        "subject_name: concept combines words from separate source phrases",
+        "BESTEHT_AUS lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name: concept combines words from separate source phrases; BESTEHT_AUS lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0005",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilz",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Versorgung der Pflanze mit Wasser",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch. Die Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze."
+      },
+      "issues": [
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0006",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilz",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "mineralischen Nährstoffen",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch. Die Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze."
+      },
+      "issues": [
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST overstates modal or conditional evidence; use KANN_BEEINFLUSSEN; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0007",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pflanze",
+        "relation": "GIBT_AB",
+        "object_type": "concept",
+        "object_name": "organische Kohlenstoffverbindungen",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch. Die Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze. Auch betreibt er dadurch nicht selbst Photosynthese. Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen"
+      },
+      "issues": [
+        "GIBT_AB lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "GIBT_AB lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0008",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "organische Kohlenstoffverbindungen",
+        "relation": "BASIERT_AUF",
+        "object_type": "concept",
+        "object_name": "Photosynthese der Pflanze",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen.",
+        "source_context": "5. Partnerschaft an Pflanzenwurzeln Bei einer Mykorrhiza leben ein Pilz und eine Pflanzenwurzel in enger Verbindung. Der Pilz kann die Versorgung der Pflanze mit Wasser und mineralischen Nährstoffen unterstützen. Im Gegenzug erhält er organische Kohlenstoffverbindungen, die aus der Photosynthese der Pflanze stammen. Hier besitzen dieselben Partner unterschiedliche Rollen im Austausch. Die Verbindung macht den Pilz nicht zu einem Teil derselben Art wie die Pflanze. Auch betreibt er dadurch nicht selbst Photosynthese. Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen"
+      },
+      "issues": [
+        "BASIERT_AUF lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "BASIERT_AUF lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0009",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilz",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Vorteile einer solchen Partnerschaft",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab.",
+        "source_context": "Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab. Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern. 6. Leben auf Kosten anderer Nicht jede Beziehung zwischen einem Pilz und einer Pflanze ist für beide Seiten vorteilhaft."
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote",
+        "object_name: concept contains an unresolved contextual determiner",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote; object_name: concept contains an unresolved contextual determiner; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0010",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pflanzenwurzel in Mykorrhiza",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Vorteile einer solchen Partnerschaft",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab.",
+        "source_context": "Die Vorteile einer solchen Partnerschaft hängen von den beteiligten Organismen und den Umweltbedingungen ab. Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern. 6. Leben auf Kosten anderer Nicht jede Beziehung zwischen einem Pilz und einer Pflanze ist für beide Seiten vorteilhaft."
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote",
+        "subject_name: concept combines words from separate source phrases",
+        "object_name: concept contains an unresolved contextual determiner",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote; subject_name: concept combines words from separate source phrases; object_name: concept contains an unresolved contextual determiner; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0011",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Zusammenarbeit",
+        "relation": "BESCHREIBT",
+        "object_type": "concept",
+        "object_name": "biologische Beziehung",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern.",
+        "source_context": "Der Ausdruck Zusammenarbeit beschreibt deshalb eine biologische Beziehung und keine bewusste Absprache zwischen den Partnern. 6. Leben auf Kosten anderer Nicht jede Beziehung zwischen einem Pilz und einer Pflanze ist für beide Seiten vorteilhaft. Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen."
+      },
+      "issues": [
+        "subject_name drops restrictive modifiers from the source noun phrase"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name drops restrictive modifiers from the source noun phrase",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0012",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Parasitäre Pilze",
+        "relation": "NIMMT_AUF",
+        "object_type": "concept",
+        "object_name": "lebendes Gewebe",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen.",
+        "source_context": "Parasitäre Pilze können Pflanzenkrankheiten verursachen. Sie nutzen lebendes Gewebe als Nährstoffquelle und können ihren Wirt schädigen. Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden."
+      },
+      "issues": [
+        "NIMMT_AUF lacks an explicit lexical cue in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "NIMMT_AUF lacks an explicit lexical cue in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0013",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Ein krankmachender Pilz",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "Einschätzung",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind.",
+        "source_context": "Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden. Ein sichtbarer Schaden allein benennt seine Ursache noch nicht eindeutig. Ebenso lässt sich die Ernährungsweise einer ganzen Pilzgruppe nicht aus einer einzigen Beobachtung ableiten."
+      },
+      "issues": [
+        "object_name is not anchored in the evidence quote",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name is not anchored in the evidence quote; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0003-auto-rejected-0014",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Ein krankmachender Pilz",
+        "relation": "BEEINFLUSST",
+        "object_type": "concept",
+        "object_name": "dass sämtliche Pilze für Pflanzen schädlich sind",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind.",
+        "source_context": "Ein krankmachender Pilz ist jedoch kein Beleg dafür, dass sämtliche Pilze für Pflanzen schädlich sind. Bei der Beschreibung eines Befalls müssen der betroffene Organismus, der Pilz und das beobachtete Krankheitsbild unterschieden werden. Ein sichtbarer Schaden allein benennt seine Ursache noch nicht eindeutig. Ebenso lässt sich die Ernährungsweise einer ganzen Pilzgruppe nicht aus einer einzigen Beobachtung ableiten."
+      },
+      "issues": [
+        "object_name: concept name ends in a lowercase clause fragment instead of a noun",
+        "BEEINFLUSST lacks an explicit lexical cue in the evidence quote",
+        "BEEINFLUSST subject does not own the explicit influence predicate",
+        "BEEINFLUSST requires an explicit influence or effect cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name: concept name ends in a lowercase clause fragment instead of a noun; BEEINFLUSST lacks an explicit lexical cue in the evidence quote; BEEINFLUSST subject does not own the explicit influence predicate; BEEINFLUSST requires an explicit influence or effect cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-accepted-0001",
+      "category": "claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "neues Wachstum",
+        "relation": "HAENGT_AB_VON",
+        "relation_semantics": {
+          "name": "HAENGT_AB_VON",
+          "family": "dependency",
+          "base_relation": "HAENGT_AB_VON",
+          "modality": "asserted",
+          "polarity": "positive",
+          "directionality": "directed",
+          "inverse_relation": "",
+          "transitive": false
+        },
+        "object_type": "concept",
+        "object_name": "geeignete Bedingungen am Ankunftsort",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab.",
+        "source_context": "Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes. Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig."
+      },
+      "issues": [],
+      "decision": {
+        "action": "accept",
+        "automatic": true,
+        "claim": {
+          "subject_type": "concept",
+          "subject_name": "neues Wachstum",
+          "relation": "HAENGT_AB_VON",
+          "relation_semantics": {
+            "name": "HAENGT_AB_VON",
+            "family": "dependency",
+            "base_relation": "HAENGT_AB_VON",
+            "modality": "asserted",
+            "polarity": "positive",
+            "directionality": "directed",
+            "inverse_relation": "",
+            "transitive": false
+          },
+          "object_type": "concept",
+          "object_name": "geeignete Bedingungen am Ankunftsort",
+          "stance": "support",
+          "extraction_confidence": 1.0,
+          "evidence_quote": "Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab.",
+          "source_context": "Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes. Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig."
+        }
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0001",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Hefen",
+        "relation": "UNTERART_VON",
+        "object_type": "concept",
+        "object_name": "Pilze",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Hefen sind einzellige Pilze.",
+        "source_context": "7. Hefen als besondere Wuchsform Hefen sind einzellige Pilze. Viele vermehren sich durch Knospung: An einer Mutterzelle wächst eine kleinere Tochterzelle heran. Das unterscheidet diese Wuchsform von einem ausgedehnten Geflecht aus Hyphen. Die Bezeichnung einzellig beschreibt den Aufbau und sagt nichts darüber aus, ob eine Art unter anderen Bedingungen auch verbundene Zellformen bilden kann."
+      },
+      "issues": [
+        "taxonomic relation lacks an explicit type, form, class, or subtype cue"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "taxonomic relation lacks an explicit type, form, class, or subtype cue",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0002",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "einige Hefen",
+        "relation": "VERMehren_sich_DURCH_Knospung",
+        "object_type": "concept",
+        "object_name": "Knospung",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele vermehren sich durch Knospung: An einer Mutterzelle wächst eine kleinere Tochterzelle heran.",
+        "source_context": "7. Hefen als besondere Wuchsform Hefen sind einzellige Pilze. Viele vermehren sich durch Knospung: An einer Mutterzelle wächst eine kleinere Tochterzelle heran. Das unterscheidet diese Wuchsform von einem ausgedehnten Geflecht aus Hyphen. Die Bezeichnung einzellig beschreibt den Aufbau und sagt nichts darüber aus, ob eine Art unter anderen Bedingungen auch verbundene Zellformen bilden kann. Bestimmte Hefen werden in der Lebensmittelherstellung verwendet."
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote",
+        "subject_name: concept combines words from separate source phrases",
+        "proposed relation contains more than three semantic words"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote; subject_name: concept combines words from separate source phrases; proposed relation contains more than three semantic words",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0003",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Backhefe",
+        "relation": "VERWENDET_FUER",
+        "object_type": "concept",
+        "object_name": "Lebensmittelherstellung",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet.",
+        "source_context": "Bestimmte Hefen werden in der Lebensmittelherstellung verwendet. Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen. Das Gas kann einen Teig lockern. Daraus folgt weder, dass sämtliche Pilze Backhefen sind, noch dass jede mikrobielle Veränderung von Lebensmitteln erwünscht ist. 8. Verbreitung und Beobachtung"
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote",
+        "runtime relation VERWENDET_FUER has no matching predicate word in the evidence quote"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote; runtime relation VERWENDET_FUER has no matching predicate word in the evidence quote",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0004",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Backhefe",
+        "relation": "VERURSACHT",
+        "object_type": "concept",
+        "object_name": "Kohlenstoffdioxid",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen.",
+        "source_context": "Backhefe kann bei der alkoholischen Gärung Zucker zu Kohlenstoffdioxid und Ethanol umsetzen. Das Gas kann einen Teig lockern. Daraus folgt weder, dass sämtliche Pilze Backhefen sind, noch dass jede mikrobielle Veränderung von Lebensmitteln erwünscht ist. 8. Verbreitung und Beobachtung Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können."
+      },
+      "issues": [
+        "VERURSACHT lacks an explicit lexical cue in the evidence quote",
+        "VERURSACHT overstates modal or conditional evidence; use KANN_VERURSACHEN"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "VERURSACHT lacks an explicit lexical cue in the evidence quote; VERURSACHT overstates modal or conditional evidence; use KANN_VERURSACHEN",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0005",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Kohlenstoffdioxid",
+        "relation": "LOCKERT",
+        "object_type": "concept",
+        "object_name": "Teig",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Das Gas kann einen Teig lockern.",
+        "source_context": "Das Gas kann einen Teig lockern. Daraus folgt weder, dass sämtliche Pilze Backhefen sind, noch dass jede mikrobielle Veränderung von Lebensmitteln erwünscht ist. 8. Verbreitung und Beobachtung Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab."
+      },
+      "issues": [
+        "subject_name is not anchored in the evidence quote",
+        "runtime relation LOCKERT has no matching predicate word in the evidence quote",
+        "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "subject_name is not anchored in the evidence quote; runtime relation LOCKERT has no matching predicate word in the evidence quote; proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0006",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Pilze",
+        "relation": "BILDEN",
+        "object_type": "concept",
+        "object_name": "Sporen",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+        "source_context": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes."
+      },
+      "issues": [
+        "the subject quantifier from the source was dropped or changed",
+        "subject_name drops restrictive modifiers from the source noun phrase",
+        "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "the subject quantifier from the source was dropped or changed; subject_name drops restrictive modifiers from the source noun phrase; proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0007",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Sporen",
+        "relation": "VERBREITET_DURCH",
+        "object_type": "concept",
+        "object_name": "Wind",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+        "source_context": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes."
+      },
+      "issues": [
+        "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0008",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Sporen",
+        "relation": "VERBREITET_DURCH",
+        "object_type": "concept",
+        "object_name": "Tiere",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können.",
+        "source_context": "Viele Pilze bilden Sporen, die durch Wind oder Tiere verbreitet werden können. Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes."
+      },
+      "issues": [
+        "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation loses explicit possibility; approve a reusable base predicate and its KANN_ variant instead",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0009",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Spore",
+        "relation": "IST_NICHT",
+        "object_type": "concept",
+        "object_name": "Pflanzensamen",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Eine Spore ist kein Pflanzensamen.",
+        "source_context": "Eine Spore ist kein Pflanzensamen. Ob aus ihr ein neues Wachstum entsteht, hängt von geeigneten Bedingungen am Ankunftsort ab. Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes. Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig."
+      },
+      "issues": [
+        "runtime relation IST_NICHT has no matching predicate word in the evidence quote",
+        "proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "runtime relation IST_NICHT has no matching predicate word in the evidence quote; proposed relation encodes an adjective, class, or object value in the predicate; use a reusable semantic relation",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0010",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Verbreitung",
+        "relation": "IST_NICHT_DASSELBE_EREIGNIS_WIE",
+        "object_type": "concept",
+        "object_name": "einzelner sichtbarer Fruchtkörper",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis.",
+        "source_context": "Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes. Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig. Aussagen über Aufbau, Ernährung, Vermehrung und ökologische Beziehungen ergänzen einander."
+      },
+      "issues": [
+        "object_name is not anchored in the evidence quote",
+        "object_name: concept combines words from separate source phrases",
+        "proposed relation contains more than three semantic words"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name is not anchored in the evidence quote; object_name: concept combines words from separate source phrases; proposed relation contains more than three semantic words",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0011",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "erfolgreiche Ansiedlung",
+        "relation": "IST_NICHT_DASSELBE_EREIGNIS_WIE",
+        "object_type": "concept",
+        "object_name": "einzelner sichtbarer Fruchtkörper",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis.",
+        "source_context": "Die Verbreitung und die erfolgreiche Ansiedlung sind deshalb nicht dasselbe Ereignis. Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes. Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig. Aussagen über Aufbau, Ernährung, Vermehrung und ökologische Beziehungen ergänzen einander."
+      },
+      "issues": [
+        "object_name is not anchored in the evidence quote",
+        "object_name: concept combines words from separate source phrases",
+        "proposed relation contains more than three semantic words"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "object_name is not anchored in the evidence quote; object_name: concept combines words from separate source phrases; proposed relation contains more than three semantic words",
+        "automatic": true
+      }
+    },
+    {
+      "id": "c0004-auto-rejected-0012",
+      "category": "rejected_claim",
+      "candidate": {
+        "subject_type": "concept",
+        "subject_name": "Einzelner sichtbarer Fruchtkörper",
+        "relation": "LIEFERT_BEGRENZTEN_EINBLICK_IN",
+        "object_type": "concept",
+        "object_name": "Leben eines Pilzes",
+        "context_name": "",
+        "stance": "support",
+        "extraction_confidence": 1.0,
+        "evidence_quote": "Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes.",
+        "source_context": "Ein einzelner sichtbarer Fruchtkörper liefert nur einen begrenzten Einblick in das Leben eines Pilzes. Für eine genauere Beschreibung sind auch mikroskopische Merkmale und die Lebensweise wichtig. Aussagen über Aufbau, Ernährung, Vermehrung und ökologische Beziehungen ergänzen einander. Sie sollten jeweils an den Organismus oder Vorgang gebunden bl"
+      },
+      "issues": [
+        "proposed relation contains more than three semantic words"
+      ],
+      "decision": {
+        "action": "reject",
+        "reason": "proposed relation contains more than three semantic words",
+        "automatic": true
+      }
+    }
+  ]
+}

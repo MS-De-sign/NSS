@@ -1,5 +1,7 @@
 # NSS 1.3.0 – lokale automatische Vorprüfung
 
+[English](release-1.3.en.md) · [Dokumentation](README.md)
+
 Version 1.3 reduziert den Aufwand beim Lernen großer Textmengen. Ein optionaler
 zweiter Ollama-Durchlauf prüft alle extrahierten Wissenssätze noch einmal direkt am
 Originaltext. Eindeutige Fälle werden in der Prüfliste vorentschieden; nur

@@ -1,5 +1,7 @@
 # NSS 1.4.4 – Stabilere automatische Lernvorbereitung
 
+[English](release-1.4.4.en.md) · [Dokumentation](README.md)
+
 NSS 1.4.4 reagiert auf einen realen, thematisch neuen Testtext zur Geschichte und
 Technik von Computern. Der 1.4.3-Lauf wurde zwar ohne Timeout abgeschlossen, erzeugte
 aber zu viele grammatische Relationsvarianten und ließ einzelne semantisch falsche

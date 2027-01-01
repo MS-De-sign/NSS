@@ -1,5 +1,7 @@
 # NeuroFS 0.9.2: sichtbare Aktivierungsbahnen
 
+[English](architecture-0.9.2.en.md) · [Dokumentation](README.md)
+
 Version 0.9.2 ergänzt die assoziative Aktivierung aus 0.9 um eine beobachtbare,
 begrenzte Laufzeitspur. Sie erklärt, welche Kanten eine Anfrage tatsächlich prüft
 und welche Kandidaten zu diesem Zeitpunkt als stärkster Pfad übernommen werden.
