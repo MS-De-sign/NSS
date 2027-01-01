@@ -13,6 +13,8 @@ Oben steht die englische Fassung und [weiter unten die deutsche](#deutsch).
 
 [Install and learn your first text](docs/getting-started.en.md) · [Command reference](docs/manual.en.md) · [Detailed command examples](docs/cli-1.0.en.md) · [Documentation index](docs/README.md)
 
+**License** · [PolyForm Noncommercial 1.0.0](LICENSE) · [Who can use NSS for free and when do you need a commercial license?](#who-can-use-nss)
+
 ### Project status · 1.4.29
 
 **Available now.** NSS stores knowledge locally, retrieves direct and indirect connections and shows the paths in 3D. A local Ollama model can propose claims from a text. NSS checks the evidence before an approved set can be saved in one transaction. The interface supports English and German. The current learning tests use German texts.
@@ -102,6 +104,24 @@ If NSS helps you, you can support development with Bitcoin. Scan the QR code or 
 
 `bc1qpclt6ghd2r6pdwwkknkvmg9qxeuxnzvv7d9xzz`
 
+### Who can use NSS?
+
+You can use, modify and share NSS for free for **any noncommercial purpose**. The examples below summarize the [PolyForm Noncommercial License 1.0.0](LICENSE). The full license governs.
+
+| What you want to do | Do you need a separate commercial license? |
+|---|---|
+| Keep a personal knowledge base, learn to code or build a hobby project with no commercial use in mind | **No.** |
+| An educational institution (such as a school or university), public research organization or government institution uses NSS | **No.** These institutions qualify regardless of funding. |
+| Use NSS as a charity or an organization working in public safety, health or environmental protection | **No.** The same funding exception applies. |
+| Use NSS in a business to support paid client work or run an internal knowledge base for commercial operations | **Yes**, unless a listed exception applies. Internal use can be commercial even if you never sell NSS. |
+| Include NSS in a product for sale or offer it as part of a paid AI or hosting service | **Yes**, unless a listed exception applies. |
+
+**Commercial licensing.** For commercial uses outside the exceptions, agree on a separate license with [MS-De-sign](https://github.com/MS-De-sign) before use. You can [request contact on GitHub](https://github.com/MS-De-sign/NSS/issues/new?title=Commercial%20license%20inquiry). Issues are public, so leave out personal and confidential details. A donation does not grant commercial rights.
+
+**Sharing copies.** If you share any part of NSS, including a modified version, pass on the [license text](LICENSE) or its [official URL](https://polyformproject.org/licenses/noncommercial/1.0.0) and any lines supplied by the licensor that begin with `Required Notice:`.
+
+**Scope.** The license covers this version of the project's own code, scripts, documentation, examples and tests, including files created before the license was added. Third-party components retain their own terms. [SQLite is in the public domain](https://sqlite.org/copyright.html). Your own texts and knowledge databases do not become subject to this license simply because you use NSS.
+
 ---
 
 ## Deutsch
@@ -111,6 +131,8 @@ If NSS helps you, you can support development with Bitcoin. Scan the QR code or 
 **KI-unterstützte Entwicklung.** Bei der Entwicklung von NSS kamen ChatGPT und OpenAI Codex zum Einsatz – vom ersten Konzept über die Programmierung bis hin zu Tests und Dokumentation. Du kannst Wissen auch ohne KI-Modell lokal speichern und abrufen.
 
 [Installieren und den ersten Text lernen](docs/getting-started.md) · [Befehlsreferenz](docs/manual.md) · [Ausführliche Befehlsbeispiele](docs/cli-1.0.md) · [Gesamte Dokumentation](docs/README.md)
+
+**Lizenz** · [PolyForm Noncommercial 1.0.0](LICENSE) · [Wer darf NSS kostenlos nutzen und wann brauchst du eine kommerzielle Lizenz?](#wer-darf-nss-nutzen)
 
 ### Projektstand · 1.4.29
 
@@ -199,3 +221,21 @@ Wenn dir NSS hilft, kannst du die Entwicklung mit Bitcoin unterstützen. Scanne 
 ![QR-Code für eine Bitcoin-Spende](docs/assets/bitcoin.svg)
 
 `bc1qpclt6ghd2r6pdwwkknkvmg9qxeuxnzvv7d9xzz`
+
+### Wer darf NSS nutzen?
+
+Du darfst NSS für **jeden nichtkommerziellen Zweck** kostenlos nutzen, verändern und weitergeben. Die Tabelle zeigt Beispiele. Maßgeblich ist der vollständige Text der [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+| Was hast du vor? | Brauchst du eine separate kommerzielle Lizenz? |
+|---|---|
+| Du baust einen privaten Wissensspeicher, lernst zu programmieren oder entwickelst ein Hobbyprojekt ohne geplante kommerzielle Nutzung. | **Nein.** |
+| Eine Bildungseinrichtung (etwa eine Schule oder Hochschule), eine öffentliche Forschungseinrichtung oder eine staatliche Stelle setzt NSS ein. | **Nein.** Diese Einrichtungen dürfen NSS unabhängig von ihrer Finanzierung nutzen. |
+| Eine gemeinnützige Organisation oder eine Organisation für öffentliche Sicherheit, Gesundheit oder Umweltschutz setzt NSS ein. | **Nein.** Auch hier spielt die Finanzierung keine Rolle. |
+| Eine Firma nutzt NSS für bezahlte Kundenaufträge oder als interne Wissensdatenbank für ihren Geschäftsbetrieb. | **Ja**, sofern keine der genannten Ausnahmen greift. Auch der interne Einsatz kann kommerziell sein, selbst ohne Weiterverkauf. |
+| Du baust NSS in ein Produkt ein, das du verkaufst, oder bietest damit einen kostenpflichtigen KI- oder Hostingdienst an. | **Ja**, sofern keine der genannten Ausnahmen greift. |
+
+**Kommerzielle Lizenzierung.** Für eine kommerzielle Nutzung außerhalb der Ausnahmen vereinbarst du vorab eine separate Lizenz mit [MS-De-sign](https://github.com/MS-De-sign). Du kannst [auf GitHub um Kontakt bitten](https://github.com/MS-De-sign/NSS/issues/new?title=Kommerzielle%20Lizenzanfrage). GitHub-Issues sind öffentlich. Lass persönliche und vertrauliche Angaben deshalb weg. Eine Spende gewährt keine kommerziellen Nutzungsrechte.
+
+**Weitergabe.** Wenn du Teile von NSS oder eine geänderte Fassung weitergibst, gib den [Lizenztext](LICENSE) oder den [offiziellen Link](https://polyformproject.org/licenses/noncommercial/1.0.0) mit. Übernimm außerdem alle vom Lizenzgeber mitgelieferten Zeilen, die mit `Required Notice:` beginnen.
+
+**Geltungsbereich.** Die Lizenz erfasst den projekteigenen Code, die Skripte, Dokumentation, Beispiele und Tests in dieser Version. Das schließt bereits vorher erstellte Dateien ein. Für Komponenten Dritter gelten deren eigene Bedingungen. [SQLite ist gemeinfrei](https://sqlite.org/copyright.html). Deine eigenen Texte und Wissensdatenbanken fallen durch die Nutzung von NSS allein nicht unter diese Lizenz.

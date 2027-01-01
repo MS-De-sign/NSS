@@ -47,6 +47,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $stage 'build\Release') | O
 Copy-Item -LiteralPath $core -Destination (Join-Path $stage 'build\Release\nss.exe')
 Copy-Item -LiteralPath (Join-Path $repo 'VERSION') -Destination $stage
 Copy-Item -LiteralPath (Join-Path $repo 'README.md') -Destination $stage
+Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $stage
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'docs') | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $repo 'docs') -File |
     Where-Object { $_.Extension -in @('.md', '.sql') } |

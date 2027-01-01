@@ -41,7 +41,7 @@ done
 
 mkdir -p "$stage/build"
 cp "$core" "$stage/build/nss"
-cp "$repo_dir/VERSION" "$repo_dir/README.md" "$stage/"
+cp "$repo_dir/VERSION" "$repo_dir/README.md" "$repo_dir/LICENSE" "$stage/"
 mkdir -p "$stage/docs" "$stage/scripts" "$stage/tools" "$stage/ui"
 cp "$repo_dir"/docs/*.md "$repo_dir"/docs/*.sql "$stage/docs/"
 mkdir -p "$stage/docs/assets" "$stage/docs/examples" "$stage/docs/fixtures" "$stage/docs/learning/2026-12-09"

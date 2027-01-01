@@ -111,6 +111,7 @@ def main() -> int:
         required = {
             prefix + "VERSION",
             prefix + "README.md",
+            prefix + "LICENSE",
             prefix + "scripts/nss.ps1",
             prefix + "scripts/nss.sh",
             prefix + "scripts/language.ps1",
@@ -156,6 +157,7 @@ def main() -> int:
         assert not any("__pycache__" in name for name in names)
 
         package_root = root / "extracted" / package_name
+        assert (package_root / "LICENSE").read_bytes() == (repo / "LICENSE").read_bytes()
         check_documentation(package_root.resolve())
         for page in (repo / "docs").rglob("*.md"):
             assert (package_root / page.relative_to(repo)).is_file(), page
